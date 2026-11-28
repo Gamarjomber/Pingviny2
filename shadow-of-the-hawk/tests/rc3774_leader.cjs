@@ -5,6 +5,8 @@ function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push(
 function setup(cls,roster=['knight','mage','priest']){
     const s=new Fn({...en,tacticalCommand:false},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;
     const q=s.squad;q.leader.classId=cls;q.leader.id='leader';q.leader.atkCd=0;const units=roster.map(c=>q.addUnit(c));
+    // Пасивки класів перевіряє rc3775_passives; тут — лише здібності лідера.
+    const p=s.passives;p.update=()=>{};p.statMult=()=>({damage:1,rate:1});p.incoming=(u,d)=>d;p.basicAttack=()=>false;p.warriorWave=()=>false;
     return {s,q,w:s.warrior,a:s.warrior.arts,h:q.leader,units};
 }
 const input=(o={})=>({orders:[],targetAngle:null,turnAxis:0,dash:false,brake:false,ability:false,...o});
@@ -22,7 +24,7 @@ test('mage: two clones (20% HP, 40% damage) cast basic attacks and vanish after 
     assert.equal(a.cur.cls,'mage');assert.equal(a.clones.length,2);const c=a.clones[0];
     assert(Math.abs(c.maxHp-h.maxHp*.2)<1e-9);
     assert(Math.abs(formationStats(s.squad,c).damage/formationStats(s.squad,h).damage-.4)<.1);
-    const fired=new Set;s.bus.on('attack',ev=>fired.add(ev.unitId));run(s,3);assert(fired.has(c.id),'clone attacks');assert(e.hp<5000);
+    const spot=a.clones.map(c=>[c.x,c.y]);s.squad.leader.x+=40;const fired=new Set;s.bus.on('attack',ev=>fired.add(ev.unitId));run(s,3);assert(a.clones.some(c=>fired.has(c.id)),'clone attacks');assert.deepEqual(a.clones.map(c=>[c.x,c.y]),spot,'illusions stand still');assert(e.hp<5000);
     run(s,5.2);assert.equal(a.clones.length,0);assert.equal(a.cur,null);
 });
 test('warrior: self range ×2, damage ×1.3, +5% crit per cat; squad −30% speed and attack rate',()=>{
@@ -59,7 +61,7 @@ test('hunter: flare, then 10 arrows (+1 per 10% attack speed) from the top corne
     const {s,a}=setup('archer',[]);s.setViewport({x:300,y:350,width:600,height:300});
     const list=[spawn(s,560,500),spawn(s,620,470),spawn(s,700,540)];for(const e of list)e.state='recover';
     press(s);assert.equal(a.cur.count,10);run(s,.6);assert(a.flights.length>0);assert(a.flights[0].sy<=350+60,'from the top');
-    run(s,3.5);assert.equal(a.cur,null);assert.equal(a.flights.length,0);assert(list.some(e=>e.hp<5000));
+    run(s,4.6);assert.equal(a.cur,null);assert.equal(a.flights.length,0);assert(list.some(e=>e.hp<5000));
     const b=setup('archer',[]);b.h.skillRally=10;press(b.s);assert.equal(b.a.cur.count,11);
 });
 test('samurai: marks up to 9 enemies in radius, −50% speed, after 4 s one crit strike each; no basic attacks meanwhile',()=>{
@@ -73,10 +75,12 @@ test('samurai: marks up to 9 enemies in radius, −50% speed, after 4 s one crit
 });
 test('skald: 5 waves one after another, slow and +30% incoming damage for 10 s',()=>{
     const {s,a}=setup('bard',[]);const near=spawn(s,560,500),mid=spawn(s,620,500),far=spawn(s,900,500);for(const e of [near,mid,far])e.state='recover';
-    press(s);run(s,.1);assert.equal(a.waves.length,1);run(s,.5);assert.equal(a.waves.length,2);run(s,2.5);
-    assert(near.leaderVulnUntil>s.enemies.clock+7);assert(mid.leaderVulnUntil>0);assert(!(far.leaderVulnUntil>0));
+    press(s);run(s,.1);assert.equal(a.waves.length,1);run(s,.8);assert.equal(a.waves.length,1,'next wave waits');run(s,.25);assert.equal(a.waves.length,2);const w0=a.waves[0];assert(w0.r>LEADER_ARTS.bard.range*.9,'smooth ease-out');run(s,4.5);
+    assert(near.leaderVulnUntil>s.enemies.clock+7);assert(mid.leaderVulnUntil>0);assert(a.waves.every(w=>w.r<=LEADER_ARTS.bard.range));
     const dealt=s.enemies.hurt(near,10,near.x,near.y,0,'other');assert(Math.abs(dealt-13)<1e-9,String(dealt));
 });
+test('gunner: holding F aims with the cursor while the squad keeps its course',()=>{const {s,a,h}=setup('gunner',[]);run(s,.2);const head=h.heading;s.update(1/120,input({ability:true,targetAngle:head+1.2}));for(let i=0;i<120;i++)s.update(1/120,input({ability:true,targetAngle:head+1.2}));assert(Math.abs(a.cur.aim-(head+1.2))<1e-9);assert(Math.abs(h.heading-head)<1e-6,'squad keeps going');run(s,2.2,{ability:true,targetAngle:head+1.2});const p=s.combat.projectiles.find(p=>p.leaderShot);assert(p);assert(Math.abs(Math.atan2(p.vy,p.vx)-(head+1.2))<1e-6);});
+test('warrior F: slam hits a long line ahead, not a circle; light camera shake',()=>{const {s,a,h}=setup('warrior',[]);const ahead=spawn(s,580,500),side=spawn(s,500,600);for(const e of [ahead,side])e.state='recover';let shakes=0;s.bus.on('screenShake',()=>shakes++);press(s);for(let i=0;i<480&&!a.slams.length;i++)s.update(1/120,input());assert(a.slams.length,'slam happened');assert(ahead.hp<5000);assert.equal(side.hp,5000,'only the line ahead');assert(shakes>0);});
 test('cooldown starts; class change ends the ability and clears clones',()=>{
     const {s,a,w,h}=setup('mage');press(s);assert(w.abilityCooldownLeft>0);h.classId='priest';run(s,.1);assert.equal(a.cur,null);assert.equal(a.clones.length,0);
 });

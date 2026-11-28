@@ -29,6 +29,8 @@ var EnemySystem = class {
     list = [];
     /** @type {any} бафи котів (gameplay/perks.js) */
     perks = null;
+    /** @type {any} пасивки класів */
+    passives = null;
     missiles = [];
     corpses = [];
     grid = new SpatialGrid(32);
@@ -135,6 +137,7 @@ var EnemySystem = class {
             this.perks?.onEnemyKilled(enemy);
         }
         this.onCatalystHit?.(enemy,attacker,source);
+        this.passives?.afterEnemyHurt(enemy,source);
         return damage;
     }
     // RC37.69: momentum transfers only across actual contact, never proximity alone.

@@ -25,6 +25,8 @@ var ROLE_ARTS = Object.freeze({
     bard:      {innate:'tempo',leader:'tempo',guard:'tempo',front:'tempo',middle:'chorus',rear:'chorus',pickup:'chorus'}
 });
 // Ranged skills acquire targets at their full class range; support remains ally-centered.
+// Лікування жриці (було 3/10/16 — загін майже не втрачав ХП): тік святого поля, каст у фігурі, каст у ланцюжку.
+var PRIEST_HEAL = Object.freeze({fieldTick:1, holdCast:5, chainCast:7});
 var RANGED_CLASS_IDS = new Set(['archer','mage','priest','gunner','bard']);
 var LIGHT_SUSTAIN_HP = Object.freeze({archer:3,gunner:3,bard:3});
 function tacticalRole(squad,u) {
@@ -58,6 +60,7 @@ function formationStats(squad, unit) {
     const pp = perkPositional(unit, position.zone); damage *= pp.damage; range *= pp.range;
     // Копії мага б'ють слабше; воїн-лідер у здібності сповільнює атаки загону.
     damage *= unit.artDamageScale ?? 1; rate *= squad.leaderArts?.rateMult(unit) ?? 1;
+    const ps = squad.passives?.statMult(unit); if (ps) { damage *= ps.damage; rate *= ps.rate; }
     return {...position, preferred, detached, fast, slow, damage:damage*masteryMultiplier(unit,'damage'), rate:rate*masteryMultiplier(unit,'rate'), range:range*masteryMultiplier(unit,'range'), healing:healing*masteryMultiplier(unit,'healing')};
 }
 var FormationSkills = class {
@@ -132,7 +135,7 @@ var FormationSkills = class {
             if (field.life <= 0 || field.tick > 0) continue;
             field.tick = field.kind==='trap' ? .10 : .5;
             this.castBoost=field.boost??1;
-            if (field.kind === 'holy') this.healArea(field.x, field.y, field.r, 3*masteryMultiplier(owner,'healing'), owner);
+            if (field.kind === 'holy') this.healArea(field.x, field.y, field.r, PRIEST_HEAL.fieldTick*masteryMultiplier(owner,'healing'), owner);
             else if (field.kind === 'song') {
                 for(const a of this.allies(field.x,field.y,field.r)) if(a!==owner && a.classId!=='bard' && !field.rewarded.has(a)) {
                     field.rewarded.add(a); if((a.songCharge??0)<=0){a.songCharge=4;a.songOwner=owner.id;a.songPower=masteryValue(owner,'song');}
@@ -410,7 +413,7 @@ var FormationSkills = class {
             }
             case 'priest': {
                 if(!allies.some(a=>a.hp<a.maxHp*.88)&&!target)return false;
-                this.healArea(u.x,u.y,radius,10*p.healing,u);this.field(u,'holy',radius,5);this.fx(u,'holy',u.x,u.y,radius);for(const a of allies.filter(a=>a!==u&&a.hp<a.maxHp).slice(0,4))this.fx(u,'holyPillar',a.x,a.y,22);if(pressure){for(const e of local.slice(0,5))this.hit(u,e,16,70);repel(.4,1.3,155);this.shield(u,20);}return true;
+                this.healArea(u.x,u.y,radius,PRIEST_HEAL.holdCast*p.healing,u);this.field(u,'holy',radius,5);this.fx(u,'holy',u.x,u.y,radius);for(const a of allies.filter(a=>a!==u&&a.hp<a.maxHp).slice(0,4))this.fx(u,'holyPillar',a.x,a.y,22);if(pressure){for(const e of local.slice(0,5))this.hit(u,e,16,70);repel(.4,1.3,155);this.shield(u,20);}return true;
             }
             case 'gunner': {
                 if(!target)return false;
@@ -526,7 +529,7 @@ var FormationSkills = class {
                 break;
             }
             case 'priest':
-                {const patients=allies.filter(a=>a.hp<a.maxHp*.88).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);this.healArea(u.x,u.y,radius,16*p.healing,u);
+                {const patients=allies.filter(a=>a.hp<a.maxHp*.88).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);this.healArea(u.x,u.y,radius,PRIEST_HEAL.chainCast*p.healing,u);
                 for(const a of patients.slice(0,6)){this.ward(a,6);this.fx(u,'holyPillar',a.x,a.y,22);}this.fx(u,'holy',u.x,u.y,radius);break;}
             case 'gunner': {
                 const dx=target.x-u.x,dy=target.y-u.y,len=Math.hypot(dx,dy)||1, nx=dx/len,ny=dy/len;

@@ -1,5 +1,8 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);
+// Тест рахує точну шкоду: випадковий щит паладина (пасивка, 5%) тут вимкнено — його перевіряє rc3775_passives.
+{const p=Object.getPrototypeOf(new Fn({...en},{width:200,height:200,solids:[],spawn:{x:100,y:100,heading:0}},1).passives),inc=p.incoming;p.incoming=function(u,d,x,y){const k=this.of;this.of=c=>c==='knight'?[]:k.call(this,c);try{return inc.call(this,u,d,x,y);}finally{this.of=k;}};}
+
 const rows=[];const dt=1/120;
 function test(name,fn){try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}console.log(JSON.stringify(rows.at(-1)));}
 function setup(cls='archer'){const s=new Fn({...en},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;const u=s.squad.addUnit(cls);Object.assign(u,{x:500,y:500});s.squad.leader.x=450;s.squad.leader.y=500;return {s,u,c:s.combat,k:s.combat.skills};}

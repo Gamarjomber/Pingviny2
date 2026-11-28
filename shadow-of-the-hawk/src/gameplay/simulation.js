@@ -14,6 +14,8 @@ var Simulation = class {
     mastery;
     /** @type {any} */
     perks;
+    /** @type {any} пасивки класів (gameplay/class-passives.js) */
+    passives = null;
     time = 0;
     gameOver = false;
     autoSpawn = true;
@@ -40,6 +42,7 @@ var Simulation = class {
         this.squad.tranceTempo = () => this.trance.tempo;
         this.mastery = new RunMastery(this);
         this.perks = new PerkSystem(this);
+        this.passives = new ClassPassives(this);
         if(arena.procedural){this.forestBossVariant=arena.bossVariant;this.director=new ForestEncounterDirector(this,arena.seed);this.expeditionVisited.add(`village`);
             this.bus.on(`enemyDied`,e=>{const zone=arena.zones.find(z=>z.boss===e.defId);if(zone)this.expeditionBossKills.add(zone.id);});
         }
@@ -80,6 +83,7 @@ var Simulation = class {
             if(fearedAtStart) input={...input,dash:false,ability:false,brake:false};
         }
         const head=this.squad.leader, beforeX=head.x,beforeY=head.y;
+        input=this.warrior.arts?.steer(input)??input;
         this.squad.update(dt, input);
         this.enemies.recordLeaderMotion(head.x-beforeX,head.y-beforeY,dt);
         if(this.director){const h=this.squad.leader,z=this.zoneForPoint(h.x,h.y);if(z)this.expeditionVisited.add(z.id);}
@@ -88,6 +92,7 @@ var Simulation = class {
             return;
         this.combat.update(dt);
         this.perks.update(dt);
+        this.passives.update(dt);
         this.warrior.update(dt, this.squad.tactical&&this.squad.stunLeft>0?{...input,ability:false,dash:false}:input);
         this.trance.update(dt);
         this.mastery.updatePickups(dt);

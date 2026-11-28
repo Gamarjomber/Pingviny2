@@ -4,7 +4,8 @@ var LEADER_ARTS = Object.freeze({
     // Копії мага: лише АА, ті самі бафи, 40% шкоди, 20% ХП, 8 с.
     mage:      {time:8, count:2, damage:.4, hp:.2, spread:26},
     // Воїн: собі +100% дальності, +30% шкоди, +5% криту за кожного кота; загону −30% руху й швидкості атаки.
-    warrior:   {time:6, range:2, damage:1.3, critPerUnit:.05, teamSpeed:.7, teamRate:.7},
+    // Удари — «Екскалібур»: довгий світлий клинок б'є зверху вниз лінією перед собою (slam — довжина ×, ширина).
+    warrior:   {time:6, range:2, damage:1.3, critPerUnit:.05, teamSpeed:.7, teamRate:.7, slamLength:1.15, slamWidth:26, shakeMs:110, shakePower:.0025},
     // Розбійниця: невидимість, +30% криту всім, −30% швидкості.
     rogue:     {time:5, crit:.3, speed:.7},
     // Жриця: 200% «атаки» лікування за 5 тіків; купол росте; через 1 с після останнього тіку — вибух оверхілом.
@@ -12,11 +13,13 @@ var LEADER_ARTS = Object.freeze({
     // Мушкетерка: 3 с підготовки, постріл АА у напрямі руху: 100% крит, +100% дальності, +20% шкоди.
     gunner:    {charge:3, range:2, damage:1.2},
     // Мисливець: сигнальна стріла, далі злива з верхнього кута: 10 стріл +1 за кожні 10% бонусу швидкості атаки.
-    archer:    {flare:.4, base:10, perRate:.1, window:2.2, flight:.75, radius:18, damage:1.3, nearR:150, nearW:2.2, bossW:3, jitter:70},
+    // window — за скільки секунд вилітають усі стріли; stuck — скільки стріла стирчить у землі.
+    archer:    {flare:.4, base:10, perRate:.1, window:3.6, flight:.8, radius:24, damage:1.3, nearR:150, nearW:2.2, bossW:3, jitter:70, stuck:.5},
     // Самурай: мітки на 9 (+1 за 10% швидкості атаки) ворогів, −50% швидкості, через 4 с — удар 100% атаки зі 100% критом.
     swordsman: {time:4, radius:130, base:9, perRate:.1, slow:.5, size:1.5},
     // Скальд: 5 хвиль одна за одною, сповільнення й +30% вхідної шкоди на 10 с.
-    bard:      {waves:5, gap:.45, speed:115, range:140, width:10, slow:.6, slowTime:1.5, vuln:1.3, vulnTime:10}
+    // Хвиля розходиться за waveTime з плавним сповільненням; наступна — коли попередня пройшла next своєї дороги.
+    bard:      {waves:5, waveTime:1.3, next:.8, range:140, width:10, slow:.6, slowTime:1.5, vuln:1.3, vulnTime:10}
 });
 var LEADER_ART_ID = `leaderArt`;
 // Шкода з гарантованим критом (ті самі множники, що й у rollDamage).
@@ -32,6 +35,8 @@ var LeaderArts = class {
     /** @type {any[]} */ flights = [];
     /** @type {any[]} */ waves = [];
     /** @type {any[]} */ strikes = [];
+    /** @type {any[]} стріли, що стирчать у землі */ stuck = [];
+    /** @type {any[]} удари воїна-«Екскалібур» */ slams = [];
     constructor(warrior) {
         this.w = warrior; this.squad = warrior.squad; this.enemies = warrior.enemies; this.bus = warrior.bus; this.rng = warrior.rng;
         this.squad.leaderArts = this;
@@ -55,6 +60,16 @@ var LeaderArts = class {
     selfMult(u) { return this.cur?.cls === 'warrior' && u === this.leader ? {range:LEADER_ARTS.warrior.range, damage:LEADER_ARTS.warrior.damage} : {range:1, damage:1}; }
     suppressBasic(u) { const a = this.cur; return !!a && u === this.leader && (a.cls === 'swordsman' || (a.cls === 'gunner' && !a.fired)); }
     get invisible() { return this.cur?.cls === 'rogue'; }
+    // Мушкетерка: поки F затиснута під час підготовки, курсор — приціл, а загін іде, куди йшов.
+    steer(input) {
+        const a = this.cur, w = this.w;
+        // Кадр натискання F: здібність ще не стартувала, але курсор уже не повертає загін.
+        if (!a && input?.ability && !w.abilityHeld && w.abilityCooldownLeft <= 0 && w.leaderClass === 'gunner' && w.enabled && !this.leader.dead) return {...input, targetAngle:null, turnAxis:0};
+        if (a?.cls !== 'gunner' || a.fired || !input?.ability) { if (a?.cls === 'gunner' && !a.fired) { a.aiming = false; a.aim = this.leader.heading; } return input; }
+        a.aiming = true;
+        if (input.targetAngle !== null && input.targetAngle !== undefined) a.aim = input.targetAngle;
+        return {...input, targetAngle:null, turnAxis:0};
+    }
     // ─────────── запуск ───────────
     start(cls) {
         if (!this.skills || this.cur) return false;
@@ -79,7 +94,7 @@ var LeaderArts = class {
             a.tick = 0; a.over = 0; a.r = d.r0; a.burst = false;
             k.fx(h, 'holy', h.x, h.y, 40);
         } else if (cls === 'gunner') {
-            a.left = d.charge + .35; a.charge = 0; a.fired = false;
+            a.left = d.charge + .35; a.charge = 0; a.fired = false; a.aim = h.heading;
         } else if (cls === 'archer') {
             a.count = d.base + Math.floor(this.bonusRate(h) / d.perRate + 1e-7);
             a.launched = 0; a.next = d.flare; a.side = this.rng.next() < .5 ? -1 : 1;
@@ -96,7 +111,7 @@ var LeaderArts = class {
             k.fx(h, 'samuraiF', h.x, h.y, 40);
         } else if (cls === 'bard') {
             a.emitted = 0; a.next = 0;
-            a.left = (d.waves - 1) * d.gap + d.range / d.speed + .1;
+            a.left = d.waveTime * (1 + (d.waves - 1) * d.next) + .1;
             k.fx(h, 'song', h.x, h.y, 60);
         }
         this.cur = a;
@@ -109,6 +124,10 @@ var LeaderArts = class {
         this.updateWaves(dt);
         for (const s of this.strikes) s.life -= dt;
         this.strikes = this.strikes.filter(s => s.life > 0);
+        for (const s of this.stuck) s.life -= dt;
+        this.stuck = this.stuck.filter(s => s.life > 0);
+        for (const s of this.slams) s.life -= dt;
+        this.slams = this.slams.filter(s => s.life > 0);
         const a = this.cur, h = this.leader;
         if (!a) return;
         if (a.owner !== h || h.dead || (h.classId || 'knight') !== a.cls) { this.end(); return; }
@@ -139,7 +158,32 @@ var LeaderArts = class {
     clear() {
         this.end();
         for (const c of this.clones) heroAttackArt.delete(c);
-        this.clones = []; this.flights = []; this.waves = []; this.strikes = [];
+        this.clones = []; this.flights = []; this.waves = []; this.strikes = []; this.stuck = []; this.slams = [];
+    }
+    // ─────────── воїн: удар «Екскалібур» ───────────
+    // Лінія перед собою до найближчої цілі: усіх у смузі — шкода, легка тряска камери.
+    slam(h, range, damage) {
+        const d = LEADER_ARTS.warrior, L = range * d.slamLength, half = d.slamWidth / 2;
+        const target = this.skills.targets(h.x, h.y, L, 24)[0];
+        if (!target) return false;
+        const ang = Math.atan2(target.y - h.y, target.x - h.x), nx = Math.cos(ang), ny = Math.sin(ang);
+        let len = L;
+        for (let s = 6; s <= L; s += 6) if (!this.enemies.lineClear(h.x, h.y, h.x + nx * s, h.y + ny * s)) { len = s - 6; break; }
+        let hits = 0, dealt = 0;
+        for (const e of this.skills.targets(h.x + nx * len / 2, h.y + ny * len / 2, len / 2 + half + 12, 64)) {
+            const dx = e.x - h.x, dy = e.y - h.y, along = dx * nx + dy * ny, side = Math.abs(dx * ny - dy * nx), r = ENEMY_DEFS[e.defId].radius;
+            if (along < -r || along > len + r || side > half + r) continue;
+            dealt += this.enemies.hurt(e, rollDamage(damage, this.squad, this.rng, h), h.x, h.y, 160, 'sweep', attackOrigin(h)) ?? 0; hits++;
+            this.skills.innate(h, e);
+        }
+        contactAim(h, ang); playHeroAttackArt(h, ang);
+        this.skills.meleeSustain(h, dealt);
+        this.slams.push({x:h.x, y:h.y, angle:ang, len, w:half * 2, life:.55, max:.55});
+        for (const k of [.35, .7, 1]) this.skills.fx(h, 'perkWave', h.x + nx * len * k, h.y + ny * len * k, 14, h.x + nx * len * k, h.y + ny * len * k, .45);
+        this.bus.emit('sweepHit', {count:hits, x:h.x, y:h.y, classId:'warrior', unitId:h.id, angle:ang});
+        this.bus.emit('screenShake', {ms:d.shakeMs, power:d.shakePower});
+        if (hits && this.cur) this.credit(this.cur, hits);
+        return true;
     }
     // ─────────── маг: копії ───────────
     spawnClones(h, d, life) {
@@ -148,8 +192,11 @@ var LeaderArts = class {
         // Корона без звичайної АА — копії стріляють звичайною кулею.
         const perk = h.perk ? {...h.perk, style: h.perk.style === 'corona' ? null : h.perk.style} : null;
         for (let k = 0; k < d.count; k++) {
-            const side = k % 2 ? -1 : 1, ring = 1 + Math.floor(k / 2) * .6, ang = h.heading + side * 2.1;
-            this.clones.push({id:-(901 + k), classId:'mage', artClone:true, side, ring, x:h.x, y:h.y,
+            const side = k % 2 ? -1 : 1, ring = 1 + Math.floor(k / 2) * .6, ang = h.heading + side * 1.6, world = this.squad.world;
+            let x = clamp(h.x + Math.cos(ang) * d.spread * ring, 6, world.width - 6), y = clamp(h.y + Math.sin(ang) * d.spread * ring, 6, world.height - 6);
+            // Не в стіні й не за стіною від лідера — інакше там, де стоїть маг.
+            if (solidContact(world.solids, x, y, 5) || !this.enemies.lineClear(h.x, h.y, x, y)) { x = h.x; y = h.y; }
+            this.clones.push({id:-(901 + k), classId:'mage', artClone:true, side, ring, x, y,
                 heading:h.heading, speed:0, hp:h.maxHp * d.hp, maxHp:h.maxHp * d.hp, mode:'clone', perk, mastery:h.mastery, atkCd:.25 * k,
                 hairColorId:h.hairColorId, artDamageScale:d.damage, life, duration:life, dead:false});
             this.skills.fx(h, 'perkLevel', this.clones.at(-1).x, this.clones.at(-1).y, 14);
@@ -161,13 +208,8 @@ var LeaderArts = class {
         for (const c of this.clones) {
             c.life -= dt;
             if (c.life <= 0 || c.hp <= 0 || h.dead || (h.classId || 'knight') !== 'mage') { c.dead = true; continue; }
-            const ang = h.heading + c.side * 2.1, world = this.squad.world;
-            let tx = clamp(h.x + Math.cos(ang) * d.spread * c.ring, 6, world.width - 6), ty = clamp(h.y + Math.sin(ang) * d.spread * c.ring, 6, world.height - 6);
-            // Не в стіні й не за стіною від лідера: тоді копія тримається біля нього.
-            if (solidContact(world.solids, tx, ty, 5) || !this.enemies.lineClear(h.x, h.y, tx, ty)) { tx = h.x; ty = h.y; }
-            const f = 1 - Math.exp(-dt / .12), ox = c.x, oy = c.y;
-            c.x += (tx - c.x) * f; c.y += (ty - c.y) * f; c.heading = h.heading;
-            c.speed = Math.hypot(c.x - ox, c.y - oy) / Math.max(dt, 1e-6);
+            // Ілюзії стоять там, де з'явились; лише розвертаються до цілі (робить updateUnit через позу атаки).
+            c.speed = 0;
             const pose = heroAttackArt.get(c);
             if (pose) { pose.remaining -= dt; if (pose.remaining <= 0) heroAttackArt.delete(c); }
             // Лише АА: та сама логіка цілі/кулі/бафів, що й у справжнього мага.
@@ -216,7 +258,7 @@ var LeaderArts = class {
         a.charge = a.age;
         if (a.charge < d.charge) return;
         a.fired = true; a.left = Math.min(a.left, .35);
-        const att = HERO_CLASSES.gunner.attack, st = formationStats(this.squad, h), ang = h.heading, s = att.projectileSpeed ?? 400;
+        const att = HERO_CLASSES.gunner.attack, st = formationStats(this.squad, h), ang = a.aim ?? h.heading, s = att.projectileSpeed ?? 400;
         const p = {x:h.x, y:h.y, vx:Math.cos(ang) * s, vy:Math.sin(ang) * s, damage:critDamage(att.damage * st.damage * d.damage, this.squad), life:att.range * st.range * d.range * 1.4 / s,
             radius:3, pierceLeft:att.pierce ?? 0, color:att.color ?? 0xffffff, visual:att.visual ?? 'bullet', infused:false, sourceUnit:h, sourceClass:'gunner', origin:attackOrigin(h), hit:new Set, dead:false, sustainSpent:false, leaderShot:true};
         this.combat.projectiles.push(p);
@@ -267,8 +309,9 @@ var LeaderArts = class {
                 if ((this.enemies.hurt(e, rollDamage(f.dmg, this.squad, this.rng, h), f.tx, f.ty, 40, 'leaderArt', attackOrigin(h)) ?? 0) > 0) hits++;
                 if (!e.dead) { this.skills.innate(h, e); this.combat.perks?.onBasicHit(h, e); }
             }
-            this.skills.fx(h, 'arrow', f.sx, f.sy, 8, f.tx, f.ty, .3);
-            this.skills.fx(h, 'impact', f.tx, f.ty, f.r * .8, f.tx, f.ty, .35);
+            this.skills.fx(h, 'impact', f.tx, f.ty, f.r, f.tx, f.ty, .4);
+            this.skills.fx(h, 'perkWave', f.tx, f.ty, f.r * .9, f.tx, f.ty, .45);
+            this.stuck.push({x:f.tx, y:f.ty, angle:Math.atan2(f.ty - f.sy, f.tx - f.sx), life:LEADER_ARTS.archer.stuck, max:LEADER_ARTS.archer.stuck});
             if (hits && f.a) this.credit(f.a, hits);
         }
         this.flights = this.flights.filter(f => !f.done);
@@ -289,9 +332,12 @@ var LeaderArts = class {
     }
     // ─────────── скальд: хвилі ───────────
     updateBard(a, d, h) {
-        while (a.emitted < d.waves && a.age >= a.next) {
-            this.waves.push({owner:h, a, x:h.x, y:h.y, r:4, hit:new Set});
-            a.emitted++; a.next += d.gap;
+        // Наступна хвиля — коли попередня майже дійшла до краю.
+        const last = a.lastWave;
+        if (a.emitted < d.waves && (!last || last.t >= d.waveTime * d.next)) {
+            a.lastWave = {owner:h, a, x:h.x, y:h.y, r:0, t:0, hit:new Set};
+            this.waves.push(a.lastWave);
+            a.emitted++;
             if (a.emitted === 1) this.skills.fx(h, 'bardBurst', h.x, h.y, 26);
         }
     }
@@ -299,8 +345,9 @@ var LeaderArts = class {
         if (!this.waves.length) return;
         const d = LEADER_ARTS.bard, clock = this.enemies.clock;
         for (const w of this.waves) {
-            const prev = w.r; w.r += d.speed * dt;
-            if (w.r > d.range) { w.done = true; continue; }
+            // Плавно: швидко на старті, далі сповільнюється (ease-out).
+            const prev = w.r; w.t += dt; const k = Math.min(1, w.t / d.waveTime); w.r = d.range * (1 - Math.pow(1 - k, 3));
+            if (k >= 1) { w.done = true; continue; }
             let hits = 0;
             for (const e of this.skills.targets(w.x, w.y, w.r + d.width, 64)) {
                 const dist = Math.hypot(e.x - w.x, e.y - w.y);

@@ -8,6 +8,8 @@ var CombatSystem = class {
     projectiles = [];
     /** @type {any} бафи котів (gameplay/perks.js) */
     perks = null;
+    /** @type {any} пасивки класів */
+    passives = null;
     warrior = null;
     skills;
     marks = new Map;
@@ -62,7 +64,7 @@ var CombatSystem = class {
     updateAnimatedUnit(unit,dt) {
         const attack=HERO_CLASSES[unit.classId]?.attack;
         // Лідерська здібність, що забирає АА (самурай, підготовка пострілу мушкетерки).
-        if(this.warrior?.arts?.suppressBasic(unit)){if(basicCycles.get(unit)?.type==='basic')clearBasicCycle(unit);return;}
+        if(this.warrior?.arts?.suppressBasic(unit)||this.passives?.suppressBasic(unit)){if(basicCycles.get(unit)?.type==='basic')clearBasicCycle(unit);return;}
         // Стилі без звичайної АА (жарова корона, відплата) не запускають базовий цикл.
         if(this.perks?.suppressBasic(unit)){if(basicCycles.get(unit)?.type==='basic')clearBasicCycle(unit);this.updateUnit(unit,dt);return;}
         // A ready held cast owns the next animation slot. Finish current basic recovery,
@@ -100,7 +102,9 @@ var CombatSystem = class {
         }
         if(attack.kind===`none`)return;
         const stats = formationStats(this.squad, unit);
-        if (this.perks?.basicAttack(unit, attack, stats)) return;
+        // Хвиля воїна (пасивка) — перед будь-якою іншою АА.
+        if (this.passives?.basicAttack(unit, attack, stats)) return;
+        if (this.perks?.basicAttack(unit, attack, stats)) {if(unit.atkCd>.3)this.passives?.afterBasic(unit);return;}
         if (attack.kind === `heal`) {
             if (this.tryHeal(unit, attack.range * stats.range, (attack.healAmount ?? 0) * stats.healing)) {
                 unit.atkCd = attack.interval / stats.rate;
@@ -139,6 +143,7 @@ var CombatSystem = class {
                 });
             }
             unit.atkCd = attack.interval / stats.rate;
+            this.passives?.afterBasic(unit);
         }
     }
     nearestEnemies(x, y, range, maxTargets) {

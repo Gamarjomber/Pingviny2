@@ -10,6 +10,8 @@ var EnemyView = class {
     constructor(scene, sim) {
         this.sim = sim;
         this.g = scene.add.graphics().setDepth(12);
+        // Легка тряска камери лише за явним запитом (удар воїна-лідера); бойові події її не викликають.
+        sim.bus.on('screenShake', e => scene.cameras?.main?.shake(e.ms, e.power));
         this.xpArt = scene.add.graphics().setDepth(8.0);
         this.xpSprites = new CombatArtPool(scene,512,8.05);
         this.ambientArt = new CombatArtPool(scene,16,8.1);
@@ -25,6 +27,7 @@ var EnemyView = class {
         drawFormationSkills(e, this.sim.combat.skills,this.art,this.fieldsArt);
         drawPerkEffects(e, this.sim.perks, this.fieldsArt);
         drawLeaderArts(e, this.sim.warrior, this.fieldsArt);
+        drawClassPassives(e, this.sim.passives, this.fieldsArt);
         this.drawCommand();
         this.drawPath();
         this.fieldsArt.end();
@@ -213,6 +216,8 @@ var CombatView = class {
             }
             if((t.markUntil??0)>clock)this.statusArt.stamp('exposed',t.x-5,iconY-1,0,8,8,.9);
             if((t.leaderVulnUntil??0)>clock)this.statusArt.stamp('fracture',t.x+6,iconY-1,0,8,8,.9);
+            // Мітка мушкетерки: червоний приціл.
+            if(t.gunMark){const r=def.radius+4,p=.5+.5*Math.sin(clock*6+t.id);this.tele.lineStyle(1.2,0xff3b3b,.65+.3*p).strokeCircle(t.x,t.y,r).lineBetween(t.x-r-3,t.y,t.x-r+3,t.y).lineBetween(t.x+r-3,t.y,t.x+r+3,t.y).lineBetween(t.x,t.y-r-3,t.x,t.y-r+3).lineBetween(t.x,t.y+r-3,t.x,t.y+r+3);}
             if((t.burnUntil??0)>clock && key!=='heat')this.statusArt.stamp('heat',t.x,iconY+5,0,8,8,.85);
             if(t.slowTime>0 && key!=='pin')this.statusArt.stamp('pin',t.x,t.y+4,0,10,6,.65);
             if (t.state === `windup`) {

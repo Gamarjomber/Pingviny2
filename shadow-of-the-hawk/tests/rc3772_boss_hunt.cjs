@@ -1,5 +1,8 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),path=require('node:path'),{Fn,en,ENEMY_DEFS}=require(process.argv[2]);const rows=[];
+// Тест рахує точну шкоду: випадковий щит паладина (пасивка, 5%) тут вимкнено — його перевіряє rc3775_passives.
+{const p=Object.getPrototypeOf(new Fn({...en},{width:200,height:200,solids:[],spawn:{x:100,y:100,heading:0}},1).passives),inc=p.incoming;p.incoming=function(u,d,x,y){const k=this.of;this.of=c=>c==='knight'?[]:k.call(this,c);try{return inc.call(this,u,d,x,y);}finally{this.of=k;}};}
+
 // Apply production top-level config overrides skipped by the legacy core extractor.
 const config=fs.readFileSync(path.join(__dirname,'../src/data/enemy-config.js'),'utf8').split('var alphaProfile')[0];
 Object.assign(ENEMY_DEFS,vm.runInNewContext(config+'\nENEMY_DEFS',{tr:x=>x}));

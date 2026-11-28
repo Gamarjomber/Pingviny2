@@ -74,6 +74,8 @@ var Squad = class {
     leaderArts = null;
     /** @type {any} бафи котів (gameplay/perks.js) */
     perks = null;
+    /** @type {any} пасивки класів */
+    passives = null;
     selfContact = false;
     selfClearTime = 0;
     fearYield = false;
@@ -314,6 +316,7 @@ var Squad = class {
     }
     damageUnit(unit, damage, source = `direct`, attackerX=NaN, attackerY=NaN) {
         if (!this.godMode && !(unit.mode === `down` || unit.hp <= 0 || damage <= 0 || !Number.isFinite(damage) || (unit.hurtGrace ?? 0) > 0)) {
+            if(this.passives){damage=this.passives.incoming(unit,damage,attackerX,attackerY);if(damage<=0)return true;}
             if(this.bastionIntercept)damage=this.bastionIntercept(unit,damage,attackerX,attackerY);
             if(this.perks){damage=this.perks.incoming(unit,damage,attackerX,attackerY,source);if(damage<=0)return true;}
             damage=this.absorbFieldShield(unit,damage); if(damage<=0)return true;
@@ -331,7 +334,7 @@ var Squad = class {
             this.bus.emit(`damage`, {
                 x: unit.x, y: unit.y, amount: damage, kind: `unit`, unitId: unit.id, source
             });
-            this.perks?.afterDamaged(unit,damage,attackerX,attackerY,source);
+            this.perks?.afterDamaged(unit,damage,attackerX,attackerY,source);this.passives?.afterDamaged(unit,damage);
             unit.hp <= 0 && this.knockDown(unit);
             return true;
         }
@@ -345,6 +348,7 @@ var Squad = class {
             return this.perks?.onFrontBlock(damage,attackerX,attackerY), this.bus.emit(`blocked`, {
                 x: leader.x, y: leader.y, amount: damage, kind: `front`
             }), true;
+        if(this.passives){damage=this.passives.incoming(leader,damage,attackerX,attackerY);if(damage<=0)return true;}
         if(this.bastionIntercept)damage=this.bastionIntercept(leader,damage,attackerX,attackerY);
         if(this.perks){damage=this.perks.incoming(leader,damage,attackerX,attackerY,`leader`);if(damage<=0)return true;}
         damage=this.absorbFieldShield(leader,damage); if(damage<=0)return true;
@@ -367,7 +371,7 @@ var Squad = class {
         leader.hurtGrace = .65;
         leader.hitFlash = .12;
         damage = Math.min(damage, leader.hp);
-        this.perks?.afterDamaged(leader,damage,attackerX,attackerY,`leader`);
+        this.perks?.afterDamaged(leader,damage,attackerX,attackerY,`leader`);this.passives?.afterDamaged(leader,damage);
         return leader.hp = Math.max(0, leader.hp - damage), this.bus.emit(`damage`, {
             x: leader.x, y: leader.y, amount: damage, kind: `leader`
         }), leader.hp <= 0 && (leader.dead = true, this.bus.emit(`gameOver`, { x: leader.x, y: leader.y })), true;

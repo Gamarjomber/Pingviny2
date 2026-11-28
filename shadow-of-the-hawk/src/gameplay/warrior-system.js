@@ -360,7 +360,7 @@ var WarriorSystem = class {
         // update() already decremented slashCd. The common timeline owns the contact clock.
         this.slashCd=advanceBasicCycle(hero,this.slashCd+dt,dt,interval,
             lead=>this.skills?.reserveCast(hero)?null:this.skills?.combat.preparationTarget(hero,range,lead,true),
-            ()=>this.sweep(hero,range,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage')*boost.damage,cfg.warriorWaveKnockback,5+masteryExtra(hero,'targets'))?interval:0);
+            ()=>this.squad.passives?.warriorWave(hero,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage')*boost.damage)?interval:(this.arts?.cur?.cls==='warrior'?this.arts.slam(hero,range,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage')*boost.damage):this.sweep(hero,range,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage')*boost.damage,cfg.warriorWaveKnockback,5+masteryExtra(hero,'targets')))?interval:0);
     }
     updateSlash(dt) {
         this.waves = [];

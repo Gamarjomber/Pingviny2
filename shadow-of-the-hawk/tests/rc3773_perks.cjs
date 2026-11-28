@@ -1,6 +1,9 @@
 'use strict';
 // Кільце паладина, рівні котів і картки бафів (маг, лицар, інші класи).
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en,perkState,perkPool,perkApply,perkMakeOffer,PERK_BY_ID,formationStats}=require(process.argv[2]);const rows=[];
+// Тест рахує точну шкоду: випадковий щит паладина (пасивка, 5%) тут вимкнено — його перевіряє rc3775_passives.
+{const p=Object.getPrototypeOf(new Fn({...en},{width:200,height:200,solids:[],spawn:{x:100,y:100,heading:0}},1).passives),inc=p.incoming;p.incoming=function(u,d,x,y){const k=this.of;this.of=c=>c==='knight'?[]:k.call(this,c);try{return inc.call(this,u,d,x,y);}finally{this.of=k;}};}
+
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(cls='knight',roster=['knight','mage','priest']){
     const s=new Fn({...en,tacticalCommand:false},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;

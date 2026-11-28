@@ -7,11 +7,8 @@ function drawLeaderArts(g, warrior, pool) {
     if (warrior.abilityTimeLeft > 0 && (h.classId || 'knight') === 'knight' && !h.dead) drawPaladinWall(g, warrior, h, now, pool);
     if (!arts) return;
     const a = arts.cur;
-    if (a?.cls === 'warrior') {
-        const r = warrior.slashRange(h) * LEADER_ARTS.warrior.range, pulse = .5 + .5 * Math.sin(now / 160);
-        g.lineStyle(2, 0xe04a3a, .25 + .2 * pulse).strokeCircle(h.x, h.y, r);
-        g.fillStyle(0xe04a3a, .05 + .04 * pulse).fillCircle(h.x, h.y, r);
-    }
+    // Воїн: удари «Екскалібур» — світлий клинок падає зверху й лишає на землі сяючий слід.
+    for (const s of arts.slams) drawSlam(g, s);
     if (a?.cls === 'priest') {
         const fade = a.burst ? clamp(a.left / .35, 0, 1) : 1, warn = a.tick >= LEADER_ARTS.priest.ticks ? .5 + .5 * Math.sin(now / 60) : 0;
         if (!pool?.stamp('aegis', h.x, h.y - 2, 0, a.r * 2.1, a.r * 2.2, .5 * fade, .45))
@@ -21,7 +18,7 @@ function drawLeaderArts(g, warrior, pool) {
     }
     if (a?.cls === 'gunner' && !a.fired) {
         const k = clamp(a.age / LEADER_ARTS.gunner.charge, 0, 1), att = HERO_CLASSES.gunner.attack;
-        const len = att.range * formationStats(warrior.squad, h).range * LEADER_ARTS.gunner.range, nx = Math.cos(h.heading), ny = Math.sin(h.heading);
+        const len = att.range * formationStats(warrior.squad, h).range * LEADER_ARTS.gunner.range, nx = Math.cos(a.aim ?? h.heading), ny = Math.sin(a.aim ?? h.heading);
         g.lineStyle(1 + 2 * k, 0xff5a4a, .2 + .5 * k).lineBetween(h.x + nx * 10, h.y + ny * 10, h.x + nx * len, h.y + ny * len);
         const ex = h.x + nx * len, ey = h.y + ny * len, rr = 6 + 6 * (1 - k);
         g.lineStyle(1.5, 0xff5a4a, .5 + .4 * k).strokeCircle(ex, ey, rr).lineBetween(ex - rr - 3, ey, ex + rr + 3, ey).lineBetween(ex, ey - rr - 3, ex, ey + rr + 3);
@@ -36,9 +33,17 @@ function drawLeaderArts(g, warrior, pool) {
     for (const f of arts.flights) {
         const k = clamp(f.t / f.dur, 0, 1), x = f.sx + (f.tx - f.sx) * k, y = f.sy + (f.ty - f.sy) * k - Math.sin(Math.PI * k) * 24;
         const ang = Math.atan2(f.ty - f.sy + Math.cos(Math.PI * k) * -24 * Math.PI, f.tx - f.sx);
-        if (!pool?.stamp('arrow', x, y, ang, 22, 7, .95, VFX_CLIPS.arrow?.peak ?? .5))
-            g.lineStyle(2, 0xd8bc79, .95).lineBetween(x - Math.cos(ang) * 8, y - Math.sin(ang) * 8, x, y);
-        g.lineStyle(1, 0xffe28a, .25 + .5 * k).strokeCircle(f.tx, f.ty, f.r * (1.3 - .3 * k));
+        if (!pool?.stamp('arrow', x, y, ang, 36, 11, .97, VFX_CLIPS.arrow?.peak ?? .5))
+            g.lineStyle(3, 0xd8bc79, .95).lineBetween(x - Math.cos(ang) * 14, y - Math.sin(ang) * 14, x, y);
+        g.lineStyle(.6, 0xffe28a, .2 + .35 * k).strokeCircle(f.tx, f.ty, f.r * (1.25 - .25 * k));
+    }
+    // Стріли, що встромились у землю, зникають за stuck секунд.
+    for (const s of arts.stuck) {
+        const al = clamp(s.life / .15, 0, 1), tilt = s.angle > -Math.PI / 2 && s.angle < Math.PI / 2 ? .9 : Math.PI - .9;
+        const bx = s.x - Math.cos(tilt) * 9, by = s.y - 11;
+        if (!pool?.stamp('arrow', (s.x + bx) / 2, (s.y + by) / 2, Math.atan2(s.y - by, s.x - bx), 22, 8, .95 * al, VFX_CLIPS.arrow?.peak ?? .5))
+            g.lineStyle(2, 0xd8bc79, al).lineBetween(bx, by, s.x, s.y);
+        g.fillStyle(0x2a2018, .35 * al).fillEllipse(s.x, s.y + 1, 7, 3);
     }
     if (a?.cls === 'swordsman') {
         const k = clamp(a.left / LEADER_ARTS.swordsman.time, 0, 1);
@@ -50,10 +55,11 @@ function drawLeaderArts(g, warrior, pool) {
         if (!pool?.stamp('samurai_arc', s.x, s.y - 4, s.angle, size, size * .75, 1 - p * .6, Math.min(.999, p)))
             g.lineStyle(3, 0xffffff, 1 - p).lineBetween(s.x - 16, s.y - 10, s.x + 16, s.y + 10);
     }
+    // Хвилі скальда: м'яке світіння (кілька кілець різної товщини), плавно гасне до краю.
     for (const w of arts.waves) {
-        const k = w.r / LEADER_ARTS.bard.range, al = .75 * (1 - k);
-        g.lineStyle(3, 0xffa7b9, al).strokeCircle(w.x, w.y, w.r);
-        g.lineStyle(1, 0xffffff, al * .6).strokeCircle(w.x, w.y, Math.max(1, w.r - 4));
+        const k = w.r / LEADER_ARTS.bard.range, al = .7 * Math.pow(1 - k, 1.4) * clamp(w.t / .12, 0, 1);
+        for (const [width, alpha, dr] of [[10, .10, -5], [6, .18, -2], [3, .45, 0], [1, .7, 1]])
+            g.lineStyle(width, dr === 1 ? 0xffffff : 0xffa7b9, al * alpha / .45).strokeCircle(w.x, w.y, Math.max(1, w.r + dr));
     }
 }
 // Півмісяць: зовнішня дуга більшого радіуса, внутрішня — зсунута до лідера, тож краї сходяться в ріжки.
@@ -79,4 +85,24 @@ function drawPaladinWall(g, warrior, h, now, pool) {
         g.fillStyle(0xffffff, .8 * fade).fillCircle((p.x + qn.x) / 2, (p.y + qn.y) / 2, 1.3);
     }
     pool?.stamp('barrier', cx + Math.cos(dir) * R * .8, cy + Math.sin(dir) * R * .6, 0, 18, 20, .25 * fade * (.6 + .4 * pulse), (now / 2400) % 1);
+}
+
+// Клинок-«Екскалібур»: перші 20% часу — падає згори (смуга світла над лінією), далі — сяючий розріз на землі.
+function drawSlam(g, s) {
+    const p = 1 - s.life / s.max, nx = Math.cos(s.angle), ny = Math.sin(s.angle);
+    const rect = (len, w, lift, color, alpha) => {
+        const px = -ny * w / 2, py = nx * w / 2, x0 = s.x, y0 = s.y - lift, x1 = s.x + nx * len, y1 = s.y + ny * len - lift;
+        g.fillStyle(color, alpha).fillPoints([{x:x0 + px, y:y0 + py}, {x:x1 + px, y:y1 + py}, {x:x1 - px, y:y1 - py}, {x:x0 - px, y:y0 - py}], true);
+    };
+    if (p < .2) {
+        const k = p / .2, lift = 46 * (1 - k) * (1 - k);
+        rect(s.len, s.w * 1.7, lift, 0xffd27a, .22 + .2 * k);
+        rect(s.len, s.w * .7, lift, 0xfff4cf, .55 + .35 * k);
+        rect(s.len, s.w * .22, lift, 0xffffff, .95);
+        return;
+    }
+    const k = (p - .2) / .8, fade = 1 - k;
+    rect(s.len, s.w * (1.5 + .6 * k), 0, 0xffc45a, .28 * fade);
+    rect(s.len, s.w * .55 * (1 - .5 * k), 0, 0xfff0c0, .75 * fade);
+    rect(s.len, Math.max(1, s.w * .14 * (1 - k)), 0, 0xffffff, .95 * fade);
 }
