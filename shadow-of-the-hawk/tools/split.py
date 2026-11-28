@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Розбирає однофайловий білд: base64-ресурси -> assets/, решта -> src/template.html з плейсхолдерами."""
 import base64, hashlib, json, re, sys, pathlib
-EXT = {'image/png': 'png', 'image/webp': 'webp', 'video/webm': 'webm', 'image/jpeg': 'jpg', 'image/gif': 'gif'}
+EXT = {'font/woff2': 'woff2', 'image/png': 'png', 'image/webp': 'webp', 'video/webm': 'webm', 'image/jpeg': 'jpg', 'image/gif': 'gif'}
 MIN_LEN = 2000  # дрібні data-URI (Phaser) лишаємо в коді
 root = pathlib.Path(__file__).resolve().parent.parent
 src = pathlib.Path(sys.argv[1]).read_text(encoding='utf8')

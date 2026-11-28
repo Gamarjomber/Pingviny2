@@ -31,6 +31,10 @@
   "file": "0336b9d92e74.png",
   "mime": "image/png"
  },
+ "0346ae0a1306": {
+  "file": "0346ae0a1306.woff2",
+  "mime": "font/woff2"
+ },
  "043cb74c5416": {
   "file": "043cb74c5416.png",
   "mime": "image/png"
@@ -46,6 +50,10 @@
  "05222770fea9": {
   "file": "05222770fea9.png",
   "mime": "image/png"
+ },
+ "058c5402ff86": {
+  "file": "058c5402ff86.woff2",
+  "mime": "font/woff2"
  },
  "05de785ed84c": {
   "file": "05de785ed84c.png",
@@ -99,6 +107,10 @@
   "file": "09ae9aa36a20.png",
   "mime": "image/png"
  },
+ "0a668ce5fd47": {
+  "file": "0a668ce5fd47.woff2",
+  "mime": "font/woff2"
+ },
  "0a8876c8e77e": {
   "file": "0a8876c8e77e.png",
   "mime": "image/png"
@@ -150,6 +162,10 @@
  "105d2f40d690": {
   "file": "105d2f40d690.png",
   "mime": "image/png"
+ },
+ "10a4deeb0be7": {
+  "file": "10a4deeb0be7.woff2",
+  "mime": "font/woff2"
  },
  "11bfc5d6ed17": {
   "file": "11bfc5d6ed17.png",
@@ -499,6 +515,10 @@
   "file": "34afb738f5aa.png",
   "mime": "image/png"
  },
+ "34b68fb9c41d": {
+  "file": "34b68fb9c41d.woff2",
+  "mime": "font/woff2"
+ },
  "34cf91587d1e": {
   "file": "34cf91587d1e.png",
   "mime": "image/png"
@@ -695,6 +715,10 @@
   "file": "46a7f9f1b983.png",
   "mime": "image/png"
  },
+ "46efb32efd68": {
+  "file": "46efb32efd68.woff2",
+  "mime": "font/woff2"
+ },
  "46f046c0d3bc": {
   "file": "46f046c0d3bc.png",
   "mime": "image/png"
@@ -834,6 +858,14 @@
  "5b7958bcfc2a": {
   "file": "5b7958bcfc2a.png",
   "mime": "image/png"
+ },
+ "5bd9c118b589": {
+  "file": "5bd9c118b589.woff2",
+  "mime": "font/woff2"
+ },
+ "5bf014034414": {
+  "file": "5bf014034414.woff2",
+  "mime": "font/woff2"
  },
  "5d6dfb808414": {
   "file": "5d6dfb808414.png",
@@ -1351,6 +1383,10 @@
   "file": "8c16b8f068ed.png",
   "mime": "image/png"
  },
+ "8c64bc27fede": {
+  "file": "8c64bc27fede.woff2",
+  "mime": "font/woff2"
+ },
  "8c8c3f1d3625": {
   "file": "8c8c3f1d3625.png",
   "mime": "image/png"
@@ -1434,6 +1470,10 @@
  "9544fd951726": {
   "file": "9544fd951726.png",
   "mime": "image/png"
+ },
+ "9734fd7ed1de": {
+  "file": "9734fd7ed1de.woff2",
+  "mime": "font/woff2"
  },
  "974dbbe207da": {
   "file": "974dbbe207da.png",
@@ -1691,6 +1731,10 @@
   "file": "b0ec752d7c64.png",
   "mime": "image/png"
  },
+ "b1176b99f2ba": {
+  "file": "b1176b99f2ba.woff2",
+  "mime": "font/woff2"
+ },
  "b160024470b6": {
   "file": "b160024470b6.png",
   "mime": "image/png"
@@ -1746,6 +1790,10 @@
  "b65f7f647619": {
   "file": "b65f7f647619.png",
   "mime": "image/png"
+ },
+ "b6cf5bee7ec5": {
+  "file": "b6cf5bee7ec5.woff2",
+  "mime": "font/woff2"
  },
  "b7815b6ec5cd": {
   "file": "b7815b6ec5cd.png",
@@ -2263,6 +2311,10 @@
   "file": "e7a00f5c0f1d.png",
   "mime": "image/png"
  },
+ "e82409207504": {
+  "file": "e82409207504.woff2",
+  "mime": "font/woff2"
+ },
  "e8278d91280f": {
   "file": "e8278d91280f.png",
   "mime": "image/png"
@@ -2311,6 +2363,10 @@
   "file": "f0fd5dc1c708.png",
   "mime": "image/png"
  },
+ "f178c0c314c4": {
+  "file": "f178c0c314c4.woff2",
+  "mime": "font/woff2"
+ },
  "f2029668c2e2": {
   "file": "f2029668c2e2.png",
   "mime": "image/png"
@@ -2322,6 +2378,10 @@
  "f280026db1a2": {
   "file": "f280026db1a2.png",
   "mime": "image/png"
+ },
+ "f3d87ba82bd9": {
+  "file": "f3d87ba82bd9.woff2",
+  "mime": "font/woff2"
  },
  "f452c99c06a6": {
   "file": "f452c99c06a6.png",

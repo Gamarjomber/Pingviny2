@@ -23,3 +23,9 @@ python tools/split.py шлях/до/нового-білда.html
 
 ## Релізи
 Готовий HTML і великі ZIP не кладемо в git, а викладаємо у GitHub → Releases (ліміт 2 ГБ на файл).
+
+## Інтерфейс (UI kit)
+- Без Python: `node tools/build.mjs` — те саме, що `build.py`.
+- Вітрина інтерфейсу: відкрий зібрану гру з `?uikit` в адресі (або F2 → «UI kit»).
+- Документи: `docs/ui/01-inventory.md` (екрани й контекст), `docs/ui/02-ui-kit.md` (набір і правила),
+  `docs/ui/03-changes-for-source.md` (що перенести у вихідний проєкт).
