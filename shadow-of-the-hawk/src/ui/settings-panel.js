@@ -9,6 +9,8 @@ var SettingsPanel = class {
     presetNote;
     inputs = new Map;
     clickHandler;
+    /** @type {null|(()=>void)} */
+    holdSync = null;
     constructor(e, t, n) {
         this.root = e;
         this.cfg = t;
@@ -30,6 +32,17 @@ var SettingsPanel = class {
                 rosterVisual.walkRate = Number(rate.value);
                 rv.textContent = rosterVisual.walkRate.toFixed(2) + `×`;
             });
+        })();
+        // Відчеплені коти: таймер повернення і спосіб (телепорт / бігом).
+        (() => {
+            const box = document.createElement(`div`); box.className = `hold-box`;
+            box.innerHTML = `<div class="group">Відчеплені коти</div><label class="row"><span>Таймер повернення, с</span><input type="range" min="5" max="60" step="1"><em></em></label><button type="button" data-hold="mode"></button>`;
+            const range = box.querySelector(`input`), val = box.querySelector(`em`), mode = box.querySelector(`[data-hold="mode"]`);
+            const sync = () => { range.value = String(this.cfg.holdDuration); val.textContent = String(this.cfg.holdDuration); mode.textContent = `Повернення в загін: ` + ((this.cfg.holdReturnWalk ?? 0) >= .5 ? `бігом` : `телепорт`); };
+            range.addEventListener(`input`, () => { this.cfg.holdDuration = Number(range.value); const other = this.inputs.get(`holdDuration`); if (other) { other.range.value = range.value; other.val.textContent = range.value; } sync(); this.save(); });
+            mode.addEventListener(`click`, ev => { ev.stopPropagation(); this.cfg.holdReturnWalk = (this.cfg.holdReturnWalk ?? 0) >= .5 ? 0 : 1; sync(); /** @type {HTMLElement} */ (mode).blur(); this.save(); });
+            sync(); this.holdSync = sync;
+            (e.querySelector(`.btns`) ?? e.querySelector(`.fields`))?.before(box);
         })();
         this.stats = e.querySelector(`.stats`);
         let r = e.querySelector(`.fields`);
@@ -150,6 +163,7 @@ var SettingsPanel = class {
     refreshSliders() {
         for (let [e, { range: t, val: n }] of this.inputs)
             t.value = String(this.cfg[e]), n.textContent = String(this.cfg[e]);
+        this.holdSync?.();
     }
     reset() {
         resetEnemySettings();

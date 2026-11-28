@@ -69,7 +69,7 @@ function loadMovementSettings() {
                 const defaults = { ...config };
                 const internalBounds = {
                     leaderMaxHp: [1, 10000], veloMinSpeed: [0, 300],
-                    rejoinPad: [0, 20], warriorWaveKnockback: [0, 1000]
+                    rejoinPad: [0, 20], warriorWaveKnockback: [0, 1000], holdReturnWalk: [0, 1]
                 };
                 for (const key of Object.keys(defaults)) {
                     if (!Number.isFinite(stored[key]))
