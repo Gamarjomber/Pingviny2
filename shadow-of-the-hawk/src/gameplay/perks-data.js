@@ -14,7 +14,9 @@ var PERK_RULES = Object.freeze({
     keyLevels:[4,8], offerSize:3,
     styleWeight:.35, stylePity:.35,      // база ваги картки стилю + приріст за кожну видачу без неї
     tagWeight:.6,                        // +60% ваги за кожен спільний тег із уже взятими
-    xpBase:30, xpStep:10, xpMax:150,     // XP за рівень одного кота: 30, 40, 50 … ≤150
+    levelCost:30, levelGrowth:1.5,      // ціна рівня кота: 30 × 1.5^(рівень−1)
+    capBase:100, capPerLevel:10,         // місткість шкали EXP: 100 + 10 за кожен куплений рівень …
+    capOverCost:1.1,                     // … але не менше 110% найдорожчого наступного рівня в загоні
     safeRerolls:2, safeBanishes:1        // безкоштовно за кожен візит у сейф-зону
 });
 var PERK_DEFS = [

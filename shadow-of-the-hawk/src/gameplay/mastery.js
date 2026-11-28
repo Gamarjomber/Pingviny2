@@ -71,8 +71,10 @@ function perkApply(u,id){
     if(id==='mage.key.glass'){u.maxHp=Math.max(1,Math.round(u.maxHp*.6));u.hp=Math.min(u.hp,u.maxHp);}
     p.level++;p.offer=null;return true;
 }
+// Ціна наступного рівня кота росте з його рівнем: 30, 45, 68, 101, 152, 228, 342, 513 …
+function perkLevelCost(u){return Math.round(PERK_RULES.levelCost*PERK_RULES.levelGrowth**(((u?.perk?.level)??1)-1));}
 var RunMastery = class {
-    enabled=false; xp=0; spent=0; pending=null; banked=0;
+    enabled=false; xp=0; spent=0; pending=null; fullNotified=false;
     safeRerolls=0; safeBanishes=0; safeZoneId=null; freeAnywhere=false;
     orbs = [];
     constructor(sim){this.sim=sim;this.rng=new SeededRandom(((sim.arena?.seed??1)*7919+13)>>>0);sim.bus.on('enemyDied',e=>this.drop(e.x,e.y));}
@@ -113,29 +115,44 @@ var RunMastery = class {
         if(earned)this.earn(earned);
     }
     heroes(){return [this.sim.squad.leader,...this.sim.squad.aliveUnits()].filter(u=>u.classId&&HERO_CLASSES[u.classId]&&!u.dead&&u.hp>0&&u.mode!=='down');}
-    // Рівень «загону» для складності ворогів: стільки ж, скільки давали старі 4 покупки (макс. 5).
+    // Рівень «загону» для складності ворогів (як старі 4 покупки, макс. 5).
     get level(){return Math.min(5,1+Math.floor(this.spent/3));}
-    get cost(){return Math.min(PERK_RULES.xpMax,PERK_RULES.xpBase+PERK_RULES.xpStep*this.spent);}
     eligible(){return this.heroes().filter(u=>perkPool(u).length>0||perkPool(u,true).length>0);}
-    earn(amount){if(!this.enabled||this.sim.gameOver||!Number.isFinite(amount)||amount<=0||!this.eligible().length)return;this.xp+=Math.floor(amount);this.offer();}
-    // Повна шкала → рівень чекає на вибір кота й картки. Гра на паузі, поки вибір відкритий.
-    offer(){
-        if(!this.enabled||this.pending||this.sim.gameOver)return false;
-        if(this.xp<this.cost||!this.eligible().length)return false;
-        this.xp-=this.cost;this.spent++;
-        this.pending={units:this.eligible(),unit:null};
-        return true;
+    costFor(u){return perkLevelCost(u);}
+    affordable(u){return this.xp>=this.costFor(u);}
+    // Місткість шкали: на старті ≈3 рівні, у лейті — ледве 1 рівень найдорожчого кота.
+    get cap(){
+        const most=Math.max(0,...this.eligible().map(u=>this.costFor(u)));
+        return Math.max(PERK_RULES.capBase+PERK_RULES.capPerLevel*this.spent,Math.ceil(most*PERK_RULES.capOverCost));
     }
-    // Відкласти: рівень зберігається («банк»), гра триває. Відкрити — кнопкою, або сам у сейф-зоні.
-    defer(){if(!this.pending)return false;this.banked++;this.pending=null;return true;}
-    openBanked(){if(this.pending||this.banked<=0||this.sim.gameOver||!this.eligible().length)return false;this.banked--;this.pending={units:this.eligible(),unit:null,banked:true};return true;}
+    // Сумісність: ціна найдешевшого доступного рівня.
+    get cost(){const list=this.eligible();return list.length?Math.min(...list.map(u=>this.costFor(u))):this.cap;}
+    earn(amount){
+        if(!this.enabled||this.sim.gameOver||!Number.isFinite(amount)||amount<=0||!this.eligible().length)return;
+        this.xp=Math.min(this.cap,this.xp+Math.floor(amount));
+        // Шкала заповнилась — меню відкривається саме (один раз, поки її не витратять).
+        if(this.xp>=this.cap&&!this.fullNotified){this.fullNotified=true;this.open();}
+    }
+    // Меню прокачки: кнопкою/клавішею L або само при повній шкалі. Бій на паузі, поки воно відкрите.
+    open(){
+        if(!this.enabled||this.pending||this.sim.gameOver||!this.eligible().length)return false;
+        const units=this.eligible();
+        this.pending={units,unit:units.find(u=>this.affordable(u))??units[0]};
+        this.select(this.pending.unit);return true;
+    }
+    close(){if(!this.pending)return false;this.pending=null;if(this.xp<this.cap)this.fullNotified=false;return true;}
     select(unit){const p=this.pending;if(!p||!p.units.includes(unit))return false;p.unit=unit;if(!perkState(unit).offer)perkMakeOffer(unit,this.rng);return true;}
     choose(unit,id){
-        const p=this.pending;if(!p||this.sim.gameOver||p.unit!==unit||!perkState(unit).offer?.includes(id))return false;
-        perkApply(unit,id);this.pending=null;
+        const p=this.pending;if(!p||this.sim.gameOver||p.unit!==unit||!perkState(unit).offer?.includes(id)||!this.affordable(unit))return false;
+        this.xp-=this.costFor(unit);this.spent++;
+        perkApply(unit,id);
+        if(this.xp<this.cap)this.fullNotified=false;
         this.sim.bus.emit('masteryUp',{unitId:unit.id,classId:unit.classId,level:unit.perk.level,perk:id});
         this.sim.perks?.onPicked(unit,id);
-        this.offer();return true;
+        // Меню лишається відкритим: можна купити ще, поки вистачає EXP.
+        p.units=this.eligible();if(!p.units.includes(unit)){p.unit=p.units[0]??null;}
+        if(p.unit&&!perkState(p.unit).offer)perkMakeOffer(p.unit,this.rng);
+        return true;
     }
     get safe(){const h=this.sim.squad.leader;return this.freeAnywhere||!!this.sim.enemies.expeditionSafe?.(h.x,h.y);}
     canReroll(){return this.safe&&(this.freeAnywhere||this.safeRerolls>0);}
@@ -149,18 +166,17 @@ var RunMastery = class {
         if(!perkPool(unit).some(d=>d.kind==='style'))s.pity=0;
         if(!this.freeAnywhere)this.safeBanishes--;return true;
     }
-    // Кожен новий візит у дружню зону поповнює reroll/banish; відкладені рівні відкриваються самі.
+    // Кожен новий візит у дружню зону поповнює reroll/banish і відкриває меню, якщо є що купити.
     updateSafeZone(){
         const h=this.sim.squad.leader,z=(this.sim.arena?.zones??[]).find(z=>z.kind==='friendly'&&Math.hypot(z.x-h.x,z.y-h.y)<z.r);
         const id=z?.id??null;
-        if(id&&id!==this.safeZoneId){this.safeRerolls=PERK_RULES.safeRerolls;this.safeBanishes=PERK_RULES.safeBanishes;}
+        if(id&&id!==this.safeZoneId){this.safeRerolls=PERK_RULES.safeRerolls;this.safeBanishes=PERK_RULES.safeBanishes;if(this.enabled&&!this.pending&&this.eligible().some(u=>this.affordable(u)))this.open();}
         this.safeZoneId=id;
-        if(id&&this.enabled&&this.banked>0&&!this.pending)this.openBanked();
     }
     refresh(){const p=this.pending;if(!p)return;
         if(this.sim.gameOver){this.pending=null;return;}
         const valid=this.eligible();p.units=p.units.filter(u=>valid.includes(u));
-        if(p.unit&&!valid.includes(p.unit))p.unit=null;
-        if(!p.units.length){this.pending=null;this.banked++;}
+        if(p.unit&&!valid.includes(p.unit))p.unit=p.units[0]??null;
+        if(!p.units.length)this.pending=null;
     }
 };
