@@ -3969,68 +3969,68 @@ var LOCALIZATION_CATALOG = {
     "Захист паладина"
   ],
   "rc30.f.warrior": [
-    "Breakthrough",
-    "突破",
-    "Прарыў",
-    "Przełamanie",
-    "Прорыв",
-    "Прорив"
+    "Bloodlust",
+    "血の渇き",
+    "Крывавая лютасць",
+    "Żądza krwi",
+    "Кровавая ярость",
+    "Кривава лють"
   ],
   "rc30.f.swordsman": [
-    "Iaijutsu",
-    "居合術",
-    "Іайдзюцу",
-    "Iaijutsu",
-    "Иайдзюцу",
-    "Іайдзюцу"
+    "Death marks",
+    "死の印",
+    "Знакі смерці",
+    "Znaki śmierci",
+    "Метки смерти",
+    "Мітки смерті"
   ],
   "rc30.f.rogue": [
-    "False trail",
-    "偽の足跡",
-    "Ілжывы след",
-    "Fałszywy trop",
-    "Ложный след",
-    "Хибний слід"
+    "Vanish",
+    "消失",
+    "Знікненне",
+    "Zniknięcie",
+    "Исчезновение",
+    "Зникнення"
   ],
   "rc30.f.archer": [
-    "Hunting trail",
-    "狩猟の道",
-    "Паляўнічая сцежка",
-    "Szlak łowiecki",
-    "Охотничья тропа",
-    "Мисливська стежка"
+    "Arrow rain",
+    "矢の雨",
+    "Дождж стрэл",
+    "Deszcz strzał",
+    "Дождь стрел",
+    "Злива стріл"
   ],
   "rc30.f.mage": [
-    "Fire trail",
-    "炎の軌跡",
-    "Вогненная сцежка",
-    "Ognisty szlak",
-    "Огненная черта",
-    "Вогняна стежка"
+    "Mirror flames",
+    "炎の分身",
+    "Вогненныя двайнікі",
+    "Ogniste sobowtóry",
+    "Огненные двойники",
+    "Вогняні двійники"
   ],
   "rc30.f.priest": [
-    "Rescue path",
-    "救済の道",
-    "Шлях выратавання",
-    "Droga ratunku",
-    "Путь спасения",
-    "Шлях порятунку"
+    "Sacred dome",
+    "聖なる円蓋",
+    "Святы купал",
+    "Święta kopuła",
+    "Священный купол",
+    "Священний купол"
   ],
   "rc30.f.gunner": [
-    "Line of fire",
-    "射線",
-    "Лінія агню",
-    "Linia ognia",
-    "Линия огня",
-    "Лінія вогню"
+    "Aimed shot",
+    "狙撃",
+    "Прыцэльны стрэл",
+    "Celny strzał",
+    "Прицельный выстрел",
+    "Прицільний постріл"
   ],
   "rc30.f.bard": [
-    "Battle chord",
-    "戦の和音",
-    "Баявы акорд",
-    "Akord bojowy",
-    "Боевой аккорд",
-    "Бойовий акорд"
+    "Echo waves",
+    "残響の波",
+    "Хвалі рэха",
+    "Fale echa",
+    "Волны эха",
+    "Хвилі відлуння"
   ],
   "rc30.desc.knight": [
     "Six-second guard: speed 100, frontal block, team damage and critical boost, slowing aura.",

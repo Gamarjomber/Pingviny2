@@ -157,5 +157,5 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
 };
 var formatSeconds = e => debugText("601", e.toFixed(1));
 function warriorStatus(e) {
-    return `\nF · ${tr('rc30.f.'+e.leaderClass)}: ${e.abilityActive?formatSeconds(e.pathArt?.left??e.commandArt?.left??e.abilityTimeLeft):e.abilityCooldownLeft>0?formatSeconds(e.abilityCooldownLeft):debugText("605")} `;
+    return `\nF · ${tr('rc30.f.'+e.leaderClass)}: ${e.abilityActive?formatSeconds(e.arts?.cur?.left??e.pathArt?.left??e.commandArt?.left??e.abilityTimeLeft):e.abilityCooldownLeft>0?formatSeconds(e.abilityCooldownLeft):debugText("605")} `;
 }

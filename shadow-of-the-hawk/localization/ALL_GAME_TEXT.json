@@ -6955,113 +6955,113 @@
     {
       "key": "rc30.f.warrior",
       "scope": "game",
-      "original": "Breakthrough",
+      "original": "Bloodlust",
       "context": "",
       "translations": {
-        "en": "Breakthrough",
-        "ja": "突破",
-        "be": "Прарыў",
-        "pl": "Przełamanie",
-        "ru": "Прорыв",
-        "uk": "Прорив"
+        "en": "Bloodlust",
+        "ja": "血の渇き",
+        "be": "Крывавая лютасць",
+        "pl": "Żądza krwi",
+        "ru": "Кровавая ярость",
+        "uk": "Кривава лють"
       }
     },
     {
       "key": "rc30.f.swordsman",
       "scope": "game",
-      "original": "Iaijutsu",
+      "original": "Death marks",
       "context": "",
       "translations": {
-        "en": "Iaijutsu",
-        "ja": "居合術",
-        "be": "Іайдзюцу",
-        "pl": "Iaijutsu",
-        "ru": "Иайдзюцу",
-        "uk": "Іайдзюцу"
+        "en": "Death marks",
+        "ja": "死の印",
+        "be": "Знакі смерці",
+        "pl": "Znaki śmierci",
+        "ru": "Метки смерти",
+        "uk": "Мітки смерті"
       }
     },
     {
       "key": "rc30.f.rogue",
       "scope": "game",
-      "original": "False trail",
+      "original": "Vanish",
       "context": "",
       "translations": {
-        "en": "False trail",
-        "ja": "偽の足跡",
-        "be": "Ілжывы след",
-        "pl": "Fałszywy trop",
-        "ru": "Ложный след",
-        "uk": "Хибний слід"
+        "en": "Vanish",
+        "ja": "消失",
+        "be": "Знікненне",
+        "pl": "Zniknięcie",
+        "ru": "Исчезновение",
+        "uk": "Зникнення"
       }
     },
     {
       "key": "rc30.f.archer",
       "scope": "game",
-      "original": "Hunting trail",
+      "original": "Arrow rain",
       "context": "",
       "translations": {
-        "en": "Hunting trail",
-        "ja": "狩猟の道",
-        "be": "Паляўнічая сцежка",
-        "pl": "Szlak łowiecki",
-        "ru": "Охотничья тропа",
-        "uk": "Мисливська стежка"
+        "en": "Arrow rain",
+        "ja": "矢の雨",
+        "be": "Дождж стрэл",
+        "pl": "Deszcz strzał",
+        "ru": "Дождь стрел",
+        "uk": "Злива стріл"
       }
     },
     {
       "key": "rc30.f.mage",
       "scope": "game",
-      "original": "Fire trail",
+      "original": "Mirror flames",
       "context": "",
       "translations": {
-        "en": "Fire trail",
-        "ja": "炎の軌跡",
-        "be": "Вогненная сцежка",
-        "pl": "Ognisty szlak",
-        "ru": "Огненная черта",
-        "uk": "Вогняна стежка"
+        "en": "Mirror flames",
+        "ja": "炎の分身",
+        "be": "Вогненныя двайнікі",
+        "pl": "Ogniste sobowtóry",
+        "ru": "Огненные двойники",
+        "uk": "Вогняні двійники"
       }
     },
     {
       "key": "rc30.f.priest",
       "scope": "game",
-      "original": "Rescue path",
+      "original": "Sacred dome",
       "context": "",
       "translations": {
-        "en": "Rescue path",
-        "ja": "救済の道",
-        "be": "Шлях выратавання",
-        "pl": "Droga ratunku",
-        "ru": "Путь спасения",
-        "uk": "Шлях порятунку"
+        "en": "Sacred dome",
+        "ja": "聖なる円蓋",
+        "be": "Святы купал",
+        "pl": "Święta kopuła",
+        "ru": "Священный купол",
+        "uk": "Священний купол"
       }
     },
     {
       "key": "rc30.f.gunner",
       "scope": "game",
-      "original": "Line of fire",
+      "original": "Aimed shot",
       "context": "",
       "translations": {
-        "en": "Line of fire",
-        "ja": "射線",
-        "be": "Лінія агню",
-        "pl": "Linia ognia",
-        "ru": "Линия огня",
-        "uk": "Лінія вогню"
+        "en": "Aimed shot",
+        "ja": "狙撃",
+        "be": "Прыцэльны стрэл",
+        "pl": "Celny strzał",
+        "ru": "Прицельный выстрел",
+        "uk": "Прицільний постріл"
       }
     },
     {
       "key": "rc30.f.bard",
       "scope": "game",
-      "original": "Battle chord",
+      "original": "Echo waves",
       "context": "",
       "translations": {
-        "en": "Battle chord",
-        "ja": "戦の和音",
-        "be": "Баявы акорд",
-        "pl": "Akord bojowy",
-        "ru": "Боевой аккорд",
-        "uk": "Бойовий акорд"
+        "en": "Echo waves",
+        "ja": "残響の波",
+        "be": "Хвалі рэха",
+        "pl": "Fale echa",
+        "ru": "Волны эха",
+        "uk": "Хвилі відлуння"
       }
     },
     {

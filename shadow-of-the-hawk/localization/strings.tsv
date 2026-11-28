@@ -497,14 +497,14 @@ wing.start|Start Endless|エンドレス開始|Пачаць Endless|Rozpocznij E
 rc30.crossfire|Crossfire|交差射撃|Перакрыжаваны агонь|Ogień krzyżowy|Перекрёстный огонь|Перехресний вогонь
 rc30.ready|Ready|準備完了|Гатова|Gotowe|Готово|Готово
 rc30.f.knight|Paladin guard|聖騎士の守護|Абарона паладына|Osłona paladyna|Защита паладина|Захист паладина
-rc30.f.warrior|Breakthrough|突破|Прарыў|Przełamanie|Прорыв|Прорив
-rc30.f.swordsman|Iaijutsu|居合術|Іайдзюцу|Iaijutsu|Иайдзюцу|Іайдзюцу
-rc30.f.rogue|False trail|偽の足跡|Ілжывы след|Fałszywy trop|Ложный след|Хибний слід
-rc30.f.archer|Hunting trail|狩猟の道|Паляўнічая сцежка|Szlak łowiecki|Охотничья тропа|Мисливська стежка
-rc30.f.mage|Fire trail|炎の軌跡|Вогненная сцежка|Ognisty szlak|Огненная черта|Вогняна стежка
-rc30.f.priest|Rescue path|救済の道|Шлях выратавання|Droga ratunku|Путь спасения|Шлях порятунку
-rc30.f.gunner|Line of fire|射線|Лінія агню|Linia ognia|Линия огня|Лінія вогню
-rc30.f.bard|Battle chord|戦の和音|Баявы акорд|Akord bojowy|Боевой аккорд|Бойовий акорд
+rc30.f.warrior|Bloodlust|血の渇き|Крывавая лютасць|Żądza krwi|Кровавая ярость|Кривава лють
+rc30.f.swordsman|Death marks|死の印|Знакі смерці|Znaki śmierci|Метки смерти|Мітки смерті
+rc30.f.rogue|Vanish|消失|Знікненне|Zniknięcie|Исчезновение|Зникнення
+rc30.f.archer|Arrow rain|矢の雨|Дождж стрэл|Deszcz strzał|Дождь стрел|Злива стріл
+rc30.f.mage|Mirror flames|炎の分身|Вогненныя двайнікі|Ogniste sobowtóry|Огненные двойники|Вогняні двійники
+rc30.f.priest|Sacred dome|聖なる円蓋|Святы купал|Święta kopuła|Священный купол|Священний купол
+rc30.f.gunner|Aimed shot|狙撃|Прыцэльны стрэл|Celny strzał|Прицельный выстрел|Прицільний постріл
+rc30.f.bard|Echo waves|残響の波|Хвалі рэха|Fale echa|Волны эха|Хвилі відлуння
 rc30.desc.knight|Six-second guard: speed 100, frontal block, team damage and critical boost, slowing aura.|6秒間、速度100、正面防御、味方の攻撃強化と減速領域。|Шэсць секунд: хуткасць 100, пярэдні блок, узмацненне шкоды і запаволенне.|6 s: prędkość 100, blok z przodu, wzrost obrażeń i spowolnienie.|6 секунд: скорость 100, фронтальный блок, усиление урона и критов отряда, аура замедления.|6 секунд: швидкість 100, фронтальний блок, посилення шкоди й критів загону, аура сповільнення.
 rc30.desc.warrior|A wide, powerful sweep against up to nine enemies.|最大9体への強力な薙ぎ払い。|Шырокі моцны ўдар па дзевяці ворагах.|Szerokie cięcie do dziewięciu wrogów.|Мощный широкий удар по девяти врагам.|Потужний широкий удар по дев’яти ворогах.
 rc30.desc.swordsman|Two cuts against up to eight nearby enemies.|近くの最大8体へ二連斬。|Два ўдары па васьмі блізкіх ворагах.|Dwa cięcia do ośmiu pobliskich wrogów.|Два разреза по восьми ближайшим врагам.|Два розрізи по восьми найближчих ворогах.

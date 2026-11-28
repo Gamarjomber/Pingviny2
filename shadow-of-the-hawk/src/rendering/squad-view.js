@@ -117,8 +117,9 @@ var SquadView = class {
         for (let t of e.fallen)
             this.drawFallen(t);
         for (let t = e.chain.length - 1; t >= 0; t--)
-            this.drawCat(e.chain[t], n, this.warrior?.commandArt?.cls==='rogue'?.38:1);
+            this.drawCat(e.chain[t], n, this.warrior?.arts?.invisible?.38:1);
         this.drawLeader(n);
+        for (const c of this.warrior?.arts?.clones ?? []) this.drawClone(c);
         if(e.tactical){
             if(e.stunLeft>0)this.shieldArt.stamp('stun',e.leader.x,e.leader.y-18,0,12,10,.95,(1.5-e.stunLeft)*4%1);
             if(e.focus){const p=e.focus.target??e.focus;t.lineStyle(2,0xed7777,.8).strokeCircle(p.x,p.y,e.focus.target?ENEMY_DEFS[e.focus.target.defId].radius+5:64);t.lineBetween(p.x-5,p.y,p.x+5,p.y).lineBetween(p.x,p.y-5,p.x,p.y+5);}
@@ -268,6 +269,16 @@ var SquadView = class {
         }
         return s.setAlpha(a.alpha).setDepth(a.depth ?? 10).setAngle(a.angle ?? 0).setScale(d), a.flash ? (s.tintMode = PhaserEngine.TintModes.FILL, s.setTint(16777215)) : a.tint === void 0 ? (s.tintMode = PhaserEngine.TintModes.MULTIPLY, s.clearTint()) : (s.tintMode = PhaserEngine.TintModes.MULTIPLY, s.setTint(a.tint)), true;
     }
+    // Копія мага: напівпрозорий вогняний двійник лідера.
+    drawClone(c) {
+        const fade = clamp(c.life / .4, 0, 1) * clamp((c.duration - c.life + .05) / .3, 0, 1);
+        this.shadowAt(c.x, c.y, .5 * fade);
+        const moving = (c.speed ?? 0) > 5;
+        this.placeSprite(c.id, HERO_CLASSES.mage.sprite, c.x, c.y, c.heading, {attack: heroAttackPose(c, moving), hairColorId: c.hairColorId, alpha: .6 * fade, depth: this.heroDepth(c.y, 600 - c.id), walkX: c.x, walkY: c.y, tint: 0xffb27a});
+        const k = clamp(c.hp / c.maxHp, 0, 1);
+        this.g.fillStyle(0x22212a, .7 * fade).fillRect(c.x - 8, c.y + 12, 16, 2);
+        this.g.fillStyle(0xff9a4a, .9 * fade).fillRect(c.x - 8, c.y + 12, 16 * k, 2);
+    }
     drawTransfers() {
         this.transferArt.begin();
         for (const fx of this.squad.transferEffects) {
@@ -299,7 +310,7 @@ var SquadView = class {
         this.shadowAt(ip.x,ip.y);
         const recoil=n.classId===`gunner`?Math.round(2*clamp((n.recoilLeft??0)/.11,0,1)):0;
         let c = this.placeSprite(0, n.classId??`knight`, ip.x-Math.sign(Math.cos(n.recoilAim??n.heading))*recoil, ip.y, n.heading, {
-            attack: pixelLeaderPose(this.warrior) ?? this.warrior?.leaderArtPose() ?? scheduledBasicPose(n,heroGaits.get(n)?.moving??n.speed>5) ?? pixelSkillPose(n) ?? pixelBasicPose(n,n.speed>5) ?? heroAttackPose(n,n.speed>5), gait:heroGaits.get(n), hairColorId:n.hairColorId, alpha: this.warrior?.commandArt?.cls==='rogue'?.38:1, depth: this.heroDepth(ip.y, 0), flash: false, fps: n.speed > 5 ? 8 : 0, walkX: ip.x, walkY: ip.y, tint: undefined
+            attack: pixelLeaderPose(this.warrior) ?? this.warrior?.leaderArtPose() ?? scheduledBasicPose(n,heroGaits.get(n)?.moving??n.speed>5) ?? pixelSkillPose(n) ?? pixelBasicPose(n,n.speed>5) ?? heroAttackPose(n,n.speed>5), gait:heroGaits.get(n), hairColorId:n.hairColorId, alpha: this.warrior?.arts?.invisible?.38:1, depth: this.heroDepth(ip.y, 0), flash: false, fps: n.speed > 5 ? 8 : 0, walkX: ip.x, walkY: ip.y, tint: undefined
         });
         if (c || (t.fillStyle(s ? 16777215 : SHADOW_COLOR, 1).fillRect(a - i - 2, o - i - 2, r + 4, r + 4), t.fillStyle(HERO_COLOR, 1).fillRect(a - i - 1, o - i - 1, r + 2, r + 2), t.fillStyle(15916170, 1).fillRect(a - i, o - i, r, r), t.fillStyle(12160814, 1), t.fillRect(a - i - 1, o - i - 3, 3, 3).fillRect(a + i - 1, o - i - 3, 3, 3), this.drawEyes(a, o, n.heading, 1)), (n.shield+(n.fieldShield??0)) > 0 && !(n.classId==='knight'&&this.warrior?.abilityActive) && this.shieldArt.stamp('barrier',a,o-2,0,25*vfxHeroScale(),29*vfxHeroScale(),.5)) {}
         if (n.dashCooldownLeft > 0) {

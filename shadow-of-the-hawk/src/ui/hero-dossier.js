@@ -52,7 +52,7 @@ function dossierAttack(parent, entry, scene) {
         dossierStat(section, tr("412"), tr("413"));
         }
         dossierStat(section, tr("414"), entry.unit.dashTimeLeft > 0 ? tr("415", dossierSeconds(entry.unit.dashTimeLeft)) : `${dossierReady(entry.unit.dashCooldownLeft)} / ${dossierSeconds(config.dashCooldown)}`);
-        dossierStat(section, 'F · '+tr('rc30.f.'+w.leaderClass), !w.enabled ? tr("417") : w.abilityActive ? tr("418", dossierSeconds(w.pathArt?.left??w.commandArt?.left??w.abilityTimeLeft)) : `${dossierReady(w.abilityCooldownLeft)} / ${dossierSeconds(w.abilityCooldown)}`);
+        dossierStat(section, 'F · '+tr('rc30.f.'+w.leaderClass), !w.enabled ? tr("417") : w.abilityActive ? tr("418", dossierSeconds(w.arts?.cur?.left??w.pathArt?.left??w.commandArt?.left??w.abilityTimeLeft)) : `${dossierReady(w.abilityCooldownLeft)} / ${dossierSeconds(w.abilityCooldown)}`);
         dossierText(section,tr('rc30.desc.'+w.leaderClass));
         if(!entry.unit.classId || entry.unit.classId===`warrior`){dossierText(section, tr("426"));return;}
     }

@@ -61,6 +61,8 @@ var CombatSystem = class {
     }
     updateAnimatedUnit(unit,dt) {
         const attack=HERO_CLASSES[unit.classId]?.attack;
+        // Лідерська здібність, що забирає АА (самурай, підготовка пострілу мушкетерки).
+        if(this.warrior?.arts?.suppressBasic(unit)){if(basicCycles.get(unit)?.type==='basic')clearBasicCycle(unit);return;}
         // Стилі без звичайної АА (жарова корона, відплата) не запускають базовий цикл.
         if(this.perks?.suppressBasic(unit)){if(basicCycles.get(unit)?.type==='basic')clearBasicCycle(unit);this.updateUnit(unit,dt);return;}
         // A ready held cast owns the next animation slot. Finish current basic recovery,
@@ -115,7 +117,7 @@ var CombatSystem = class {
                 const contactX=targets[0].x, contactY=targets[0].y, pm=this.perks?.basicMult(unit,targets[0])??{m:1,kick:1};
                 let damageDealt=0;
                 for (let t of targets) {
-                    damageDealt+=this.enemies.hurt(t, rollDamage(attack.damage * stats.damage * pm.m, this.squad, this.rng), unit.x, unit.y, 140 * pm.kick, `melee`, attackOrigin(unit))??0;
+                    damageDealt+=this.enemies.hurt(t, rollDamage(attack.damage * stats.damage * pm.m, this.squad, this.rng, unit), unit.x, unit.y, 140 * pm.kick, `melee`, attackOrigin(unit))??0;
                     this.skills.innate(unit,t);
                     this.perks?.onBasicHit(unit,t);
                 }
@@ -127,7 +129,7 @@ var CombatSystem = class {
             else {
                 let t = targets[0], n = t.x - unit.x, a = t.y - unit.y, o = Math.hypot(n, a) || 1, s = attack.projectileSpeed ?? 200;
                 this.projectiles.push({
-                    x: unit.x, y: unit.y, vx: n / o * s, vy: a / o * s, damage: rollDamage(attack.damage * stats.damage, this.squad, this.rng), life: attack.range * stats.range * 1.4 / s, radius: 2, pierceLeft: attack.pierce ?? 0, color: attack.color ?? 16777215, visual: attack.visual ?? `fire`, infused: (unit.kindleTime??0)>0 && ['archer','gunner'].includes(unit.classId), sourceUnit: unit, sourceClass: unit.classId, origin: attackOrigin(unit), hit: new Set, dead: false, sustainSpent:false
+                    x: unit.x, y: unit.y, vx: n / o * s, vy: a / o * s, damage: rollDamage(attack.damage * stats.damage, this.squad, this.rng, unit), life: attack.range * stats.range * 1.4 / s, radius: 2, pierceLeft: attack.pierce ?? 0, color: attack.color ?? 16777215, visual: attack.visual ?? `fire`, infused: (unit.kindleTime??0)>0 && ['archer','gunner'].includes(unit.classId), sourceUnit: unit, sourceClass: unit.classId, origin: attackOrigin(unit), hit: new Set, dead: false, sustainSpent:false
                 });
                 unit.kindleTime=0;
                 this.perks?.onProjectile(this.projectiles.at(-1),unit);

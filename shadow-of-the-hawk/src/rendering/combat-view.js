@@ -24,6 +24,7 @@ var EnemyView = class {
         this.fieldsArt.begin();
         drawFormationSkills(e, this.sim.combat.skills,this.art,this.fieldsArt);
         drawPerkEffects(e, this.sim.perks, this.fieldsArt);
+        drawLeaderArts(e, this.sim.warrior, this.fieldsArt);
         this.drawCommand();
         this.drawPath();
         this.fieldsArt.end();
@@ -200,7 +201,9 @@ var CombatView = class {
             if(t.dropLeft>0){this.tele.lineStyle(.7,0xa8a39b,.8).lineBetween(t.x,t.y-90,x,y-4);this.tele.lineStyle(1,0x918d75,.65).strokeCircle(t.x,t.y,def.radius+3);}
             if (n.depth !== depth) n.setDepth(depth);
             // Telegraphs and contact VFX carry information; don't paint the sprite white/red.
-            if(n.__enemyTint!==0){n.clearTint();n.__enemyTint=0;}
+            // Мітка самурая — червоний фільтр; інакше спрайт не фарбуємо.
+            if((t.samuraiMarkUntil??0)>this.sim.enemies.clock){if(n.__enemyTint!==1){n.tintMode=PhaserEngine.TintModes.MULTIPLY;n.setTint(0xff5050);n.__enemyTint=1;}}
+            else if(n.__enemyTint!==0){n.clearTint();n.__enemyTint=0;}
             // One catalyst icon, plus an optional separate mark or active slow.
             const clock=this.sim.enemies.clock, iconY=t.y-Math.max(12,(visual?.height??24)*.5);
             const key=Object.keys(t.catalysts??{}).find(k=>t.catalysts[k].until>clock);
@@ -209,6 +212,7 @@ var CombatView = class {
                 this.statusArt.stamp(stagger?'stun':key,t.x+4,iconY,0,9,8,.9,stagger?(clock*2+t.id*.13)%1:null);
             }
             if((t.markUntil??0)>clock)this.statusArt.stamp('exposed',t.x-5,iconY-1,0,8,8,.9);
+            if((t.leaderVulnUntil??0)>clock)this.statusArt.stamp('fracture',t.x+6,iconY-1,0,8,8,.9);
             if((t.burnUntil??0)>clock && key!=='heat')this.statusArt.stamp('heat',t.x,iconY+5,0,8,8,.85);
             if(t.slowTime>0 && key!=='pin')this.statusArt.stamp('pin',t.x,t.y+4,0,10,6,.65);
             if (t.state === `windup`) {

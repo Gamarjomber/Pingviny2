@@ -56,6 +56,8 @@ function formationStats(squad, unit) {
     if (slow && unit.classId === 'gunner') damage *= 1.2;
     if ((unit.skillRally ?? 0) > 0) { damage *= 1.22; rate *= 1.15; }
     const pp = perkPositional(unit, position.zone); damage *= pp.damage; range *= pp.range;
+    // Копії мага б'ють слабше; воїн-лідер у здібності сповільнює атаки загону.
+    damage *= unit.artDamageScale ?? 1; rate *= squad.leaderArts?.rateMult(unit) ?? 1;
     return {...position, preferred, detached, fast, slow, damage:damage*masteryMultiplier(unit,'damage'), rate:rate*masteryMultiplier(unit,'rate'), range:range*masteryMultiplier(unit,'range'), healing:healing*masteryMultiplier(unit,'healing')};
 }
 var FormationSkills = class {
@@ -190,7 +192,7 @@ var FormationSkills = class {
     }
     rally(x,y,r,duration) { duration*=this.castBoost; for (const u of this.allies(x,y,r)) u.skillRally = Math.max(u.skillRally ?? 0,duration); }
     shield(u,amount) { u.shield = Math.max(u.shield ?? 0,amount*this.castBoost*masteryMultiplier(u,'ward')); }
-    hit(u,e,damage,knockback=45) { const dealt=this.enemies.hurt(e,rollDamage(damage*formationStats(this.squad,u).damage*this.castBoost,this.squad,this.combat.rng),u.x,u.y,knockback,'classSkill',attackOrigin(u));if(dealt>0&&this.castHits?.owner===u)this.castHits.targets.add(e.id); }
+    hit(u,e,damage,knockback=45) { const dealt=this.enemies.hurt(e,rollDamage(damage*formationStats(this.squad,u).damage*this.castBoost,this.squad,this.combat.rng,u),u.x,u.y,knockback,'classSkill',attackOrigin(u));if(dealt>0&&this.castHits?.owner===u)this.castHits.targets.add(e.id); }
     fx(u,kind,x,y,r,tx=x,ty=y,life=.48) {
         if (this.effects.length >= 96) this.effects.shift();
         // These entries are presentation-only except meteor, whose damage clock remains untouched.

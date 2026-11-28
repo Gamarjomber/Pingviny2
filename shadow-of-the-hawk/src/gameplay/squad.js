@@ -70,6 +70,8 @@ var Squad = class {
     ringCooldownLeft = 0;
     /** Бонуси кільця з карток (perks.js) */
     ringBonus = null;
+    /** @type {any} лідерські здібності (gameplay/leader-arts.js) */
+    leaderArts = null;
     /** @type {any} бафи котів (gameplay/perks.js) */
     perks = null;
     selfContact = false;

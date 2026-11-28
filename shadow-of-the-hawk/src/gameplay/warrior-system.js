@@ -1,7 +1,8 @@
 var damageConfig = { critChance: .1, critMult: 1.5 };
-function rollDamage(baseDamage, squad, random) {
+// unit — хто б'є: лідерські здібності (воїн, розбійниця) додають шанс криту.
+function rollDamage(baseDamage, squad, random, unit = null) {
     let r = baseDamage * squad.modifiers.get(`damage`);
-    return random.next() < damageConfig.critChance && (r *= damageConfig.critMult * squad.modifiers.get(`critMult`)), r;
+    return random.next() < damageConfig.critChance + (squad.leaderArts?.critBonus(unit) ?? 0) && (r *= damageConfig.critMult * squad.modifiers.get(`critMult`)), r;
 }
 var WARRIOR_ID = `warrior`;
 var WAVE_ARC = 70 * Math.PI / 180;
@@ -33,6 +34,8 @@ var WarriorSystem = class {
     recentPath = [];
     pathArt = null;
     pathEffects = [];
+    /** @type {any} лідерські здібності не-лицарів (gameplay/leader-arts.js) */
+    arts = null;
 
     squad;
     enemies;
@@ -53,6 +56,7 @@ var WarriorSystem = class {
         this.enemies = enemies;
         this.bus = eventBus;
         this.rng = random;
+        this.arts = new LeaderArts(this);
         this.bus.on('rejoin', e=>{if(!e.autoRecall)this.rescue(e.unitIds);});
         this.bus.on('unitRevived', e=>this.rescue([e.unitId]));
         this.bus.on('gameOver', ()=>this.clearEffects());
@@ -60,12 +64,12 @@ var WarriorSystem = class {
         this.bus.on('abilityStart', e=>{
             if(!rosterKeys.has(e.classId))return;
             const owner=this.squad.leader;
-            this.leaderVisual={owner,cls:e.classId,age:0,duration:e.classId==='knight'?this.abilityTimeLeft:(this.pathArt?.def.time??this.commandArt?.left??0),placedAt:-100,placedAim:owner.heading,firedAt:-100,castAt:0,castAim:owner.heading};
+            this.leaderVisual={owner,cls:e.classId,age:0,duration:e.classId==='knight'?this.abilityTimeLeft:(this.arts?.cur?.left??this.pathArt?.def.time??this.commandArt?.left??0),placedAt:-100,placedAim:owner.heading,firedAt:-100,castAt:0,castAim:owner.heading};
         });
-        this.bus.on('abilityEnd',e=>{const v=this.leaderVisual;if(v&&v.cls===e.classId&&['rogue','archer','gunner','mage','priest','bard'].includes(v.cls))v.duration=v.age;});
+        this.bus.on('abilityEnd',e=>{const v=this.leaderVisual;if(v&&v.cls===e.classId&&['rogue','archer','gunner','mage','priest','bard','swordsman'].includes(v.cls))v.duration=v.age;});
     }
     get abilityActive() {
-        return this.enabled && (this.abilityTimeLeft > 0 || !!this.pathArt || !!this.commandArt);
+        return this.enabled && (this.abilityTimeLeft > 0 || !!this.pathArt || !!this.commandArt || !!this.arts?.cur);
     }
     setEnabled(enabled) {
         enabled !== this.enabled && (this.enabled = enabled, enabled || this.clearEffects());
@@ -76,7 +80,7 @@ var WarriorSystem = class {
         for (const fx of this.sweeps)
             fx.life -= dt;
         this.sweeps = this.sweeps.filter(fx => fx.life > 0);
-        if(!this.enabled || this.squad.leader.dead){this.pathArt=null;this.pathEffects=[];this.endCommand();if(this.abilityTimeLeft>0){this.abilityTimeLeft=0;this.clearAbilityEffects();}}
+        if(!this.enabled || this.squad.leader.dead){this.pathArt=null;this.pathEffects=[];this.endCommand();this.arts?.clear();if(this.abilityTimeLeft>0){this.abilityTimeLeft=0;this.clearAbilityEffects();}}
         // Paladin buffs belong to the knight, not to a replacement leader.
         if(this.abilityTimeLeft>0 && this.leaderClass!=='knight'){this.abilityTimeLeft=0;this.clearAbilityEffects();}
         this.enabled && !this.squad.leader.dead && (this.slashCd -= dt*this.squad.tranceTempo().basic, this.abilityCooldownLeft = Math.max(0, this.abilityCooldownLeft - dt*this.squad.tranceTempo().leader), this.updateAbility(dt, input), this.updateAnimatedSlash(dt));
@@ -117,7 +121,7 @@ var WarriorSystem = class {
             if(since>=0&&since<.32)frame=since<.15?2:3;
             else if(v.age>=v.duration)return null;
             else if(v.age<.08)frame=0;
-            else if(this.commandArt?.charge>0)frame=1;
+            else if(this.commandArt?.charge>0||(this.arts?.cur?.cls==='gunner'&&!this.arts.cur.fired))frame=1;
             else return null;
             return {frame,aim:since>=0?v.firedAim??h.heading:h.heading,art:'leader_'};
         }
@@ -138,21 +142,19 @@ var WarriorSystem = class {
         if(this.leaderClass==='rogue') this.recordPath(dt);
         else if(this.recentPath.length) {this.recentPath=[];this.pathOwner=null;this.pathClass=null;}
         const pressed=!!input.ability && !this.abilityHeld; this.abilityHeld=!!input.ability;
-        if (pressed && this.abilityCooldownLeft<=0 && this.abilityTimeLeft<=0 && !this.pathArt && !this.commandArt) {
+        if (pressed && this.abilityCooldownLeft<=0 && this.abilityTimeLeft<=0 && !this.pathArt && !this.commandArt && !this.arts.cur) {
             if (this.leaderClass==='knight') {
                 this.abilityTimeLeft=this.squad.perks?.fDuration(cfg.warriorAbilityDuration)??cfg.warriorAbilityDuration; this.auraPulseLeft=0; this.abilityCooldownLeft=this.abilityCooldown*(this.squad.perks?.fCooldownMult()??1);
                 this.bus.emit('abilityStart',{x:h.x,y:h.y,classId:this.leaderClass});
-            } else if (PATH_ARTS[this.leaderClass]) {
-                this.startPathArt();
-                this.abilityCooldownLeft=this.abilityCooldown;
-                this.bus.emit('abilityStart',{x:h.x,y:h.y,classId:this.leaderClass});
-            } else if (this.castLeader()) {
+            } else if (this.arts.start(this.leaderClass)) {
+                // Нові лідерські здібності (gameplay/leader-arts.js). Старі PATH_ARTS/castLeader більше не викликаються.
                 this.abilityCooldownLeft=this.abilityCooldown;
                 this.bus.emit('abilityStart',{x:h.x,y:h.y,classId:this.leaderClass});
             }
         }
         this.updatePathArt(dt);
         this.updateCommand(dt, input);
+        this.arts.update(dt);
         if (this.abilityTimeLeft<=0) return;
         this.abilityTimeLeft=Math.max(0,this.abilityTimeLeft-dt);
         if (!this.abilityTimeLeft) {this.clearAbilityEffects();this.bus.emit('abilityEnd',{x:h.x,y:h.y,classId:'knight'});return;}
@@ -352,12 +354,13 @@ var WarriorSystem = class {
     updateAnimatedSlash(dt) {
         const hero=this.squad.leader;
         if(hero.classId!=='warrior'){this.updateSlash(dt);return;}
-        const cfg=this.squad.cfg,range=this.slashRange(hero),interval=cfg.warriorWaveInterval/masteryMultiplier(hero,'rate');
+        const boost=this.arts?.selfMult(hero)??{range:1,damage:1};
+        const cfg=this.squad.cfg,range=this.slashRange(hero)*boost.range,interval=cfg.warriorWaveInterval/masteryMultiplier(hero,'rate');
         if(this.skills?.reserveCast(hero)&&!basicCycles.has(hero))return;
         // update() already decremented slashCd. The common timeline owns the contact clock.
         this.slashCd=advanceBasicCycle(hero,this.slashCd+dt,dt,interval,
             lead=>this.skills?.reserveCast(hero)?null:this.skills?.combat.preparationTarget(hero,range,lead,true),
-            ()=>this.sweep(hero,range,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage'),cfg.warriorWaveKnockback,5+masteryExtra(hero,'targets'))?interval:0);
+            ()=>this.sweep(hero,range,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage')*boost.damage,cfg.warriorWaveKnockback,5+masteryExtra(hero,'targets'))?interval:0);
     }
     updateSlash(dt) {
         this.waves = [];
@@ -394,7 +397,7 @@ var WarriorSystem = class {
             const offset = Math.abs(wrapAngle(Math.atan2(m.y - hero.y, m.x - hero.x) - angle));
             if (offset > WAVE_ARC + Math.asin(Math.min(1, ENEMY_DEFS[m.defId].radius / Math.max(d, .001))))
                 continue;
-            damageDealt+=this.enemies.hurt(m, rollDamage(damage * ((hero.skillRally ?? 0) > 0 ? 1.22 : 1), this.squad, this.rng), hero.x, hero.y, knockback, `sweep`, attackOrigin(hero))??0;
+            damageDealt+=this.enemies.hurt(m, rollDamage(damage * ((hero.skillRally ?? 0) > 0 ? 1.22 : 1), this.squad, this.rng, hero), hero.x, hero.y, knockback, `sweep`, attackOrigin(hero))??0;
             this.skills?.innate(hero,m);
             if (++hits >= maxTargets)
                 break;
@@ -425,7 +428,7 @@ var WarriorSystem = class {
         this.leaderVisual=null;
         let e = this.abilityTimeLeft > 0;
         this.abilityTimeLeft = 0;
-        this.pathArt=null;this.pathEffects=[];this.endCommand();
+        this.pathArt=null;this.pathEffects=[];this.endCommand();this.arts?.clear();
         this.clearAbilityEffects();
         this.waves = [];
         this.sweeps = [];

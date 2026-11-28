@@ -82,6 +82,8 @@ var EnemySystem = class {
         const crossfire = !!crossfireKind;
         if (crossfire) damage *= 1.2;
         if (this.perks) damage *= this.perks.enemyDamageMult(enemy, attacker, source);
+        // Хвилі скальда: +30% вхідної шкоди.
+        if ((enemy.leaderVulnUntil ?? 0) > this.clock) damage *= enemy.leaderVuln ?? 1;
         const def=ENEMY_DEFS[enemy.defId];
         if(def.frontArmor && !crossfire && enemy.state!==`recover` && Number.isFinite(sourceX) && Number.isFinite(sourceY)){
             const dx=sourceX-enemy.x,dy=sourceY-enemy.y,d=Math.hypot(dx,dy);
