@@ -67,6 +67,13 @@ body:has(#panel:not(.hidden)) #chainbar{max-width:calc(100vw - 505px);}
     align-items:center;
     margin-bottom:6px;
     display:flex}
+#panel .panel-hud {
+    font:12px/1.35 ui-monospace,monospace;
+    color:#e8e0f0;
+    background:#1a1224;
+    border:1px solid #3a2f4a;
+    padding:6px 8px;
+    margin-bottom:6px}
 #panel .stats {
     white-space:pre;
     color:#9fd1a8;

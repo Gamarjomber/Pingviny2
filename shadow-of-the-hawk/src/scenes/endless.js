@@ -119,10 +119,10 @@ var EndlessScene = class extends PhaserEngine.Scene {
         n.classList.remove(`show`);
         n.innerHTML = tr("613");
         this.sim.bus.on(`gameOver`, (event) => {if(event?.reason===`forestDeadline`)n.innerHTML=`<h1>THE FOREST HAS CLAIMED YOU</h1><p>10:00 · Expedition ended</p><p>R — New expedition · Shift+R — Retry seed</p>`;n.classList.add(`show`);});
+        // Спідометр і зведення забігу живуть у дев-панелі (Tab), а не посеред екрану.
         this.hud = document.createElement(`div`);
         this.hud.id = `velohud`;
-        this.hud.style.cssText = TOAST_STYLE;
-        document.body.appendChild(this.hud);
+        this.hud.className = `panel-hud`;
         this.panel = new SettingsPanel(document.getElementById(`panel`), t, {
             addUnit: () => this.addCat(), removeUnit: () => this.sim.squad.removeLastUnit(), restart: () => this.restartRun(), toggleDebug: () => this.view.debug = !this.view.debug, damageRandom: () => this.damageRandom(), spawnEnemies: e => {
                 for (let t = 0; t < e; t++)
@@ -130,6 +130,7 @@ var EndlessScene = class extends PhaserEngine.Scene {
             }, toggleSpawner: () => this.sim.autoSpawn = !this.sim.autoSpawn, toggleGod: () => this.sim.squad.godMode = !this.sim.squad.godMode, killAll: () => this.sim.enemies.clear(), toggleChainMode: () => this.toggleChainMode(), toggleWarrior: () => this.toggleWarrior()
         });
         const panel = this.panel;
+        (panel.root.querySelector(`.panel-head`) ?? panel.root.firstChild)?.after(this.hud);
         this.events.once(`shutdown`, () => panel.dispose());
         document.getElementById(`help`).textContent = `Dark Forest · R = new seed · Shift+R = repeat seed · E = debug spawn · B = boss override (wave lab only) · [ / ] = -/+ cat · TAB = settings.`;
         let r = this.input.keyboard;
