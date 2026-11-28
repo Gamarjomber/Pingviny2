@@ -23,3 +23,6 @@ python tools/split.py шлях/до/нового-білда.html
 
 ## Релізи
 Готовий HTML і великі ZIP не кладемо в git, а викладаємо у GitHub → Releases (ліміт 2 ГБ на файл).
+
+## Без Python
+`node tools/build.mjs` — те саме, що `build.py`.
