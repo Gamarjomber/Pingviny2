@@ -273,6 +273,7 @@ var CombatSystem = class {
                     const damageDealt=this.enemies.hurt(m, p.damage, ox, oy, 90, `ranged`, p.origin)??0;
                     this.finishInfusion(p,m);
                     this.perks?.onProjectileHit(p,m);
+                    p.onHit?.(m);
                     if(p.sourceUnit&&p.sourceUnit.classId===p.sourceClass&&[this.squad.leader,...this.squad.aliveUnits()].includes(p.sourceUnit)) {
                         if(damageDealt>0&&!p.sustainSpent){p.sustainSpent=true;this.skills.lightSustain(p.sourceUnit,2);}
                         this.skills.innate(p.sourceUnit,m);

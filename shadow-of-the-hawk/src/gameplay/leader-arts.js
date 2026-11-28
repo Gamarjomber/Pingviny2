@@ -11,15 +11,16 @@ var LEADER_ARTS = Object.freeze({
     // Жриця: 200% «атаки» лікування за 5 тіків; купол росте; через 1 с після останнього тіку — вибух оверхілом.
     priest:    {attack:40, total:2, ticks:5, tickEvery:1, r0:34, rStep:12, burstDelay:1, burst:1},
     // Мушкетерка: 3 с підготовки, постріл АА у напрямі руху: 100% крит, +100% дальності, +20% шкоди.
-    gunner:    {charge:3, range:2, damage:1.2},
+    // speed — у скільки разів куля швидша за звичайну; size — розмір кулі й сліду на екрані.
+    gunner:    {charge:3, range:2, damage:1.2, speed:1.15, size:2.2},
     // Мисливець: сигнальна стріла, далі злива з верхнього кута: 10 стріл +1 за кожні 10% бонусу швидкості атаки.
     // window — за скільки секунд вилітають усі стріли; stuck — скільки стріла стирчить у землі.
     archer:    {flare:.4, base:10, perRate:.1, window:3.6, flight:.8, radius:24, damage:1.3, nearR:150, nearW:2.2, bossW:3, jitter:70, stuck:.5},
     // Самурай: мітки на 9 (+1 за 10% швидкості атаки) ворогів, −50% швидкості, через 4 с — удар 100% атаки зі 100% критом.
-    swordsman: {time:4, radius:130, base:9, perRate:.1, slow:.5, size:1.5},
+    swordsman: {time:4, radius:130, base:9, perRate:.1, slow:.5, size:2.2, damage:1.5},
     // Скальд: 5 хвиль одна за одною, сповільнення й +30% вхідної шкоди на 10 с.
     // Хвиля розходиться за waveTime з плавним сповільненням; наступна — коли попередня пройшла next своєї дороги.
-    bard:      {waves:5, waveTime:1.3, next:.8, range:140, width:10, slow:.6, slowTime:1.5, vuln:1.3, vulnTime:10}
+    bard:      {waves:5, waveTime:2, next:.8, range:98, width:10, slow:.6, slowTime:1.5, vuln:1.3, vulnTime:10}
 });
 var LEADER_ART_ID = `leaderArt`;
 // Шкода з гарантованим критом (ті самі множники, що й у rollDamage).
@@ -258,9 +259,11 @@ var LeaderArts = class {
         a.charge = a.age;
         if (a.charge < d.charge) return;
         a.fired = true; a.left = Math.min(a.left, .35);
-        const att = HERO_CLASSES.gunner.attack, st = formationStats(this.squad, h), ang = a.aim ?? h.heading, s = att.projectileSpeed ?? 400;
+        const att = HERO_CLASSES.gunner.attack, st = formationStats(this.squad, h), ang = a.aim ?? h.heading, s = (att.projectileSpeed ?? 400) * d.speed;
         const p = {x:h.x, y:h.y, vx:Math.cos(ang) * s, vy:Math.sin(ang) * s, damage:critDamage(att.damage * st.damage * d.damage, this.squad), life:att.range * st.range * d.range * 1.4 / s,
-            radius:3, pierceLeft:att.pierce ?? 0, color:att.color ?? 0xffffff, visual:att.visual ?? 'bullet', infused:false, sourceUnit:h, sourceClass:'gunner', origin:attackOrigin(h), hit:new Set, dead:false, sustainSpent:false, leaderShot:true};
+            radius:6, scale:d.size, trail:true, pierceLeft:att.pierce ?? 0, color:att.color ?? 0xffffff, visual:att.visual ?? 'bullet', infused:false, sourceUnit:h, sourceClass:'gunner', origin:attackOrigin(h), hit:new Set, dead:false, sustainSpent:false, leaderShot:true};
+        // Влучання: великий спалах і легка тряска.
+        p.onHit = e => { this.skills.fx(h, 'rifleHit', h.x, h.y, 34, e.x, e.y, .7); this.skills.fx(h, 'perkWave', e.x, e.y, 22, e.x, e.y, .5); this.bus.emit('screenShake', {ms:90, power:.002}); };
         this.combat.projectiles.push(p);
         this.combat.perks?.onProjectile(p, h);
         const v = this.w.leaderVisual; if (v?.cls === 'gunner') { v.firedAt = v.age; v.firedAim = ang; }
@@ -318,7 +321,7 @@ var LeaderArts = class {
     }
     // ─────────── самурай: мітки й одночасний удар ───────────
     samuraiStrike(a, d, h) {
-        const att = HERO_CLASSES.swordsman.attack, base = att.damage * formationStats(this.squad, h).damage;
+        const att = HERO_CLASSES.swordsman.attack, base = att.damage * formationStats(this.squad, h).damage * d.damage;
         let hits = 0;
         for (const e of a.targets) {
             e.samuraiMarkUntil = 0;

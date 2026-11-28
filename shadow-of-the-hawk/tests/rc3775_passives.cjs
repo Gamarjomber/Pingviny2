@@ -69,8 +69,12 @@ test('skald: a note every 10 s; yellow +15% attack speed, red +15% attack, blue 
     u.noteDamageUntil=p.clock+5;assert(Math.abs(formationStats(q,u).damage/base.damage-1.15)<1e-9);
     s.warrior.abilityCooldownLeft=10;h.skillCd=5;p.rng={next:(()=>{const v=[0,.5];let i=0;return()=>v[i++%2];})()};p.skaldNote(u);assert.equal(h.note.kind,'blue');assert(Math.abs(s.warrior.abilityCooldownLeft-8)<1e-9);assert(Math.abs(h.skillCd-4)<1e-9);
 });
-test('priest healing is gentler: AA 5 HP / 1.8 s, field tick 1, casts 5/7',()=>{
-    const a=HERO_CLASSES.priest.attack;assert.equal(a.healAmount,5);assert.equal(a.interval,1.8);assert.deepEqual({...PRIEST_HEAL},{fieldTick:1,holdCast:5,chainCast:7});
+test('priest healing is gentler: AA 3 HP / 3.6 s, field tick 1, casts 5/7',()=>{
+    const a=HERO_CLASSES.priest.attack;assert.equal(a.healAmount,3);assert.equal(a.interval,3.6);assert.deepEqual({...PRIEST_HEAL},{fieldTick:1,holdCast:5,chainCast:7});
+});
+test('old automatic class skills are off: no casts, innates or pickup arts',()=>{
+    const {s,q,units}=setup('knight',['priest','mage','knight']);const k=s.combat.skills;let casts=0;s.bus.on('skillCast',()=>casts++);for(const u of units){u.skillCd=0;u.hp=u.maxHp*.5;}spawn(s,540,500);
+    run(s,6);assert.equal(k.fields.length,0);assert(!k.cast(units[0]));assert(!k.innate(units[1],s.enemies.list[0]));assert(!k.reserveCast(units[0]));assert.equal(k.pickupArt(units[0]),false);
 });
 test('stress: all passives together for 40 s — no NaN, no exceptions',()=>{
     const {s,q,h}=setup('knight',['knight','mage','warrior','rogue','priest','gunner','archer','swordsman','bard']);s.setViewport({x:200,y:300,width:600,height:400});

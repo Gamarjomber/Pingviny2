@@ -1,5 +1,9 @@
 // RC23: tactical class abilities. Movement and transfers stay owned by Squad.
 // No extra player buttons: the player chooses casts through formation, speed and exposure.
+// Старі автоматичні навички класів (RC23–RC35): каст за перезарядкою залежно від місця в загоні, вроджені ефекти
+// на влучання, навичка при підбиранні кота. Вимкнено: у кота лишаються АА, пасивка, здібність лідера й бафи з карток.
+// Код, числа й анімації лишаються — ще знадобляться.
+var CLASS_SKILLS_CONFIG = {enabled:false};
 var CLASS_SKILLS = Object.freeze({
     knight: { cd: 7, range: 38, zone: 'front' },
     warrior: { cd: 6, range: 38, zone: 'front' },
@@ -117,7 +121,8 @@ var FormationSkills = class {
             u.skillProbe = Math.max(0, (u.skillProbe ?? 0) - dt);
             const kind=u.mode==='hold'?'skill_hold':'skill_move';
             const instantGuard=u.mode==='hold'&&u.classId==='bard';
-            if(!instantGuard&&(pixelClip(u,kind)||basicCycles.get(u)?.type==='skill'))this.advanceAnimatedCast(u,dt,kind);
+            if(!CLASS_SKILLS_CONFIG.enabled){}
+            else if(!instantGuard&&(pixelClip(u,kind)||basicCycles.get(u)?.type==='skill'))this.advanceAnimatedCast(u,dt,kind);
             else if (u.skillCd <= 0 && u.skillProbe <= 0 && !basicCycles.has(u)) {
                 u.skillProbe = .25;
                 this.cast(u);
@@ -239,6 +244,7 @@ var FormationSkills = class {
     }
     // Innates trigger from a successful basic hit or actual basic healing, at most once per 3s.
     innate(u,e) {
+        if(!CLASS_SKILLS_CONFIG.enabled)return false;
         if(!u||u.dead||u.hp<=0||u.mode==='down'||this.enemies.clock<(u.innateReady??0))return false;
         const art=ROLE_ARTS[u.classId]?.innate;if(!art)return false;
         let ok=false;
@@ -291,6 +297,7 @@ var FormationSkills = class {
         return ok;
     }
     pickupArt(u) {
+        if(!CLASS_SKILLS_CONFIG.enabled)return false;
         // Only an eligible real collection can trigger this, never a debug transfer or repeated pickup.
         if(!this.targets(u.x,u.y,RANGED_CLASS_IDS.has(u.classId)?CLASS_SKILLS[u.classId].range*formationStats(this.squad,u).range:45,1).length)return false;
         return this.roleArt(u,'pickup');
@@ -336,6 +343,7 @@ var FormationSkills = class {
         return !!this.holdSkillTarget(u,this.combat.selectTargets(u,r,24),r);
     }
     reserveCast(u) {
+        if(!CLASS_SKILLS_CONFIG.enabled)return false;
         if(u.mode==='hold')return this.reserveHoldCast(u);
         if(u.hp<=0||u.dead||u.mode==='down'||u.skillCd>0||u.skillProbe>0)return false;
         const d=CLASS_SKILLS[u.classId];if(!d)return false;
@@ -469,6 +477,7 @@ var FormationSkills = class {
         u.skillCd=Math.max(0,advanceBasicCycle(u,u.skillCd+dt,dt,d.cd,findTarget,()=>{u.skillCd=0;u.skillProbe=.25;return this.cast(u)?u.skillCd:0;},'skill'));
     }
     cast(u) {
+        if(!CLASS_SKILLS_CONFIG.enabled)return false;
         if (u.hp <= 0 || u.mode === 'down' || (u.skillCd ?? 0) > 0) return false;
         const d = CLASS_SKILLS[u.classId]; if (!d) return false;
         const p = formationStats(this.squad,u), held = p.detached, radius = d.range*p.range;

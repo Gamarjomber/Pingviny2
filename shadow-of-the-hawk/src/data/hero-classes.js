@@ -9,7 +9,7 @@ var HERO_CLASSES = {
         }
     }, rogue: {
         id: `rogue`, sprite: `rogue`, name: tr("75"), color: 0xa16ac8, role: `melee`, maxHp: 75, attack: {
-            kind: `melee`, range: 22, damage: 7, interval: .3, maxTargets: 1
+            kind: `melee`, range: 30, damage: 7, interval: .3, maxTargets: 1
         }
     }, archer: {
         id: `archer`, sprite: `archer`, name: tr("76"), color: 0x7eab4f, role: `ranged`, maxHp: 70, attack: {
@@ -21,7 +21,7 @@ var HERO_CLASSES = {
         }
     }, priest: {
         id: `priest`, sprite: `priest`, name: tr("78"), color: 0xf1e9d9, role: `mystic`, maxHp: 80, attack: {
-            kind: `heal`, range: 70, damage: 0, interval: 1.8, healAmount: 5
+            kind: `heal`, range: 70, damage: 0, interval: 3.6, healAmount: 3
         }, offense: {
             kind: `projectile`, range: 115, damage: 5, interval: 1.4, projectileSpeed: 165, pierce: 0, color: 0xffedb0, visual: `holy`
         }

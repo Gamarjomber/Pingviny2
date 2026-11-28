@@ -1,6 +1,8 @@
 var EnemyView = class {
     sim;
     g;
+    /** @type {any[]} слід великої кулі */
+    shotTrail = [];
     art;
     missileArt;
     fieldsArt;
@@ -100,6 +102,9 @@ var EnemyView = class {
     }
     drawProjectiles() {
         this.missileArt.begin();
+        // Слід великої кулі (ЗЛ мушкетерки): швидко розсіюється.
+        const now=this.missileArt.scene.time.now;this.shotTrail=(this.shotTrail??[]).filter(p=>now-p.born<220);
+        for(let i=1;i<this.shotTrail.length;i++){const a=this.shotTrail[i-1],b=this.shotTrail[i];if(Math.hypot(b.x-a.x,b.y-a.y)>60)continue;const k=1-(now-a.born)/220;this.g.lineStyle(a.w*k*1.8,0xffc87a,.18*k).lineBetween(a.x,a.y,b.x,b.y);this.g.lineStyle(Math.max(.5,a.w*k*.6),0xfff4dc,.6*k).lineBetween(a.x,a.y,b.x,b.y);}
         for (const projectile of this.sim.combat.projectiles) {
             const magnitude = Math.hypot(projectile.vx, projectile.vy) || 1;
             const dx = projectile.vx / magnitude, dy = projectile.vy / magnitude;
@@ -125,7 +130,9 @@ var EnemyView = class {
             const size = visual === 'arrow' ? 27 : visual === 'bullet' ? 30 : visual==='fire'?34:visual==='note'?32:22;
             const height=visual==='fire'?19:visual==='bullet'?8:visual==='arrow'?10:visual==='note'?20:14;
             // The projectile's leading pivot follows its actual collision coordinate.
-            this.missileArt.stamp(key,x,y,Math.atan2(dy,dx),size,height,.95);
+            const sc=projectile.scale??1;
+            this.missileArt.stamp(key,x,y,Math.atan2(dy,dx),size*sc,height*sc,.95);
+            if(projectile.trail)this.shotTrail.push({x,y,born:this.missileArt.scene.time.now,w:height*sc*.7});
         }
         this.missileArt.end();
     }

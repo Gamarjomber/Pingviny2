@@ -1,5 +1,8 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);
+// Старі автоматичні навички класів у грі вимкнено (CLASS_SKILLS_CONFIG); цей набір перевіряє їхній код, тож вмикає.
+require(process.argv[2]).CLASS_SKILLS_CONFIG.enabled=true;
+
 const rows=[];
 function test(name,f){try{f();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(cls,held=false){const s=new Fn({...en},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123),q=s.squad,k=s.combat.skills;s.autoSpawn=false;const g=q.addUnit('knight'),u=q.addUnit(cls);if(held)assert(q.splitAt(1));Object.assign(u,{x:700,y:700,skillCd:0,skillProbe:0,hp:30});Object.assign(g,{x:680,y:700,skillCd:10,hp:30});Object.assign(q.leader,{x:670,y:700,skillCd:10,hp:30});return {s,q,k,u,g};}

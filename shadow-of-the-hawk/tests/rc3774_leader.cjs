@@ -52,8 +52,8 @@ test('priest: no overheal → burst deals nothing',()=>{
 });
 test('gunner: 3 s windup (no basic attacks), then one crit shot along movement: +100% range, +20% damage',()=>{
     const {s,a,h,q}=setup('gunner',[]);const e=spawn(s,800,500);e.state='recover';let shots=0;s.bus.on('attack',ev=>{if(ev.unitId===h.id)shots++;});
-    press(s);run(s,2.9);assert.equal(shots,0);assert(!a.cur.fired);run(s,.15);
-    const p=s.combat.projectiles.find(p=>p.leaderShot);assert(p,'shot exists');const att=HERO_CLASSES.gunner.attack,st=formationStats(q,h);
+    let p=null;s.bus.on('weaponRelease',ev=>{if(ev.heavy)p=s.combat.projectiles.find(p=>p.leaderShot);});press(s);run(s,2.9);assert.equal(shots,0);assert(!a.cur.fired);run(s,.15);
+    assert(p&&p.scale>1&&p.trail,'big shot with a trail');assert(p,'shot exists');const att=HERO_CLASSES.gunner.attack,st=formationStats(q,h);
     assert(Math.abs(p.damage-critDamage(att.damage*st.damage*1.2,q))<1e-6);
     assert(Math.abs(Math.atan2(p.vy,p.vx)-h.heading)<1e-6);assert(p.life>att.range*1.4/att.projectileSpeed*1.5);
 });
@@ -74,8 +74,8 @@ test('samurai: marks up to 9 enemies in radius, −50% speed, after 4 s one crit
     assert(marked.every((e,i)=>e.dead||hp[i]-e.hp>=dmg*.99));assert(marked.every(e=>!e.samuraiMarkUntil));
 });
 test('skald: 5 waves one after another, slow and +30% incoming damage for 10 s',()=>{
-    const {s,a}=setup('bard',[]);const near=spawn(s,560,500),mid=spawn(s,620,500),far=spawn(s,900,500);for(const e of [near,mid,far])e.state='recover';
-    press(s);run(s,.1);assert.equal(a.waves.length,1);run(s,.8);assert.equal(a.waves.length,1,'next wave waits');run(s,.25);assert.equal(a.waves.length,2);const w0=a.waves[0];assert(w0.r>LEADER_ARTS.bard.range*.9,'smooth ease-out');run(s,4.5);
+    const {s,a}=setup('bard',[]);const near=spawn(s,560,500),mid=spawn(s,590,500),far=spawn(s,900,500);for(const e of [near,mid,far])e.state='recover';
+    press(s);run(s,.1);assert.equal(a.waves.length,1);run(s,1.3);assert.equal(a.waves.length,1,'next wave waits');run(s,.35);assert.equal(a.waves.length,2);const w0=a.waves[0];assert(w0.r>LEADER_ARTS.bard.range*.9,'smooth ease-out');run(s,4.5);
     assert(near.leaderVulnUntil>s.enemies.clock+7);assert(mid.leaderVulnUntil>0);assert(a.waves.every(w=>w.r<=LEADER_ARTS.bard.range));
     const dealt=s.enemies.hurt(near,10,near.x,near.y,0,'other');assert(Math.abs(dealt-13)<1e-9,String(dealt));
 });

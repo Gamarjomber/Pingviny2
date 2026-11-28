@@ -1,5 +1,8 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en,ENEMY_DEFS}=require(process.argv[2]);
+// Старі автоматичні навички класів у грі вимкнено (CLASS_SKILLS_CONFIG); цей набір перевіряє їхній код, тож вмикає.
+require(process.argv[2]).CLASS_SKILLS_CONFIG.enabled=true;
+
 const rows=[],dt=1/120,classes=['knight','warrior','swordsman','rogue','archer','mage','priest','gunner','bard'];
 // Core extractor omits top-level forest overrides; use the same shipped values as the game.
 Object.assign(ENEMY_DEFS.gnollRaider,{maxHp:78,contactDamage:17,knockResist:.55});

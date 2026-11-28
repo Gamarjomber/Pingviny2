@@ -1,4 +1,7 @@
 'use strict';const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);const rows=[];
+// Старі автоматичні навички класів у грі вимкнено (CLASS_SKILLS_CONFIG); цей набір перевіряє їхній код, тож вмикає.
+require(process.argv[2]).CLASS_SKILLS_CONFIG.enabled=true;
+
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(cls,guard=false){const s=new Fn({...en},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123),q=s.squad,k=s.combat.skills;s.autoSpawn=false;q.leader.classId='warrior';const g=q.addUnit(guard?cls:'knight'),u=guard?g:q.addUnit(cls);for(const a of [q.leader,...q.chain])Object.assign(a,{x:500,y:500,hp:a.maxHp*.5,unsettled:false,skillCd:0});return {s,q,k,u};}
 function spawn(s,x,y){const e=s.enemies.spawn('wolf',x,y);e.hp=500;e.maxHp=1000;e.state='windup';e.stateTime=1;s.enemies.rebuildGrid();return e;}

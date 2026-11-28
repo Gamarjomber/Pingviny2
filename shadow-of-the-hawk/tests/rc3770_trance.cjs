@@ -1,5 +1,8 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);
+// Старі автоматичні навички класів у грі вимкнено (CLASS_SKILLS_CONFIG); цей набір перевіряє їхній код, тож вмикає.
+require(process.argv[2]).CLASS_SKILLS_CONFIG.enabled=true;
+
 const rows=[],dt=1/120,classes=['knight','warrior','swordsman','rogue','archer','mage','priest','gunner','bard'];
 function test(name,fn){try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(tactical=false){const s=new Fn({...en,tacticalCommand:tactical},{width:3000,height:3000,solids:[],spawn:{x:700,y:700,heading:0}},123);s.autoSpawn=false;return s;}

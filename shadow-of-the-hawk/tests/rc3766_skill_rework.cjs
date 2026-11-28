@@ -1,5 +1,8 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);const rows=[];
+// Старі автоматичні навички класів у грі вимкнено (CLASS_SKILLS_CONFIG); цей набір перевіряє їхній код, тож вмикає.
+require(process.argv[2]).CLASS_SKILLS_CONFIG.enabled=true;
+
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(cls,held=false){const s=new Fn({...en,tacticalCommand:false},{width:3000,height:3000,solids:[],spawn:{x:700,y:700,heading:0}},123),q=s.squad,k=s.combat.skills;s.autoSpawn=false;q.addUnit('knight');const u=q.addUnit(cls);if(held)assert(q.splitAt(1));Object.assign(u,{x:900,y:900,skillCd:0,skillProbe:0,heading:0});const spawn=(x,y)=>{const e=s.enemies.spawn('wolf',x,y);e.hp=e.maxHp=1000;s.enemies.rebuildGrid();return e;};return {s,q,k,u,spawn};}
 test('warrior moving cast emits sword spin not generic smoke',()=>{const {k,u,spawn}=setup('warrior');const e=spawn(920,900);assert(k.cast(u));assert(e.hp<1000);assert(k.effects.some(f=>f.kind==='warriorSpin'));assert(!k.effects.some(f=>f.kind==='impact'));});
