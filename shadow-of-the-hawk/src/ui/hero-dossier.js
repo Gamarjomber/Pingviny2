@@ -95,8 +95,8 @@ function dossierBuffs(parent, scene, entry) {
     if (entry.unit.hurtGrace > 0) { dossierStat(section, tr("448"), dossierSeconds(entry.unit.hurtGrace)); count++; }
     if ((entry.unit.skillRally ?? 0)>0) { dossierStat(section,tr('skill.rally'),dossierSeconds(entry.unit.skillRally)); count++; }
     if (!count) dossierText(section, tr("449"));
-    const crit = damageConfig.critMult * q.modifiers.get('critMult');
-    dossierStat(section, tr("450"), `${Math.round(damageConfig.critChance * 100)}% / ×${dossierNumber(crit)}`);
+    const crit = critMultOf(entry.unit ?? null) * q.modifiers.get('critMult');
+    dossierStat(section, tr("450"), `${Math.round(critChanceOf(entry.unit ?? null, q) * 100)}% / ×${dossierNumber(crit)}`);
 }
 function renderDossierDetail(parent, entry, scene) {
     parent.replaceChildren();
@@ -235,7 +235,7 @@ function installSquadDossier(scene) {
     scene.events.once('shutdown', () => button.remove());
     // Capture before Phaser: no game shortcuts, including restart or F, leak into the modal.
     const onKey = event => {
-        if (event.key !== 'Escape' || event.repeat || dossierDialog || !scene.scene.isActive()) return;
+        if (event.key !== 'Escape' || event.repeat || dossierDialog || classStatsPanelRoot || !scene.scene.isActive()) return;
         event.preventDefault(); event.stopImmediatePropagation(); openHeroDossier(scene, 'squad');
     };
     window.addEventListener('keydown', onKey, true);

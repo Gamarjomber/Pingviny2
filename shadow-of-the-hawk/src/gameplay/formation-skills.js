@@ -67,6 +67,8 @@ function formationStats(squad, unit) {
     // Копії мага б'ють слабше; воїн-лідер у здібності сповільнює атаки загону.
     damage *= unit.artDamageScale ?? 1; rate *= squad.leaderArts?.rateMult(unit) ?? 1;
     const ps = squad.passives?.statMult(unit); if (ps) { damage *= ps.damage; rate *= ps.rate; }
+    // Стат «Damage» класу — загальне підсилення шкоди, %.
+    damage *= 1 + unitStats(unit).damage / 100;
     return {...position, preferred, detached, fast, slow, damage:damage*masteryMultiplier(unit,'damage'), rate:rate*masteryMultiplier(unit,'rate'), range:range*masteryMultiplier(unit,'range'), healing:healing*masteryMultiplier(unit,'healing')};
 }
 var FormationSkills = class {

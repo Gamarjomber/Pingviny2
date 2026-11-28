@@ -10,6 +10,7 @@
   "campaign/progression.js",
   "campaign/save-store.js",
   "data/hero-classes.js",
+  "data/class-stats.js",
   "data/hero-dossiers.js",
   "ui/campaign-components.js",
   "scenes/campaign-entry.js",
@@ -57,6 +58,7 @@
   "scenes/menu-and-campaign.js",
   "scenes/sandbox.js",
   "ui/mastery-panel.js",
+  "ui/class-stats-panel.js",
   "scenes/endless.js",
   "scenes/animation-lab.js",
   "engine/launch.js"

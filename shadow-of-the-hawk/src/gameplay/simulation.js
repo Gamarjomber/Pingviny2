@@ -41,6 +41,8 @@ var Simulation = class {
         this.trance = new BattleTrance(this);
         this.squad.tranceTempo = () => LEGACY_COMBAT.trance ? this.trance.tempo : TRANCE_TEMPO.D;
         this.mastery = new RunMastery(this);
+        // Базові стати класів (Tab → «Базові стати») → HERO_CLASSES; меню оновлює ХП котів цієї симуляції.
+        classStatsSim = this; applyClassStats();
         this.perks = new PerkSystem(this);
         this.passives = new ClassPassives(this);
         if(arena.procedural){this.forestBossVariant=arena.bossVariant;this.director=new ForestEncounterDirector(this,arena.seed);this.expeditionVisited.add(`village`);

@@ -12,8 +12,8 @@ var CLASS_PASSIVES = Object.freeze({
     // Розбійниця: раз на 20 с — невидима (лише візуально) з «Реакцією»; F або ривок скасовують.
     // Реакція: наступна шкода не проходить — вона телепортується до нападника й б'є АА з критом ×2; зникає на gone с.
     rogue:     {every:20, gone:1.7, critMult:2, strikeTime:.3},
-    // Жриця: раз на 5 с тонкий промінь з неба на випадкового ворога: 150% атаки (+10% за кожен рівень понад перший).
-    priest:    {every:5, attack:40, base:1.5, perLevel:.1},
+    // Жриця: раз на 5 с тонкий промінь з неба на випадкового ворога: 150% атаки (стат attack) +10% за кожен рівень понад перший.
+    priest:    {every:5, base:1.5, perLevel:.1},
     // Мушкетерка: червоні мітки на ворогах на екрані; будь-яка шкода по мітці — ще damage. Мітки: 3 + 1 за кожні 2 рівні.
     gunner:    {base:3, perLevels:2, damage:20, every:1},
     // Мисливець: компас до найближчої неперевіреної зони; +7% шансу, що з ворога випаде мішечок золота.
@@ -152,7 +152,7 @@ var ClassPassives = class {
         this.fx(u, 'smoke', u.x, u.y, 16);
         if (!e) return;
         const base = HERO_CLASSES.rogue.attack.damage * formationStats(this.squad, u).damage;
-        const dmg = base * this.squad.modifiers.get('damage') * d.critMult * this.squad.modifiers.get('critMult');
+        const dmg = base * this.squad.modifiers.get('damage') * Math.max(d.critMult, critMultOf(u)) * this.squad.modifiers.get('critMult');
         this.enemies.hurt(e, dmg, u.x, u.y, 90, 'melee', attackOrigin(u));
         this.dashes.push({x:e.x, y:e.y, fromX:u.x, fromY:u.y, life:d.strikeTime, max:d.strikeTime, classId:'rogue', unit:u});
         this.fx(u, 'shadow', u.x, u.y, 14, e.x, e.y, .35);
@@ -229,7 +229,7 @@ var ClassPassives = class {
         const list = this.enemies.list.filter(e => !e.dead && !(e.dropLeft > 0) && this.onScreen(e));
         if (!list.length) return false;
         const e = list[Math.floor(this.rng.next() * list.length)], d = CLASS_PASSIVES.priest;
-        const dmg = d.attack * (d.base + d.perLevel * (this.level(u) - 1));
+        const dmg = unitStats(u).attack * (d.base + d.perLevel * (this.level(u) - 1));
         this.enemies.hurt(e, rollDamage(dmg, this.squad, this.sim.rng, u), e.x, e.y, 0, 'classSkill', attackOrigin(u));
         this.beams.push({x:e.x, y:e.y, life:.45, max:.45});
         this.fx(u, 'holy', e.x, e.y, 12, e.x, e.y, .5);

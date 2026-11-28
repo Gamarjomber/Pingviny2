@@ -44,6 +44,13 @@ var SettingsPanel = class {
             sync(); this.holdSync = sync;
             (e.querySelector(`.btns`) ?? e.querySelector(`.fields`))?.before(box);
         })();
+        // Кнопка меню базових статів класів (ui/class-stats-panel.js).
+        (() => {
+            const btn = document.createElement(`button`); btn.type = `button`; btn.className = `class-stats-open`; btn.textContent = `Базові стати класів`;
+            btn.style.cssText = `width:100%;margin:6px 0`;
+            btn.addEventListener(`click`, ev => { ev.stopPropagation(); /** @type {HTMLElement} */ (btn).blur(); openClassStatsPanel(this.cfg); });
+            (e.querySelector(`.btns`) ?? e.querySelector(`.fields`))?.before(btn);
+        })();
         this.stats = e.querySelector(`.stats`);
         let r = e.querySelector(`.fields`);
         this.presetSelect = e.querySelector(`select[data-act=preset]`);

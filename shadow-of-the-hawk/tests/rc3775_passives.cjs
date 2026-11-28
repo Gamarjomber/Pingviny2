@@ -1,6 +1,6 @@
 'use strict';
 // Пасивки класів (діють завжди, у лідера й у звичайного кота) і послаблене лікування жриці.
-const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en,CLASS_PASSIVES,HERO_CLASSES,PRIEST_HEAL,formationStats,LEGACY_COMBAT}=require(process.argv[2]);const rows=[];
+const fs=require('node:fs'),assert=require('node:assert/strict'),core=require(process.argv[2]),{Fn,en,CLASS_PASSIVES,HERO_CLASSES,PRIEST_HEAL,formationStats,LEGACY_COMBAT}=require(process.argv[2]);const rows=[];
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(cls='knight',roster=['knight','mage','priest']){
     const s=new Fn({...en,tacticalCommand:false},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;
@@ -44,8 +44,8 @@ test('rogue: every 20 s stealth + Reaction; dash cancels; Reaction negates, stri
 });
 test('priest: light beam every 5 s on a random enemy: 150% of attack (+10% per level)',()=>{
     const {s,p,units:[,pr]}=setup('knight',['knight','priest']);const e=spawn(s,700,500,9999);e.hitCd=99;let beams=0;
-    const hp=e.hp;run(s,5.05);assert.equal(p.beams.length+(hp-e.hp>0?1:0)>0,true);assert(hp-e.hp>=CLASS_PASSIVES.priest.attack*1.5*.99);
-    pr.perk={level:3};const d=CLASS_PASSIVES.priest;assert(Math.abs(d.attack*(d.base+d.perLevel*(p.level(pr)-1))-d.attack*1.7)<1e-9);
+    const hp=e.hp;run(s,5.05);assert.equal(p.beams.length+(hp-e.hp>0?1:0)>0,true);assert(hp-e.hp>=core.classStats('priest').attack*1.5*.99);
+    pr.perk={level:3};const d=CLASS_PASSIVES.priest,atk=core.classStats('priest').attack;assert(Math.abs(atk*(d.base+d.perLevel*(p.level(pr)-1))-atk*1.7)<1e-9);
 });
 test('marksman: up to 3 (+1 per 2 levels) red marks; any hit on a mark adds fixed damage and spends it',()=>{
     const {s,p,units:[g]}=setup('knight',['gunner']);s.setViewport({x:900,y:300,width:600,height:400});for(let i=0;i<6;i++)spawn(s,1100+i*30,420);

@@ -2,7 +2,8 @@ var damageConfig = { critChance: .1, critMult: 1.5 };
 // unit — хто б'є: лідерські здібності (воїн, розбійниця) додають шанс криту.
 function rollDamage(baseDamage, squad, random, unit = null) {
     let r = baseDamage * squad.modifiers.get(`damage`);
-    return random.next() < damageConfig.critChance + (squad.leaderArts?.critBonus(unit) ?? 0) && (r *= damageConfig.critMult * squad.modifiers.get(`critMult`)), r;
+    // Шанс і шкода криту — зі статів класу (data/class-stats.js); без кота — загальні damageConfig.
+    return random.next() < critChanceOf(unit, squad) && (r *= critMultOf(unit) * squad.modifiers.get(`critMult`)), r;
 }
 var WARRIOR_ID = `warrior`;
 var WAVE_ARC = 70 * Math.PI / 180;
@@ -357,12 +358,15 @@ var WarriorSystem = class {
         const hero=this.squad.leader;
         if(hero.classId!=='warrior'){this.updateSlash(dt);return;}
         const boost=this.arts?.selfMult(hero)??{range:1,damage:1};
-        const cfg=this.squad.cfg,range=this.slashRange(hero)*boost.range,interval=cfg.warriorWaveInterval/masteryMultiplier(hero,'rate');
+        // Стати воїна (Tab → «Базові стати») масштабують окремі числа удару лідера-воїна (cfg.warriorWave*).
+        const st=classStats('warrior'),base=CLASS_BASE_STATS.warrior,statRate=st.attackSpeed/base.attackSpeed;
+        const dmgMult=masteryMultiplier(hero,'damage')*(1+st.damage/100)*(this.squad.passives?.statMult(hero).damage??1)*st.attack/base.attack;
+        const cfg=this.squad.cfg,range=this.slashRange(hero)*boost.range*st.range/base.range,interval=cfg.warriorWaveInterval/masteryMultiplier(hero,'rate')/statRate/(this.squad.passives?.statMult(hero).rate??1);
         if(this.skills?.reserveCast(hero)&&!basicCycles.has(hero))return;
         // update() already decremented slashCd. The common timeline owns the contact clock.
         this.slashCd=advanceBasicCycle(hero,this.slashCd+dt,dt,interval,
             lead=>this.skills?.reserveCast(hero)?null:this.skills?.combat.preparationTarget(hero,range,lead,true),
-            ()=>this.squad.passives?.warriorWave(hero,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage')*boost.damage)?interval:(this.arts?.cur?.cls==='warrior'?this.arts.slam(hero,range,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage')*boost.damage):this.sweep(hero,range,cfg.warriorWaveDamage*masteryMultiplier(hero,'damage')*boost.damage,cfg.warriorWaveKnockback,5+masteryExtra(hero,'targets')))?interval:0);
+            ()=>this.squad.passives?.warriorWave(hero,cfg.warriorWaveDamage*dmgMult*boost.damage)?interval:(this.arts?.cur?.cls==='warrior'?this.arts.slam(hero,range,cfg.warriorWaveDamage*dmgMult*boost.damage):this.sweep(hero,range,cfg.warriorWaveDamage*dmgMult*boost.damage,cfg.warriorWaveKnockback,5+masteryExtra(hero,'targets')))?interval:0);
     }
     updateSlash(dt) {
         this.waves = [];

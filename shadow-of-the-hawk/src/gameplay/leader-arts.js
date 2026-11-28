@@ -8,8 +8,8 @@ var LEADER_ARTS = Object.freeze({
     warrior:   {time:6, range:2, damage:1.3, critPerUnit:.05, teamSpeed:.7, teamRate:.7, slamLength:1.15, slamWidth:26, shakeMs:110, shakePower:.0025},
     // Розбійниця: невидимість, +30% криту всім, −30% швидкості.
     rogue:     {time:5, crit:.3, speed:.7},
-    // Жриця: 200% «атаки» лікування за 5 тіків; купол росте; через 1 с після останнього тіку — вибух оверхілом.
-    priest:    {attack:40, total:2, ticks:5, tickEvery:1, r0:34, rStep:12, burstDelay:1, burst:1},
+    // Жриця: 200% атаки (стат attack жриці) лікування за 5 тіків; купол росте; через 1 с після останнього тіку — вибух оверхілом.
+    priest:    {total:2, ticks:5, tickEvery:1, r0:34, rStep:12, burstDelay:1, burst:1},
     // Мушкетерка: 3 с підготовки, постріл АА у напрямі руху: 100% крит, +100% дальності, +20% шкоди.
     // speed — у скільки разів куля швидша за звичайну; size — розмір кулі й сліду на екрані.
     gunner:    {charge:3, range:2, damage:1.2, speed:1.15, size:2.2},
@@ -24,7 +24,7 @@ var LEADER_ARTS = Object.freeze({
 });
 var LEADER_ART_ID = `leaderArt`;
 // Шкода з гарантованим критом (ті самі множники, що й у rollDamage).
-function critDamage(base, squad) { return base * squad.modifiers.get(`damage`) * damageConfig.critMult * squad.modifiers.get(`critMult`); }
+function critDamage(base, squad, unit = null) { return base * squad.modifiers.get(`damage`) * critMultOf(unit) * squad.modifiers.get(`critMult`); }
 var LeaderArts = class {
     /** @type {any} */ w;
     /** @type {any} */ squad;
@@ -228,7 +228,7 @@ var LeaderArts = class {
     // ─────────── жриця: лікування й купол ───────────
     updatePriest(a, d, h) {
         while (a.tick < d.ticks && a.age >= a.tick * d.tickEvery) {
-            const amount = d.attack * d.total / d.ticks * masteryMultiplier(h, 'healing');
+            const amount = classStats('priest').attack * d.total / d.ticks * masteryMultiplier(h, 'healing');
             let healed = 0;
             for (const u of [h, ...this.squad.aliveUnits()]) {
                 if (u.dead || u.hp <= 0 || u.mode === 'down') continue;
@@ -260,8 +260,8 @@ var LeaderArts = class {
         if (a.charge < d.charge) return;
         a.fired = true; a.left = Math.min(a.left, .35);
         const att = HERO_CLASSES.gunner.attack, st = formationStats(this.squad, h), ang = a.aim ?? h.heading, s = (att.projectileSpeed ?? 400) * d.speed;
-        const p = {x:h.x, y:h.y, vx:Math.cos(ang) * s, vy:Math.sin(ang) * s, damage:critDamage(att.damage * st.damage * d.damage, this.squad), life:att.range * st.range * d.range * 1.4 / s,
-            radius:6, scale:d.size, trail:true, pierceLeft:att.pierce ?? 0, color:att.color ?? 0xffffff, visual:att.visual ?? 'bullet', infused:false, sourceUnit:h, sourceClass:'gunner', origin:attackOrigin(h), hit:new Set, dead:false, sustainSpent:false, leaderShot:true};
+        const p = {x:h.x, y:h.y, vx:Math.cos(ang) * s, vy:Math.sin(ang) * s, damage:critDamage(att.damage * st.damage * d.damage, this.squad, h), life:att.range * st.range * d.range * 1.4 / s,
+            radius:6, scale:d.size, trail:true, pierceLeft:Infinity, color:att.color ?? 0xffffff, visual:att.visual ?? 'bullet', infused:false, sourceUnit:h, sourceClass:'gunner', origin:attackOrigin(h), hit:new Set, dead:false, sustainSpent:false, leaderShot:true};
         // Влучання: великий спалах і легка тряска.
         p.onHit = e => { this.skills.fx(h, 'rifleHit', h.x, h.y, 34, e.x, e.y, .7); this.skills.fx(h, 'perkWave', e.x, e.y, 22, e.x, e.y, .5); this.bus.emit('screenShake', {ms:90, power:.002}); };
         this.combat.projectiles.push(p);
@@ -326,7 +326,7 @@ var LeaderArts = class {
         for (const e of a.targets) {
             e.samuraiMarkUntil = 0;
             if (e.dead) continue;
-            if ((this.enemies.hurt(e, critDamage(base, this.squad), e.x - Math.cos(h.heading), e.y - Math.sin(h.heading), 100, 'leaderArt', attackOrigin(h)) ?? 0) > 0) hits++;
+            if ((this.enemies.hurt(e, critDamage(base, this.squad, h), e.x - Math.cos(h.heading), e.y - Math.sin(h.heading), 100, 'leaderArt', attackOrigin(h)) ?? 0) > 0) hits++;
             this.strikes.push({x:e.x, y:e.y, angle:this.rng.next() * TAU, size:d.size, life:.45, max:.45});
             this.skills.fx(h, 'crit', e.x, e.y, 10);
         }
