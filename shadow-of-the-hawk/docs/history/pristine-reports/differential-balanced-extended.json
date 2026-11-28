@@ -1,0 +1,38 @@
+[
+  {
+    "name": "seed 1, speed 63, natural 1, castle false",
+    "pass": true,
+    "steps": 1800,
+    "divergence": null
+  },
+  {
+    "name": "seed 2, speed 150, natural 0, castle true",
+    "pass": true,
+    "steps": 1800,
+    "divergence": null
+  },
+  {
+    "name": "seed 3, speed 40, natural 1, castle false",
+    "pass": true,
+    "steps": 1800,
+    "divergence": null
+  },
+  {
+    "name": "seed 4, speed 63, natural 0, castle true",
+    "pass": true,
+    "steps": 1800,
+    "divergence": null
+  },
+  {
+    "name": "seed 5, speed 150, natural 1, castle false",
+    "pass": true,
+    "steps": 1800,
+    "divergence": null
+  },
+  {
+    "name": "seed 6, speed 40, natural 0, castle true",
+    "pass": true,
+    "steps": 1800,
+    "divergence": null
+  }
+]

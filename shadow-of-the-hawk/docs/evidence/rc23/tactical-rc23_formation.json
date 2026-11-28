@@ -1,0 +1,148 @@
+[
+  {
+    "name": "knight skill in formation",
+    "pass": true,
+    "cooldown": 7,
+    "damage": 12
+  },
+  {
+    "name": "warrior skill in formation",
+    "pass": true,
+    "cooldown": 6,
+    "damage": 18
+  },
+  {
+    "name": "swordsman skill in formation",
+    "pass": true,
+    "cooldown": 7,
+    "damage": 22
+  },
+  {
+    "name": "rogue skill in formation",
+    "pass": true,
+    "cooldown": 6,
+    "damage": 25
+  },
+  {
+    "name": "archer skill in formation",
+    "pass": true,
+    "cooldown": 8,
+    "damage": 12
+  },
+  {
+    "name": "mage skill in formation",
+    "pass": true,
+    "cooldown": 8,
+    "damage": 24
+  },
+  {
+    "name": "priest skill in formation",
+    "pass": true,
+    "cooldown": 7.04,
+    "damage": 0
+  },
+  {
+    "name": "gunner skill in formation",
+    "pass": true,
+    "cooldown": 7,
+    "damage": 23
+  },
+  {
+    "name": "bard skill in formation",
+    "pass": true,
+    "cooldown": 7.92,
+    "damage": 0
+  },
+  {
+    "name": "knight detached skill",
+    "pass": true
+  },
+  {
+    "name": "warrior detached skill",
+    "pass": true
+  },
+  {
+    "name": "swordsman detached skill",
+    "pass": true
+  },
+  {
+    "name": "rogue detached skill",
+    "pass": true
+  },
+  {
+    "name": "archer detached skill",
+    "pass": true,
+    "field": "trap"
+  },
+  {
+    "name": "mage detached skill",
+    "pass": true,
+    "field": "fire"
+  },
+  {
+    "name": "priest detached skill",
+    "pass": true,
+    "field": "holy"
+  },
+  {
+    "name": "gunner detached skill",
+    "pass": true
+  },
+  {
+    "name": "bard detached skill",
+    "pass": true,
+    "field": "song"
+  },
+  {
+    "name": "front/mid/rear recompute on pickup",
+    "pass": true
+  },
+  {
+    "name": "late pickup gives actual timed empowerment, early pickup does not",
+    "pass": true
+  },
+  {
+    "name": "cooldown survives detach and collect",
+    "pass": true
+  },
+  {
+    "name": "no enemy no offensive ability or cooldown",
+    "pass": true
+  },
+  {
+    "name": "wall blocks skill",
+    "pass": true
+  },
+  {
+    "name": "fields end on collection",
+    "pass": true
+  },
+  {
+    "name": "knight → rogue link",
+    "pass": true
+  },
+  {
+    "name": "archer → mage link",
+    "pass": true
+  },
+  {
+    "name": "priest → swordsman link",
+    "pass": true
+  },
+  {
+    "name": "bard → warrior link",
+    "pass": true
+  },
+  {
+    "name": "gunner → archer link",
+    "pass": true
+  },
+  {
+    "name": "warrior → knight link",
+    "pass": true
+  },
+  {
+    "name": "speed matters to musketeer and warrior",
+    "pass": true
+  }
+]

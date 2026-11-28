@@ -1,0 +1,328 @@
+var EnemyView = class {
+    sim;
+    g;
+    art;
+    missileArt;
+    fieldsArt;
+    xpArt;
+    xpSprites;
+    ambientArt;
+    constructor(scene, sim) {
+        this.sim = sim;
+        this.g = scene.add.graphics().setDepth(12);
+        this.xpArt = scene.add.graphics().setDepth(8.0);
+        this.xpSprites = new CombatArtPool(scene,512,8.05);
+        this.ambientArt = new CombatArtPool(scene,16,8.1);
+        this.art = new CombatArtPool(scene, 192);
+        this.fieldsArt = new CombatArtPool(scene, 96, 8.7);
+        this.missileArt = new CombatArtPool(scene, 512, 14);
+    }
+    draw() {
+        let e = this.g;
+        e.clear();
+        this.art.begin();
+        this.fieldsArt.begin();
+        drawFormationSkills(e, this.sim.combat.skills,this.art,this.fieldsArt);
+        this.drawCommand();
+        this.drawPath();
+        this.fieldsArt.end();
+        this.drawWarriorStrikes();
+        this.art.end();
+        this.drawProjectiles();
+        this.drawExperience();
+        this.drawAmbient();
+    }
+    drawExperience() {
+        const g=this.xpArt;g.clear();this.xpSprites.begin();
+        for(const o of this.sim.mastery.orbs){
+            if(!this.art.inView(o.x,o.y,8))continue;
+            const r=o.value>=5?5:o.value>=2?4.3:3.6;
+            if(!this.xpSprites.stamp('xp',o.x,o.y,0,r*2,r*2,.95))g.fillStyle(0x50cbe5,1).fillCircle(o.x,o.y,2.4);
+        }
+        this.xpSprites.end();
+    }
+    drawAmbient() {
+        this.ambientArt.begin();
+        const zones=this.sim.arena?.zones??[];
+        for(const z of zones)if(z.id==='village'||z.id==='abandonedPost'){
+            this.ambientArt.stamp('campfire',z.x+32,z.y-24,0,20,24,.9);
+            this.ambientArt.stamp('embers',z.x+32,z.y-39,0,14,16,.5);
+        }
+        this.ambientArt.end();
+    }
+    drawCommand() {
+        const e = this.g;
+        const command=this.sim.warrior.commandArt,h=this.sim.squad.leader;
+        if(command?.cls==='rogue'){
+            this.art.stampTexture(hairTexture(this.art.scene,'spr_rogue_0',command.owner?.hairColorId??this.sim.squad.leader.hairColorId),command.x,command.y,0,20,20,.42);
+            this.art.stamp('shadow',command.x,command.y+4,0,25,17,.32);
+        }else if(command?.cls==='gunner'){
+            // Exact line-of-sight aiming aid, not decorative VFX.
+            const nx=Math.cos(command.angle),ny=Math.sin(command.angle);let range=190;
+            for(let d=4;d<=190;d+=4)if(!this.sim.enemies.lineClear(h.x,h.y,h.x+nx*d,h.y+ny*d)){range=d-4;break;}
+            const origin=vfxContactAnchor('gunner',h.x,h.y,command.angle);this.art.stamp('bullet_impact',origin.x,origin.y,command.angle,24,20,.85,Math.min(.22,command.charge*.35));
+        }else if(command?.cls==='priest'){
+            this.fieldsArt.stamp('field_holy',h.x,vfxGroundY(h.y),0,180,108,.85);
+        }else if(command?.cls==='bard'){
+            const living = this.sim.squad.aliveUnits();
+            for (const unit of command.eligible) {
+                if (!command.used.has(unit) && unit.hp > 0 && unit.mode !== 'down' && living.includes(unit)) {
+                    this.art.stamp('song_buff', unit.x, unit.y - 10, 0, 12, 7, .75);
+                }
+            }
+        }
+    }
+    drawPath() {
+        const e = this.g;
+        const art=this.sim.warrior.pathArt;
+        // Samurai's path is invisible until the actual double cut; no debug rope.
+        for(const p of this.sim.warrior.pathEffects){
+            const fade=Math.min(1,p.life*2);
+            if(p.art.cls==='archer')this.fieldsArt.stamp('field_trap',p.x,vfxGroundY(p.y),0,38,28,fade*.95);
+            else this.fieldsArt.stamp('field_fire',p.x,vfxGroundY(p.y),0,p.art.def.r*2.1,p.art.def.r*1.45,fade*.95);
+        }
+    }
+    drawWarriorStrikes() {
+        for(const fx of this.sim.warrior.sweeps){
+            const progress=clamp(1-fx.life/.24,0,1);
+            this.art.stamp('cleave',fx.x+Math.cos(fx.dir)*fx.range*.48,fx.y+Math.sin(fx.dir)*fx.range*.48-3,fx.dir,Math.min(52,fx.range*1.05),Math.min(64,fx.range*1.6),.94,vfxPresentationPhase('cleave',progress));
+        }
+        for(const w of this.sim.warrior.waves){
+            const progress=clamp(w.traveled/w.range,0,.99),width=w.length*(1-Math.cos(WAVE_ARC))+w.halfWidth*2,height=2*(w.length*Math.sin(WAVE_ARC)+w.halfWidth);
+            const offset=(width/2-w.halfWidth);
+            this.art.stamp('cleave',w.x-Math.cos(w.dir)*offset,w.y-Math.sin(w.dir)*offset,w.dir,width,height,.85,progress);
+        }
+    }
+    drawProjectiles() {
+        this.missileArt.begin();
+        for (const projectile of this.sim.combat.projectiles) {
+            const magnitude = Math.hypot(projectile.vx, projectile.vy) || 1;
+            const dx = projectile.vx / magnitude, dy = projectile.vy / magnitude;
+            let {x, y, visual} = projectile;
+            // Do not render flight inside the firing character. The simulation still owns collisions.
+            if(projectile.origin&&projectile.sourceClass){
+                const traveled=Math.hypot(x-projectile.origin.x,y-projectile.origin.y);
+                const muzzle=vfxContactAnchor(projectile.sourceClass,projectile.origin.x,projectile.origin.y,Math.atan2(dy,dx));
+                const launch=Math.hypot(muzzle.x-projectile.origin.x,muzzle.y-projectile.origin.y);
+                // Converge from the visible weapon to the authoritative flight path.
+                const blend=clamp(1-traveled/Math.max(1,launch*1.5),0,1);
+                if(traveled<launch*.45)continue;
+                x+=(muzzle.x-projectile.origin.x-dx*launch)*blend;
+                y+=(muzzle.y-projectile.origin.y-dy*launch)*blend;
+            }
+            let key = 'orb';
+            if (visual === 'arrow') key = projectile.infused ? 'fire_arrow' : 'arrow';
+            else if (visual === 'bullet') key = projectile.infused ? 'fire_bullet' : 'bullet';
+            else if (visual === 'note') key = 'sound';
+            else if (visual === 'holy') key = 'holy_bolt';
+            const textures = this.missileArt.scene.textures;
+            if (!this.missileArt.inView(x, y, 32) || !textures.exists('vfx_' + key)) continue;
+            const size = visual === 'arrow' ? 27 : visual === 'bullet' ? 30 : visual==='fire'?34:visual==='note'?32:22;
+            const height=visual==='fire'?19:visual==='bullet'?8:visual==='arrow'?10:visual==='note'?20:14;
+            // The projectile's leading pivot follows its actual collision coordinate.
+            this.missileArt.stamp(key,x,y,Math.atan2(dy,dx),size,height,.95);
+        }
+        this.missileArt.end();
+    }
+};
+var CombatView = class {
+    scene;
+    sim;
+    images = new Map;
+    tele;
+    shadow;
+    bossTele;
+    statusArt;
+    constructor(e, t) {
+        this.scene = e;
+        this.sim = t;
+        this.tele = e.add.graphics().setDepth(9);
+        this.bossTele=e.add.graphics().setDepth(7.72);
+        this.shadow = e.add.graphics().setDepth(7.7);
+        this.statusArt = new CombatArtPool(e,640,11.5);
+    }
+    draw() {
+        let e = new Set;
+        this.tele.clear();
+        this.bossTele.clear();
+        this.shadow.clear();
+        this.statusArt.begin();
+        const view = this.scene.cameras.main.worldView;
+        for (let t of [...this.sim.enemies.list.filter(m=>!m.dead),...this.sim.enemies.corpses]) {
+            const corpse=t.age!==undefined;
+            const pose=corpse?{angle:0,sx:1,sy:1,freeze:false}:impactPresentation(t,this.sim.enemies.clock);
+            const frameState=pose.freeze?t.impact:t;
+            const deathProgress=corpse?Math.min(1,t.age/t.duration):0;
+            const fade=corpse?Math.min(1,(1-deathProgress)/.24):1;
+            e.add(t.id);
+            let n = this.images.get(t.id);
+            const def = ENEMY_DEFS[t.defId];
+            const visual = forestEnemyVisuals[t.defId];
+            const margin = Math.max(48, (visual?.height ?? 0)*1.5, t.state === `windup` && def.lunge ? def.speed * def.lunge.speedMult * def.lunge.duration + 20 : 48);
+            if (t.x < view.x-margin || t.x > view.right+margin || t.y < view.y-margin || t.y > view.bottom+margin) {
+                if (n?.visible) n.setVisible(false);
+                continue;
+            }
+            const flying=def.sprite==='eagle';
+            drawGroundShadow(this.shadow,t.x,t.y+(flying?11:Math.max(3,def.radius*.6)),def.radius*(flying?2.5:2.15),def.radius*.72,(flying?.78:1)*fade);
+            if (!n) {
+                let e = ENEMY_DEFS[t.defId]?.sprite;
+                n = e && countSpriteFrames(this.scene, e) > 0 ? this.scene.add.image(0, 0, spriteTextureKey(e, 0)) : this.scene.add.image(0, 0, `enemy_${t.defId}`, 0);
+                n.setData(`sprite`, e ?? null);
+                this.images.set(t.id, n);
+            }
+            if (!n.visible) n.setVisible(true);
+            let r = n.getData(`sprite`);
+            if (r && n.texture.key.startsWith(`spr_`)) {
+                let e = countSpriteFrames(this.scene, r);
+                const clip=r+`_attack`, attacking=countSpriteFrames(this.scene,clip)>0 && [`windup`,`lunge`,`recover`,`recoil`].includes(frameState.state);
+                const af=frameState.state===`windup`?(frameState.stateTime<(t.bossAttack?.windup??def.lunge?.windup??.3)*.5?0:1):frameState.state===`lunge`?2:3;
+                const key = attacking?spriteTextureKey(clip,af):spriteTextureKey(r, Math.floor(frameState.anim * 7) % e);
+                if (n.texture.key !== key) n.setTexture(key);
+            }
+            else {
+                const frame = Math.floor(frameState.anim * 7) % 2;
+                if (n.frame.name !== frame) n.setFrame(frame);
+            }
+            const x = Math.round(t.x), y = Math.round(t.y-(t.dropLeft??0)*70), flip = t.faceX < 0, depth = 8 + t.y / 1e5;
+            const scale=visual?visual.scale * rosterVisual.scale/1.4:1;
+            if (visual) n.setOrigin(flip?1-visual.ox:visual.ox,visual.oy);
+            const fall=corpse?Math.min(1,deathProgress*2.5):0;
+            n.setScale(scale);
+            // Preserve the original pixels and proportions. Only the terminal fallen pose is rotated.
+            const fallen=corpse&&fall>=.7&&!def.bossTier&&!flying;
+            n.setAngle(fallen?t.fallDir*90:0);
+            n.setAlpha(fade);
+            if(corpse){if(fallen)n.setOrigin(.5,.5);n.setPosition(x,y);n.setFlipX(flip);n.setDepth(7.85+t.y/1e5);n.clearTint();n.__enemyTint=0;continue;}
+            if (n.x !== x || n.y !== y) n.setPosition(x,y);
+            if (n.flipX !== flip) n.setFlipX(flip);
+            if(t.dropLeft>0){this.tele.lineStyle(.7,0xa8a39b,.8).lineBetween(t.x,t.y-90,x,y-4);this.tele.lineStyle(1,0x918d75,.65).strokeCircle(t.x,t.y,def.radius+3);}
+            if (n.depth !== depth) n.setDepth(depth);
+            // Telegraphs and contact VFX carry information; don't paint the sprite white/red.
+            if(n.__enemyTint!==0){n.clearTint();n.__enemyTint=0;}
+            // One catalyst icon, plus an optional separate mark or active slow.
+            const clock=this.sim.enemies.clock, iconY=t.y-Math.max(12,(visual?.height??24)*.5);
+            const key=Object.keys(t.catalysts??{}).find(k=>t.catalysts[k].until>clock);
+            if(key){
+                const stagger=key==='stagger';
+                this.statusArt.stamp(stagger?'stun':key,t.x+4,iconY,0,9,8,.9,stagger?(clock*2+t.id*.13)%1:null);
+            }
+            if((t.markUntil??0)>clock)this.statusArt.stamp('exposed',t.x-5,iconY-1,0,8,8,.9);
+            if((t.burnUntil??0)>clock && key!=='heat')this.statusArt.stamp('heat',t.x,iconY+5,0,8,8,.85);
+            if(t.slowTime>0 && key!=='pin')this.statusArt.stamp('pin',t.x,t.y+4,0,10,6,.65);
+            if (t.state === `windup`) {
+                let e = ENEMY_DEFS[t.defId], n = e.lunge, r = e.ranged?n.triggerRange:e.speed * n.speedMult * n.duration, i = t.stateTime / n.windup;
+                const a=t.bossAttack;
+                if(a){
+                    const progress=Math.min(1,t.stateTime/a.windup), angle=Math.atan2(t.diry,t.dirx),g=this.bossTele;
+                    g.fillStyle(0xc55f37,.14+.21*progress);
+                    const reachRadius=a.range+Math.max(this.sim.squad.cfg.unitRadius,this.sim.squad.cfg.leaderRadius);
+                    if(a.kind==='charge'){
+                        const reach=a.speed*a.duration, w=def.radius+this.sim.squad.cfg.unitRadius, dx=t.dirx,dy=t.diry;
+                        g.beginPath();g.moveTo(t.x-dy*w,t.y+dx*w);g.lineTo(t.x+dx*reach-dy*w,t.y+dy*reach+dx*w);g.lineTo(t.x+dx*reach+dy*w,t.y+dy*reach-dx*w);g.lineTo(t.x+dy*w,t.y-dx*w);g.closePath();g.fillPath();
+                    }else if(a.kind==='stomp')g.fillCircle(t.x,t.y,reachRadius);
+                    else{g.beginPath();g.moveTo(t.x,t.y);g.arc(t.x,t.y,reachRadius,angle-a.arc,angle+a.arc,false);g.closePath();g.fillPath();}
+                }else{
+                    this.tele.lineStyle(2, 16728128, .35 + .5 * i);
+                    this.tele.lineBetween(t.x, t.y, t.x + t.dirx * r, t.y + t.diry * r);
+                }
+                this.tele.fillStyle(16728128, .9).fillRect(Math.round(t.x) - 1, Math.round(t.y) - 14, 2, 5);
+                this.tele.fillRect(Math.round(t.x) - 1, Math.round(t.y) - 7, 2, 2);
+            }
+        }
+        for(const m of this.sim.enemies.missiles){if(m.spear){const a=Math.atan2(m.vy,m.vx);this.statusArt.stamp('spear',m.x,m.y,a,17,6,.95);}else{this.statusArt.stamp('bullet',m.x,m.y,Math.atan2(m.vy,m.vx),9,4,.9);}}
+        this.statusArt.end();
+        for (let [t, n] of this.images)
+            e.has(t) || (n.destroy(), this.images.delete(t));
+    }
+    clear() {
+        this.statusArt.begin();this.statusArt.end();
+        this.shadow.clear();this.tele.clear();this.bossTele.clear();
+        for (let e of this.images.values())
+            e.destroy();
+        this.images.clear();
+    }
+};
+var COMBAT_TEXT_STYLE = {
+    fontFamily: `monospace`, fontSize: `9px`, stroke: `#120d1a`, strokeThickness: 2
+};
+function spawnHitParticles(e, t, n) {
+    const eScene=e;
+    let active = 0;
+    const reserve = () => { if (active >= 120)
+        return false; active++; return true; };
+    const release = obj => { active = Math.max(0, active - 1); obj.destroy(); };
+    createTranceHud(e);
+    let hitActive=0;
+    const recentEnemyText=new Map(),recentFlash=new Map();
+    const bucket=(map,x,y,ms,channel='generic')=>{
+        const now=e.time.now,key=channel+':'+Math.floor(x/18)+':'+Math.floor(y/18);
+        if((map.get(key)??-Infinity)>now-ms)return false;
+        if(map.size>=256)map.clear();map.set(key,now);return true;
+    };
+    const flash=(key,x,y,size,ms,angle=0,alpha=.85)=>{
+        if(hitActive>=48 || !e.textures.exists('vfx_'+key+'_0') || !reserve())return;
+        hitActive++;
+        const clip=VFX_CLIPS[key],start=clip?.smooth?0:(['hit','control','cleave','holy','blood','crit','dagger','quickdraw','shield'].includes(key)?.14:0);
+        if(clip?.smooth){ms=Math.min(1100,Math.max(ms,clip.ms*.60));alpha=1;}
+        const v=e.cameras?.main?.worldView;if(v?.width>0&&(x<v.x-size||x>v.right+size||y<v.y-size||y>v.bottom+size)){hitActive--;active--;return;}
+        const img=applyVfxSprite(e.add.image(x,y,vfxFrame(key,clip?.smooth?vfxPresentationPhase(key,0):start)).setDepth(13).setRotation(angle).setAlpha(alpha),key,size,size);
+        img.setData('transientVfx',true);
+        const phase={p:0};
+        e.tweens.add({targets:phase,p:1,duration:ms,onUpdate:()=>{img.setTexture(vfxFrame(key,clip?.smooth?vfxPresentationPhase(key,phase.p):start+phase.p*(1-start)));img.setAlpha(alpha*(clip?.smooth?1:(phase.p>.85?(1-phase.p)/.15:1)));if(clip?.smooth&&!img.texture._vfxLinear){img.texture.setFilter(0);img.texture._vfxLinear=true;}},onComplete:()=>{hitActive--;release(img);}});
+    };
+    let r = (x, y, color, startRadius, radius, ms) => {
+        flash([6737151,9425407,16733559].includes(color)?'control':color===8257456?'holy':'hit',x,y,Math.min(84,radius*2),ms);
+    }, i = (t, n, r, i) => {
+        if (!reserve())
+            return;
+        let a = e.add.text(t, n - 8, r, { ...COMBAT_TEXT_STYLE, color: i }).setOrigin(.5).setDepth(40);
+        e.tweens.add({
+            targets: a, y: n - 24, alpha: 0, duration: 650, ease: `Quad.easeOut`, onComplete: () => release(a)
+        });
+    }, a = (x,y,color,count) => {
+        if(bucket(recentFlash,x,y,90))flash('death',x,y,count>5?24:18,280,0,.7);
+    }, o = (x,y,tx,ty,cls=null) => {
+        const angle=Math.atan2(ty-y,tx-x);
+        const key=({knight:'shield',rogue:'dagger',swordsman:'quickdraw',warrior:'cleave'})[cls]??'cleave';
+        const distance=Math.hypot(tx-x,ty-y),reach=Math.min(distance*.65,14*vfxHeroScale());
+        if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),(cls==='rogue'?26:cls==='knight'?30:39)*vfxHeroScale(),cls==='rogue'?150:190,angle,.82);
+    };
+    t.on(`abilityStart`, e => {
+        // Skill-specific effects are emitted by the actual cast, not a generic activation overlay.
+        if(e.classId==='rogue')flash('cast_rogue',e.x,e.y+4,36,420,0,.75);
+    });
+    // No generic dust / rejoin effect at ability expiry.
+    t.on(`blocked`, e => {
+        e.kind === `front` ? (i(e.x, e.y, tr("227"), `#66ccff`), flash('parry',e.x,e.y-3,16,160)) : i(e.x, e.y, `-${Math.round(e.amount)}`, `#8fd1ff`);
+    });
+    t.on(`bounce`, e => {
+        flash('landing',e.x-e.nx*6,e.y-e.ny*6+5,19,190,0,.6);
+    });
+    // Deployment and rejoin feedback is local to the unit; no camera displacement.
+    t.on(`holdExpired`, e => r(e.x, e.y, 7829367, 10, 40, 500));
+    t.on(`dash`, e => flash("dash",e.x,e.y+4,27,230,e.heading??0,.7));
+    t.on(`damage`, e => {
+        let t = String(Math.round(e.amount));
+        e.kind === `enemy` ? ((e.crossfire || bucket(recentEnemyText,e.x,e.y,100)) && i(e.x, e.y, e.crossfire?`✦ ${t}`:t, e.crossfire?`#ffcf77`:`#ffffff`), (e.crossfire||e.source==='melee'||e.source==='sweep') && bucket(recentFlash,e.x,e.y,65,'impact') && flash(e.crossfire?'crit':'hit',e.x,e.y-3,e.crossfire?26:19,200)) : e.kind === `unit` ? (i(e.x, e.y, t, `#ff6b6b`), flash('blood',e.x,e.y-2,11,170,0,.65)) : (i(e.x, e.y, t, `#ffb347`),flash('blood',e.x,e.y-2,14,170,0,.65));
+    });
+    t.on(`heal`, e => {i(e.x,e.y,`+${Math.round(e.amount)}`,`#cde9a1`);const q=eScene.sim?.squad;const healer=q&&[q.leader,...q.aliveUnits()].find(u=>u.id===e.healerId);if(healer?.classId==='priest'&&bucket(recentFlash,e.x,e.y,700,'heal'))flash('heal_rise',e.x,vfxGroundY(e.y),46,700,0,.9);});
+    t.on(`attack`, e => {
+        if(e.kind==='melee')o(e.x,e.y,e.tx,e.ty,e.classId);
+        else if(e.kind==='heal'){} // actual HP restoration owns the healing visual
+        else if(e.kind==='projectile'&&e.classId==='gunner'&&!e.moving){const dir=Math.atan2(e.ty-e.y,e.tx-e.x),m=vfxContactAnchor('gunner',e.x,e.y,dir);flash('shot',m.x,m.y,24*vfxHeroScale(),140,dir,.86);}
+    });
+    t.on('projectileImpact', e=>{
+        if(!bucket(recentFlash,e.x,e.y,65,'projectile'))return;
+        const key=e.infused?'fire_impact':({fire:'fire_impact',arrow:'arrow_impact',bullet:'bullet_impact',holy:'holy_impact',note:'song_impact'})[e.visual]??'hit';
+        flash(key,e.x,e.y,e.visual==='fire'?34:22,e.visual==='fire'?420:260,e.angle,.82);
+    });
+    t.on('xpCollected',e=>{if(bucket(recentFlash,e.x,e.y,110))flash('xp_pickup',e.x,e.y,10,180,0,.65);});
+    t.on('masteryUp',e=>{const q=eScene.sim?.squad;if(!q)return;const u=[q.leader,...q.aliveUnits()].find(u=>u.id===e.unitId);if(u)flash('levelup',u.x,u.y+6,30,450,0,.8);});
+    // The corpse is the death cue; don't cover its silhouette with a generic flash.
+    t.on(`unitDown`, e => {
+        flash('blood',e.x,e.y,19,290,0,.7);
+    });
+    t.on(`unitRevived`, e => {if(Number.isFinite(e.x)&&Number.isFinite(e.y))flash("revive",e.x,e.y+6,30,480,0,.8);});
+    t.on(`unitDied`, e => a(e.x, e.y, 7829367, 8));
+}

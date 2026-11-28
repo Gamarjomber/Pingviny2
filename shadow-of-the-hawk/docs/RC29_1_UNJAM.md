@@ -1,0 +1,5 @@
+# RC29.1 — ally pinch hotfix
+
+After collection, a folded trail can surround the leader with settled allies. RC29 only allowed a no-tangent collision escape near walls. RC29.1 keeps normal tangential sliding and yields only obstructing allies after sustained blockage (0.12s with no tangent, or 0.25s for a crowded low-progress tangent). Pass clears on separation. Walls, per-step motion budget, cutting, formation and collection rewards are unchanged. No new invulnerability or teleport.
+
+Verification: constructed six-follower enclosure after actual split/collection reproduces zero movement on RC29; hotfix passes four cases (escape, ordinary collision, wall constraint, clearing pass). All profiles: 657 pass, 0 fail, 6 pre-existing skips, 0 suite errors. Chromium Balanced constructed scenario moved leader from x500 to x572.5 with six followers, zero remaining passes, zero JS errors. Exact user route was not recorded; this is a controlled reproduction, not a full manual playthrough or full release gate. Runtime API version remains RC29 for compatibility; filename/title label RC29.1.

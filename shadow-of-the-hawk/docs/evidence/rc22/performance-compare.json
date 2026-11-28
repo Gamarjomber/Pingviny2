@@ -1,0 +1,32 @@
+[
+  {
+    "n": 250,
+    "walls": false,
+    "steps": 360,
+    "repeats": 3,
+    "beforeMs": 659.7223669999998,
+    "afterMs": 424.9282739999999,
+    "speedup": 1.5525499416402686,
+    "identical": true
+  },
+  {
+    "n": 250,
+    "walls": true,
+    "steps": 360,
+    "repeats": 3,
+    "beforeMs": 1392.1384010000002,
+    "afterMs": 548.5924999999997,
+    "speedup": 2.537654818467261,
+    "identical": true
+  },
+  {
+    "n": 320,
+    "walls": true,
+    "steps": 360,
+    "repeats": 3,
+    "beforeMs": 1857.5687010000001,
+    "afterMs": 725.4462170000006,
+    "speedup": 2.5605877561561514,
+    "identical": true
+  }
+]

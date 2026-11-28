@@ -1,0 +1,26 @@
+[
+  {
+    "name": "fresh physical bounce earns +8 trance and 50 base score",
+    "pass": true
+  },
+  {
+    "name": "wall slide earns no style",
+    "pass": true
+  },
+  {
+    "name": "repeat corner contact and cooldown cannot farm",
+    "pass": true
+  },
+  {
+    "name": "fresh repeat after cooldown earns diminished reward",
+    "pass": true
+  },
+  {
+    "name": "SSS still awards multiplied ricochet score",
+    "pass": true
+  },
+  {
+    "name": "one bounce and one different action improve diversity",
+    "pass": true
+  }
+]

@@ -1,0 +1,89 @@
+[
+  {
+    "name": "rat cannot catch cruising party at 40+0",
+    "pass": true,
+    "max": 23.199999999999363,
+    "finalGap": 264.0000000000239
+  },
+  {
+    "name": "rat cannot catch cruising party at 40+17",
+    "pass": true,
+    "max": 23.199999999999363,
+    "finalGap": 349.0000000000168
+  },
+  {
+    "name": "wolf cannot catch cruising party at 40+0",
+    "pass": true,
+    "max": 27.200000000002547,
+    "finalGap": 244.00000000000796
+  },
+  {
+    "name": "wolf cannot catch cruising party at 40+17",
+    "pass": true,
+    "max": 27.200000000002547,
+    "finalGap": 329.0000000000009
+  },
+  {
+    "name": "rat cannot catch cruising party at 63+0",
+    "pass": true,
+    "max": 30,
+    "finalGap": 344.99999999998636
+  },
+  {
+    "name": "rat cannot catch cruising party at 63+17",
+    "pass": true,
+    "max": 30,
+    "finalGap": 429.9999999999783
+  },
+  {
+    "name": "wolf cannot catch cruising party at 63+0",
+    "pass": true,
+    "max": 37.999999999999545,
+    "finalGap": 304.99999999998863
+  },
+  {
+    "name": "wolf cannot catch cruising party at 63+17",
+    "pass": true,
+    "max": 37.999999999999545,
+    "finalGap": 389.99999999998056
+  },
+  {
+    "name": "rat cannot catch cruising party at 150+0",
+    "pass": true,
+    "max": 30,
+    "finalGap": 780
+  },
+  {
+    "name": "rat cannot catch cruising party at 150+17",
+    "pass": true,
+    "max": 30,
+    "finalGap": 864.9999999999909
+  },
+  {
+    "name": "wolf cannot catch cruising party at 150+0",
+    "pass": true,
+    "max": 37.999999999999545,
+    "finalGap": 740.0000000000023
+  },
+  {
+    "name": "wolf cannot catch cruising party at 150+17",
+    "pass": true,
+    "max": 37.999999999999545,
+    "finalGap": 824.9999999999932
+  },
+  {
+    "name": "wolf begins telegraph at 105, not at melee range",
+    "pass": true,
+    "distance": 100
+  },
+  {
+    "name": "unobstructed missed lunge travels over 110 units and does not track",
+    "pass": true,
+    "distance": 117.35666666666549
+  },
+  {
+    "name": "crowd steering is bounded before physical separation",
+    "pass": true,
+    "speed": 23.199999999998482
+  }
+]

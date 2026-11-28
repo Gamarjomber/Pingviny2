@@ -1,0 +1,136 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "first": "Finally, some actual work.",
+      "levels": [
+        {
+          "trance": "low",
+          "text": "Behind the shield!",
+          "emotion": "focused",
+          "portrait": true
+        },
+        {
+          "trance": "mid",
+          "text": "Hold behind the wall!",
+          "emotion": "focused",
+          "portrait": true
+        },
+        {
+          "trance": "high",
+          "text": "Nothing gets past this!",
+          "emotion": "frenzy",
+          "portrait": true
+        }
+      ],
+      "healed": true,
+      "low": true,
+      "crowdCooldown": true,
+      "lastStand": true,
+      "calls": [
+        {
+          "event": "ability",
+          "id": "leader",
+          "rank": "low"
+        },
+        {
+          "event": "ability",
+          "id": "leader",
+          "rank": "mid"
+        },
+        {
+          "event": "ability",
+          "id": "leader",
+          "rank": "high"
+        },
+        {
+          "event": "healed",
+          "id": 1,
+          "rank": "low"
+        },
+        {
+          "event": "lowHp",
+          "id": 1,
+          "rank": "low"
+        },
+        {
+          "event": "downed",
+          "id": 1,
+          "rank": "low"
+        },
+        {
+          "event": "allyDown",
+          "id": "leader",
+          "rank": "low"
+        },
+        {
+          "event": "revived",
+          "id": 1,
+          "rank": "low"
+        },
+        {
+          "event": "allyRevived",
+          "id": 5,
+          "rank": "low"
+        },
+        {
+          "event": "ability",
+          "id": "leader",
+          "rank": "low"
+        },
+        {
+          "event": "overwhelmed",
+          "id": 4,
+          "rank": "low"
+        },
+        {
+          "event": "streak",
+          "id": 3,
+          "rank": "low"
+        },
+        {
+          "event": "bossAppear",
+          "id": 6,
+          "rank": "low"
+        },
+        {
+          "event": "eliteAppear",
+          "id": 7,
+          "rank": "low"
+        },
+        {
+          "event": "bossKilled",
+          "id": 2,
+          "rank": "low"
+        },
+        {
+          "event": "loot",
+          "id": "leader",
+          "rank": "low"
+        },
+        {
+          "event": "buff",
+          "id": 1,
+          "rank": "low"
+        },
+        {
+          "event": "victory",
+          "id": 6,
+          "rank": "low"
+        },
+        {
+          "event": "lastStand",
+          "id": 2,
+          "rank": "low"
+        }
+      ],
+      "oldCount": 8
+    }
+  ],
+  "pageErrors": [],
+  "synthetic": [
+    "boss/elite notifications",
+    "loot/buff/exit notification",
+    "lastStand debug removal"
+  ]
+}

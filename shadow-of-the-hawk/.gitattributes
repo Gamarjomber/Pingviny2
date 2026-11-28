@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.zip binary
+/vendor/phaser.bundle.js -text
+/tests/baseline/*.cjs -text
+*.webp binary
+/localization/ALL_GAME_TEXT.csv -text
+# Preserve intentional whitespace in historical fixtures and spreadsheet export.
+/localization/ALL_GAME_TEXT.csv whitespace=cr-at-eol
+/localization/strings.tsv whitespace=-blank-at-eol
+/docs/history/retired-tests/fixtures/*.cjs whitespace=-blank-at-eol,-blank-at-eof

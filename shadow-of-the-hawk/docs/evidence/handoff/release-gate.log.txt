@@ -1,0 +1,96 @@
+
+> shadow-of-the-hawk-alpha@0.0.1-rc22-performance verify:release
+> node tools/verify-release.cjs
+
+balanced/edge-cases: 11 passed, 0 failed, 0 skipped
+balanced/rc13_scatter: 25 passed, 0 failed, 0 skipped
+balanced/rc13_enemy_pace: 15 passed, 0 failed, 0 skipped
+balanced/rc14_trance: 9 passed, 0 failed, 0 skipped
+balanced/rc15_pinball: 12 passed, 0 failed, 0 skipped
+balanced/rc21_pickup: 10 passed, 0 failed, 0 skipped
+balanced/rc16_style_bounce: 6 passed, 0 failed, 0 skipped
+balanced/rc7_movement: 20 passed, 0 failed, 0 skipped
+balanced/rc6_audit: 8 passed, 0 failed, 0 skipped
+balanced/rc4_target_multi: 11 passed, 0 failed, 2 skipped
+horde/edge-cases: 11 passed, 0 failed, 0 skipped
+horde/rc13_scatter: 25 passed, 0 failed, 0 skipped
+horde/rc13_enemy_pace: 15 passed, 0 failed, 0 skipped
+horde/rc14_trance: 9 passed, 0 failed, 0 skipped
+horde/rc15_pinball: 12 passed, 0 failed, 0 skipped
+horde/rc21_pickup: 10 passed, 0 failed, 0 skipped
+horde/rc16_style_bounce: 6 passed, 0 failed, 0 skipped
+horde/rc7_movement: 20 passed, 0 failed, 0 skipped
+horde/rc6_audit: 8 passed, 0 failed, 0 skipped
+horde/rc4_target_multi: 11 passed, 0 failed, 2 skipped
+tactical/edge-cases: 11 passed, 0 failed, 0 skipped
+tactical/rc13_scatter: 25 passed, 0 failed, 0 skipped
+tactical/rc13_enemy_pace: 15 passed, 0 failed, 0 skipped
+tactical/rc14_trance: 9 passed, 0 failed, 0 skipped
+tactical/rc15_pinball: 12 passed, 0 failed, 0 skipped
+tactical/rc21_pickup: 10 passed, 0 failed, 0 skipped
+tactical/rc16_style_bounce: 6 passed, 0 failed, 0 skipped
+tactical/rc7_movement: 20 passed, 0 failed, 0 skipped
+tactical/rc6_audit: 8 passed, 0 failed, 0 skipped
+tactical/rc4_target_multi: 11 passed, 0 failed, 2 skipped
+{
+  "passed": 381,
+  "failed": 0,
+  "skipped": 6,
+  "errors": 0
+}
+{'profile': 'balanced', 'pass': True, 'errors': [], 'textures': 109, 'clicks': [{'removed': 1, 'added': 1}, {'removed': 1, 'added': 1}, {'removed': 1, 'added': 1}], 'bounce': {'score': 50, 'trance': 8, 'action': 'bounce'}, 'ability': True, 'diagnosticDownload': 'shadow-alpha-debug.json'}
+{'profile': 'horde', 'pass': True, 'errors': [], 'textures': 109, 'clicks': [{'removed': 1, 'added': 1}, {'removed': 1, 'added': 1}, {'removed': 1, 'added': 1}], 'bounce': {'score': 50, 'trance': 8, 'action': 'bounce'}, 'ability': True}
+{'profile': 'tactical', 'pass': True, 'errors': [], 'textures': 109, 'clicks': [{'removed': 1, 'added': 1}, {'removed': 1, 'added': 1}, {'removed': 1, 'added': 1}], 'bounce': {'score': 50, 'trance': 8, 'action': 'bounce'}, 'ability': True}
+[
+  {
+    "name": "Main menu click, nine distinct classes, images, return",
+    "pass": true,
+    "titles": [
+      "Knight",
+      "Warrior",
+      "Samurai",
+      "Rogue",
+      "Hunter",
+      "Fire Mage",
+      "Priestess",
+      "Musketeer",
+      "Skald"
+    ]
+  },
+  {
+    "name": "Endless freeze, live data, keyboard isolation, both pause controls, resume",
+    "pass": true
+  },
+  {
+    "name": "Detached and fallen dossiers, real timers",
+    "pass": true
+  },
+  {
+    "name": "SnakeDemo freeze, live data, keyboard isolation, both pause controls, resume",
+    "pass": true
+  },
+  {
+    "name": "Location freeze, live data, keyboard isolation, both pause controls, resume",
+    "pass": true
+  }
+]
+scene Endless
+cohort screenshot done
+join {'id': 15, 'joined': True}
+post join {'detached': 2, 'last': '15'}
+/mnt/data/rc22-handoff-work/Shadow-of-the-Hawk-RC22-Handoff/tools/verify-release.cjs:27
+        if (run.status!==0 || run.error) throw Error(`${name} failed; do not release`);
+                                         ^
+
+Error: hp-hud failed; do not release
+    at Object.<anonymous> (/mnt/data/rc22-handoff-work/Shadow-of-the-Hawk-RC22-Handoff/tools/verify-release.cjs:27:48)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.16.0

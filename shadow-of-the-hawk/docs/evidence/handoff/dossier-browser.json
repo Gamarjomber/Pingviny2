@@ -1,0 +1,33 @@
+[
+  {
+    "name": "Main menu click, nine distinct classes, images, return",
+    "pass": true,
+    "titles": [
+      "Knight",
+      "Warrior",
+      "Samurai",
+      "Rogue",
+      "Hunter",
+      "Fire Mage",
+      "Priestess",
+      "Musketeer",
+      "Skald"
+    ]
+  },
+  {
+    "name": "Endless freeze, live data, keyboard isolation, both pause controls, resume",
+    "pass": true
+  },
+  {
+    "name": "Detached and fallen dossiers, real timers",
+    "pass": true
+  },
+  {
+    "name": "SnakeDemo freeze, live data, keyboard isolation, both pause controls, resume",
+    "pass": true
+  },
+  {
+    "name": "Location freeze, live data, keyboard isolation, both pause controls, resume",
+    "pass": true
+  }
+]

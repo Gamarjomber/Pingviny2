@@ -1,0 +1,45 @@
+[
+  {
+    "name": "ring movement updates route and leader",
+    "pass": true
+  },
+  {
+    "name": "repeat collection cannot reset damage immunity",
+    "pass": true
+  },
+  {
+    "name": "catch-up slider changes bounded reserve and preserves default",
+    "pass": true,
+    "caps": [
+      1.36,
+      1.48,
+      1.72
+    ]
+  },
+  {
+    "name": "warrior slow cannot reach enemy behind a wall",
+    "pass": true
+  },
+  {
+    "name": "game over stops subsequent combat and spawn in same step",
+    "pass": true
+  },
+  {
+    "name": "enemy rat detours rect",
+    "pass": true,
+    "closest": 16.941384390671207,
+    "wallHits": 0
+  },
+  {
+    "name": "enemy wolf detours rect",
+    "pass": true,
+    "closest": 16.878923407441807,
+    "wallHits": 0
+  },
+  {
+    "name": "enemy rat detours circle",
+    "pass": true,
+    "closest": 16.773308562481187,
+    "wallHits": 0
+  }
+]

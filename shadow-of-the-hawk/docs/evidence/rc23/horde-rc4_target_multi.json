@@ -1,0 +1,120 @@
+[
+  {
+    "name": "slide 0 wall false",
+    "pass": true,
+    "dist": 35.04509890180647,
+    "stops": 0,
+    "penetration": 0,
+    "walls": 0,
+    "max": 0.5000000000000334
+  },
+  {
+    "name": "slide 0 wall true",
+    "pass": true,
+    "dist": 35.04509890180647,
+    "stops": 0,
+    "penetration": 0,
+    "walls": 0,
+    "max": 0.5000000000000334
+  },
+  {
+    "name": "slide 0.7853981633974483 wall false",
+    "pass": true,
+    "dist": 35.04509890180345,
+    "stops": 0,
+    "penetration": 0,
+    "walls": 0,
+    "max": 0.5000000000000153
+  },
+  {
+    "name": "slide 0.7853981633974483 wall true",
+    "pass": true,
+    "skipped": true
+  },
+  {
+    "name": "slide 1.5707963267948966 wall false",
+    "pass": true,
+    "dist": 35.04509890180647,
+    "stops": 0,
+    "penetration": 0,
+    "walls": 0,
+    "max": 0.5000000000000334
+  },
+  {
+    "name": "slide 1.5707963267948966 wall true",
+    "pass": true,
+    "skipped": true
+  },
+  {
+    "name": "slide 3.141592653589793 wall false",
+    "pass": true,
+    "dist": 35.045098901806355,
+    "stops": 0,
+    "penetration": 0,
+    "walls": 0,
+    "max": 0.5000000000000153
+  },
+  {
+    "name": "slide 3.141592653589793 wall true",
+    "pass": true,
+    "dist": 35.045098901806355,
+    "stops": 0,
+    "penetration": 0,
+    "walls": 0,
+    "max": 0.5000000000000153
+  },
+  {
+    "name": "slide -1.5707963267948966 wall false",
+    "pass": true,
+    "dist": 35.045098901806355,
+    "stops": 0,
+    "penetration": 0,
+    "walls": 0,
+    "max": 0.5000000000000153
+  },
+  {
+    "name": "slide -1.5707963267948966 wall true",
+    "pass": true,
+    "dist": 35.045098901806355,
+    "stops": 0,
+    "penetration": 0,
+    "walls": 0,
+    "max": 0.5000000000000153
+  },
+  {
+    "name": "group then singleton: recovery blocks immediate second bite",
+    "pass": true,
+    "first": true,
+    "second": false,
+    "groups": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "name": "overlap at split does not immediately cut adjacent remaining link",
+    "pass": true,
+    "first": true,
+    "second": false,
+    "groups": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "name": "final link after group is cuttable on new entry",
+    "pass": true,
+    "hit": true,
+    "counts": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "pass": false,
+  "checks": [
+    {
+      "name": "regression",
+      "status": 0,
+      "pass": true
+    },
+    {
+      "name": "browser",
+      "status": 0,
+      "pass": true
+    },
+    {
+      "name": "dossier",
+      "status": 0,
+      "pass": true
+    },
+    {
+      "name": "hp-hud",
+      "status": null,
+      "pass": false
+    }
+  ]
+}

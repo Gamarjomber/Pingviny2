@@ -1,0 +1,14 @@
+# RC37.22 — Material Polish
+
+Base: RC37.21 Hair & Walk Revamp. Scope: cosmetic correction only. No changes to combat simulation, physics, skill timing, progression or walk frame selection.
+
+- Original Blonde stops changed to #402E25, #71573E, #A0825C, #C6A97D: less orange, lower highlight brightness. Other nine palettes, per-unit ID and random assignment preserved.
+- 189 hair masks rebuilt/reviewed: 9 idle, 72 walk, 108 action frames. For old art, manually adjusted head/lock contours and excluded definite non-hair areas; particularly priestess, gunner, rogue, mage and bard. Removed 32-level shade quantization; retain original alpha and local hair tone progression. Original source art is retained under `art-source/material-polish-original/`.
+- Old action materials receive bounded chroma-only correction toward the corresponding PixelLab idle reference in CIELAB; L is held during the transform. RGB conversion introduces a small measured round-trip deviation. This is palette harmonization, not new artwork, filtering of spatial detail, or added highlights. PixelLab keyed frames retain exact original non-mask pixels. Old artwork still has different geometry, proportions, texture and occasional small fringe/mask imperfections; a perfect match requires new PixelLab action sheets with the same green hair key. Personal portraits remain unmodified.
+- Scripts: `tools/hair-material-polish.py` (first pass on RC37.21), `tools/hair-mask-touchup.py` (second pass), `tools/hair-bard-final.py` (final bard refinement). Run in that order on the previous release, not repeatedly on the polished assets. Build uses the resulting saved PNGs and mask registry directly. Do not re-run old hair-revamp script on final assets. Original registry backed up in art-source.
+
+## Fresh verification
+- 1116 regression passes, 0 failures, 6 historical skips. Static: 48 files, no diagnostics, non-strict. All three builds reproduced byte-for-byte.
+- Chromium: 189 state/frame texture keys and all ten palette keys on each of Balanced/Horde/Tactical; same hair ID on split. No browser errors. This checks integration, not artistic pixel-perfect masks.
+- Pixel integrity: all 189 masks in bounds, non-overlapping encoded runs, only nonzero-alpha pixels; source alpha unchanged on 189 frames; all 81 keyed idle/walk frames exactly unchanged outside hair mask; all 108 action frames retain original base RGB inside their hair mask. Maximum non-hair CIELAB lightness change after RGB round-trip 2.106 on a 0–100 scale. No spatial sharpening or added painted highlights. Reports: `verification/rc3722-pixel-integrity.json`, `verification/rc3722-hair-browser.json`, `verification/summary.json`, `verification/reproducibility.json`.
+- Full release gate and extended manual visual playtest not run. Intentional combat hit/dash tints unchanged. Further per-pose mask cleanup and matching source action sheets may still be needed.

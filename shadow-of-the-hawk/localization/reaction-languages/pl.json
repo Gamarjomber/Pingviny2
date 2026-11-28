@@ -1,0 +1,2628 @@
+{
+ "code": "pl",
+ "classLabels": {
+  "knight": "Rycerz",
+  "warrior": "Wojownik",
+  "rogue": "Łotrzyca",
+  "mage": "Ognista czarodziejka",
+  "priest": "Kapłanka",
+  "archer": "Łucznik",
+  "swordsman": "Samurajka",
+  "bard": "Bardka",
+  "gunner": "Strzelczyni"
+ },
+ "lines": {
+  "knight": {
+   "runStart": {
+    "low": [
+     "Trzymajcie się blisko i miejcie oczy otwarte.",
+     "Brama otwarta. Nie traćmy dnia."
+    ],
+    "mid": [
+     "Tarcze w górę, wchodzimy.",
+     "Dobra, zapracujmy na swoje."
+    ],
+    "high": [
+     "Dalej, mamy księżniczkę do odebrania!",
+     "Ruszać się! Dziś nikt nas nie zatrzyma!"
+    ]
+   },
+   "joined": {
+    "low": [
+     "Będę pilnował twoich pleców.",
+     "Prowadź, nadążę."
+    ],
+    "mid": [
+     "Dobrze. Przyda ci się druga tarcza.",
+     "Pokaż mi tylko, gdzie są kłopoty."
+    ],
+    "high": [
+     "Najwyższy czas, już się nudziłem.",
+     "Gdzie mam stanąć?"
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "Bywało gorzej. Niewiele gorzej, ale jednak.",
+     "Tarcza pękła, ale wciąż tu jestem."
+    ],
+    "mid": [
+     "Wytrzymam jeszcze kilka takich.",
+     "Ten przeszedł. Nieważne."
+    ],
+    "high": [
+     "Naprawdę tylko na tyle was stać?",
+     "Padnę, kiedy sam zechcę!"
+    ]
+   },
+   "healed": {
+    "low": [
+     "Dzięki, to pomaga.",
+     "Dużo lepiej. Wracam do roboty."
+    ],
+    "mid": [
+     "Połatany. Niech przychodzą.",
+     "Jak nowy. No, prawie."
+    ],
+    "high": [
+     "To rozumiem. Z powrotem na front!",
+     "Dobrze się czuję. Uderzmy mocniej!"
+    ]
+   },
+   "downed": {
+    "low": [
+     "Idźcie dalej... nie czekajcie na mnie...",
+     "Nogi nie słuchają..."
+    ],
+    "mid": [
+     "Nie tutaj... nie tak...",
+     "Zabierzcie ich stąd..."
+    ],
+    "high": [
+     "Wstawaj, staruszku... wstawaj...",
+     "Nie... jeszcze nie skończyłem..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Mam u ciebie dług.",
+     "Dobra. Z powrotem do szyku."
+    ],
+    "mid": [
+     "Stoję. Dokończmy to.",
+     "Żeby mnie zatrzymać, trzeba czegoś więcej."
+    ],
+    "high": [
+     "Wróciłem i jestem wkurzony!",
+     "Poszukajcie większego kija!"
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Niech ktoś go łapie, szybko!",
+     "Nikogo nie zostawiamy."
+    ],
+    "mid": [
+     "Osłaniajcie go, już idę!",
+     "Trzymaj się, jestem blisko!"
+    ],
+    "high": [
+     "Zapłacicie za to!",
+     "Precz od moich ludzi!"
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Dobrze. Wracaj do szyku.",
+     "Dobrze, że znów jesteś z nami."
+    ],
+    "mid": [
+     "Wstawaj, żołnierzu.",
+     "O to chodzi."
+    ],
+    "high": [
+     "Znów razem. Teraz naciskamy!",
+     "No jesteś. Niech pożałują!"
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Zostaliśmy tylko my. Spokojnie.",
+     "Trzymamy się do końca."
+    ],
+    "mid": [
+     "Dwóch wystarczy, jeśli będziemy ostrożni.",
+     "Plecami do pleców. Nie oddalaj się."
+    ],
+    "high": [
+     "To padniemy z mieczem w ręku!",
+     "Dalej, wszyscy naraz!"
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Zatrzymam ich tutaj. Idźcie!",
+     "To miejsce jest na razie moje."
+    ],
+    "mid": [
+     "Przez tę tarczę nie przejdą.",
+     "Ten róg biorę na siebie."
+    ],
+    "high": [
+     "Niech się o mnie rozbiją!",
+     "Póki stoję, nikt nie przejdzie!"
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Znów z oddziałem.",
+     "Dobrze, znów jesteśmy w komplecie."
+    ],
+    "mid": [
+     "Przepuśćcie, idę!",
+     "Szyk znów cały."
+    ],
+    "high": [
+     "Znów razem. Zmiażdżmy ich!",
+     "Wróciłem i mam gorszy humor niż przedtem!"
+    ]
+   },
+   "streak": {
+    "low": [
+     "Spokojnie. Trzymać szyk.",
+     "Dobra, czysta robota."
+    ],
+    "mid": [
+     "Rozbijają się o nas!",
+     "Właśnie tak, tak trzymać!"
+    ],
+    "high": [
+     "Zmiażdżyć wszystkich!",
+     "Więcej! Dawajcie więcej!"
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Za dużo. Zwrzeć szeregi.",
+     "Nie rozbiegać się, trzymajmy się razem."
+    ],
+    "mid": [
+     "Są wszędzie! Tarcze!",
+     "Przebijamy się, nie stawać!"
+    ],
+    "high": [
+     "Dobrze. Więcej do łamania!",
+     "Otoczcie mnie, zobaczymy, co będzie!"
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Ten jest inny. Ostrożnie.",
+     "Duży. Nie spuszczajcie go z oka."
+    ],
+    "mid": [
+     "Prawdziwy wojownik. Sprawdźmy go.",
+     "Skupcie się na dużym!"
+    ],
+    "high": [
+     "Wreszcie ktoś wart wysiłku!",
+     "Tego zostawcie mnie!"
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Jest. Spokojnie.",
+     "Wszyscy, tarcze w górę."
+    ],
+    "mid": [
+     "Więc to jest ta bestia.",
+     "Wszyscy do mnie!"
+    ],
+    "high": [
+     "No dalej, stań do walki!",
+     "Czekałem na to!"
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "Kolejny grób przy drodze.",
+     "Po wszystkim. Ruszamy."
+    ],
+    "mid": [
+     "Padł. My stoimy.",
+     "Dobra walka, wszyscy."
+    ],
+    "high": [
+     "Leży! Kto następny?",
+     "Ha! Nawet tarczy nie zarysował!"
+    ]
+   },
+   "loot": {
+    "low": [
+     "Bierzcie, przyda się.",
+     "Zapasy. Dobrze."
+    ],
+    "mid": [
+     "Wreszcie coś przydatnego.",
+     "Bierz i idziemy dalej."
+    ],
+    "high": [
+     "Łupy wojenne!",
+     "Teraz to nasze!"
+    ]
+   },
+   "buff": {
+    "low": [
+     "Stoję pewniej.",
+     "Dobre błogosławieństwo."
+    ],
+    "mid": [
+     "Silniej. Zróbmy z tego użytek.",
+     "To czuję."
+    ],
+    "high": [
+     "A teraz puśćcie mnie do nich!",
+     "Teraz nic mnie nie zatrzyma!"
+    ]
+   },
+   "ability": {
+    "low": [
+     "Za tarczę!",
+     "Za mną!"
+    ],
+    "mid": [
+     "Trzymajcie się za murem!",
+     "Mur tarcz, teraz!"
+    ],
+    "high": [
+     "Przez to nic nie przejdzie!",
+     "Dalej, rozbijcie się o nią!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "Wyjście tutaj. Idziemy dalej.",
+     "Krok bliżej do niej."
+    ],
+    "mid": [
+     "Przeszliśmy. Nie zwalniamy.",
+     "Dobra robota. Następna komnata."
+    ],
+    "high": [
+     "Przeszliśmy przez nich jak przez masło!",
+     "Następna! Natychmiast!"
+    ]
+   }
+  },
+  "warrior": {
+   "runStart": {
+    "low": [
+     "Chodźmy zarobić.",
+     "Wreszcie prawdziwa robota."
+    ],
+    "mid": [
+     "Kto chce oberwać pierwszy?",
+     "Aż mnie ręce świerzbią."
+    ],
+    "high": [
+     "Z drogi, zaczynam!",
+     "Krew i złoto, jazda!"
+    ]
+   },
+   "joined": {
+    "low": [
+     "Płacisz, a ja siekę.",
+     "Spokojnie, to ja tu jestem silny."
+    ],
+    "mid": [
+     "Potrzebujesz mięśni? Masz je.",
+     "Będzie zabawa."
+    ],
+    "high": [
+     "Gdzie bitka? Spóźniłem się?",
+     "Dajcie mi wreszcie kogoś do walenia!"
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "To draśnięcie. Przeważnie.",
+     "Dobra, to akurat naprawdę bolało."
+    ],
+    "mid": [
+     "Zostanie blizna!",
+     "Au! Teraz jestem zły."
+    ],
+    "high": [
+     "Ha! I tyle? Uderz jeszcze!",
+     "Od bólu robię się tylko głośniejszy!"
+    ]
+   },
+   "healed": {
+    "low": [
+     "O, dzięki.",
+     "Lepsze niż kufel, serio."
+    ],
+    "mid": [
+     "Połatany. Wracam siekać!",
+     "Dobrze, bo jeszcze nie skończyłem."
+    ],
+    "high": [
+     "Druga runda, trzymajcie się!",
+     "Teraz jestem naprawdę groźny!"
+    ]
+   },
+   "downed": {
+    "low": [
+     "Żartujecie sobie...",
+     "Powiedzcie, że wyglądałem super..."
+    ],
+    "mid": [
+     "Nieczysty cios...",
+     "Po prostu się potknąłem..."
+    ],
+    "high": [
+     "Przecież... wygrywałem...",
+     "Nie fair... szło mi tak dobrze..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Ha! Za wcześnie mnie chować!",
+     "Mam jeszcze sporo do siekania!"
+    ],
+    "mid": [
+     "Tęskniliście?",
+     "Dobra, na czym skończyłem?"
+    ],
+    "high": [
+     "Wróciłem z zaświatów i jestem wściekły!",
+     "Kto to zrobił? Ty pierwszy!"
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Kto to zrobił?!",
+     "Wstawaj, leniu!"
+    ],
+    "mid": [
+     "Hej! To mój kumpel!",
+     "Ktoś za to zapłaci!"
+    ],
+    "high": [
+     "Posiekam was co do jednego!",
+     "O, pożałujecie tego!"
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Długo ci zeszło.",
+     "Nie rób tak więcej, dobra?"
+    ],
+    "mid": [
+     "Wstałeś! Nadążaj!",
+     "Witaj z powrotem, śpiochu!"
+    ],
+    "high": [
+     "Wstawaj! Roboty jest pełno!",
+     "Więcej rąk do rozróby. Uwielbiam!"
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Tylko ty i ja, co?",
+     "Dobra. Więcej dla nas."
+    ],
+    "mid": [
+     "Dwóch na wszystkich? Podoba mi się.",
+     "Kiepskie szanse, za to niezła zabawa."
+    ],
+    "high": [
+     "Dalej, wezmę was wszystkich!",
+     "Najlepszy dzień w moim życiu!"
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Wreszcie jest miejsce na zamach!",
+     "Tych zostawcie mnie."
+    ],
+    "mid": [
+     "Moja prywatna impreza!",
+     "Ile tu miejsca!"
+    ],
+    "high": [
+     "Wszyscy do mnie!",
+     "Ustawcie się w kolejce, po jednym!"
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Wróciłem. Tęskniliście?",
+     "Tam skończone. Idę."
+    ],
+    "mid": [
+     "Zostawiłem wam paru!",
+     "Znów z ekipą!"
+    ],
+    "high": [
+     "Wróciłem! Rozwalmy tu wszystko!",
+     "Razem siekamy szybciej!"
+    ]
+   },
+   "streak": {
+    "low": [
+     "Liczcie, ja nie przestaję.",
+     "Nieźle, co?"
+    ],
+    "mid": [
+     "Więcej! Dawajcie więcej!",
+     "Mam passę!"
+    ],
+    "high": [
+     "Teraz nikt mnie nie zatrzyma!",
+     "To już wszyscy?!"
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Sporo ich.",
+     "Dobra, może trochę za dużo."
+    ],
+    "mid": [
+     "Więcej celów, więcej zabawy!",
+     "Otoczyli? Idealnie."
+    ],
+    "high": [
+     "Wszyscy naraz? Tak, poproszę!",
+     "Machaj na wszystkie strony, bij wszystko!"
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Wielkolud. Pasuje mi.",
+     "Ten wygląda na twardego."
+    ],
+    "mid": [
+     "O, duży!",
+     "Duży jest mój!"
+    ],
+    "high": [
+     "Chodź tu, wielkoludzie!",
+     "Wreszcie porządny worek treningowy!"
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Hm. Spory.",
+     "No to jest potwór."
+    ],
+    "mid": [
+     "Wreszcie ktoś mojego rozmiaru!",
+     "Ten jest mój!"
+    ],
+    "high": [
+     "Przetnę to bydlę na pół!",
+     "Ja pierwszy! Ja pierwszy!"
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "Mówiłem, że jest mój.",
+     "Łatwizna."
+    ],
+    "mid": [
+     "Leży! Kto jest najlepszy?",
+     "Było fajnie!"
+    ],
+    "high": [
+     "Jestem najlepszy i tyle!",
+     "Dawajcie następnego!"
+    ]
+   },
+   "loot": {
+    "low": [
+     "Błyszczy. Biorę.",
+     "Niech to będzie złoto, niech to będzie złoto."
+    ],
+    "mid": [
+     "Łupy! Moja ulubiona część!",
+     "A oto moja premia."
+    ],
+    "high": [
+     "Moje! Wszystko moje!",
+     "Skarby i krew, moje dwie miłości!"
+    ]
+   },
+   "buff": {
+    "low": [
+     "Hm. Przyjemne.",
+     "Silniejsze ręce? Super."
+    ],
+    "mid": [
+     "No to rozumiem!",
+     "Czuję się ogromny!"
+    ],
+    "high": [
+     "Więcej! Dajcie więcej!",
+     "Teraz nic mnie nie zatrzyma!"
+    ]
+   },
+   "ability": {
+    "low": [
+     "Odsunąć się!",
+     "Uwaga na ostrze!"
+    ],
+    "mid": [
+     "Kręć się i wygrywaj!",
+     "Wszyscy na ziemię!"
+    ],
+    "high": [
+     "Siek, siek, siek!",
+     "Nikt nie jest bezpieczny!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "I tyle? Trochę nudno.",
+     "Następna komnata!"
+    ],
+    "mid": [
+     "Gotowe. Co dalej?",
+     "Łatwa kasa!"
+    ],
+    "high": [
+     "Jeszcze! Chcę więcej!",
+     "Następna komnata, natychmiast!"
+    ]
+   }
+  },
+  "rogue": {
+   "runStart": {
+    "low": [
+     "Zobaczmy, co warto tu zabrać.",
+     "Cicho, i za mną."
+    ],
+    "mid": [
+     "Czuję skarb.",
+     "Czas się wzbogacić."
+    ],
+    "high": [
+     "Ograbmy całe królestwo do czysta!",
+     "Szybciej, złoto nie poczeka!"
+    ]
+   },
+   "joined": {
+    "low": [
+     "O moim honorarium pogadamy później.",
+     "Nie patrz na moją sakiewkę."
+    ],
+    "mid": [
+     "Nawet nie zauważysz, że tu jestem.",
+     "Dobrze radzę sobie z zamkami. I z gardłami."
+    ],
+    "high": [
+     "Wchodzę w to. Licz moją działkę!",
+     "Narobimy kłopotów!"
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "Nie znoszę krwi. Zwłaszcza swojej.",
+     "Czas na chwilę zniknąć..."
+    ],
+    "mid": [
+     "To było o wiele za blisko.",
+     "Za mało mi za to płacą."
+    ],
+    "high": [
+     "Ha, chybiłeś serca!",
+     "I tak jestem szybsza!"
+    ]
+   },
+   "healed": {
+    "low": [
+     "Wiszę ci. Trochę.",
+     "Dzięki, miło."
+    ],
+    "mid": [
+     "Jak nowa. Nawet lepiej.",
+     "Z powrotem w cień."
+    ],
+    "high": [
+     "Wyleczona. Czas kogoś dźgnąć!",
+     "Jeszcze raz!"
+    ]
+   },
+   "downed": {
+    "low": [
+     "Nie tak to planowałam...",
+     "Weźcie moje monety..."
+    ],
+    "mid": [
+     "Trzeba było zrobić unik...",
+     "Nie ruszajcie moich łupów..."
+    ],
+    "high": [
+     "Byłam tak blisko...",
+     "Nie mój dzień..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Wiszę ci. Chyba.",
+     "Wiedziałam, że po mnie wrócisz."
+    ],
+    "mid": [
+     "Nikt nie ruszał moich rzeczy?",
+     "Wróciłam i nie mam humoru."
+    ],
+    "high": [
+     "Ktoś za to zapłaci!",
+     "Druga runda, i jestem wściekła!"
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Więcej łupów dla reszty.",
+     "Ech, podnieście go, czy coś."
+    ],
+    "mid": [
+     "Hej, wstawaj! Wisisz mi kasę!",
+     "Tylko nie oni! Osłaniajcie!"
+    ],
+    "high": [
+     "Kto to zrobił? Znajdę cię!",
+     "Teraz to sprawa osobista!"
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Dobra. Działka zostaje.",
+     "Już wróciłeś?"
+    ],
+    "mid": [
+     "Dobrze. Nadal mi wisisz.",
+     "Nie umieraj mi więcej."
+    ],
+    "high": [
+     "Wstałeś! Niech zapłacą!",
+     "Wstałeś! Jest jeszcze kogo dźgać!"
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Tylko my. Większa działka dla każdego.",
+     "Fatalne szanse. Moje ulubione."
+    ],
+    "mid": [
+     "Trzymaj się za mną. Albo nie.",
+     "Znikniemy razem."
+    ],
+    "high": [
+     "Zatańczmy, tylko ty i ja!",
+     "Wszyscy naraz? Pasuje mi!"
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Poczekam tu. Cichutko.",
+     "Nikt mnie nie minie."
+    ],
+    "mid": [
+     "Idealne miejsce na zasadzkę.",
+     "Zostawcie ich mnie."
+    ],
+    "high": [
+     "Sami do mnie przyszli!",
+     "Bliżej. Podejdź trochę bliżej!"
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Wróciłam. Nikt nie widział.",
+     "Tęskniliście?"
+    ],
+    "mid": [
+     "Wróciłam z cięższymi kieszeniami.",
+     "Znów z bandą."
+    ],
+    "high": [
+     "Co mnie ominęło?",
+     "Uderzmy razem!"
+    ]
+   },
+   "streak": {
+    "low": [
+     "Weszłam i wyszłam. Nikt nic nie widział.",
+     "Nawet nie zrozumieli, co się stało."
+    ],
+    "mid": [
+     "To za łatwe.",
+     "Cios, krok, cios."
+    ],
+    "high": [
+     "Ha! Nigdy mnie nie złapiecie!",
+     "Jestem wszędzie naraz!"
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Za dużo oczu na mnie.",
+     "Czas na improwizację."
+    ],
+    "mid": [
+     "Tłum. Uwielbiam tłum.",
+     "Tyle kieszeni do opróżnienia."
+    ],
+    "high": [
+     "Cały tłum celów!",
+     "Dalej, wszyscy naraz!"
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Ten ma przy sobie coś cennego.",
+     "Duży i powolny. Mam nadzieję, że bogaty."
+    ],
+    "mid": [
+     "Najpierw jego sakiewka.",
+     "Pilnujcie go. Ja zajdę od tyłu."
+    ],
+    "high": [
+     "Ten jest mój, razem ze złotem!",
+     "Puśćcie mnie do niego!"
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Duży. Może i bogaty?",
+     "Zajdę go od tyłu."
+    ],
+    "mid": [
+     "Najgrubsza sakiewka w sali.",
+     "Zajmijcie go, resztą zajmę się sama."
+    ],
+    "high": [
+     "Jackpot! Załatwmy go!",
+     "Celuję w serce!"
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "Teraz jego kieszenie są moje.",
+     "Czysta robota."
+    ],
+    "mid": [
+     "Klepię łupy!",
+     "Mówiłam, że jest bogaty."
+    ],
+    "high": [
+     "Ale zdobycz!",
+     "Kto następny? Mam passę!"
+    ]
+   },
+   "loot": {
+    "low": [
+     "Moje. Oczywiście.",
+     "O, błyskotka."
+    ],
+    "mid": [
+     "To jest warte sporo.",
+     "Nie zwracajcie uwagi, tylko pożyczam."
+    ],
+    "high": [
+     "Skarby! Wszystkie!",
+     "Jestem bogata! Nawet bogatsza!"
+    ]
+   },
+   "buff": {
+    "low": [
+     "Lżejsze stopy.",
+     "Fajna sztuczka."
+    ],
+    "mid": [
+     "Szybciej. Podoba mi się.",
+     "Teraz nikt mnie nie złapie."
+    ],
+    "high": [
+     "Nie dotkniecie mnie!",
+     "Patrzcie na to!"
+    ]
+   },
+   "ability": {
+    "low": [
+     "Teraz mnie widzisz...",
+     "Za tobą."
+    ],
+    "mid": [
+     "Prosto przez ciebie!",
+     "Za wolno!"
+    ],
+    "high": [
+     "Cienia nie złapiesz!",
+     "Złap mnie, jeśli potrafisz!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "Nie ma tu już czego kraść.",
+     "Ja pierwsza, oczywiście."
+    ],
+    "mid": [
+     "Gotowe. Kieszenie pełne.",
+     "Spadajmy, zanim zauważą."
+    ],
+    "high": [
+     "Następny skarbiec! Szybko!",
+     "Więcej komnat, więcej łupów!"
+    ]
+   }
+  },
+  "mage": {
+   "runStart": {
+    "low": [
+     "Rozpalmy to miejsce.",
+     "Mam ochotę coś spalić."
+    ],
+    "mid": [
+     "Ręce mnie świerzbią.",
+     "Dziś coś spłonie."
+    ],
+    "high": [
+     "Ogień! Jazda!",
+     "Spalmy wszystko do gołej ziemi!"
+    ]
+   },
+   "joined": {
+    "low": [
+     "Podpalam rzeczy. Przyzwyczaj się.",
+     "Gdzie wrogowie? Gdzie?"
+    ],
+    "mid": [
+     "Potrzebujesz żaru? Ja jestem żarem.",
+     "Pokaż mi coś, co się pali."
+    ],
+    "high": [
+     "Dajcie mi coś spalić, proszę!",
+     "Zaraz wybuchnę!"
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "Płonę... w złym sensie!",
+     "Jeszcze trochę i wybuchnę!"
+    ],
+    "mid": [
+     "Dobra, teraz jestem zła.",
+     "Au! Spłoniesz za to!"
+    ],
+    "high": [
+     "Boli, więc będę płonąć mocniej!",
+     "Ból tylko podsyca ogień!"
+    ]
+   },
+   "healed": {
+    "low": [
+     "Dzięki. Od razu cieplej.",
+     "Ach, dużo lepiej."
+    ],
+    "mid": [
+     "Naładowana! Wracam palić!",
+     "Znów płonę na całego!"
+    ],
+    "high": [
+     "Znów płonę pełnym ogniem!",
+     "Teraz spalę dwa razy więcej!"
+    ]
+   },
+   "downed": {
+    "low": [
+     "Gasnę...",
+     "Tak zimno..."
+    ],
+    "mid": [
+     "Mój płomień gaśnie...",
+     "Jeszcze nie... proszę..."
+    ],
+    "high": [
+     "Tak jasno płonęłam...",
+     "Niech ktoś... mnie rozpali..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Znów płonę! Dosłownie!",
+     "Ktoś chce się ogrzać?"
+    ],
+    "mid": [
+     "Wróciłam i płonę!",
+     "Kto mnie zgasił? Kto?!"
+    ],
+    "high": [
+     "Rozpalona na nowo!",
+     "Wróciłam i jestem wściekła!"
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Spłoniecie za to!",
+     "Nie, nie, nie!"
+    ],
+    "mid": [
+     "Z dala od nich!",
+     "Wszystko przy nich spłonie!"
+    ],
+    "high": [
+     "Zamienię was wszystkich w popiół!",
+     "Płońcie! Co do jednego!"
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Uff. Ogrzej się.",
+     "Dobrze, że wróciłeś."
+    ],
+    "mid": [
+     "Wstałeś! Trzymaj się za ogniem!",
+     "Nie strasz mnie tak!"
+    ],
+    "high": [
+     "Wstałeś! Teraz patrz, jak płoną!",
+     "Podpalmy to miejsce!"
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Tylko my i ogień.",
+     "Dobra. To większe płomienie."
+    ],
+    "mid": [
+     "Trzymaj się blisko, wypalę krąg.",
+     "Nas dwoje? Paliwa pod dostatkiem."
+    ],
+    "high": [
+     "Wszystko płonie! Wszystko!",
+     "Jeśli gasnąć, to w płomieniach!"
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Czas podkręcić żar!",
+     "Odsuńcie się, tu jest strefa ognia!"
+    ],
+    "mid": [
+     "Moje prywatne ognisko!",
+     "Nikt nie przekroczy linii ognia!"
+    ],
+    "high": [
+     "Cały teren do spalenia!",
+     "Podejdźcie, tu jest ciepło i przytulnie!"
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Wróciłam. Pachnie dymem, co?",
+     "Wracam. Wciąż gorąca."
+    ],
+    "mid": [
+     "Wróciłam! Zostawiłam krater!",
+     "Widzieliście ten ogień?"
+    ],
+    "high": [
+     "Palmy razem!",
+     "Więcej ognia, więcej zabawy!"
+    ]
+   },
+   "streak": {
+    "low": [
+     "Chrupiące.",
+     "Ile popiołu."
+    ],
+    "mid": [
+     "Ha ha! Więcej!",
+     "Płoń, płoń, płoń!"
+    ],
+    "high": [
+     "Wszystko płonie!",
+     "Już nie mogę przestać!"
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Ile podpałki.",
+     "Za dużo. Potrzeba więcej ognia."
+    ],
+    "mid": [
+     "Idealnie! Jedno wielkie ognisko!",
+     "Zbierzcie się, spalę wszystkich!"
+    ],
+    "high": [
+     "Cały las do spalenia!",
+     "Bliżej! Wszyscy!"
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Ten nie zapali się tak łatwo.",
+     "Gruba skóra. Hmm."
+    ],
+    "mid": [
+     "Zobaczmy, jak płonie.",
+     "Większy cel, większy płomień!"
+    ],
+    "high": [
+     "Stopię go!",
+     "Ten pójdzie na opał!"
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Ładnie się zapali.",
+     "Większy znaczy więcej ognia!"
+    ],
+    "mid": [
+     "Ojej, ogromny! Uwielbiam!",
+     "Największe ognisko jak dotąd!"
+    ],
+    "high": [
+     "Płoń, potworze!",
+     "Upiekę cię żywcem!"
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "Pachnie pieczystym.",
+     "Popiół. Idealnie."
+    ],
+    "mid": [
+     "Dobrze wypieczony. Bardzo dobrze.",
+     "Patrzcie, jak dymi!"
+    ],
+    "high": [
+     "Więcej! Dajcie więcej!",
+     "Nikt mi nie ucieknie!"
+    ]
+   },
+   "loot": {
+    "low": [
+     "Czy to się pali?",
+     "O, błyskotka."
+    ],
+    "mid": [
+     "Coś błyszczącego! Dla mnie?",
+     "Wezmę, zanim się stopi."
+    ],
+    "high": [
+     "Dawaj, dawaj!",
+     "Więcej mocy! Więcej rzeczy!"
+    ]
+   },
+   "buff": {
+    "low": [
+     "Och, ciepło.",
+     "Mrowi."
+    ],
+    "mid": [
+     "Goręcej! Tak!",
+     "Mój ogień rośnie!"
+    ],
+    "high": [
+     "Jestem wulkanem!",
+     "Niekończący się ogień!"
+    ]
+   },
+   "ability": {
+    "low": [
+     "Kula ognia!",
+     "Odsunąć się!"
+    ],
+    "mid": [
+     "Jedzcie płomienie!",
+     "Leci!"
+    ],
+    "high": [
+     "Meteor!",
+     "Niech wszystko płonie!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "Zostawiam tylko popiół.",
+     "Już? Dopiero się rozgrzałam."
+    ],
+    "mid": [
+     "Gotowe! Cieplutko.",
+     "Następna komnata, więcej ognia!"
+    ],
+    "high": [
+     "Więcej komnat do spalenia!",
+     "Nie dajmy zgasnąć ogniowi!"
+    ]
+   }
+  },
+  "priest": {
+   "runStart": {
+    "low": [
+     "Trzymajcie się razem, proszę.",
+     "Niech światło idzie z nami."
+    ],
+    "mid": [
+     "Jestem z wami, ze wszystkimi.",
+     "Sprowadźmy ją do domu."
+    ],
+    "high": [
+     "Niebiosa idą razem z nami!",
+     "Światło, daj nam siłę!"
+    ]
+   },
+   "joined": {
+    "low": [
+     "Zaopiekuję się wszystkimi.",
+     "Wszyscy wrócimy do domu."
+    ],
+    "mid": [
+     "Wołajcie, jeśli was zranią.",
+     "Nie pozwolę wam upaść."
+    ],
+    "high": [
+     "Teraz światło jest z wami!",
+     "Póki tu jestem, nikt nie padnie!"
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "Wciąż mogę leczyć...",
+     "Nie martwcie się o mnie."
+    ],
+    "mid": [
+     "Jestem ranna, ale idę dalej.",
+     "Światło, podtrzymaj mnie..."
+    ],
+    "high": [
+     "Nie przestanę leczyć!",
+     "Jeszcze nie skończyłam!"
+    ]
+   },
+   "healed": {
+    "low": [
+     "Dziękuję, naprawdę.",
+     "Tak lepiej."
+    ],
+    "mid": [
+     "Teraz znów mogę pomagać.",
+     "Wracam do pracy."
+    ],
+    "high": [
+     "Czuję światło!",
+     "Teraz uleczę wszystkich!"
+    ]
+   },
+   "downed": {
+    "low": [
+     "Módlcie się za mnie...",
+     "Światło... gaśnie..."
+    ],
+    "mid": [
+     "Chrońcie ich...",
+     "Przepraszam..."
+    ],
+    "high": [
+     "Nie przestawajcie walczyć...",
+     "Światło... trwa dalej..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Dziękuję, że mnie nie zostawiliście.",
+     "Znów jestem z wami."
+    ],
+    "mid": [
+     "Jestem. Kto mnie potrzebuje?",
+     "Wróciłam. Pozwólcie mi pomóc."
+    ],
+    "high": [
+     "Światło wróciło!",
+     "Wstawajcie, wszyscy!"
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Trzymaj się! Idę!",
+     "Nie... tylko nie ty."
+    ],
+    "mid": [
+     "Zostań ze mną! Proszę!",
+     "Przynieście go do mnie!"
+    ],
+    "high": [
+     "Nie pozwolę ci odejść!",
+     "Światło, przywróć ich!"
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Dzięki gwiazdom.",
+     "Witaj z powrotem."
+    ],
+    "mid": [
+     "Jesteś. Oddychaj.",
+     "Teraz jesteś bezpieczny."
+    ],
+    "high": [
+     "Światło trzyma nas wszystkich!",
+     "Dziś nikt nas nie opuści!"
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Teraz tylko my. Trzymaj się blisko.",
+     "Wciąż tu jestem."
+    ],
+    "mid": [
+     "Utrzymam cię przy życiu. Obiecuję.",
+     "Za mną, osłonię cię."
+    ],
+    "high": [
+     "Światło, chroń nas!",
+     "Nie jesteśmy sami!"
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Zachowam to miejsce bezpieczne.",
+     "Idźcie. Wymodlę nas."
+    ],
+    "mid": [
+     "Strzegę tej ziemi.",
+     "Utrzymam to miejsce, zaufajcie mi."
+    ],
+    "high": [
+     "Światło, strzeż tego miejsca!",
+     "Ciemność tu nie przejdzie!"
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Wróciłam. Wszyscy cali?",
+     "Znów razem."
+    ],
+    "mid": [
+     "Wracam. Kogo trzeba leczyć?",
+     "Jestem, jestem."
+    ],
+    "high": [
+     "Razem światło jest silniejsze!",
+     "Wróciłam! Zajaśniejmy!"
+    ]
+   },
+   "streak": {
+    "low": [
+     "Niech spoczywają.",
+     "Wybaczcie nam to."
+    ],
+    "mid": [
+     "Światło prowadzi nasze ciosy.",
+     "Udaje nam się!"
+    ],
+    "high": [
+     "Ciemność się cofa!",
+     "Jaśniejcie, wszyscy!"
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Tylu... spokojnie.",
+     "Bez paniki. Oddychajcie."
+    ],
+    "mid": [
+     "Trzymajcie się blisko mnie!",
+     "Utrzymam was wszystkich!"
+    ],
+    "high": [
+     "Światło, spal ich!",
+     "Nie złamiemy się!"
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Ten jest groźny.",
+     "Proszę, uważajcie."
+    ],
+    "mid": [
+     "Skupcie się na nim, ja was podleczę.",
+     "Trzymajcie się, wszyscy."
+    ],
+    "high": [
+     "Światło, powal go!",
+     "Damy radę!"
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Niebiosa, dajcie nam siłę.",
+     "Trzymajcie się razem."
+    ],
+    "mid": [
+     "Nie bójcie się. Jestem tu.",
+     "Wszyscy, bliżej mnie."
+    ],
+    "high": [
+     "Światło przeciw ciemności!",
+     "Nie zabierze nas!"
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "Niech zazna spokoju.",
+     "Żyjemy. Dzięki gwiazdom."
+    ],
+    "mid": [
+     "Już po wszystkim. Odpocznijcie.",
+     "Udało się. Razem."
+    ],
+    "high": [
+     "Światło zwycięża!",
+     "Brawo, wszyscy!"
+    ]
+   },
+   "loot": {
+    "low": [
+     "Dar. Podzielmy się.",
+     "Coś, co nam pomoże."
+    ],
+    "mid": [
+     "To się przyda.",
+     "Błogosławione znalezisko."
+    ],
+    "high": [
+     "Dar z wysoka!",
+     "Niebiosa dają!"
+    ]
+   },
+   "buff": {
+    "low": [
+     "Czuję błogosławieństwo.",
+     "Jakie ciepłe uczucie."
+    ],
+    "mid": [
+     "Moje światło jest silniejsze.",
+     "Teraz mogę leczyć więcej."
+    ],
+    "high": [
+     "Światło się przelewa!",
+     "Jaśnieję!"
+    ]
+   },
+   "ability": {
+    "low": [
+     "Światło, osłoń nas.",
+     "Uważajcie na siebie."
+    ],
+    "mid": [
+     "Bariera!",
+     "Jesteście pod moją ochroną!"
+    ],
+    "high": [
+     "Święta tarcza!",
+     "Teraz nic was nie skrzywdzi!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "Krok bliżej do niej.",
+     "Sprawdźcie rannych, proszę."
+    ],
+    "mid": [
+     "Przeszliśmy.",
+     "Dziękuję wam wszystkim."
+    ],
+    "high": [
+     "Naprzód, w świetle!",
+     "Teraz nic nas nie zatrzyma!"
+    ]
+   }
+  },
+  "archer": {
+   "runStart": {
+    "low": [
+     "Strzały gotowe. Chyba.",
+     "Zostanę z tyłu."
+    ],
+    "mid": [
+     "Dam radę.",
+     "Kołczan pełny, idziemy."
+    ],
+    "high": [
+     "Jestem gotowy! Naprawdę!",
+     "Chodźmy na polowanie!"
+    ]
+   },
+   "joined": {
+    "low": [
+     "Dobrze strzelam, słowo.",
+     "Mogę iść z wami?"
+    ],
+    "mid": [
+     "Nie będę spowalniał.",
+     "Będę pilnował waszych pleców."
+    ],
+    "high": [
+     "Dajcie mi do czegoś postrzelać!",
+     "Wchodzę w to! Chodźmy!"
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "T-trafili mnie!",
+     "Nic mi nie jest. Nie, jednak jest."
+    ],
+    "mid": [
+     "Au! Strzelaj, strzelaj...",
+     "To naprawdę bolało!"
+    ],
+    "high": [
+     "Jeszcze mogę celować!",
+     "Teraz nie przestanę!"
+    ]
+   },
+   "healed": {
+    "low": [
+     "Och, dziękuję!",
+     "Dużo, dużo lepiej."
+    ],
+    "mid": [
+     "Dobrze! Z powrotem do łuku.",
+     "Dzięki! Mam u ciebie dług."
+    ],
+    "high": [
+     "Uleczony! Znów strzelam!",
+     "Ale super się czuję!"
+    ]
+   },
+   "downed": {
+    "low": [
+     "Byłem za wolny...",
+     "Ciemno..."
+    ],
+    "mid": [
+     "Przepraszam... starałem się...",
+     "Mój łuk..."
+    ],
+    "high": [
+     "Jeszcze tylko jeden strzał...",
+     "Prawie trafiłem..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Wróciliście po mnie?",
+     "Dziękuję! Dziękuję!"
+    ],
+    "mid": [
+     "Nic mi nie jest! Nic mi nie jest!",
+     "Wróciłem! Gdzie mój łuk?"
+    ],
+    "high": [
+     "Wróciłem! Puśćcie mnie do nich!",
+     "Druga szansa! Nie zmarnuję jej!"
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Upadli! Co robimy?!",
+     "Osłaniam! Biegnijcie do nich!"
+    ],
+    "mid": [
+     "Odejdźcie od nich!",
+     "Osłonię cię!"
+    ],
+    "high": [
+     "Zostawcie ich w spokoju!",
+     "Teraz wszyscy jesteście celami!"
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Uff! Przestraszyłeś mnie.",
+     "Dzięki Bogu!"
+    ],
+    "mid": [
+     "Nic ci nie jest! Super!",
+     "Wstałeś! Osłaniam cię."
+    ],
+    "high": [
+     "Wstałeś! Dorwijmy ich!",
+     "Tak! Teraz walczymy!"
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Tylko my? Oj nie...",
+     "Dobra. Dobra. Oddychaj."
+    ],
+    "mid": [
+     "Nie ucieknę. Obiecuję.",
+     "Osłonię cię każdą strzałą."
+    ],
+    "high": [
+     "Już się nie boję!",
+     "Każda strzała się liczy!"
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Trzymam się tu! Osłaniam!",
+     "Stąd mam czysty strzał!"
+    ],
+    "mid": [
+     "Dobre miejsce. Wszystko widzę.",
+     "Nikt się nie zbliży!"
+    ],
+    "high": [
+     "Idealne miejsce do strzelania!",
+     "Dalej, widzę was wszystkich!"
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Wróciłem! Dobrze mi poszło?",
+     "Dołączam!"
+    ],
+    "mid": [
+     "Znów z grupą!",
+     "Dogoniłem!"
+    ],
+    "high": [
+     "Wróciłem! Dawajcie ich więcej!",
+     "Razem! Idziemy!"
+    ]
+   },
+   "streak": {
+    "low": [
+     "Następny!",
+     "Nie chybiłem!"
+    ],
+    "mid": [
+     "Ja naprawdę jestem w tym dobry!",
+     "W dziesiątkę! Znowu!"
+    ],
+    "high": [
+     "Nie mogę chybić!",
+     "Deszcz strzał!"
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Jest ich tak dużo!",
+     "Gdzie ja mam celować?!"
+    ],
+    "mid": [
+     "Za dużo, żeby chybić!",
+     "Po prostu strzelaj, strzelaj!"
+    ],
+    "high": [
+     "Cele wszędzie! Świetnie!",
+     "W tłum nie da się chybić!"
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Ten wygląda strasznie.",
+     "Czy on jest... większy od innych?"
+    ],
+    "mid": [
+     "Celuję w słaby punkt.",
+     "Duży cel. Dobrze."
+    ],
+    "high": [
+     "Przybiję go do ściany!",
+     "Mam cię na oku!"
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Jest... ogromny.",
+     "Celuję w oko."
+    ],
+    "mid": [
+     "Dobra. Duży. Oddychaj. Strzelaj.",
+     "Widzę jego słaby punkt!"
+    ],
+    "high": [
+     "Prosto między oczy!",
+     "Masz!"
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "To była moja strzała?",
+     "Udało mi się!"
+    ],
+    "mid": [
+     "Udało się! Naprawdę się udało!",
+     "Leży! On leży!"
+    ],
+    "high": [
+     "Tak! Widzieliście ten strzał?!",
+     "Najlepszy strzał w moim życiu!"
+    ]
+   },
+   "loot": {
+    "low": [
+     "Och! Co to?",
+     "Mogę to zatrzymać?"
+    ],
+    "mid": [
+     "Nowe strzały? Niech to będą strzały!",
+     "Dobre znalezisko!"
+    ],
+    "high": [
+     "Skarb! Ale super!",
+     "Patrzcie, co znalazłem!"
+    ]
+   },
+   "buff": {
+    "low": [
+     "Pewniejsza ręka.",
+     "Och, to miłe."
+    ],
+    "mid": [
+     "Mam bystrzejsze oczy!",
+     "Jestem szybszy!"
+    ],
+    "high": [
+     "Teraz trafię muchę!",
+     "Moich strzał nic nie zatrzyma!"
+    ]
+   },
+   "ability": {
+    "low": [
+     "Salwa!",
+     "Strzały w górę!"
+    ],
+    "mid": [
+     "Wszyscy, strzelać!",
+     "Zasypcie ich!"
+    ],
+    "high": [
+     "Zakryjcie niebo!",
+     "Burza strzał!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "Widzę wyjście!",
+     "Czysto."
+    ],
+    "mid": [
+     "Udało się!",
+     "Wyjście tędy!"
+    ],
+    "high": [
+     "Następny obszar! Idziemy!",
+     "Hura! Dalej!"
+    ]
+   }
+  },
+  "swordsman": {
+   "runStart": {
+    "low": [
+     "Droga zaczyna się tutaj.",
+     "Jestem gotowa."
+    ],
+    "mid": [
+     "Ostrze dobyte. Idziemy.",
+     "Idźmy z celem."
+    ],
+    "high": [
+     "Niech ostrza tańczą!",
+     "Dziś moje ostrze śpiewa!"
+    ]
+   },
+   "joined": {
+    "low": [
+     "Moje ostrze jest twoje.",
+     "Prowadź. Pójdę za tobą."
+    ],
+    "mid": [
+     "Teraz walczę u twego boku.",
+     "Pokaż mi wroga."
+    ],
+    "high": [
+     "Mój miecz jest głodny. Idziemy.",
+     "Wskaż, a przetnę."
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "To tylko ból.",
+     "Zniosę jeszcze jeden cios."
+    ],
+    "mid": [
+     "Ranna, ale stoję.",
+     "Skup się. Oddychaj."
+    ],
+    "high": [
+     "Krew wyostrza umysł!",
+     "To mnie tylko przyspiesza!"
+    ]
+   },
+   "healed": {
+    "low": [
+     "Dziękuję.",
+     "Znów cała."
+    ],
+    "mid": [
+     "Siły wróciły. Droga trwa.",
+     "Dziękuję. Walczę dalej."
+    ],
+    "high": [
+     "Znów cała. Teraz padną.",
+     "Moje ostrze znów jest ze mną!"
+    ]
+   },
+   "downed": {
+    "low": [
+     "Nie tak...",
+     "Moje ostrze... weźcie je..."
+    ],
+    "mid": [
+     "Wybacz mi, mistrzu...",
+     "Droga... kończy się tutaj..."
+    ],
+    "high": [
+     "Jeszcze jedno cięcie...",
+     "Jeszcze... nie skończyłam..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Zawdzięczam ci życie. Nie zapomnę.",
+     "Droga trwa."
+    ],
+    "mid": [
+     "Znów się podnoszę.",
+     "Śmierć mnie odprawiła."
+    ],
+    "high": [
+     "Wróciłam i drugi raz nie padnę!",
+     "Pożałują tego!"
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Wstań i walcz.",
+     "Pomszczę cię."
+    ],
+    "mid": [
+     "Kto cię uderzył? Pokaż się.",
+     "Jestem przy tobie. Wstawaj."
+    ],
+    "high": [
+     "Twoja krew woła o ich krew!",
+     "Zemsta! Teraz!"
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Dobrze. Wyprostuj się.",
+     "Żyjesz. Walcz dalej."
+    ],
+    "mid": [
+     "Witaj z powrotem na drodze.",
+     "Zostań przy mnie."
+    ],
+    "high": [
+     "Wstałeś! Ostrza razem!",
+     "Teraz tniemy jak jedno!"
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Dwa ostrza. Wystarczy.",
+     "Dobre miejsce, żeby stanąć."
+    ],
+    "mid": [
+     "Plecami do pleców. Bez strachu.",
+     "Tu się skończy, dla nas albo dla nich."
+    ],
+    "high": [
+     "Godna ostatnia bitwa!",
+     "Chodźcie! Moje ostrze czeka!"
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Nikt nie przejdzie.",
+     "Stanę tutaj."
+    ],
+    "mid": [
+     "Strzegę tej ziemi.",
+     "Podejdź, jeśli starczy ci odwagi."
+    ],
+    "high": [
+     "Jeszcze krok i padniesz!",
+     "Ustawcie się. Przetnę wszystkich!"
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Wracam.",
+     "Szyk znów cały."
+    ],
+    "mid": [
+     "Wróciłam. Robota skończona.",
+     "Znów u twego boku."
+    ],
+    "high": [
+     "Razem! Uderzmy jak jedno!",
+     "Wróciłam! Dokończmy to!"
+    ]
+   },
+   "streak": {
+    "low": [
+     "Jedno cięcie, jeden wróg.",
+     "Nawet tego nie poczuli."
+    ],
+    "mid": [
+     "Ostrze porusza się samo.",
+     "Płyń jak woda."
+    ],
+    "high": [
+     "Burza stali!",
+     "Nikt przede mną nie ustoi!"
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Wielu wrogów. Jedno ostrze.",
+     "Spokojny umysł, czyste cięcia."
+    ],
+    "mid": [
+     "Otoczona. Dobrze.",
+     "Więcej wrogów, więcej treningu."
+    ],
+    "high": [
+     "Chodźcie! Wszyscy naraz!",
+     "Zatańczcie ze mną!"
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Wprawny przeciwnik.",
+     "Szanuj wroga."
+    ],
+    "mid": [
+     "Wreszcie prawdziwy przeciwnik.",
+     "Sprawdźmy się nawzajem."
+    ],
+    "high": [
+     "Zmierz się ze mną, czempionie!",
+     "Twoja głowa jest moja!"
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Godny przeciwnik.",
+     "Wreszcie."
+    ],
+    "mid": [
+     "Trenowałam dla tej chwili.",
+     "Niech zdecydują ostrza."
+    ],
+    "high": [
+     "Przetnę cię na pół!",
+     "Pokaż swoją siłę!"
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "Dobrze walczyłeś.",
+     "Ostrze do pochwy."
+    ],
+    "mid": [
+     "Honorowy koniec.",
+     "Skończone."
+    ],
+    "high": [
+     "To nawet nie było blisko!",
+     "Kto następny?!"
+    ]
+   },
+   "loot": {
+    "low": [
+     "Weźcie, co potrzebne.",
+     "Przydatne."
+    ],
+    "mid": [
+     "Dobre znalezisko.",
+     "To nam posłuży."
+    ],
+    "high": [
+     "Warte przelanej krwi!",
+     "Łup dla zwycięzcy!"
+    ]
+   },
+   "buff": {
+    "low": [
+     "Umysł jest jasny.",
+     "Czuję się lżej."
+    ],
+    "mid": [
+     "Ostrze ostrzejsze.",
+     "Siła płynie."
+    ],
+    "high": [
+     "Jestem ostrzem!",
+     "Szybsza niż myśl!"
+    ]
+   },
+   "ability": {
+    "low": [
+     "Jedno dobycie.",
+     "Cios."
+    ],
+    "mid": [
+     "Cięcie!",
+     "Krok i cios!"
+    ],
+    "high": [
+     "Tysiąc cięć!",
+     "Burza ostrzy!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "Ta bitwa skończona.",
+     "Dalej."
+    ],
+    "mid": [
+     "Droga się otwiera.",
+     "Dobra robota, wy wszyscy."
+    ],
+    "high": [
+     "Następna bitwa! Teraz!",
+     "Moje ostrze jeszcze się nie zmęczyło!"
+    ]
+   }
+  },
+  "bard": {
+   "runStart": {
+    "low": [
+     "Zaczyna się nowy rozdział!",
+     "Zbierzcie się, opowieść się zaczyna."
+    ],
+    "mid": [
+     "Dajmy im show!",
+     "Maestro, muzyka! Ruszamy!"
+    ],
+    "high": [
+     "Wielka przygoda! Głośniej!",
+     "Grajcie pieśń wojenną!"
+    ]
+   },
+   "joined": {
+    "low": [
+     "Potrzebujecie kronikarza.",
+     "Ja śpiewam, wy bawicie się w bohaterów."
+    ],
+    "mid": [
+     "Każdy bohater potrzebuje ścieżki dźwiękowej.",
+     "Mogę z wami? Jestem wpadająca w ucho."
+    ],
+    "high": [
+     "Legenda właśnie stała się lepsza!",
+     "Zróbmy z tego epicką historię!"
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "To będzie smutna ballada...",
+     "Pękła struna... i ja też."
+    ],
+    "mid": [
+     "Au! Dramatycznie, ale au!",
+     "To nie jest mój najlepszy profil!"
+    ],
+    "high": [
+     "Tragiczne solo! Wciąż gram!",
+     "Przedstawienie musi trwać!"
+    ]
+   },
+   "healed": {
+    "low": [
+     "Ach, co za ulga!",
+     "Dzięki, kochanie."
+    ],
+    "mid": [
+     "Nastrojona i gotowa!",
+     "Znów w harmonii!"
+    ],
+    "high": [
+     "Bis! Wróciłam!",
+     "Pełnym głosem! Jazda!"
+    ]
+   },
+   "downed": {
+    "low": [
+     "Dośpiewajcie za mnie...",
+     "Ostatnia nuta..."
+    ],
+    "mid": [
+     "Co za dramatyczne wyjście...",
+     "Pamiętajcie moją najlepszą zwrotkę..."
+    ],
+    "high": [
+     "To jeszcze nie finał... jeszcze nie...",
+     "Kurtyna..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Bis! Bis!",
+     "Piosenka jeszcze się nie skończyła!"
+    ],
+    "mid": [
+     "Cudowny powrót! Zapiszcie to!",
+     "Wracam na życzenie publiczności!"
+    ],
+    "high": [
+     "Gwiazda wraca!",
+     "Akt drugi! Jeszcze głośniej!"
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Napiszę o tobie piosenkę!",
+     "Nie waż się umierać w mojej balladzie!"
+    ],
+    "mid": [
+     "Nie! Jesteś główną postacią!",
+     "Wstawaj! To nie twój koniec!"
+    ],
+    "high": [
+     "Pieśń zemsty!",
+     "Pożałujecie, że zepsuliście mi historię!"
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Wraca na drugą zwrotkę!",
+     "Co za powrót!"
+    ],
+    "mid": [
+     "Brawa dla ocalałego!",
+     "To trafi do piosenki!"
+    ],
+    "high": [
+     "Publiczność szaleje!",
+     "Zwrot akcji! Wrócili!"
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Więc duet.",
+     "Każda legenda ma taką chwilę."
+    ],
+    "mid": [
+     "My dwoje przeciwko światu!",
+     "Co za dramatyczny finał!"
+    ],
+    "high": [
+     "Najwspanialsza ballada w historii!",
+     "Zróbmy z tego legendę!"
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Czas na solo! Dawaj!",
+     "Ta scena jest moja!"
+    ],
+    "mid": [
+     "Występ solowy! Patrzcie!",
+     "Teraz reflektor jest na mnie!"
+    ],
+    "high": [
+     "Środek sceny! Chodźcie tu!",
+     "Cała publiczność jest moja!"
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Znów z chórem!",
+     "Zespół znów w komplecie."
+    ],
+    "mid": [
+     "Koniec solo! Wracam do zespołu!",
+     "Wracam do refrenu!"
+    ],
+    "high": [
+     "Pełny skład! Dajemy czadu!",
+     "Razem, głośniej!"
+    ]
+   },
+   "streak": {
+    "low": [
+     "To jest zwrotka!",
+     "Tańczcie, wrogowie, tańczcie!"
+    ],
+    "mid": [
+     "Co za rytm!",
+     "Szybsze tempo!"
+    ],
+    "high": [
+     "Publiczność szaleje!",
+     "Rock and roll!"
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Niezła publika.",
+     "Za dużo krytyków."
+    ],
+    "mid": [
+     "Pełna sala!",
+     "Każdy chce bilet!"
+    ],
+    "high": [
+     "Wyprzedane!",
+     "Pogo! Tak!"
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Na scenę wchodzi złoczyńca.",
+     "O, rywal."
+    ],
+    "mid": [
+     "Każda historia potrzebuje złoczyńcy!",
+     "Co za efektowne wejście!"
+    ],
+    "high": [
+     "Złoczyńca godny mojej pieśni!",
+     "Pojedynek, kochanie!"
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Och, co to będzie za refren!",
+     "Głośniej muzyka!"
+    ],
+    "mid": [
+     "Główny złoczyńca! Wreszcie!",
+     "Nadchodzi kulminacja!"
+    ],
+    "high": [
+     "Ostateczne starcie!",
+     "Maksymalna głośność!"
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "Będą o tym śpiewać latami!",
+     "Ostatni akord!"
+    ],
+    "mid": [
+     "A publiczność wiwatuje!",
+     "Brawo, wszyscy!"
+    ],
+    "high": [
+     "Owacja na stojąco!",
+     "Najlepszy koncert ever!"
+    ]
+   },
+   "loot": {
+    "low": [
+     "Rekwizyt do występu!",
+     "O, ładne."
+    ],
+    "mid": [
+     "Skarb! Piosenka o skarbie!",
+     "Na scenie będzie wyglądać świetnie."
+    ],
+    "high": [
+     "Złoto i chwała! Gdzie brawa?",
+     "Błyskotki dla gwiazdy!"
+    ]
+   },
+   "buff": {
+    "low": [
+     "Mój głos jest silniejszy.",
+     "W harmonii ze światem."
+    ],
+    "mid": [
+     "Słuch absolutny!",
+     "To jest natchnienie!"
+    ],
+    "high": [
+     "Jestem legendą!",
+     "Niepowstrzymana melodia!"
+    ]
+   },
+   "ability": {
+    "low": [
+     "Mała melodyjka!",
+     "Posłuchajcie tego!"
+    ],
+    "mid": [
+     "Pieśń wojenna!",
+     "Wszyscy, poczujcie rytm!"
+    ],
+    "high": [
+     "Mocny akord!",
+     "Pieśń furii!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "Koniec rozdziału!",
+     "Ktoś to zapisał?"
+    ],
+    "mid": [
+     "Brawa! Następna scena!",
+     "Niezła zwrotka."
+    ],
+    "high": [
+     "Do następnego aktu!",
+     "Trasa trwa dalej!"
+    ]
+   }
+  },
+  "gunner": {
+   "runStart": {
+    "low": [
+     "Załadowane. Miejmy to z głowy.",
+     "Trzymam dystans, wy ich zajmijcie."
+    ],
+    "mid": [
+     "Proch suchy. Dobry początek.",
+     "Cele przed nami, czuję je."
+    ],
+    "high": [
+     "Postarajcie się nie wchodzić mi na linię strzału.",
+     "Narobimy hałasu."
+    ]
+   },
+   "joined": {
+    "low": [
+     "Płacicie z góry.",
+     "Strzelam, a nie gadam. Nic osobistego."
+    ],
+    "mid": [
+     "Powiedz tylko, w co celować.",
+     "Nie pudłuję. Zapamiętaj."
+    ],
+    "high": [
+     "Wskaż mi ich i odsuń się.",
+     "Dobra, chodźmy na polowanie."
+    ]
+   },
+   "lowHp": {
+    "low": [
+     "Drasnęło mnie. Przeżyję.",
+     "Ugh. Jutro będzie bolało."
+    ],
+    "mid": [
+     "Ten przeszedł. Mój błąd.",
+     "Trochę krwawię, celować mogę."
+    ],
+    "high": [
+     "I tyle? Miewałam gorszego kaca.",
+     "Zła lepiej strzelam."
+    ]
+   },
+   "healed": {
+    "low": [
+     "Dzięki. Stawiam ci kolejkę.",
+     "Tak lepiej, dzięki."
+    ],
+    "mid": [
+     "Dobrze, ręce przestały się trząść.",
+     "Połatana. Wracam do roboty."
+    ],
+    "high": [
+     "Naprawiona. Na czym skończyliśmy?",
+     "Dużo lepiej. Teraz to oni mają kłopot."
+    ]
+   },
+   "downed": {
+    "low": [
+     "Trzeba było wcześniej przeładować...",
+     "Wszystko szarzeje..."
+    ],
+    "mid": [
+     "Podeszłam za blisko... głupio...",
+     "Skończył się proch... i szczęście..."
+    ],
+    "high": [
+     "Jeszcze jeden strzał...",
+     "Nie skończyłam... jeszcze nie..."
+    ]
+   },
+   "revived": {
+    "low": [
+     "Dzięki. Udam, że tego nie było.",
+     "Na nogach, wracam na pozycję."
+    ],
+    "mid": [
+     "Wstałam. Przeładowuję.",
+     "Wciąż oddycham, jak widać."
+    ],
+    "high": [
+     "Wróciłam i ktoś za to zapłaci.",
+     "Wstałam wkurzona. Złe wieści dla nich."
+    ]
+   },
+   "allyDown": {
+    "low": [
+     "Jeden z naszych padł. Osłaniam.",
+     "Podnieście go, ja się tym zajmę."
+    ],
+    "mid": [
+     "Podnoście go, odgonię ich od was.",
+     "Ogień osłonowy! Ruszać się!"
+    ],
+    "high": [
+     "Właśnie trafiłeś na moją listę.",
+     "O, pożałujecie tego."
+    ]
+   },
+   "allyRevived": {
+    "low": [
+     "Dobrze. Nie rób tak więcej.",
+     "No to z powrotem do szyku."
+    ],
+    "mid": [
+     "Tym razem trzymaj się za mną.",
+     "Przestraszyłeś mnie. Trochę."
+    ],
+    "high": [
+     "Wstałeś. Teraz naciskamy.",
+     "Dobrze. Teraz niech zapłacą."
+    ]
+   },
+   "lastStand": {
+    "low": [
+     "Nas dwoje. Widziałam gorsze szanse.",
+     "Amunicji na to starczy."
+    ],
+    "mid": [
+     "Trzymaj się blisko i licz moje strzały.",
+     "Trzymamy się tutaj. Bez uciekania."
+    ],
+    "high": [
+     "Niech przychodzą. Jestem gotowa.",
+     "Teraz każda kula się liczy."
+    ]
+   },
+   "tailCut": {
+    "low": [
+     "Utrzymam to miejsce.",
+     "Niezłe miejsce. Da się z tym pracować."
+    ],
+    "mid": [
+     "Czysta linia strzału. Cudnie.",
+     "Nikt się do mnie nie zbliży."
+    ],
+    "high": [
+     "Idealny kąt. No to dawajcie.",
+     "Istna strzelnica."
+    ]
+   },
+   "regroup": {
+    "low": [
+     "Znów z wami.",
+     "Tęskniliście? Nie odpowiadajcie."
+    ],
+    "mid": [
+     "U mnie czysto. Idę do was.",
+     "Znów razem. Dobrze."
+    ],
+    "high": [
+     "Wróciłam. Dokończmy to.",
+     "Znów z wami. Ruszamy."
+    ]
+   },
+   "streak": {
+    "low": [
+     "Dziś każdy strzał trafia.",
+     "Nawet nie oszczędzam prochu."
+    ],
+    "mid": [
+     "Trzech mniej. Następny.",
+     "Oni to ułatwiają aż za bardzo."
+    ],
+    "high": [
+     "Dziś nie spudłuję.",
+     "Niech przychodzą, rozgrzałam się."
+    ]
+   },
+   "overwhelmed": {
+    "low": [
+     "Za dużo. Wybieram cele.",
+     "Potrzebuję dystansu."
+    ],
+    "mid": [
+     "Stoją ciasno. Na rękę mi to.",
+     "Przynajmniej celów nie brakuje."
+    ],
+    "high": [
+     "Ile celów. Cudnie.",
+     "Wypuszczam wszystko, co mam."
+    ]
+   },
+   "eliteAppear": {
+    "low": [
+     "Duży. Przyjęłam.",
+     "Ten idzie pierwszy."
+    ],
+    "mid": [
+     "Mam go na muszce.",
+     "Strzał w głowę. Daj mi sekundę."
+    ],
+    "high": [
+     "Jesteś mój.",
+     "Zaraz będzie prosto między oczy."
+    ]
+   },
+   "bossAppear": {
+    "low": [
+     "Duży cel. Trudno spudłować.",
+     "Jedna dobra kula powinna wystarczyć."
+    ],
+    "mid": [
+     "Namierzam.",
+     "Największy cel jak dotąd."
+    ],
+    "high": [
+     "Nie mrugaj.",
+     "To nie potrwa długo."
+    ]
+   },
+   "bossKilled": {
+    "low": [
+     "Cel zniszczony.",
+     "Przeładowuję."
+    ],
+    "mid": [
+     "Potwierdzam. Nie żyje.",
+     "Czysty strzał, choć to nieskromne."
+    ],
+    "high": [
+     "Następny.",
+     "Prawie za łatwo."
+    ]
+   },
+   "loot": {
+    "low": [
+     "Amunicja? Nie. Szkoda.",
+     "Bierz, to twoje."
+    ],
+    "mid": [
+     "Może się przydać.",
+     "Spakuj to."
+    ],
+    "high": [
+     "Niezły łup.",
+     "Bierz i idziemy dalej."
+    ]
+   },
+   "buff": {
+    "low": [
+     "Pewniejsze ręce. Dobrze.",
+     "Biorę."
+    ],
+    "mid": [
+     "Szybsze przeładowanie. Fajnie.",
+     "To mi się podoba."
+    ],
+    "high": [
+     "No to rozumiem.",
+     "Teraz naprawdę nie spudłuję."
+    ]
+   },
+   "ability": {
+    "low": [
+     "Salwa!",
+     "Ognia!"
+    ],
+    "mid": [
+     "Wszystkie lufy, ognia!",
+     "Wypuszczam wszystko!"
+    ],
+    "high": [
+     "Pełna nawała!",
+     "Wszystko, teraz!"
+    ]
+   },
+   "victory": {
+    "low": [
+     "Wyjście tutaj. Wycofujemy się.",
+     "Teren czysty."
+    ],
+    "mid": [
+     "Czysto. Ruszamy.",
+     "Tu skończone. Nareszcie."
+    ],
+    "high": [
+     "Następny.",
+     "Idziemy dalej i strzelamy dalej."
+    ]
+   }
+  }
+ },
+ "names": {
+  "Aldric": "Aldric",
+  "Gareth": "Gareth",
+  "Roderick": "Roderick",
+  "Cedric": "Cedric",
+  "Edmund": "Edmund",
+  "Osric": "Osric",
+  "Bertram": "Bertram",
+  "Leofric": "Leofric",
+  "Brandt": "Brandt",
+  "Gunnar": "Gunnar",
+  "Ulric": "Ulric",
+  "Torvald": "Torvald",
+  "Wolfram": "Wolfram",
+  "Harald": "Harald",
+  "Konrad": "Konrad",
+  "Dag": "Dag",
+  "Tamsin": "Tamsin",
+  "Sabine": "Sabine",
+  "Liesel": "Liesel",
+  "Mirela": "Mirela",
+  "Vesna": "Vesna",
+  "Ilse": "Ilse",
+  "Nadia": "Nadia",
+  "Elva": "Elva",
+  "Morgana": "Morgana",
+  "Brigid": "Brigid",
+  "Rhiannon": "Rhiannon",
+  "Isolde": "Isolde",
+  "Calla": "Calla",
+  "Edda": "Edda",
+  "Seraphine": "Seraphine",
+  "Ottilie": "Ottilie",
+  "Agnes": "Agnes",
+  "Cecilia": "Cecilia",
+  "Lucia": "Lucia",
+  "Beatrix": "Beatrix",
+  "Clara": "Clara",
+  "Odile": "Odile",
+  "Maren": "Maren",
+  "Elise": "Elise",
+  "Tobias": "Tobias",
+  "Kaspar": "Kaspar",
+  "Ewan": "Ewan",
+  "Fenn": "Fenn",
+  "Linus": "Linus",
+  "Jory": "Jory",
+  "Elric": "Elric",
+  "Tomas": "Tomas",
+  "Akane": "Akane",
+  "Kaede": "Kaede",
+  "Tomoe": "Tomoe",
+  "Shizuka": "Shizuka",
+  "Ayame": "Ayame",
+  "Sayo": "Sayo",
+  "Rin": "Rin",
+  "Chiyo": "Chiyo",
+  "Melisande": "Melisande",
+  "Rosalind": "Rosalind",
+  "Colette": "Colette",
+  "Vivienne": "Vivienne",
+  "Odette": "Odette",
+  "Fleur": "Fleur",
+  "Lisette": "Lisette",
+  "Amara": "Amara",
+  "Greta": "Greta",
+  "Hilde": "Hilde",
+  "Katja": "Katja",
+  "Ingrid": "Ingrid",
+  "Sigrid": "Sigrid",
+  "Dagny": "Dagny",
+  "Marta": "Marta",
+  "Runa": "Runa"
+ }
+}

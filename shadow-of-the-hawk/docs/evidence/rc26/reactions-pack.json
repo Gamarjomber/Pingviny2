@@ -1,0 +1,14 @@
+{
+  "pass": true,
+  "eventLocaleRankCombinations": 3240,
+  "emotions": [
+    "hurt",
+    "frenzy",
+    "focused",
+    "shocked",
+    "happy",
+    "neutral"
+  ],
+  "queue": true,
+  "names": true
+}

@@ -1,0 +1,9 @@
+# RC37.3 — Combat Art, batch 1
+
+Base: RC37.2 XP curve (RC37.1 shared squad mastery, incremental XP costs 80, 325, 575, 825). No changes to combat simulation or movement in this graphics pass.
+
+Nine original image-generated combat effect stamps are in `assets/vfx/`. The source 1254×1254 RGBA image is preserved as `art-source/combat-vfx-grid.png`. The 3×3 grid was cropped in ImageMagick into 418×418 cells, alpha cleaned at 35%, trimmed and resized to at most 112×112 with nearest-neighbor interpolation, centered with transparent padding in a 120×120 RGBA canvas. Asset manifest contains dimensions and SHA256 hashes. These are single artwork frames, not independently drawn animation cycles.
+
+Order: shield / cleave / cross / shadow / snare / fire / holy / shot / song. The engine preloads textures from embedded data URIs. A scene-local pool of at most 48 images reuses them and animates orientation, position, growth and opacity from existing effect duration. Long-range attack lines remain as geometry cues, and permanent field outlines remain. No collision, damage or CC calculation changed. Original walk cycles, roster art and portraits are retained. Not all basic attacks or leader path effects have new graphics yet. Remaining graphics: frame-by-frame character combat animations, dedicated field and path animations, enemy graphics and further polish (only on user request). No new gameplay stages RC38–RC40.
+
+Verification: 1116 regression tests passed, 0 failed, 6 historical skips; static check passed (46 files); browser test `tests/browser-rc373-art.py` verifies all nine textures, visibility and bounded pool in all three profiles, 0 page errors. Reproducibility verified for all three builds. Browser checks inject controlled effects, not a full live manual playtest. Full release gate not run.

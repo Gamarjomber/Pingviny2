@@ -1,0 +1,38 @@
+{
+  "knight": {
+    "file": "portraits/originals/knight.png",
+    "sha256": "6f562a8e850e81ad890447684a5e5454bda11db3c06c9ba48273c43917cf0515"
+  },
+  "bard": {
+    "file": "portraits/originals/bard.png",
+    "sha256": "653e2484f6b950b8c6bf9901361e721c47321fba88e11044aca0aebdbbfe06f2"
+  },
+  "gunner": {
+    "file": "portraits/originals/gunner.png",
+    "sha256": "f2cfe1a80601969114cb164b62c3b5b7e04aecda3bd7c9219c1c0619ad30ce23"
+  },
+  "swordsman": {
+    "file": "portraits/originals/swordsman.png",
+    "sha256": "33fa604ced567018d008b7b896d6ddf2d691992cf1551cff59eea98d2fd1b567"
+  },
+  "archer": {
+    "file": "portraits/originals/archer.png",
+    "sha256": "9d8b41de7d9ab8aa4ae7a773fff7c50e5c2387f74bf8f65ee351543fab6618d2"
+  },
+  "priest": {
+    "file": "portraits/originals/priest.png",
+    "sha256": "46987ba1ce87bbdc54afb18503c9b36a0fbccdd1bb2810ba5d30ec57ac34a7ea"
+  },
+  "mage": {
+    "file": "portraits/originals/mage.png",
+    "sha256": "97600fa105325cf58624cb8f055d82de877511dd791c723d4ba56f2133fa47e7"
+  },
+  "warrior": {
+    "file": "portraits/originals/warrior.png",
+    "sha256": "b8c4f86853d6585ed464e4b2038b4f8dd2d29e39897ac16b2891b693ef5ed601"
+  },
+  "rogue": {
+    "file": "portraits/originals/rogue.png",
+    "sha256": "332466cd3540da303b3cc514b3a4c627e90b3ee97c682bf2409e1bdfae6e4e40"
+  }
+}

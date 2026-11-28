@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "rows": 882,
+  "explicitFixes": 144,
+  "explicitFixesApplied": 144,
+  "derivedDebugRowsUpdated": [
+    "debug.141"
+  ],
+  "note": "debug.141 derives its Russian text from corrected game key 141, so all six debug export columns match the corrected Russian text."
+}

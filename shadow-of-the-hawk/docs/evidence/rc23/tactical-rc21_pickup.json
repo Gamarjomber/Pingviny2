@@ -1,0 +1,76 @@
+[
+  {
+    "name": "only successful rejoin starts momentum",
+    "pass": true
+  },
+  {
+    "name": "real pickup gives full speed next physical step",
+    "pass": true,
+    "firstStepSpeed": 93
+  },
+  {
+    "name": "successive real pickups add fifteen and refresh",
+    "pass": true
+  },
+  {
+    "name": "cap 60 even during long chain of pickups",
+    "pass": true,
+    "speed": 123
+  },
+  {
+    "name": "hold then gradual decay and reset",
+    "pass": true,
+    "values": [
+      {
+        "t": 0.008333333333333333,
+        "speed": 93,
+        "bonus": 30
+      },
+      {
+        "t": 1,
+        "speed": 93,
+        "bonus": 30
+      },
+      {
+        "t": 1.5,
+        "speed": 93,
+        "bonus": 30
+      },
+      {
+        "t": 2,
+        "speed": 79.8268361991745,
+        "bonus": 15.000000000000213
+      },
+      {
+        "t": 2.5,
+        "speed": 64.82766982819459,
+        "bonus": 1.914093883392809e-13
+      },
+      {
+        "t": 3.5,
+        "speed": 63.000000380578435,
+        "bonus": 0
+      }
+    ]
+  },
+  {
+    "name": "late refresh still gives a minimum 30",
+    "pass": true
+  },
+  {
+    "name": "manual brake overrides pickup",
+    "pass": true
+  },
+  {
+    "name": "dash not multiplied by pickup",
+    "pass": true
+  },
+  {
+    "name": "F cap not increased by pickup",
+    "pass": true
+  },
+  {
+    "name": "sharp turning does not get full speed kick",
+    "pass": true
+  }
+]
