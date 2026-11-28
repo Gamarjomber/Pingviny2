@@ -7633,6 +7633,14 @@ var LOCALIZATION_CATALOG = {
     "Dźwięk niedostępny. Kliknij lub naciśnij klawisz, aby kontynuować.",
     "Звук недоступен. Нажмите клавишу или щёлкните, чтобы продолжить.",
     "Звук недоступний. Натисніть клавішу або клацніть, щоб продовжити."
+  ],
+  "rc3747.menuConfirm": [
+    "Click again to leave",
+    "もう一度クリックで終了",
+    "Націсніце яшчэ раз, каб выйсці",
+    "Kliknij ponownie, aby wyjść",
+    "Нажмите ещё раз для выхода",
+    "Натисніть ще раз, щоб вийти"
   ]
 };
 var DEBUG_RUSSIAN = {
@@ -23230,6 +23238,27 @@ var LEADER_ABILITIES = Object.freeze({
 });
 // RC32: leader-only movement arts. Independent of detached class fields.
 var PATH_ARTS = Object.freeze({warrior:{time:3,step:12,cap:24,r:30,damage:32},swordsman:{time:2,step:9,cap:28,r:19,damage:48},archer:{time:4,step:32,cap:7,r:19,damage:18,life:6},mage:{time:3,step:18,cap:14,r:21,damage:20,life:4}});
+// Пасивка паладина «кільце» (з демо GRA): лідер-лицар замикає коло — торкається кінця хвоста.
+// Коти стають у вершини правильного n-кутника навколо лідера, усім щит-поглинач і бонус шкоди; ривок розриває.
+var PALADIN_RING = Object.freeze({minUnits:3,touchPad:3,spacingMult:2.2,shieldFraction:.5,duration:10,cooldown:90,damageMult:1.15,dashGrace:.5});
+var PALADIN_RING_ID = `paladinRing`;
+function paladinRingSlots(n, side) {
+    if (n <= 1) return [{x:0,y:-side*.6}];
+    if (n === 2) return [{x:-side/2,y:0},{x:side/2,y:0}];
+    const r = side / (2 * Math.sin(Math.PI / n)), out = [];
+    for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + Math.PI * 2 * k / n; out.push({x:Math.cos(a)*r,y:Math.sin(a)*r}); }
+    return out;
+}
+// Порядок котів по колу зберігається (за або проти годинникової), сумарний шлях мінімальний.
+function paladinRingOrder(units, slots, cx, cy) {
+    const n = units.length; let best = units.map((_, i) => i), bestCost = Infinity;
+    for (const dir of [1, -1]) for (let shift = 0; shift < n; shift++) {
+        let cost = 0;
+        for (let i = 0; i < n; i++) { const s = slots[((shift + dir * i) % n + n) % n]; cost += (units[i].x - cx - s.x) ** 2 + (units[i].y - cy - s.y) ** 2; }
+        if (cost < bestCost) { bestCost = cost; best = units.map((_, i) => ((shift + dir * i) % n + n) % n); }
+    }
+    return best;
+}
 var WarriorSystem = class {
     commandArt = null;
     leaderVisual = null;
@@ -24238,6 +24267,16 @@ var SquadView = class {
                 const d=Math.hypot(p.x-u.x,p.y-u.y),dx=(p.x-u.x)/(d||1),dy=(p.y-u.y)/(d||1);
                 for(let k=0;k<d;k+=9)t.lineStyle(1,0xbacddd,.4).lineBetween(u.x+dx*k,u.y+dy*k,u.x+dx*Math.min(d,k+4),u.y+dy*Math.min(d,k+4));
                 this.drawCat(u,n,1);continue;
+            }
+            if(r.ring){
+                // Кільце паладина: золотий n-кутник і дуга часу, що лишився.
+                const pts=r.slots.map(p=>({x:r.cx+p.x,y:r.cy+p.y}));
+                if(pts.length>2){t.lineStyle(2,0xe4ba62,.55).beginPath();t.moveTo(pts[0].x,pts[0].y);for(const p of pts.slice(1))t.lineTo(p.x,p.y);t.closePath();t.strokePath();}
+                const left=clamp(r.timeLeft/PALADIN_RING.duration,0,1);
+                t.lineStyle(2,0xe4ba62,.85).beginPath();t.arc(r.cx,r.cy,this.squad.groupRadius(r),-Math.PI/2,-Math.PI/2+Math.PI*2*left,false);t.strokePath();
+                for (let e of r.units)
+                    this.drawCat(e, n, 1);
+                continue;
             }
             const a = this.squad.groupRadius(r);
             t.lineStyle(1, r.pendingJoin ? 0x9adbb9 : 0xc6b88e, .48).strokeCircle(r.cx, r.cy, a);
@@ -25733,6 +25772,7 @@ var Squad = class {
     /** @type {{x:number,y:number,target?:any,left:number}|null} */
     focus = null;
     stunLeft = 0;
+    ringCooldownLeft = 0;
     selfContact = false;
     selfClearTime = 0;
     fearYield = false;
@@ -26093,6 +26133,7 @@ var Squad = class {
         this.motionOrigins = new Map(this.aliveUnits().map(u => [u, { x: u.x, y: u.y }]));
         const feared=this.tactical&&this.stunLeft>0;
         if(feared)input={...input,dash:false,ability:false,brake:false};
+        this.updatePaladinRing(dt, input);
         this.updateAbilities(dt, input);
         this.headBlockedThisTick = false;
         this.moveLeader(dt, input);
@@ -26133,6 +26174,8 @@ var Squad = class {
     moveLeader(dt, input) {
         let leader = this.leader, config = this.cfg;
         if(this.tactical&&this.stunLeft>0){this.moveFeared(dt);return;}
+        const ring=this.ringGroup();
+        if(ring){this.holdLeaderInRing(ring,dt,input);return;}
         let isDashing = leader.dashTimeLeft > 0, driveStep = this.drive.begin(dt, input, {
             heading: leader.heading, speed: leader.speed, dashing: isDashing, bounceLeft: this.bounceLeft, abilitySpeed: this.abilitySpeed, pickupBonus: this.abilitySpeed ? 0 : this.pickupBonus(), pickupImpulse: this.pickupImpulse, minRadius: this.minTurnRadius(), speedMult: this.modifiers.get(`speed`), turnMult: this.modifiers.get(`turn`)
         }, config);
@@ -26161,6 +26204,7 @@ var Squad = class {
             leader.x += Math.cos(leader.heading) * travelDistance / substeps;
             leader.y += Math.sin(leader.heading) * travelDistance / substeps;
             this.resolveLeaderCollisions();
+            if(this.tryPaladinRing()){this.recordRoute(leader.x,leader.y);this.trail.setPen(leader.x,leader.y,config.trailResampleStep);break;}
             if(this.tactical){if(this.selfRicochet(old,leader))break;}
             else this.checkSplit(old, leader, true, input.brake);
             if(!(this.tactical&&this.selfContact))this.resolveCatHead(old);
@@ -26601,6 +26645,64 @@ var Squad = class {
         let x = b.x - a.x, y = b.y - a.y, d = x * x + y * y, t = d > 1e-8 ? Math.max(0, Math.min(1, ((p.x - a.x) * x + (p.y - a.y) * y) / d)) : 0;
         return Math.hypot(p.x - a.x - t * x, p.y - a.y - t * y);
     }
+    // Пасивка паладина «кільце» (перенесено з демо GRA).
+    ringGroup() { return this.groups.find(g => g.ring); }
+    tryPaladinRing() {
+        const P = PALADIN_RING, h = this.leader, n = this.chain.length;
+        if ((h.classId || 'knight') !== 'knight' || h.dead || this.ringCooldownLeft > 0 || this.ringGroup() || n < P.minUnits || (this.tactical && this.stunLeft > 0)) return false;
+        const tip = this.chain[n - 1];
+        if (tip.unsettled || Math.hypot(tip.x - h.x, tip.y - h.y) >= this.cfg.leaderRadius + this.cfg.unitRadius + P.touchPad) return false;
+        const units = this.chain.splice(0);
+        let cx = h.x, cy = h.y;
+        for (const u of units) { cx += u.x; cy += u.y; }
+        const c = this.safeHoldSlot(cx / (units.length + 1), cy / (units.length + 1), h, this.cfg.leaderRadius);
+        const slots = paladinRingSlots(units.length, this.cfg.unitSpacing * P.spacingMult), order = paladinRingOrder(units, slots, c.x, c.y);
+        const g = { id: this.nextGroupId++, units, cx: c.x, cy: c.y, slots, timeLeft: P.duration, age: 0, leftContact: false, pendingJoin: false, ring: true };
+        units.forEach((u, i) => {
+            this.cutContactLocks.delete(u.id);
+            u.unsettled = false; u.recoverPath = null; u.recovering = false; u.stuckTime = 0;
+            // Окремий режим: коти стоять, але не вважаються відчепленими (без «detached»-здібностей).
+            u.mode = 'ring'; u.groupId = g.id; u.slot = order[i];
+        });
+        this.groups.push(g);
+        for (const u of [h, ...units]) {
+            u.fieldShield = Math.max(u.fieldShield ?? 0, u.maxHp * P.shieldFraction);
+            u.fieldShieldTime = Math.max(u.fieldShieldTime ?? 0, P.duration);
+        }
+        this.modifiers.set(PALADIN_RING_ID, 'damage', P.damageMult);
+        this.ringCooldownLeft = P.cooldown;
+        this.reverseBite = null; this.turnAccum = 0; this.biteNeedsExit = true;
+        h.dashTimeLeft = 0;
+        this.bus.emit('ringClosed', { x: c.x, y: c.y, count: units.length });
+        return true;
+    }
+    updatePaladinRing(dt, input) {
+        this.ringCooldownLeft = Math.max(0, this.ringCooldownLeft - dt);
+        const g = this.ringGroup(), h = this.leader;
+        if (!g) { this.modifiers.clear(PALADIN_RING_ID); return; }
+        g.age += dt; g.timeLeft -= dt;
+        if (g.timeLeft <= 0 || h.dead || (h.classId || 'knight') !== 'knight' || (input.dash && g.age >= PALADIN_RING.dashGrace)) this.endPaladinRing(g);
+    }
+    // Кільце розпадається: коти повертаються в хвіст звичайним підбором (щит лишається до кінця свого часу).
+    endPaladinRing(g) {
+        this.modifiers.clear(PALADIN_RING_ID);
+        // Таймер кільця вже на нулі: даємо звичайний час утримання, інакше група «згасне» разом з котами.
+        g.ring = false; g.pendingJoin = true; g.leftContact = true; g.timeLeft = this.cfg.holdDuration; g.age = 0;
+        g.joinRequestedAt = this.joinSerial = (this.joinSerial ?? 0) + 1;
+        this.bus.emit('ringOpened', { x: g.cx, y: g.cy, count: g.units.length });
+    }
+    // У кільці лідер стоїть у центрі й лише повертається.
+    holdLeaderInRing(g, dt, input) {
+        const h = this.leader, cfg = this.cfg, ox = h.x, oy = h.y;
+        this.walkToward(h, g.cx, g.cy, cfg.holdMoveSpeed * dt, cfg.leaderRadius);
+        if (input.targetAngle !== null && input.targetAngle !== undefined) {
+            const d = wrapAngle(input.targetAngle - h.heading), max = cfg.turnRateDeg * RADIANS_PER_DEGREE * dt;
+            h.heading = wrapAngle(h.heading + clamp(d, -max, max));
+        }
+        h.speed = 0;
+        if (Math.hypot(h.x - ox, h.y - oy) > 1e-3) { this.recordRoute(h.x, h.y); this.trail.setPen(h.x, h.y, cfg.trailResampleStep); }
+        this.recordHeadPath();
+    }
     checkSplit(from = this.prevHead, to = this.leader, movingOnly = false, compact = false) {
         if(this.tactical)return false;
         if (movingOnly && Math.hypot(to.x - from.x, to.y - from.y) < 1e-5)
@@ -27002,12 +27104,12 @@ var Squad = class {
         let t = this.cfg;
         for (let n = this.groups.length - 1; n >= 0; n--) {
             let r = this.groups[n];
-            if(this.requestOffscreenRecall(r))continue;
+            if(!r.ring&&this.requestOffscreenRecall(r))continue;
             if(this.tactical&&r.transit){this.updateTravel(r,dt);this.updateLaunchPickup(r,dt);this.requestOffscreenRecall(r);continue;}
             this.updateLaunchPickup(r,dt);
-            r.age += dt;
-            if(!this.tactical)r.timeLeft -= r.pendingJoin ? 0 : dt;
-            if (!this.tactical && r.timeLeft <= 0) {
+            // Таймер кільця паладина веде updatePaladinRing; кільце не гине по закінченню.
+            if(!r.ring){r.age += dt;if(!this.tactical)r.timeLeft -= r.pendingJoin ? 0 : dt;}
+            if (!r.ring && !this.tactical && r.timeLeft <= 0) {
                 this.groups.splice(n, 1);
                 for (let e of r.units)
                     this.bus.emit(`unitDied`, {
@@ -27059,7 +27161,7 @@ var Squad = class {
     // Collect on the actual collision-resolved movement segment, not its frame endpoint.
     detectCollectEntry(from, to) {
         for (const g of this.groups) {
-            if (g.pendingJoin || (this.tactical && g.launchLocked))
+            if (g.ring || g.pendingJoin || (this.tactical && g.launchLocked))
                 continue;
             const radius = this.groupRadius(g) + this.cfg.leaderRadius;
             const ax = from.x - g.cx, ay = from.y - g.cy, dx = to.x - from.x, dy = to.y - from.y;
@@ -28452,10 +28554,20 @@ function openHeroDossier(scene, mode) {
     heading.append(dossierElement('div', 'dossier-eyebrow', 'SHADOW OF THE HAWK'), dossierElement('h1', '', isPause ? tr("470") : tr("471")));
     const close = () => closeHeroDossier(true);
     const actions = dossierElement('div', 'dossier-actions');
-    if (isPause && ['Endless', 'SnakeDemo'].includes(scene.scene.key)) actions.append(dossierButton(tr("472"), () => {
-        if (!window.confirm(tr("473"))) return;
-        closeHeroDossier(false); scene.scene.start('MainMenu');
-    }, 'dossier-close'));
+    // Підтвердження в самій грі: window.confirm() блокується у вбудованих браузерах і мовчки повертає false.
+    if (isPause && ['Endless', 'SnakeDemo'].includes(scene.scene.key)) {
+        let armedAt = -Infinity;
+        const menuButton = dossierButton(tr("472"), () => {
+            const now = performance.now();
+            if (now - armedAt > 3000) {
+                armedAt = now; menuButton.textContent = tr("rc3747.menuConfirm"); menuButton.title = tr("473");
+                setTimeout(() => { if (performance.now() - armedAt >= 2990) menuButton.textContent = tr("472"); }, 3000);
+                return;
+            }
+            closeHeroDossier(false); scene.scene.start('MainMenu');
+        }, 'dossier-close');
+        actions.append(menuButton);
+    }
     actions.append(dossierButton(isPause ? tr("474") : tr("475"), close, 'dossier-close'));
     header.append(heading, actions);
     const summary = dossierElement('div', 'dossier-summary');
