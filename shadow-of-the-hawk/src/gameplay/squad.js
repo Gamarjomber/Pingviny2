@@ -963,9 +963,10 @@ var Squad = class {
         let cx = h.x, cy = h.y;
         for (const u of units) { cx += u.x; cy += u.y; }
         const c = this.safeHoldSlot(cx / (units.length + 1), cy / (units.length + 1), h, this.cfg.leaderRadius);
-        const slots = paladinRingSlots(units.length, this.cfg.unitSpacing * P.spacingMult), order = paladinRingOrder(units, slots, c.x, c.y);
+        // Лицар — вершина фігури (вершин = коти + лицар), центр вільний: він захищає, а не його.
+        const members = [...units, h], slots = paladinRingSlots(members.length, this.cfg.unitSpacing * P.spacingMult), order = paladinRingOrder(members, slots, c.x, c.y);
         const duration = this.paladinRingDuration();
-        const g = { id: this.nextGroupId++, units, cx: c.x, cy: c.y, slots, timeLeft: duration, duration, age: 0, leftContact: false, pendingJoin: false, ring: true };
+        const g = { id: this.nextGroupId++, units, cx: c.x, cy: c.y, slots, timeLeft: duration, duration, age: 0, leftContact: false, pendingJoin: false, ring: true, leaderSlot: order[units.length] };
         units.forEach((u, i) => {
             this.cutContactLocks.delete(u.id);
             u.unsettled = false; u.recoverPath = null; u.recovering = false; u.stuckTime = 0;
@@ -1002,7 +1003,8 @@ var Squad = class {
     // У кільці лідер стоїть у центрі й лише повертається.
     holdLeaderInRing(g, dt, input) {
         const h = this.leader, cfg = this.cfg, ox = h.x, oy = h.y;
-        this.walkToward(h, g.cx, g.cy, cfg.holdMoveSpeed * dt, cfg.leaderRadius);
+        const s = g.slots[g.leaderSlot] ?? {x:0,y:0}, t = this.safeHoldSlot(g.cx + s.x, g.cy + s.y, h, cfg.leaderRadius);
+        this.walkToward(h, t.x, t.y, cfg.holdMoveSpeed * dt, cfg.leaderRadius);
         if (input.targetAngle !== null && input.targetAngle !== undefined) {
             const d = wrapAngle(input.targetAngle - h.heading), max = cfg.turnRateDeg * RADIANS_PER_DEGREE * dt;
             h.heading = wrapAngle(h.heading + clamp(d, -max, max));
@@ -1417,7 +1419,13 @@ var Squad = class {
             this.updateLaunchPickup(r,dt);
             // Таймер кільця паладина веде updatePaladinRing; кільце не гине по закінченню.
             if(!r.ring){r.age += dt;if(!this.tactical)r.timeLeft -= r.pendingJoin ? 0 : dt;}
-            if (!r.ring && !this.tactical && r.timeLeft <= 0) {
+            if(r.returning){this.updateReturning(r,dt);continue;}
+            // Час відчеплення вийшов: кіт повертається в загін (телепорт або бігом, налаштування в Tab).
+            // Виняток — «Самоспалення»: такий маг не повертається, а гине (і вибухає).
+            if (!r.ring && !this.tactical && r.timeLeft <= 0 && !r.noPickup) {
+                if (!r.pendingJoin) this.returnHeldGroup(r);
+            }
+            else if (!r.ring && !this.tactical && r.timeLeft <= 0) {
                 this.groups.splice(n, 1);
                 for (let e of r.units)
                     this.bus.emit(`unitDied`, {
@@ -1440,6 +1448,31 @@ var Squad = class {
                             n.heading = Math.atan2(n.y - oy, n.x - ox);
                     }
                 }
+        }
+    }
+    // Повернення відчепленої групи: телепорт (як автовідклик) або кіт сам біжить до хвоста.
+    returnHeldGroup(g) {
+        if (g.pendingJoin || g.returning) return;
+        if ((this.cfg.holdReturnWalk ?? 0) >= .5) { g.returning = true; g.returnStuck = 0; }
+        else { g.autoRecall = true; g.pendingJoin = true; g.joinRequestedAt = this.joinSerial = (this.joinSerial ?? 0) + 1; }
+        this.bus.emit(`holdReturn`, { groupId: g.id, count: g.units.length, x: g.cx, y: g.cy, walk: !!g.returning });
+    }
+    updateReturning(g, dt) {
+        const target = this.chain.at(-1) ?? this.leader, speed = Math.max(this.cfg.leaderSpeed * 1.8, this.cfg.holdMoveSpeed);
+        let moved = 0, close = true;
+        for (const u of g.units) {
+            const ox = u.x, oy = u.y;
+            this.walkToward(u, target.x, target.y, speed * dt);
+            const d = Math.hypot(u.x - ox, u.y - oy); moved += d;
+            if (d > .001) u.heading = Math.atan2(u.y - oy, u.x - ox);
+            if (Math.hypot(u.x - target.x, u.y - target.y) > this.baseSpacing() * 2.5) close = false;
+        }
+        if (g.units[0]) { g.cx = g.units[0].x; g.cy = g.units[0].y; }
+        g.returnStuck = moved < speed * dt * .2 ? (g.returnStuck ?? 0) + dt : 0;
+        // Добіг до хвоста — стає в загін; застряг за стіною — телепорт.
+        if ((close && this.canAcceptGroup(g)) || g.returnStuck > 2.5) {
+            g.autoRecall = g.returnStuck > 2.5; g.returning = false; g.pendingJoin = true;
+            g.joinRequestedAt = this.joinSerial = (this.joinSerial ?? 0) + 1;
         }
     }
     joinSlots(group) {
