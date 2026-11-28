@@ -1,4 +1,7 @@
 'use strict';const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);const rows=[];
+// Старі механіки бою в грі вимкнено (LEGACY_COMBAT); цей набір перевіряє їхній код, тож вмикає.
+Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
+
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(cls='warrior'){const s=new Fn({...en},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;const q=s.squad;q.leader.classId=cls;q.leader.id='leader';q.leader.atkCd=0;const a=q.addUnit('knight'),b=q.addUnit('mage'),c=q.addUnit('priest');return {s,q,m:s.mastery,a,b,c,k:s.combat.skills};}
 function choose(m,u,b='a'){assert(m.pending);assert(m.choose(u,b));}

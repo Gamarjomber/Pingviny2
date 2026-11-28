@@ -39,7 +39,7 @@ var Simulation = class {
         this.combat.warrior = this.warrior;
         this.warrior.skills = this.combat.skills;
         this.trance = new BattleTrance(this);
-        this.squad.tranceTempo = () => this.trance.tempo;
+        this.squad.tranceTempo = () => LEGACY_COMBAT.trance ? this.trance.tempo : TRANCE_TEMPO.D;
         this.mastery = new RunMastery(this);
         this.perks = new PerkSystem(this);
         this.passives = new ClassPassives(this);
@@ -94,7 +94,7 @@ var Simulation = class {
         this.perks.update(dt);
         this.passives.update(dt);
         this.warrior.update(dt, this.squad.tactical&&this.squad.stunLeft>0?{...input,ability:false,dash:false}:input);
-        this.trance.update(dt);
+        if (LEGACY_COMBAT.trance) this.trance.update(dt);
         this.mastery.updatePickups(dt);
         this.mastery.refresh();
         if (this.autoSpawn)

@@ -1,5 +1,8 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en,ENEMY_DEFS}=require(process.argv[2]);const rows=[];
+// Старі механіки бою в грі вимкнено (LEGACY_COMBAT); цей набір перевіряє їхній код, тож вмикає.
+Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
+
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(){const s=new Fn({...en},{width:3000,height:3000,solids:[],spawn:{x:100,y:100,heading:0}},123);s.autoSpawn=false;const es=s.enemies,events=[];s.bus.on('dominoImpact',e=>events.push(e));const spawn=(x=500,y=500,id='koboldKnife')=>{const e=es.spawn(id,x,y);e.hp=e.maxHp=1000;es.rebuildGrid();return e;};const strike=(e,cls='warrior',source='melee')=>es.hurt(e,5,e.x-20,e.y,200,source,{id:1,classId:cls,x:e.x-20,y:e.y});return {s,es,events,spawn,strike};}
 test('physical overlap transfers real momentum and damage once',()=>{const {es,events,spawn,strike}=setup(),a=spawn(),b=spawn(505);b.state='windup';strike(a);es.contacts();assert(b.hp<1000&&b.kx>0);assert(b.state==='recover');assert.equal(events.length,1);assert.equal(events[0].targetId,b.id);assert(a.kx<250);assert(!b.catalysts);es.contacts();assert.equal(events.length,1);});

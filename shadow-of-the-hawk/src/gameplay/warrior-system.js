@@ -158,10 +158,12 @@ var WarriorSystem = class {
         if (this.abilityTimeLeft<=0) return;
         this.abilityTimeLeft=Math.max(0,this.abilityTimeLeft-dt);
         if (!this.abilityTimeLeft) {this.clearAbilityEffects();this.bus.emit('abilityEnd',{x:h.x,y:h.y,classId:'knight'});return;}
-        q.abilitySpeed=100;
+        q.abilitySpeed=LEGACY_COMBAT.paladinAura?100:0;
         q.modifiers.set(WARRIOR_ID,'damage',this.squad.perks?.fTeamDamage(cfg.warriorTeamDamageMult)??cfg.warriorTeamDamageMult);
         q.modifiers.set(WARRIOR_ID,'critMult',cfg.warriorTeamCritMult);
         q.frontGuardHalfArc=Math.min(180,cfg.warriorShieldHalfArcDeg*masteryMultiplier(h,'guardArc'))*Math.PI/180;
+        // Старе: сповільнення ворогів довкола й удар щитом — лише з LEGACY_COMBAT.paladinAura.
+        if(!LEGACY_COMBAT.paladinAura)return;
         this.auraPulseLeft-=dt;if(this.auraPulseLeft>1e-9)return;this.auraPulseLeft=.1;
         let affected=0;
         this.enemies.grid.query(h.x,h.y,cfg.warriorSlowRadius+12,index=>{

@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);const rows=[];
-// Старі автоматичні навички класів у грі вимкнено (CLASS_SKILLS_CONFIG); цей набір перевіряє їхній код, тож вмикає.
-require(process.argv[2]).CLASS_SKILLS_CONFIG.enabled=true;
+// Старі механіки бою в грі вимкнено (LEGACY_COMBAT); цей набір перевіряє їхній код, тож вмикає.
+Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
 
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 const input=()=>({targetAngle:0,turnAxis:0,dash:false,brake:false,ability:false,orders:[]});

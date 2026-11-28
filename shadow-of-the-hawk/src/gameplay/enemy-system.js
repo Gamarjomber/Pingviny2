@@ -178,6 +178,7 @@ var EnemySystem = class {
     // Distinct attackers, wide angle: a deployed crossfire OR a genuine moving-chain flank.
     // A projectile records its launch position, not the final contact point.
     crossfire(enemy, a) {
+        if (!LEGACY_COMBAT.crossfire) return false;
         if (!a || a.id == null || !Number.isFinite(a.x) || !Number.isFinite(a.y)) return false;
         const marks = enemy.crossfireMarks ??= [];
         const now = this.clock;

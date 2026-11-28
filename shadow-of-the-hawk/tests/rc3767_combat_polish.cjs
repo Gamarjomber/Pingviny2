@@ -1,6 +1,6 @@
 'use strict';const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),{Fn,en}=require(process.argv[2]);const rows=[];function test(name,fn){try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
-// Старі автоматичні навички класів у грі вимкнено (CLASS_SKILLS_CONFIG); цей набір перевіряє їхній код, тож вмикає.
-require(process.argv[2]).CLASS_SKILLS_CONFIG.enabled=true;
+// Старі механіки бою в грі вимкнено (LEGACY_COMBAT); цей набір перевіряє їхній код, тож вмикає.
+Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
 
 const classes=['knight','warrior','swordsman','rogue','archer','mage','priest','gunner','bard'];
 for(const cls of classes)test(cls+' uses class skill repeatedly in sustained combat',()=>{const s=new Fn({...en,tacticalCommand:false},{width:3000,height:3000,solids:[],spawn:{x:700,y:700,heading:0}},123),q=s.squad;s.autoSpawn=false;const u=q.addUnit(cls),a=q.addUnit('knight');Object.assign(q.leader,{classId:'knight',id:'leader',x:700,y:700,skillCd:999,atkCd:999});Object.assign(u,{x:700,y:700,skillCd:0,skillProbe:0,atkCd:0,heading:0});Object.assign(a,{x:695,y:710,skillCd:999,atkCd:999});const e=s.enemies.spawn('wolf',719,700);e.hp=e.maxHp=100000;s.enemies.rebuildGrid();let casts=0;s.bus.on('classSkill',v=>{if(v.classId===cls&&v.unitId===u.id)casts++;});for(let i=0;i<2400;i++){a.hp=a.maxHp*.5;e.x=719;e.y=700;s.enemies.rebuildGrid();s.combat.update(1/120);}assert(casts>=3,`${cls}: ${casts}`);return {casts};});

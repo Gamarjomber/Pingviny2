@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);const rows=[];
-// Старі автоматичні навички класів у грі вимкнено (CLASS_SKILLS_CONFIG); цей набір перевіряє їхній код, тож вмикає.
-require(process.argv[2]).CLASS_SKILLS_CONFIG.enabled=true;
+// Старі механіки бою в грі вимкнено (LEGACY_COMBAT); цей набір перевіряє їхній код, тож вмикає.
+Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
 
 function test(name,fn){try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(cls){const s=new Fn({...en,tacticalCommand:true},{width:3000,height:3000,solids:[],spawn:{x:700,y:700,heading:0}},123),q=s.squad,k=s.combat.skills;s.autoSpawn=false;Object.assign(q.leader,{classId:'knight',id:'leader',x:690,y:700});const u=q.addUnit(cls);Object.assign(u,{x:700,y:700,skillCd:0,skillProbe:0,heading:0});const spawn=(x,y)=>{const e=s.enemies.spawn('wolf',x,y);e.hp=e.maxHp=1000;s.enemies.rebuildGrid();return e;};return {s,q,k,u,spawn};}

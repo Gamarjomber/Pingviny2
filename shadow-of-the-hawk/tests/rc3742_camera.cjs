@@ -12,7 +12,7 @@ test('combat events produce local feedback without camera displacement',()=>{
  const events=new Map();let visuals=0,cameraCalls=0;
  const obj={setData(){return this},setOrigin(){return this},setDepth(){return this},setDisplaySize(){return this},setRotation(){return this},setAlpha(){return this},destroy(){}};
  const scene={time:{now:1000},textures:{exists:()=>true},add:{image(){visuals++;return obj},text(){visuals++;return obj}},tweens:{add(){}}};
- const ctx=vm.createContext({createTranceHud(){},tr:k=>k,HERO_CLASSES:{},clamp:(v,a,b)=>Math.min(b,Math.max(a,v))});
+ const ctx=vm.createContext({LEGACY_COMBAT:{trance:true},createTranceHud(){},tr:k=>k,HERO_CLASSES:{},clamp:(v,a,b)=>Math.min(b,Math.max(a,v))});
  const boot=fs.readFileSync(path.join(root,'src/engine/bootstrap-assets.js'),'utf8'),fx=fs.readFileSync(path.join(root,'src/rendering/formation-effects.js'),'utf8');
  vm.runInContext(boot.match(/var VFX_CLIPS = .*?;/)[0]+'\n'+boot.match(/var VFX_LAYOUT = .*?;/)[0]+'\n'+boot.match(/var rosterVisual = .*?;/)[0]+'\n'+fx.slice(fx.indexOf('function vfxLayout('),fx.indexOf('// One reused graphics layer'))+'\n'+fx.slice(fx.indexOf('function vfxFrame('),fx.indexOf('var FORMATION_EFFECT_TEXTURE'))+'\n'+render.slice(render.indexOf('var COMBAT_TEXT_STYLE')),ctx);
  ctx.spawnHitParticles(scene,{on:(name,cb)=>events.set(name,cb)},{shake(){cameraCalls++},impact(){cameraCalls++}});

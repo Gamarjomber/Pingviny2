@@ -13,9 +13,10 @@ var CatalystSystem = class {
     clear(){this.ready.clear();for(const e of this.enemies.list){delete e.catalysts;delete e.comboReady;}}
     state(e,key){const s=e.catalysts?.[key];return s&&s.until>this.enemies.clock?s:null;}
     prepare(e,key,a){if(!e.dead&&a?.id!=null)(e.catalysts??={})[key]={id:a.id,detached:!!a.detached,until:this.enemies.clock+3};}
-    pick(e,a){for(const [key,kind] of CATALYST_FINISH[a.classId]??[]){const s=this.state(e,key);if(s&&s.id!==a.id)return {key,kind,setup:s};}return null;}
+    pick(e,a){if(!LEGACY_COMBAT.catalysts)return null;for(const [key,kind] of CATALYST_FINISH[a.classId]??[]){const s=this.state(e,key);if(s&&s.id!==a.id)return {key,kind,setup:s};}return null;}
     fireField(e,a){if(a.classId!=='swordsman')return null;return this.skills.fields.find(f=>f.kind==='fire'&&f.life>0&&f.owner!==a.id&&this.skills.fieldOwner(f)&&Math.hypot(e.x-f.x,e.y-f.y)<=f.r&&this.enemies.lineClear(e.x,e.y,f.x,f.y));}
     hit(e,a,source){
+        if(!LEGACY_COMBAT.catalysts)return;
         if(!a?.classId||a.id==null||!['melee','ranged','classSkill','sweep','leaderArt'].includes(source))return;
         const now=this.enemies.clock;
         if(now>=(e.comboReady??0)&&now>=(this.ready.get(a.id)??0)){
