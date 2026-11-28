@@ -92,6 +92,16 @@ var SquadView = class {
                 for(let k=0;k<d;k+=9)t.lineStyle(1,0xbacddd,.4).lineBetween(u.x+dx*k,u.y+dy*k,u.x+dx*Math.min(d,k+4),u.y+dy*Math.min(d,k+4));
                 this.drawCat(u,n,1);continue;
             }
+            if(r.ring){
+                // Кільце паладина: золотий n-кутник і дуга часу, що лишився.
+                const pts=r.slots.map(p=>({x:r.cx+p.x,y:r.cy+p.y}));
+                if(pts.length>2){t.lineStyle(2,0xe4ba62,.55).beginPath();t.moveTo(pts[0].x,pts[0].y);for(const p of pts.slice(1))t.lineTo(p.x,p.y);t.closePath();t.strokePath();}
+                const left=clamp(r.timeLeft/(r.duration||PALADIN_RING.duration),0,1);
+                t.lineStyle(2,0xe4ba62,.85).beginPath();t.arc(r.cx,r.cy,this.squad.groupRadius(r),-Math.PI/2,-Math.PI/2+Math.PI*2*left,false);t.strokePath();
+                for (let e of r.units)
+                    this.drawCat(e, n, 1);
+                continue;
+            }
             const a = this.squad.groupRadius(r);
             if (!this.squad.tactical) {
                 t.lineStyle(1, r.pendingJoin ? 0x9adbb9 : 0xc6b88e, .48).strokeCircle(r.cx, r.cy, a);

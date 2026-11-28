@@ -4423,6 +4423,14 @@ var LOCALIZATION_CATALOG = {
     "Dźwięk niedostępny. Kliknij lub naciśnij klawisz, aby kontynuować.",
     "Звук недоступен. Нажмите клавишу или щёлкните, чтобы продолжить.",
     "Звук недоступний. Натисніть клавішу або клацніть, щоб продовжити."
+  ],
+  "rc3747.menuConfirm": [
+    "Click again to leave",
+    "もう一度クリックで終了",
+    "Націсніце яшчэ раз, каб выйсці",
+    "Kliknij ponownie, aby wyjść",
+    "Нажмите ещё раз для выхода",
+    "Натисніть ще раз, щоб вийти"
   ]
 };
 var DEBUG_RUSSIAN = {

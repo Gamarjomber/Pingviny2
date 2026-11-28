@@ -67,6 +67,9 @@ var Squad = class {
     /** @type {{x:number,y:number,target?:any,left:number}|null} */
     focus = null;
     stunLeft = 0;
+    ringCooldownLeft = 0;
+    /** Бонуси кільця з карток (perks.js) */
+    ringBonus = null;
     selfContact = false;
     selfClearTime = 0;
     fearYield = false;
@@ -428,6 +431,7 @@ var Squad = class {
         this.motionOrigins = new Map(this.aliveUnits().map(u => [u, { x: u.x, y: u.y }]));
         const feared=this.tactical&&this.stunLeft>0;
         if(feared)input={...input,dash:false,ability:false,brake:false};
+        this.updatePaladinRing(dt, input);
         this.updateAbilities(dt, input);
         this.headBlockedThisTick = false;
         this.moveLeader(dt, input);
@@ -468,6 +472,8 @@ var Squad = class {
     moveLeader(dt, input) {
         let leader = this.leader, config = this.cfg;
         if(this.tactical&&this.stunLeft>0){this.moveFeared(dt);return;}
+        const ring=this.ringGroup();
+        if(ring){this.holdLeaderInRing(ring,dt,input);return;}
         let isDashing = leader.dashTimeLeft > 0, driveStep = this.drive.begin(dt, input, {
             heading: leader.heading, speed: leader.speed, dashing: isDashing, bounceLeft: this.bounceLeft, abilitySpeed: this.abilitySpeed, pickupBonus: this.abilitySpeed ? 0 : this.pickupBonus(), pickupImpulse: this.pickupImpulse, minRadius: this.minTurnRadius(), speedMult: this.modifiers.get(`speed`), turnMult: this.modifiers.get(`turn`)
         }, config);
@@ -496,6 +502,7 @@ var Squad = class {
             leader.x += Math.cos(leader.heading) * travelDistance / substeps;
             leader.y += Math.sin(leader.heading) * travelDistance / substeps;
             this.resolveLeaderCollisions();
+            if(this.tryPaladinRing()){this.recordRoute(leader.x,leader.y);this.trail.setPen(leader.x,leader.y,config.trailResampleStep);break;}
             if(this.tactical){if(this.selfRicochet(old,leader))break;}
             else this.checkSplit(old, leader, true, input.brake);
             if(!(this.tactical&&this.selfContact))this.resolveCatHead(old);
@@ -936,6 +943,67 @@ var Squad = class {
         let x = b.x - a.x, y = b.y - a.y, d = x * x + y * y, t = d > 1e-8 ? Math.max(0, Math.min(1, ((p.x - a.x) * x + (p.y - a.y) * y) / d)) : 0;
         return Math.hypot(p.x - a.x - t * x, p.y - a.y - t * y);
     }
+    // Пасивка паладина «кільце» (константи — gameplay/paladin-ring.js).
+    ringGroup() { return this.groups.find(g => g.ring); }
+    // Бонуси з карток (perks.js) можуть подовжити кільце; без них — значення за замовчуванням.
+    paladinRingDuration() { return PALADIN_RING.duration + (this.ringBonus?.duration?.() ?? 0); }
+    tryPaladinRing() {
+        const P = PALADIN_RING, h = this.leader, n = this.chain.length;
+        if (!isKnightLeader(h) || h.dead || (this.ringCooldownLeft ?? 0) > 0 || this.ringGroup() || n < P.minUnits || (this.tactical && this.stunLeft > 0)) return false;
+        const tip = this.chain[n - 1];
+        if (tip.unsettled || Math.hypot(tip.x - h.x, tip.y - h.y) >= this.cfg.leaderRadius + this.cfg.unitRadius + P.touchPad) return false;
+        const units = this.chain.splice(0);
+        let cx = h.x, cy = h.y;
+        for (const u of units) { cx += u.x; cy += u.y; }
+        const c = this.safeHoldSlot(cx / (units.length + 1), cy / (units.length + 1), h, this.cfg.leaderRadius);
+        const slots = paladinRingSlots(units.length, this.cfg.unitSpacing * P.spacingMult), order = paladinRingOrder(units, slots, c.x, c.y);
+        const duration = this.paladinRingDuration();
+        const g = { id: this.nextGroupId++, units, cx: c.x, cy: c.y, slots, timeLeft: duration, duration, age: 0, leftContact: false, pendingJoin: false, ring: true };
+        units.forEach((u, i) => {
+            this.cutContactLocks.delete(u.id);
+            u.unsettled = false; u.recoverPath = null; u.recovering = false; u.stuckTime = 0;
+            // Окремий режим: коти стоять, але не вважаються відчепленими (без «detached»-здібностей).
+            u.mode = 'ring'; u.groupId = g.id; u.slot = order[i];
+        });
+        this.groups.push(g);
+        for (const u of [h, ...units]) {
+            u.fieldShield = Math.max(u.fieldShield ?? 0, u.maxHp * P.shieldFraction);
+            u.fieldShieldTime = Math.max(u.fieldShieldTime ?? 0, duration);
+        }
+        this.modifiers.set(PALADIN_RING_ID, 'damage', P.damageMult);
+        this.ringCooldownLeft = P.cooldown;
+        this.reverseBite = null; this.turnAccum = 0; this.biteNeedsExit = true;
+        h.dashTimeLeft = 0;
+        this.bus.emit('ringClosed', { x: c.x, y: c.y, count: units.length, groupId: g.id });
+        return true;
+    }
+    updatePaladinRing(dt, input) {
+        this.ringCooldownLeft = Math.max(0, (this.ringCooldownLeft ?? 0) - dt);
+        const g = this.ringGroup(), h = this.leader;
+        if (!g) { this.modifiers.clear(PALADIN_RING_ID); return; }
+        g.age += dt; g.timeLeft -= dt;
+        if (g.timeLeft <= 0 || h.dead || !isKnightLeader(h) || (input.dash && g.age >= PALADIN_RING.dashGrace)) this.endPaladinRing(g);
+    }
+    // Кільце розпадається: коти повертаються в хвіст звичайним підбором (щит лишається до кінця свого часу).
+    endPaladinRing(g) {
+        this.modifiers.clear(PALADIN_RING_ID);
+        // Таймер кільця вже на нулі: даємо звичайний час утримання, інакше група «згасне» разом з котами.
+        g.ring = false; g.pendingJoin = true; g.leftContact = true; g.timeLeft = this.cfg.holdDuration; g.age = 0;
+        g.joinRequestedAt = this.joinSerial = (this.joinSerial ?? 0) + 1;
+        this.bus.emit('ringOpened', { x: g.cx, y: g.cy, count: g.units.length, groupId: g.id });
+    }
+    // У кільці лідер стоїть у центрі й лише повертається.
+    holdLeaderInRing(g, dt, input) {
+        const h = this.leader, cfg = this.cfg, ox = h.x, oy = h.y;
+        this.walkToward(h, g.cx, g.cy, cfg.holdMoveSpeed * dt, cfg.leaderRadius);
+        if (input.targetAngle !== null && input.targetAngle !== undefined) {
+            const d = wrapAngle(input.targetAngle - h.heading), max = cfg.turnRateDeg * RADIANS_PER_DEGREE * dt;
+            h.heading = wrapAngle(h.heading + clamp(d, -max, max));
+        }
+        h.speed = 0;
+        if (Math.hypot(h.x - ox, h.y - oy) > 1e-3) { this.recordRoute(h.x, h.y); this.trail.setPen(h.x, h.y, cfg.trailResampleStep); }
+        this.recordHeadPath();
+    }
     checkSplit(from = this.prevHead, to = this.leader, movingOnly = false, compact = false) {
         if(this.tactical)return false;
         if (movingOnly && Math.hypot(to.x - from.x, to.y - from.y) < 1e-5)
@@ -1337,12 +1405,12 @@ var Squad = class {
         let t = this.cfg;
         for (let n = this.groups.length - 1; n >= 0; n--) {
             let r = this.groups[n];
-            if(this.requestOffscreenRecall(r))continue;
+            if(!r.ring&&this.requestOffscreenRecall(r))continue;
             if(this.tactical&&r.transit){this.updateTravel(r,dt);this.updateLaunchPickup(r,dt);this.requestOffscreenRecall(r);continue;}
             this.updateLaunchPickup(r,dt);
-            r.age += dt;
-            if(!this.tactical)r.timeLeft -= r.pendingJoin ? 0 : dt;
-            if (!this.tactical && r.timeLeft <= 0) {
+            // Таймер кільця паладина веде updatePaladinRing; кільце не гине по закінченню.
+            if(!r.ring){r.age += dt;if(!this.tactical)r.timeLeft -= r.pendingJoin ? 0 : dt;}
+            if (!r.ring && !this.tactical && r.timeLeft <= 0) {
                 this.groups.splice(n, 1);
                 for (let e of r.units)
                     this.bus.emit(`unitDied`, {
@@ -1394,7 +1462,7 @@ var Squad = class {
     // Collect on the actual collision-resolved movement segment, not its frame endpoint.
     detectCollectEntry(from, to) {
         for (const g of this.groups) {
-            if (g.pendingJoin || (this.tactical && g.launchLocked))
+            if (g.ring || g.pendingJoin || (this.tactical && g.launchLocked))
                 continue;
             const radius = this.groupRadius(g) + this.cfg.leaderRadius;
             const ax = from.x - g.cx, ay = from.y - g.cy, dx = to.x - from.x, dy = to.y - from.y;

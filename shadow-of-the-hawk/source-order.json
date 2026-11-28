@@ -34,6 +34,7 @@
   "gameplay/trail.js",
   "gameplay/drive-model.js",
   "gameplay/squad.js",
+  "gameplay/paladin-ring.js",
   "gameplay/battle-trance.js",
   "ui/trance-hud.js",
   "gameplay/mastery.js",

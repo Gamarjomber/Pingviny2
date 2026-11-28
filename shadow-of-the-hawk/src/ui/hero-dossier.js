@@ -159,10 +159,20 @@ function openHeroDossier(scene, mode) {
     heading.append(dossierElement('div', 'dossier-eyebrow', 'SHADOW OF THE HAWK'), dossierElement('h1', '', isPause ? tr("470") : tr("471")));
     const close = () => closeHeroDossier(true);
     const actions = dossierElement('div', 'dossier-actions');
-    if (isPause && ['Endless', 'SnakeDemo'].includes(scene.scene.key)) actions.append(dossierButton(tr("472"), () => {
-        if (!window.confirm(tr("473"))) return;
-        closeHeroDossier(false); scene.scene.start('MainMenu');
-    }, 'dossier-close'));
+    // Підтвердження в самій грі: window.confirm() блокується у вбудованих браузерах і мовчки повертає false.
+    if (isPause && ['Endless', 'SnakeDemo'].includes(scene.scene.key)) {
+        let armedAt = -Infinity;
+        const menuButton = dossierButton(tr("472"), () => {
+            const now = performance.now();
+            if (now - armedAt > 3000) {
+                armedAt = now; menuButton.textContent = tr("rc3747.menuConfirm"); menuButton.title = tr("473");
+                setTimeout(() => { if (performance.now() - armedAt >= 2990) menuButton.textContent = tr("472"); }, 3000);
+                return;
+            }
+            closeHeroDossier(false); scene.scene.start('MainMenu');
+        }, 'dossier-close');
+        actions.append(menuButton);
+    }
     actions.append(dossierButton(isPause ? tr("474") : tr("475"), close, 'dossier-close'));
     header.append(heading, actions);
     const summary = dossierElement('div', 'dossier-summary');
