@@ -42,7 +42,7 @@ function formationSlot(squad, unit) {
 }
 function formationStats(squad, unit) {
     const position = formationSlot(squad, unit), skill = CLASS_SKILLS[unit.classId], detached = position.zone === 'hold';
-    const preferred = position.zone === skill?.zone, pace = (unit.mode==='travel'?53:squad.leader.speed) / Math.max(1, squad.cfg.leaderSpeed), fast = pace >= 1.15 && !detached, slow = detached || pace <= .85;
+    const preferred = position.zone === (perkPreferredZone(unit) ?? skill?.zone), pace = (unit.mode==='travel'?53:squad.leader.speed) / Math.max(1, squad.cfg.leaderSpeed), fast = pace >= 1.15 && !detached, slow = detached || pace <= .85;
     let damage = 1, rate = 1, range = 1, healing = 1;
     if (preferred) {
         if (unit.classId === 'priest') { healing = 1.25; range = 1.2; }
@@ -55,6 +55,7 @@ function formationStats(squad, unit) {
     if (fast && unit.classId === 'gunner') rate *= .72;
     if (slow && unit.classId === 'gunner') damage *= 1.2;
     if ((unit.skillRally ?? 0) > 0) { damage *= 1.22; rate *= 1.15; }
+    const pp = perkPositional(unit, position.zone); damage *= pp.damage; range *= pp.range;
     return {...position, preferred, detached, fast, slow, damage:damage*masteryMultiplier(unit,'damage'), rate:rate*masteryMultiplier(unit,'rate'), range:range*masteryMultiplier(unit,'range'), healing:healing*masteryMultiplier(unit,'healing')};
 }
 var FormationSkills = class {
@@ -273,7 +274,7 @@ var FormationSkills = class {
             case 'rupture': apply(nearby.filter(e=>e.hp/e.maxHp<.8).slice(0,4),.58,1);fx='cross';break;
             case 'cripple': apply(nearby.filter(e=>e.hp/e.maxHp<.6).slice(0,4),.45,1.1);fx='shadow';break;
             case 'smoke': apply(nearby.filter(e=>Math.hypot(e.x-center.x,e.y-center.y)<=26).slice(0,5),.45,1);fx='shadow';break;
-            case 'rearWard': {const a=this.squad.leader.heading??0;const rear=nearby.filter(e=>(e.x-center.x)*Math.cos(a)+(e.y-center.y)*Math.sin(a)<0).slice(0,5);apply(rear,.5,1,false,20);if(rear.length)end=rear[0];fx='guardArc';break;}
+            case 'rearWard': {if(this.combat.perks?.blocksRearWard(u))return false;const a=this.squad.leader.heading??0;const rear=nearby.filter(e=>(e.x-center.x)*Math.cos(a)+(e.y-center.y)*Math.sin(a)<0).slice(0,5);apply(rear,.5,1,false,20);if(rear.length)end=rear[0];fx='guardArc';if(ok)this.combat.perks?.afterRearWard(u);break;}
             case 'pinWave': if(first){apply(this.targets(first.x,first.y,22,5).filter(e=>nearby.includes(e)),.55,1.2);fx='snare';end=first;}break;
             case 'focus': if(first){this.combat.markTarget(u,first);ok=true;fx='arrow';}break;
             case 'embers': if(first){for(const e of this.targets(first.x,first.y,20,5).filter(e=>this.enemies.lineClear(u.x,u.y,e.x,e.y))){this.enemies.burn(e);ok=true;}fx='fire';end=first;}break;
@@ -403,7 +404,7 @@ var FormationSkills = class {
             case 'mage': {
                 if(!target)return false;const f=this.field(u,'fire',58,5);f.x=pressure?u.x:target.x;f.y=pressure?u.y:target.y;
                 if(pressure){for(const e of local.slice(0,6)){this.hit(u,e,15,190);this.enemies.burn(e);}repel(.55,1,80);this.shield(u,12);}
-                else {this.hit(u,target,15,22);this.enemies.burn(target);}this.fx(u,'fire',f.x,f.y,58);this.fx(u,'inferno',f.x,f.y,36);return true;
+                else {this.hit(u,target,15,22);this.enemies.burn(target);}this.fx(u,'fire',f.x,f.y,58);this.fx(u,'inferno',f.x,f.y,36);this.combat.perks?.afterMageCast(u,target,radius,true);return true;
             }
             case 'priest': {
                 if(!allies.some(a=>a.hp<a.maxHp*.88)&&!target)return false;
@@ -515,7 +516,7 @@ var FormationSkills = class {
             case 'mage': {
                 const r = 54;
                 for (const e of this.targets(target.x,target.y,r,8+masteryExtra(u,'targets')).filter(e=>this.enemies.lineClear(u.x,u.y,e.x,e.y))) {this.hit(u,e,24,125);this.enemies.burn(e);}
-                this.fx(u,'fire',target.x,target.y,r);this.fx(u,'inferno',target.x,target.y,34);this.fx(u,'flameJet',u.x,u.y,34,target.x,target.y,.75);
+                this.fx(u,'fire',target.x,target.y,r);this.fx(u,'inferno',target.x,target.y,34);this.fx(u,'flameJet',u.x,u.y,34,target.x,target.y,.75);this.combat.perks?.afterMageCast(u,target,radius,false);
                 // Nearby detached hunter traps can also be ignited, only once per trap.
                 for (const f of this.fields) if (f.kind==='trap' && !f.ignited && Math.hypot(f.x-target.x,f.y-target.y)<r+f.r && this.enemies.lineClear(target.x,target.y,f.x,f.y)) {
                     f.ignited=true; for(const t of f.traps??[]) if(!t.spent){t.spent=true;for(const e of this.targets(t.x,t.y,12,3))this.hit(u,e,12,30);this.fx(u,'fire',t.x,t.y,12);}

@@ -27,6 +27,8 @@ var EnemySystem = class {
     bus;
     rng;
     list = [];
+    /** @type {any} бафи котів (gameplay/perks.js) */
+    perks = null;
     missiles = [];
     corpses = [];
     grid = new SpatialGrid(32);
@@ -72,13 +74,14 @@ var EnemySystem = class {
         (enemy.slowTime <= 0 || multiplier < enemy.slowMult) && (enemy.slowMult = multiplier);
         enemy.slowTime = Math.max(enemy.slowTime, duration);
     }
-    burn(enemy) { if(!enemy.dead){enemy.burnUntil=this.clock+2;enemy.burnNext=enemy.burnNext>this.clock?enemy.burnNext:this.clock+.5;} }
+    burn(enemy) { if(!enemy.dead){enemy.burnUntil=Math.max(enemy.burnUntil??0,this.clock+(this.perks?.burnDuration()??2));enemy.burnNext=enemy.burnNext>this.clock?enemy.burnNext:this.clock+(this.perks?.burnInterval()??.5);} }
     hurt(enemy, damage, sourceX, sourceY, knockback, source = `other`, attacker = null) {
         if (enemy.dead || enemy.dropLeft>0 || !Number.isFinite(damage) || damage <= 0)
             return;
         const crossfireKind = this.crossfire(enemy, attacker);
         const crossfire = !!crossfireKind;
         if (crossfire) damage *= 1.2;
+        if (this.perks) damage *= this.perks.enemyDamageMult(enemy, attacker, source);
         const def=ENEMY_DEFS[enemy.defId];
         if(def.frontArmor && !crossfire && enemy.state!==`recover` && Number.isFinite(sourceX) && Number.isFinite(sourceY)){
             const dx=sourceX-enemy.x,dy=sourceY-enemy.y,d=Math.hypot(dx,dy);
@@ -127,6 +130,7 @@ var EnemySystem = class {
             this.corpses.push({id:enemy.id,defId:enemy.defId,x:enemy.x,y:enemy.y,kx:enemy.kx*.55,ky:enemy.ky*.55,anim:enemy.anim,faceX:enemy.faceX,state:enemy.state,stateTime:enemy.stateTime,age:0,duration,fallDir:Math.sign(dx)||enemy.faceX||1});
             if(this.corpses.length>256)this.corpses.shift();
             this.bus.emit(`enemyDied`, { x: enemy.x, y: enemy.y, defId: enemy.defId });
+            this.perks?.onEnemyKilled(enemy);
         }
         this.onCatalystHit?.(enemy,attacker,source);
         return damage;
@@ -280,7 +284,7 @@ var EnemySystem = class {
             if(safe&&!enemy.forestBoss){enemy.dead=true;return;}
         }
         if((enemy.burnUntil??0)>=this.clock && (enemy.burnNext??Infinity)<=this.clock){
-            enemy.burnNext+=.5; this.hurt(enemy,2,enemy.x,enemy.y,0,'fieldCombo');
+            enemy.burnNext+=this.perks?.burnInterval()??.5; this.hurt(enemy,2*(this.perks?.burnTickMult()??1),enemy.x,enemy.y,0,'fieldCombo');
             if(enemy.dead) return;
         }
         let definition = ENEMY_DEFS[enemy.defId];

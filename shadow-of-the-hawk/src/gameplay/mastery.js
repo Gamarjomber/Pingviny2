@@ -23,17 +23,59 @@ var MASTERY_CAPSTONES=Object.freeze({
  bard:['Encore: wards up to 4 allies who have a song charge.','На бис: защищает до 4 союзников с зарядом гимна.']
 });
 function masteryRank(u){return Math.max(0,Math.min(4,(u?.mastery?.level??1)-1));}
-function masteryValue(u,key){return (MASTERY_DEFS[u?.classId]?.[u?.mastery?.branch]?.[2]?.[key]??0)*masteryRank(u);}
+// Старі гілки a/b більше не видаються; бонуси тепер дають картки (perks.js).
+function masteryValue(u,key){return (MASTERY_DEFS[u?.classId]?.[u?.mastery?.branch]?.[2]?.[key]??0)*masteryRank(u)+perkMasteryBonus(u,key);}
 function masteryMultiplier(u,key){return 1+masteryValue(u,key);}
 function masteryExtra(u,key){return Math.floor(masteryValue(u,key)+1e-7);}
 // VS early progression: total XP at levels 5, 10, 15, 20 = 80, 405, 980, 1805.
 // Compress those milestones into four whole-squad purchases. Later catch-up (debug roster additions) retains the final price.
 var SQUAD_XP_COSTS=Object.freeze([80,325,575,825]);
-// One XP payment buys a full squad level-up. Choices are staged until all eligible heroes are assigned.
+// Рівні котів і картки. Шкала XP загону наповнюється сферами; повна шкала — рівень для одного кота
+// (гравець обирає, кому), і цей кіт обирає 1 з 3 карток свого пулу. Вибір можна відкласти до сейф-зони.
+function perkState(u){return u.perk??={level:1,style:null,ranks:{},banished:[],pity:0,offer:null};}
+function perkPool(u,forKey=false){
+    const p=perkState(u),cls=u.classId,full=PERK_FULL_CLASSES.has(cls),style=perkStyle(u);
+    return PERK_DEFS.filter(d=>{
+        if(d.cls!==cls&&!(d.cls==='*'&&!full))return false;
+        if(p.banished.includes(d.id)||perkRank(u,d.id)>=d.max)return false;
+        if(d.kind==='key')return forKey;
+        if(forKey)return false;
+        if(d.kind==='style')return !p.style;
+        if(d.kind==='aa')return d.style===style;
+        return true;
+    });
+}
+// М'який ухил до білда: спільні теги з уже взятими картками підвищують вагу; стиль — рідкісний, але з pity.
+function perkWeight(u,d){
+    const p=perkState(u);let w=d.kind==='style'?PERK_RULES.styleWeight+PERK_RULES.stylePity*p.pity:1;
+    const owned=new Set(Object.keys(p.ranks).flatMap(id=>PERK_BY_ID[id]?.tags??[]));
+    return w*(1+PERK_RULES.tagWeight*d.tags.filter(t=>owned.has(t)).length);
+}
+function perkPickWeighted(list,u,rng){
+    const total=list.reduce((s,d)=>s+perkWeight(u,d),0);if(!list.length||total<=0)return null;
+    let x=rng.next()*total;for(const d of list){x-=perkWeight(u,d);if(x<=0)return d;}return list.at(-1);
+}
+function perkMakeOffer(u,rng,exclude=[]){
+    const p=perkState(u),next=p.level+1,cards=[];
+    const take=(pool)=>{const d=perkPickWeighted(pool.filter(d=>!cards.includes(d.id)&&!exclude.includes(d.id)),u,rng);if(d)cards.push(d.id);return !!d;};
+    if(PERK_RULES.keyLevels.includes(next))take(perkPool(u,true));
+    while(cards.length<PERK_RULES.offerSize&&take(perkPool(u)));
+    // Pity: кожна видача без картки стилю підвищує її вагу наступного разу.
+    if(!p.style&&perkPool(u).some(d=>d.kind==='style')&&!cards.some(id=>PERK_BY_ID[id].kind==='style'))p.pity++;
+    p.offer=cards;return cards;
+}
+function perkApply(u,id){
+    const p=perkState(u),d=PERK_BY_ID[id];if(!d)return false;
+    p.ranks[id]=(p.ranks[id]??0)+1;
+    if(d.kind==='style'){p.style=d.style;p.pity=0;}
+    if(id==='mage.key.glass'){u.maxHp=Math.max(1,Math.round(u.maxHp*.6));u.hp=Math.min(u.hp,u.maxHp);}
+    p.level++;p.offer=null;return true;
+}
 var RunMastery = class {
-    enabled=false; xp=0; spent=0; pending=null;
+    enabled=false; xp=0; spent=0; pending=null; banked=0;
+    safeRerolls=0; safeBanishes=0; safeZoneId=null; freeAnywhere=false;
     orbs = [];
-    constructor(sim){this.sim=sim;sim.bus.on('enemyDied',e=>this.drop(e.x,e.y));}
+    constructor(sim){this.sim=sim;this.rng=new SeededRandom(((sim.arena?.seed??1)*7919+13)>>>0);sim.bus.on('enemyDied',e=>this.drop(e.x,e.y));}
     drop(x,y) {
         if(!this.enabled||this.sim.gameOver||!Number.isFinite(x)||!Number.isFinite(y)||!this.eligible().length)return;
         // Merge only close, unobstructed drops to limit clutter, preserving all XP.
@@ -42,6 +84,7 @@ var RunMastery = class {
         else this.orbs.push({x,y,value:1});
     }
     updatePickups(dt) {
+        this.updateSafeZone();
         if(!this.enabled||this.pending||this.sim.gameOver||!this.orbs.length)return;
         if(!this.eligible().length){this.orbs.length=0;return;}
         const q=this.sim.squad;
@@ -69,35 +112,55 @@ var RunMastery = class {
         this.orbs.length=write;
         if(earned)this.earn(earned);
     }
-    heroes(){return [this.sim.squad.leader,...this.sim.squad.aliveUnits()].filter(u=>u.classId&&MASTERY_DEFS[u.classId]&&!u.dead&&u.hp>0);}
-    get level(){return 1+this.spent;}
-    get cost(){return SQUAD_XP_COSTS[Math.min(this.spent,SQUAD_XP_COSTS.length-1)];}
-    eligible(){return this.heroes().filter(u=>masteryRank(u)<4);}
+    heroes(){return [this.sim.squad.leader,...this.sim.squad.aliveUnits()].filter(u=>u.classId&&HERO_CLASSES[u.classId]&&!u.dead&&u.hp>0&&u.mode!=='down');}
+    // Рівень «загону» для складності ворогів: стільки ж, скільки давали старі 4 покупки (макс. 5).
+    get level(){return Math.min(5,1+Math.floor(this.spent/3));}
+    get cost(){return Math.min(PERK_RULES.xpMax,PERK_RULES.xpBase+PERK_RULES.xpStep*this.spent);}
+    eligible(){return this.heroes().filter(u=>perkPool(u).length>0||perkPool(u,true).length>0);}
     earn(amount){if(!this.enabled||this.sim.gameOver||!Number.isFinite(amount)||amount<=0||!this.eligible().length)return;this.xp+=Math.floor(amount);this.offer();}
-    offer(){if(!this.enabled||this.pending||this.sim.gameOver||this.xp<this.cost)return false;
-        const units=this.eligible();if(!units.length)return false;
-        this.pending={cost:this.cost,units,choices:new Map()};
-        for(const u of units)if(u.mastery?.branch)this.pending.choices.set(u,u.mastery.branch);
+    // Повна шкала → рівень чекає на вибір кота й картки. Гра на паузі, поки вибір відкритий.
+    offer(){
+        if(!this.enabled||this.pending||this.sim.gameOver)return false;
+        if(this.xp<this.cost||!this.eligible().length)return false;
+        this.xp-=this.cost;this.spent++;
+        this.pending={units:this.eligible(),unit:null};
         return true;
+    }
+    // Відкласти: рівень зберігається («банк»), гра триває. Відкрити — кнопкою, або сам у сейф-зоні.
+    defer(){if(!this.pending)return false;this.banked++;this.pending=null;return true;}
+    openBanked(){if(this.pending||this.banked<=0||this.sim.gameOver||!this.eligible().length)return false;this.banked--;this.pending={units:this.eligible(),unit:null,banked:true};return true;}
+    select(unit){const p=this.pending;if(!p||!p.units.includes(unit))return false;p.unit=unit;if(!perkState(unit).offer)perkMakeOffer(unit,this.rng);return true;}
+    choose(unit,id){
+        const p=this.pending;if(!p||this.sim.gameOver||p.unit!==unit||!perkState(unit).offer?.includes(id))return false;
+        perkApply(unit,id);this.pending=null;
+        this.sim.bus.emit('masteryUp',{unitId:unit.id,classId:unit.classId,level:unit.perk.level,perk:id});
+        this.sim.perks?.onPicked(unit,id);
+        this.offer();return true;
+    }
+    get safe(){const h=this.sim.squad.leader;return this.freeAnywhere||!!this.sim.enemies.expeditionSafe?.(h.x,h.y);}
+    canReroll(){return this.safe&&(this.freeAnywhere||this.safeRerolls>0);}
+    canBanish(){return this.safe&&(this.freeAnywhere||this.safeBanishes>0);}
+    reroll(unit){const p=this.pending;if(!p||p.unit!==unit||!this.canReroll())return false;const old=perkState(unit).offer??[];perkMakeOffer(unit,this.rng,old.length<perkPool(unit).length?old:[]);if(!this.freeAnywhere)this.safeRerolls--;return true;}
+    banish(unit,id){
+        const p=this.pending,s=perkState(unit);if(!p||p.unit!==unit||!s.offer?.includes(id)||!this.canBanish())return false;
+        s.banished.push(id);s.offer=s.offer.filter(x=>x!==id);
+        const d=perkPickWeighted((PERK_BY_ID[id].kind==='key'?perkPool(unit,true):perkPool(unit)).filter(d=>!s.offer.includes(d.id)),unit,this.rng);if(d)s.offer.push(d.id);
+        // Усі стилі вигнано — pity більше не росте.
+        if(!perkPool(unit).some(d=>d.kind==='style'))s.pity=0;
+        if(!this.freeAnywhere)this.safeBanishes--;return true;
+    }
+    // Кожен новий візит у дружню зону поповнює reroll/banish; відкладені рівні відкриваються самі.
+    updateSafeZone(){
+        const h=this.sim.squad.leader,z=(this.sim.arena?.zones??[]).find(z=>z.kind==='friendly'&&Math.hypot(z.x-h.x,z.y-h.y)<z.r);
+        const id=z?.id??null;
+        if(id&&id!==this.safeZoneId){this.safeRerolls=PERK_RULES.safeRerolls;this.safeBanishes=PERK_RULES.safeBanishes;}
+        this.safeZoneId=id;
+        if(id&&this.enabled&&this.banked>0&&!this.pending)this.openBanked();
     }
     refresh(){const p=this.pending;if(!p)return;
         if(this.sim.gameOver){this.pending=null;return;}
-        const valid=this.eligible();const units=p.units.filter(u=>valid.includes(u));
-        if(units.length===p.units.length)return;
-        if(!units.length){this.pending=null;this.offer();return;}
-        this.pending={cost:p.cost,units,choices:new Map(units.filter(u=>p.choices.has(u)).map(u=>[u,p.choices.get(u)]))};
-    }
-    choose(unit,branch){const p=this.pending;if(!p||this.sim.gameOver||!p.units.includes(unit)||!this.eligible().includes(unit))return false;
-        if(!['a','b'].includes(branch)||(unit.mastery?.branch&&unit.mastery.branch!==branch))return false;
-        p.choices.set(unit,branch);return true;
-    }
-    get ready(){return !!this.pending&&this.pending.units.length>0&&this.pending.units.every(u=>this.pending.choices.has(u));}
-    commit(){this.refresh();const p=this.pending;if(!p||this.sim.gameOver||!this.ready||this.xp<p.cost)return false;
-        // Commit once, after every choice is present; no per-hero XP charge.
-        const upgrades=p.units.map(u=>({u,branch:p.choices.get(u),level:Math.min(5,(u.mastery?.level??1)+1)}));
-        this.xp-=p.cost;this.spent++;this.pending=null;
-        for(const {u,branch,level} of upgrades)u.mastery={level,branch};
-        for(const {u,branch,level} of upgrades)this.sim.bus.emit('masteryUp',{unitId:u.id,classId:u.classId,level,branch});
-        this.offer();return true;
+        const valid=this.eligible();p.units=p.units.filter(u=>valid.includes(u));
+        if(p.unit&&!valid.includes(p.unit))p.unit=null;
+        if(!p.units.length){this.pending=null;this.banked++;}
     }
 };

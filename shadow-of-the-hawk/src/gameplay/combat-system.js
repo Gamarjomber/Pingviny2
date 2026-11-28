@@ -6,6 +6,8 @@ var CombatSystem = class {
     bus;
     rng;
     projectiles = [];
+    /** @type {any} бафи котів (gameplay/perks.js) */
+    perks = null;
     warrior = null;
     skills;
     marks = new Map;
@@ -59,6 +61,8 @@ var CombatSystem = class {
     }
     updateAnimatedUnit(unit,dt) {
         const attack=HERO_CLASSES[unit.classId]?.attack;
+        // Стилі без звичайної АА (жарова корона, відплата) не запускають базовий цикл.
+        if(this.perks?.suppressBasic(unit)){if(basicCycles.get(unit)?.type==='basic')clearBasicCycle(unit);this.updateUnit(unit,dt);return;}
         // A ready held cast owns the next animation slot. Finish current basic recovery,
         // but never start another basic before an eligible defensive cast.
         const reserve=this.skills.reserveCast(unit);
@@ -94,6 +98,7 @@ var CombatSystem = class {
         }
         if(attack.kind===`none`)return;
         const stats = formationStats(this.squad, unit);
+        if (this.perks?.basicAttack(unit, attack, stats)) return;
         if (attack.kind === `heal`) {
             if (this.tryHeal(unit, attack.range * stats.range, (attack.healAmount ?? 0) * stats.healing)) {
                 unit.atkCd = attack.interval / stats.rate;
@@ -107,11 +112,12 @@ var CombatSystem = class {
         if (targets.length !== 0) {
             playHeroAttackArt(unit,Math.atan2(targets[0].y-unit.y,targets[0].x-unit.x));
             if (attack.kind === `melee`) {
-                const contactX=targets[0].x, contactY=targets[0].y;
+                const contactX=targets[0].x, contactY=targets[0].y, pm=this.perks?.basicMult(unit,targets[0])??{m:1,kick:1};
                 let damageDealt=0;
                 for (let t of targets) {
-                    damageDealt+=this.enemies.hurt(t, rollDamage(attack.damage * stats.damage, this.squad, this.rng), unit.x, unit.y, 140, `melee`, attackOrigin(unit))??0;
+                    damageDealt+=this.enemies.hurt(t, rollDamage(attack.damage * stats.damage * pm.m, this.squad, this.rng), unit.x, unit.y, 140 * pm.kick, `melee`, attackOrigin(unit))??0;
                     this.skills.innate(unit,t);
+                    this.perks?.onBasicHit(unit,t);
                 }
                 this.skills.meleeSustain(unit,damageDealt);
                 this.bus.emit(`attack`, {
@@ -124,6 +130,7 @@ var CombatSystem = class {
                     x: unit.x, y: unit.y, vx: n / o * s, vy: a / o * s, damage: rollDamage(attack.damage * stats.damage, this.squad, this.rng), life: attack.range * stats.range * 1.4 / s, radius: 2, pierceLeft: attack.pierce ?? 0, color: attack.color ?? 16777215, visual: attack.visual ?? `fire`, infused: (unit.kindleTime??0)>0 && ['archer','gunner'].includes(unit.classId), sourceUnit: unit, sourceClass: unit.classId, origin: attackOrigin(unit), hit: new Set, dead: false, sustainSpent:false
                 });
                 unit.kindleTime=0;
+                this.perks?.onProjectile(this.projectiles.at(-1),unit);
                 if(unit.classId==='gunner'){unit.recoilLeft=.11;unit.recoilAim=Math.atan2(a,n);}
                 this.bus.emit(`attack`, {
                     kind: `projectile`, classId:unit.classId, x: unit.x, y: unit.y, tx: t.x, ty: t.y, unitId:unit.id, moving:heroGaits.get(unit)?.moving??false, color: attack.color ?? 16777215
@@ -258,6 +265,7 @@ var CombatSystem = class {
                     this.bus.emit('projectileImpact',{x:p.x,y:p.y,visual:p.visual,infused:p.infused,angle:Math.atan2(p.vy,p.vx),classId:p.sourceClass,wall:false});
                     const damageDealt=this.enemies.hurt(m, p.damage, ox, oy, 90, `ranged`, p.origin)??0;
                     this.finishInfusion(p,m);
+                    this.perks?.onProjectileHit(p,m);
                     if(p.sourceUnit&&p.sourceUnit.classId===p.sourceClass&&[this.squad.leader,...this.squad.aliveUnits()].includes(p.sourceUnit)) {
                         if(damageDealt>0&&!p.sustainSpent){p.sustainSpent=true;this.skills.lightSustain(p.sourceUnit,2);}
                         this.skills.innate(p.sourceUnit,m);

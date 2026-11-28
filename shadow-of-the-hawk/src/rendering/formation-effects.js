@@ -74,7 +74,7 @@ function drawFormationSkills(g, skills, art = null, fieldsArt = null) {
         density.set(cell,n+1);
         // Keep all effects in simulation; only lower decorative opacity where they pile up.
         const visibility = Math.max(.55, 1 / (1 + n * .26));
-        const pool=['holy','fire','song','bossStomp','bossWall'].includes(f.kind)?fieldsArt:art;
+        const pool=['holy','fire','song','bossStomp','bossWall','perkWave'].includes(f.kind)?fieldsArt:art;
         pool?.paint(f, p, visibility);
         if(["shot","pierce"].includes(f.kind)&&length>1){
             const dir=Math.atan2(f.ty-f.y,f.tx-f.x),origin=vfxContactAnchor('gunner',f.x,f.y,dir);
@@ -108,7 +108,7 @@ function vfxPresentationPhase(key,p){
     if(p<.58)return peak+(after-peak)*(p-.18)/.40;
     return after+(1-after)*(p-.58)/.42;
 }
-var FORMATION_EFFECT_TEXTURE = Object.freeze({bossStomp:"landing",bossWall:"landing",guardArc:"knight_bash",shield:"knight_bash",cleave:"cleave",impact:"hit",duel:"samurai_arc",cross:"cross",shadow:"rogue_flurry",warriorSpin:"warrior_spin",samuraiF:"samurai_arc",volley:"hunter_volley",inferno:"mage_tornado",flameJet:"mage_breath",holyPillar:"holy_pillar",bardBurst:"bard_burst",rifleHit:"bullet_impact",snare:"snare",fire:"fire",holy:"holy",shot:"shot",pierce:"shot",arrow:"arrow",song:"field_song",meteor:"meteor",smoke:"smoke",aegis:"aegis",quickdraw:"quickdraw"});
+var FORMATION_EFFECT_TEXTURE = Object.freeze({bossStomp:"landing",bossWall:"landing",guardArc:"knight_bash",shield:"knight_bash",cleave:"cleave",impact:"hit",duel:"samurai_arc",cross:"cross",shadow:"rogue_flurry",warriorSpin:"warrior_spin",samuraiF:"samurai_arc",volley:"hunter_volley",inferno:"mage_tornado",flameJet:"mage_breath",holyPillar:"holy_pillar",bardBurst:"bard_burst",rifleHit:"bullet_impact",snare:"snare",fire:"fire",holy:"holy",shot:"shot",pierce:"shot",arrow:"arrow",song:"field_song",meteor:"meteor",smoke:"smoke",aegis:"aegis",quickdraw:"quickdraw",perkLevel:"levelup",perkArc:"electric",perkExposed:"exposed",perkStun:"stun",perkFracture:"fracture",perkRage:"heat",perkWave:"landing"});
 var CombatArtPool = class {
     constructor(scene, limit=48, depth=13){this.scene=scene;this.images=[];this.used=0;this.limit=limit;this.depth=depth;}
     begin(){this.used=0;}
@@ -165,6 +165,10 @@ var CombatArtPool = class {
             if(f.kind==='volley'&&p<.72){const d=Math.max(12,Math.min(length,length*(.7+p)));this.stamp('arrow',f.x+Math.cos(dir)*d,f.y+Math.sin(dir)*d-2,dir,Math.min(62,Math.max(30,length*.7)),20,visibility*Math.min(1,(.72-p)*4),VFX_CLIPS.arrow.peak);}
         }
         if(f.kind==='inferno'){width=f.r*2;height=f.r*2.5;y+=7*hs;}
+        // Нові ефекти бафів: дуга жару — смуга між точками, хвиля — на землі.
+        if(f.kind==='perkArc'){angle=dir;width=Math.max(18,length);height=16;x=(f.x+f.tx)/2;y=(f.y+f.ty)/2-3*hs;}
+        if(f.kind==='perkWave'){width=f.r*2;height=f.r*1.2;y+=8;}
+        if(f.kind==='perkLevel'){width=28*hs;height=40*hs;y-=6*hs;}
         if(f.kind==='holyPillar'){width=38*hs;height=58*hs;y=vfxGroundY(y);}
         if(f.kind==='bardBurst'){width=height=Math.max(36,f.r*1.6);y+=4*hs;}
         if(f.kind==='rifleHit'){x=f.tx;y=f.ty-3;width=height=45;angle=dir;}

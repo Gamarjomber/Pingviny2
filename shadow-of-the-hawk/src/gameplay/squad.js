@@ -70,6 +70,8 @@ var Squad = class {
     ringCooldownLeft = 0;
     /** Бонуси кільця з карток (perks.js) */
     ringBonus = null;
+    /** @type {any} бафи котів (gameplay/perks.js) */
+    perks = null;
     selfContact = false;
     selfClearTime = 0;
     fearYield = false;
@@ -311,6 +313,7 @@ var Squad = class {
     damageUnit(unit, damage, source = `direct`, attackerX=NaN, attackerY=NaN) {
         if (!this.godMode && !(unit.mode === `down` || unit.hp <= 0 || damage <= 0 || !Number.isFinite(damage) || (unit.hurtGrace ?? 0) > 0)) {
             if(this.bastionIntercept)damage=this.bastionIntercept(unit,damage,attackerX,attackerY);
+            if(this.perks){damage=this.perks.incoming(unit,damage,attackerX,attackerY,source);if(damage<=0)return true;}
             damage=this.absorbFieldShield(unit,damage); if(damage<=0)return true;
             if (unit.shield > 0) {
                 let n = Math.min(unit.shield, damage);
@@ -326,6 +329,7 @@ var Squad = class {
             this.bus.emit(`damage`, {
                 x: unit.x, y: unit.y, amount: damage, kind: `unit`, unitId: unit.id, source
             });
+            this.perks?.afterDamaged(unit,damage,attackerX,attackerY,source);
             unit.hp <= 0 && this.knockDown(unit);
             return true;
         }
@@ -336,10 +340,11 @@ var Squad = class {
         if (leader.dead || this.godMode || this.invulnerable || damage <= 0 || !Number.isFinite(damage) || (leader.hurtGrace ?? 0) > 0)
             return false;
         if (this.frontGuardHalfArc > 0 && attackerX !== void 0 && attackerY !== void 0 && Math.abs(wrapAngle(Math.atan2(attackerY - leader.y, attackerX - leader.x) - leader.heading)) <= this.frontGuardHalfArc)
-            return this.bus.emit(`blocked`, {
+            return this.perks?.onFrontBlock(damage,attackerX,attackerY), this.bus.emit(`blocked`, {
                 x: leader.x, y: leader.y, amount: damage, kind: `front`
             }), true;
         if(this.bastionIntercept)damage=this.bastionIntercept(leader,damage,attackerX,attackerY);
+        if(this.perks){damage=this.perks.incoming(leader,damage,attackerX,attackerY,`leader`);if(damage<=0)return true;}
         damage=this.absorbFieldShield(leader,damage); if(damage<=0)return true;
         if (leader.shield > 0) {
             let t = Math.min(leader.shield, damage);
@@ -349,8 +354,9 @@ var Squad = class {
                 return true;
         }
         let bodyguard = this.chain[0];
-        if (bodyguard && !bodyguard.unsettled && bodyguard.mode !== `down` && this.cfg.veloGuardShare > 0) {
-            let t = damage * this.cfg.veloGuardShare;
+        const guardShare = this.perks?.guardShare(bodyguard) ?? this.cfg.veloGuardShare;
+        if (bodyguard && !bodyguard.unsettled && bodyguard.mode !== `down` && guardShare > 0) {
+            let t = damage * guardShare;
             if (this.damageUnit(bodyguard, t, `guard-share`))
                 damage -= t;
         }
@@ -359,6 +365,7 @@ var Squad = class {
         leader.hurtGrace = .65;
         leader.hitFlash = .12;
         damage = Math.min(damage, leader.hp);
+        this.perks?.afterDamaged(leader,damage,attackerX,attackerY,`leader`);
         return leader.hp = Math.max(0, leader.hp - damage), this.bus.emit(`damage`, {
             x: leader.x, y: leader.y, amount: damage, kind: `leader`
         }), leader.hp <= 0 && (leader.dead = true, this.bus.emit(`gameOver`, { x: leader.x, y: leader.y })), true;
@@ -1361,7 +1368,7 @@ var Squad = class {
         return !!v && (u.x+r<v.x||u.x-r>v.x+v.w||u.y+r<v.y||u.y-r>v.y+v.h);
     }
     requestOffscreenRecall(g) {
-        if(!this.tactical||!g.units.length||!g.units.every(u=>this.outsideCommandView(u)))return false;
+        if(g.noPickup||!this.tactical||!g.units.length||!g.units.every(u=>this.outsideCommandView(u)))return false;
         if(!g.autoRecall){
             g.autoRecall=true;g.pendingJoin=true;
             g.joinRequestedAt=this.joinSerial=(this.joinSerial??0)+1;
@@ -1462,7 +1469,7 @@ var Squad = class {
     // Collect on the actual collision-resolved movement segment, not its frame endpoint.
     detectCollectEntry(from, to) {
         for (const g of this.groups) {
-            if (g.ring || g.pendingJoin || (this.tactical && g.launchLocked))
+            if (g.ring || g.noPickup || g.pendingJoin || (this.tactical && g.launchLocked))
                 continue;
             const radius = this.groupRadius(g) + this.cfg.leaderRadius;
             const ax = from.x - g.cx, ay = from.y - g.cy, dx = to.x - from.x, dy = to.y - from.y;

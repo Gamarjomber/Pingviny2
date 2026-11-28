@@ -23,6 +23,7 @@ var EnemyView = class {
         this.art.begin();
         this.fieldsArt.begin();
         drawFormationSkills(e, this.sim.combat.skills,this.art,this.fieldsArt);
+        drawPerkEffects(e, this.sim.perks, this.fieldsArt);
         this.drawCommand();
         this.drawPath();
         this.fieldsArt.end();

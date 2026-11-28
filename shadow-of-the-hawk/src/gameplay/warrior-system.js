@@ -140,7 +140,7 @@ var WarriorSystem = class {
         const pressed=!!input.ability && !this.abilityHeld; this.abilityHeld=!!input.ability;
         if (pressed && this.abilityCooldownLeft<=0 && this.abilityTimeLeft<=0 && !this.pathArt && !this.commandArt) {
             if (this.leaderClass==='knight') {
-                this.abilityTimeLeft=cfg.warriorAbilityDuration; this.auraPulseLeft=0; this.abilityCooldownLeft=this.abilityCooldown;
+                this.abilityTimeLeft=this.squad.perks?.fDuration(cfg.warriorAbilityDuration)??cfg.warriorAbilityDuration; this.auraPulseLeft=0; this.abilityCooldownLeft=this.abilityCooldown*(this.squad.perks?.fCooldownMult()??1);
                 this.bus.emit('abilityStart',{x:h.x,y:h.y,classId:this.leaderClass});
             } else if (PATH_ARTS[this.leaderClass]) {
                 this.startPathArt();
@@ -157,7 +157,7 @@ var WarriorSystem = class {
         this.abilityTimeLeft=Math.max(0,this.abilityTimeLeft-dt);
         if (!this.abilityTimeLeft) {this.clearAbilityEffects();this.bus.emit('abilityEnd',{x:h.x,y:h.y,classId:'knight'});return;}
         q.abilitySpeed=100;
-        q.modifiers.set(WARRIOR_ID,'damage',cfg.warriorTeamDamageMult);
+        q.modifiers.set(WARRIOR_ID,'damage',this.squad.perks?.fTeamDamage(cfg.warriorTeamDamageMult)??cfg.warriorTeamDamageMult);
         q.modifiers.set(WARRIOR_ID,'critMult',cfg.warriorTeamCritMult);
         q.frontGuardHalfArc=Math.min(180,cfg.warriorShieldHalfArcDeg*masteryMultiplier(h,'guardArc'))*Math.PI/180;
         this.auraPulseLeft-=dt;if(this.auraPulseLeft>1e-9)return;this.auraPulseLeft=.1;

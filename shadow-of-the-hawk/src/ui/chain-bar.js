@@ -128,6 +128,6 @@ var ChainBar = class {
         record.cell.classList.toggle('hp-skill-ready',ready);
         record.cell.classList.toggle('hp-skill-cast',cast);
         record.timer.textContent = String(time);
-        record.cell.querySelector('.mastery-level').textContent=unit.mastery?`Lv${unit.mastery.level}`:'';
+        record.cell.querySelector('.mastery-level').textContent=unit.perk&&unit.perk.level>1?`Lv${unit.perk.level}`:'';
     }
 };
