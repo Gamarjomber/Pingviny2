@@ -1,0 +1,91 @@
+// Дев-панель: клавіша ' (апостроф) відкриває налаштування по центру екрана й ставить гру на паузу.
+// Вміст — та сама SettingsPanel (#panel), розкладена по вкладках за темами. Лише для розробників, без краси.
+var DEV_PANEL_TABS = Object.freeze([
+    {id:'main',    label:'Огляд'},
+    {id:'move',    label:'Рух'},
+    {id:'squad',   label:'Загін'},
+    {id:'combat',  label:'Бій'},
+    {id:'enemies', label:'Вороги'},
+    {id:'stats',   label:'Стати класів'},
+    {id:'perks',   label:'Прокачка'}
+]);
+// Групи повзунків (заголовки .group у .fields) → вкладка.
+var DEV_PANEL_GROUPS = Object.freeze({squad:['Откус', 'Отделённые коты', 'Коты'], combat:['Воин: атака лидера', 'Защитник: способность F', 'Бой']});
+var devPanelState = {open:false};
+function devPanelTabOfGroup(name) {
+    if (/^(Enemy|Lunge|Враги)/.test(name)) return 'enemies';
+    for (const [tab, list] of Object.entries(DEV_PANEL_GROUPS)) if (list.includes(name)) return tab;
+    return 'move';
+}
+function devPanelTabOf(el) {
+    const c = el.classList;
+    if (c.contains('panel-head') || c.contains('dev-tabs') || c.contains('fields')) return null;
+    if (c.contains('presets') || c.contains('preset-note')) return 'move';
+    if (c.contains('hold-box')) return 'squad';
+    if (c.contains('perk-dev')) return 'perks';
+    if (c.contains('dev-stats')) return 'stats';
+    return 'main';
+}
+function installDevPanel(scene, panel) {
+    const root = panel.root, cfg = panel.cfg;
+    root.classList.add('dev-modal', 'hidden');
+    const backdrop = document.createElement('div'); backdrop.id = 'dev-backdrop'; document.body.append(backdrop);
+    const bar = document.createElement('div'); bar.className = 'dev-tabs';
+    bar.innerHTML = DEV_PANEL_TABS.map(t => `<button type="button" data-devtab-btn="${t.id}">${t.label}</button>`).join('') + `<span class="dev-hint">' або Esc — закрити, гра на паузі</span>`;
+    (root.querySelector('.panel-head') ?? root.firstChild)?.after(bar);
+    const statsBox = document.createElement('div'); statsBox.className = 'dev-stats'; root.append(statsBox);
+    let active = 'main', tagging = false;
+    // Розмічає кожен елемент панелі вкладкою й ховає чужі. Викликається й після перебудови вмісту панелі.
+    const retag = () => {
+        if (tagging) return; tagging = true;
+        // Вкладки — одразу під шапкою, навіть якщо хтось вставив свій блок (HUD) після неї.
+        const head = root.querySelector('.panel-head');
+        if (head && head.nextElementSibling !== bar) head.after(bar);
+        for (const el of /** @type {HTMLElement[]} */ ([...root.children])) {
+            const tab = devPanelTabOf(el);
+            if (tab) { el.dataset.devtab = tab; el.hidden = tab !== active; }
+            if (el.classList.contains('fields')) {
+                let tabOfGroup = 'move';
+                for (const row of /** @type {HTMLElement[]} */ ([...el.children])) {
+                    if (row.classList.contains('group')) tabOfGroup = devPanelTabOfGroup(row.textContent.trim());
+                    row.dataset.devtab = tabOfGroup; row.hidden = tabOfGroup !== active;
+                }
+            }
+        }
+        for (const b of bar.querySelectorAll('[data-devtab-btn]')) b.classList.toggle('on', /** @type {HTMLElement} */ (b).dataset.devtabBtn === active);
+        tagging = false;
+    };
+    const select = id => { active = id; if (id === 'stats') renderClassStats(statsBox, cfg); retag(); };
+    bar.addEventListener('click', ev => {
+        const id = /** @type {HTMLElement} */ (ev.target).closest?.('[data-devtab-btn]')?.getAttribute('data-devtab-btn');
+        if (id) { ev.stopPropagation(); select(id); }
+    });
+    const observer = new MutationObserver(() => retag());
+    observer.observe(root, {childList:true, subtree:true});
+    // Відкрита панель = пауза сцени (через клас hidden, тож працює й кнопка × у шапці).
+    const sync = () => {
+        const open = !root.classList.contains('hidden');
+        if (open === devPanelState.open) return;
+        devPanelState.open = open; backdrop.style.display = open ? 'block' : 'none';
+        if (open) { if (active === 'stats') renderClassStats(statsBox, cfg); retag(); if (scene.scene.isActive()) scene.scene.pause(); }
+        else if (scene.scene.isPaused()) scene.scene.resume();
+    };
+    new MutationObserver(sync).observe(root, {attributes:true, attributeFilter:['class']});
+    const toggle = () => root.classList.toggle('hidden');
+    backdrop.addEventListener('click', () => root.classList.add('hidden'));
+    const typing = t => ['INPUT', 'SELECT', 'TEXTAREA'].includes(/** @type {HTMLElement} */ (t)?.tagName);
+    const onKey = ev => {
+        const quote = ev.code === 'Quote' || ev.key === `'`;
+        if (quote && !typing(ev.target)) { ev.preventDefault(); ev.stopImmediatePropagation(); toggle(); return; }
+        if (!devPanelState.open) return;
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); root.classList.add('hidden'); return; }
+        // Поки панель відкрита, гарячі клавіші гри (L, F, пробіл…) не спрацьовують; у полях вводу друкуємо як звичайно.
+        if (!typing(ev.target)) ev.stopImmediatePropagation();
+    };
+    window.addEventListener('keydown', onKey, true);
+    retag(); sync();
+    scene.events.once('shutdown', () => {
+        window.removeEventListener('keydown', onKey, true); observer.disconnect(); backdrop.remove();
+        if (devPanelState.open) devPanelState.open = false;
+    });
+}

@@ -41,7 +41,7 @@ var Simulation = class {
         this.trance = new BattleTrance(this);
         this.squad.tranceTempo = () => LEGACY_COMBAT.trance ? this.trance.tempo : TRANCE_TEMPO.D;
         this.mastery = new RunMastery(this);
-        // Базові стати класів (Tab → «Базові стати») → HERO_CLASSES; меню оновлює ХП котів цієї симуляції.
+        // Базові стати класів (дев-панель ' → «Стати класів») → HERO_CLASSES; меню оновлює ХП котів цієї симуляції.
         classStatsSim = this; applyClassStats();
         this.perks = new PerkSystem(this);
         this.passives = new ClassPassives(this);

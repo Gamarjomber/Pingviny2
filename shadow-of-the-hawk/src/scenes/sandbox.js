@@ -98,6 +98,7 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
         this.panel = new SettingsPanel(document.getElementById(`panel`), this.cfg, {
             addUnit: () => this.addCat(), removeUnit: () => this.sim.squad.removeLastUnit(), restart: () => this.scene.restart(), toggleDebug: () => this.view.debug = !this.view.debug, damageRandom: () => this.damageRandom(), spawnEnemies: e => this.spawnEnemies(e), toggleSpawner: () => this.sim.autoSpawn = !this.sim.autoSpawn, toggleGod: () => this.sim.squad.godMode = !this.sim.squad.godMode, killAll: () => this.sim.enemies.clear(), toggleChainMode: () => this.toggleChainMode(), toggleWarrior: () => this.toggleWarrior()
         });
+        installDevPanel(this, this.panel); // дев-панель на ' (пауза, вкладки)
         const panel = this.panel;
         this.events.once(`shutdown`, () => panel.dispose());
         document.getElementById(`help`).textContent = debugText("596");
@@ -114,10 +115,6 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
         n.on(`keydown-V`, () => this.panel.setWarriorButton(this.toggleWarrior()));
         n.on(`keydown-C`, () => this.panel.setChainButton(this.toggleChainMode()));
         n.on(`keydown-R`, () => this.scene.restart());
-        n.on(`keydown-TAB`, e => {
-            e.preventDefault();
-            this.panel.toggle();
-        });
         n.addCapture(`SPACE,TAB`);
     }
     toggleWarrior() {

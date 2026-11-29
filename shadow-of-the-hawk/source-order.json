@@ -59,6 +59,7 @@
   "scenes/sandbox.js",
   "ui/mastery-panel.js",
   "ui/class-stats-panel.js",
+  "ui/dev-panel.js",
   "scenes/endless.js",
   "scenes/animation-lab.js",
   "engine/launch.js"

@@ -129,10 +129,11 @@ var EndlessScene = class extends PhaserEngine.Scene {
                     this.sim.spawnRandom();
             }, toggleSpawner: () => this.sim.autoSpawn = !this.sim.autoSpawn, toggleGod: () => this.sim.squad.godMode = !this.sim.squad.godMode, killAll: () => this.sim.enemies.clear(), toggleChainMode: () => this.toggleChainMode(), toggleWarrior: () => this.toggleWarrior()
         });
+        installDevPanel(this, this.panel); // дев-панель на ' (пауза, вкладки)
         const panel = this.panel;
         (panel.root.querySelector(`.panel-head`) ?? panel.root.firstChild)?.after(this.hud);
         this.events.once(`shutdown`, () => panel.dispose());
-        document.getElementById(`help`).textContent = `Dark Forest · R = new seed · Shift+R = repeat seed · E = debug spawn · B = boss override (wave lab only) · [ / ] = -/+ cat · TAB = settings.`;
+        document.getElementById(`help`).textContent = `Dark Forest · R = new seed · Shift+R = repeat seed · E = debug spawn · B = boss override (wave lab only) · [ / ] = -/+ cat · ' = dev panel.`;
         let r = this.input.keyboard;
         r.removeAllListeners();
         r.addCapture(`SPACE,TAB`);
@@ -144,10 +145,6 @@ var EndlessScene = class extends PhaserEngine.Scene {
         r.on(`keydown-K`, () => this.damageRandom());
         r.on(`keydown-V`, () => this.panel.setWarriorButton(this.toggleWarrior()));
         r.on(`keydown-C`, () => this.panel.setChainButton(this.toggleChainMode()));
-        r.on(`keydown-TAB`, e => {
-            e.preventDefault();
-            this.panel.toggle();
-        });
         r.on(`keydown-N`, () => {
             let e = this.sim.squad.cfg;
             e.naturalMode = e.naturalMode >= .5 ? 0 : 1;

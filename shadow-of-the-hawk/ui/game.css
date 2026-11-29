@@ -355,3 +355,54 @@ body:has(#combat-animation-lab) #trancehud{display:none!important;}
 /* RC37.70: restrained tempo readout, no new combat overlay. */
 .trance-tempo{margin-top:5px;color:var(--rank);font-size:10px;line-height:1.4;white-space:pre-line;font-variant-numeric:tabular-nums}
 .trance-tempo[hidden]{display:none}
+
+/* Дев-панель (клавіша '): по центру, гра на паузі, вкладки за темами. Лише для розробників. */
+#dev-backdrop {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#000a;
+    z-index:139}
+#panel.dev-modal {
+    top:50%;
+    left:50%;
+    right:auto;
+    bottom:auto;
+    transform:translate(-50%,-50%);
+    width:min(1100px,94vw);
+    height:min(780px,92vh);
+    box-sizing:border-box;
+    z-index:140;
+    border:1px solid #4a3d5e;
+    padding:8px 14px 14px}
+#panel.dev-modal.hidden {
+    display:none}
+#panel.dev-modal .dev-tabs {
+    position:sticky;
+    top:-8px;
+    z-index:2;
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px;
+    align-items:center;
+    padding:6px 0;
+    margin-bottom:8px;
+    background:inherit;
+    border-bottom:1px solid #3a2f4a}
+#panel.dev-modal .dev-tabs button.on {
+    background:#4a3d5e;
+    color:#fff;
+    border-color:#d9b14a}
+#panel.dev-modal .dev-hint {
+    margin-left:auto;
+    color:#8a7f96;
+    font-size:11px}
+#panel.dev-modal .fields {
+    column-width:320px;
+    column-gap:24px}
+#panel.dev-modal .fields .group {
+    break-after:avoid}
+#panel.dev-modal .btns {
+    grid-template-columns:repeat(4,1fr)}
+#panel.dev-modal [hidden] {
+    display:none !important}

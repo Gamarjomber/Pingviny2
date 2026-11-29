@@ -235,7 +235,7 @@ function installSquadDossier(scene) {
     scene.events.once('shutdown', () => button.remove());
     // Capture before Phaser: no game shortcuts, including restart or F, leak into the modal.
     const onKey = event => {
-        if (event.key !== 'Escape' || event.repeat || dossierDialog || classStatsPanelRoot || !scene.scene.isActive()) return;
+        if (event.key !== 'Escape' || event.repeat || dossierDialog || devPanelState.open || !scene.scene.isActive()) return;
         event.preventDefault(); event.stopImmediatePropagation(); openHeroDossier(scene, 'squad');
     };
     window.addEventListener('keydown', onKey, true);

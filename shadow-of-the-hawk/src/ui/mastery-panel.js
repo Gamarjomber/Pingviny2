@@ -112,7 +112,7 @@ function installMasteryPanel(scene){
         footer.append(actions);box.append(footer);panel.append(box);
     };
     const toggle=()=>{if(m.pending)m.close();else m.open();render(true);};
-    // Кнопки відлагодження в дев-панелі справа (Tab).
+    // Кнопки відлагодження в дев-панелі (клавіша ', вкладка «Прокачка»).
     function installDev(){
         const root=document.getElementById('panel');if(!root||root.querySelector('.perk-dev'))return;
         const box=el('div','margin:6px 0;padding:6px;border:1px solid #3a2f4a;display:flex;flex-direction:column;gap:6px;');box.className='perk-dev';

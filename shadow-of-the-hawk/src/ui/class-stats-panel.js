@@ -1,4 +1,4 @@
-// Меню «Базові стати» (Tab → кнопка): таблиця класи × стати. Правка поля одразу йде в бій і зберігається в браузері.
+// Таблиця «Базові стати» (дев-панель ' → вкладка «Стати класів»): класи × стати. Правка поля одразу йде в бій і зберігається в браузері.
 var CLASS_STAT_UI = Object.freeze({
     hp:          {label:'HP',          unit:'',  hint:'Здоров\'я, од.'},
     attack:      {label:'Attack',      unit:'',  hint:'Шкода АА, од. У жриці — сила для F і променя'},
@@ -9,22 +9,8 @@ var CLASS_STAT_UI = Object.freeze({
     damage:      {label:'Damage',      unit:'%', hint:'Загальне підсилення шкоди (зазвичай з бафів і вмінь)'},
     range:       {label:'Range',       unit:'',  hint:'Дальність атаки, од.'}
 });
-/** @type {HTMLElement|null} */
-var classStatsPanelRoot = null;
-function openClassStatsPanel(cfg) {
-    if (classStatsPanelRoot) { classStatsPanelRoot.remove(); classStatsPanelRoot = null; return; }
-    const root = document.createElement('div');
-    root.id = 'class-stats-panel';
-    root.style.cssText = 'position:fixed;inset:0;z-index:160;background:#0b0810e8;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;color:#efdfc7;font:13px/1.35 ui-monospace,monospace;';
-    const box = document.createElement('div');
-    box.style.cssText = 'background:#1b1620;border:1px solid #5a4a3a;border-radius:8px;padding:14px 16px;max-width:100%;max-height:100%;overflow:auto;box-shadow:0 8px 30px #000a;';
-    root.append(box);
-    // Клавіші гри (F, L, пробіл…) не мають спрацьовувати, поки друкуєш у полі.
-    for (const type of ['keydown', 'keyup']) root.addEventListener(type, ev => { if (/** @type {KeyboardEvent} */ (ev).key !== 'Escape') ev.stopPropagation(); });
-    // Esc закриває меню, хоч би де був фокус.
-    const onEsc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
-    document.addEventListener('keydown', onEsc, true);
-    const close = () => { root.remove(); document.removeEventListener('keydown', onEsc, true); if (classStatsPanelRoot === root) classStatsPanelRoot = null; };
+// Малює таблицю статів у box (вкладка «Стати класів» дев-панелі).
+function renderClassStats(box, cfg) {
     const render = () => {
         const classes = Object.keys(CLASS_BASE_STATS);
         const head = CLASS_STAT_KEYS.map(k => `<th title="${CLASS_STAT_UI[k].hint}" style="padding:4px 6px;color:#e4ba62;font-weight:normal;text-align:center;white-space:nowrap">${CLASS_STAT_UI[k].label}${CLASS_STAT_UI[k].unit ? ' ' + CLASS_STAT_UI[k].unit : ''}</th>`).join('');
@@ -43,8 +29,7 @@ function openClassStatsPanel(cfg) {
             <div style="margin-top:8px;color:#9a8c7a">HP лідера окремо (голова змійки):
                 <input data-leader-hp type="number" min="1" max="5000" step="1" value="${cfg?.leaderMaxHp ?? 200}" style="width:64px;background:#120e16;color:#efdfc7;border:1px solid #3a3040;border-radius:4px;padding:3px 5px;font:inherit;text-align:right"></div>
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
-                <button data-act="reset" style="background:#2a2030;color:#efdfc7;border:1px solid #5a4a3a;border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer">Скинути до базових</button>
-                <button data-act="close" style="background:#4a3a1e;color:#ffe6b0;border:1px solid #a07a32;border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer">Закрити (Esc)</button></div>`;
+                <button data-act="reset" style="background:#2a2030;color:#efdfc7;border:1px solid #5a4a3a;border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer">Скинути до базових</button></div>`;
         for (const input of box.querySelectorAll('input[data-cls]')) input.addEventListener('change', () => {
             const el = /** @type {HTMLInputElement} */ (input);
             setClassStat(el.dataset.cls, el.dataset.key, Number(el.value)); render();
@@ -55,9 +40,6 @@ function openClassStatsPanel(cfg) {
             if (h) { h.hp = Math.min(v, h.hp * v / Math.max(1, h.maxHp)); h.maxHp = v; }
         });
         box.querySelector('[data-act="reset"]')?.addEventListener('click', () => { resetClassStats(); render(); });
-        box.querySelector('[data-act="close"]')?.addEventListener('click', close);
     };
     render();
-    document.body.append(root);
-    classStatsPanelRoot = root;
 }

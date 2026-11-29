@@ -358,7 +358,7 @@ var WarriorSystem = class {
         const hero=this.squad.leader;
         if(hero.classId!=='warrior'){this.updateSlash(dt);return;}
         const boost=this.arts?.selfMult(hero)??{range:1,damage:1};
-        // Стати воїна (Tab → «Базові стати») масштабують окремі числа удару лідера-воїна (cfg.warriorWave*).
+        // Стати воїна (дев-панель ' → «Стати класів») масштабують окремі числа удару лідера-воїна (cfg.warriorWave*).
         const st=classStats('warrior'),base=CLASS_BASE_STATS.warrior,statRate=st.attackSpeed/base.attackSpeed;
         const dmgMult=masteryMultiplier(hero,'damage')*(1+st.damage/100)*(this.squad.passives?.statMult(hero).damage??1)*st.attack/base.attack;
         const cfg=this.squad.cfg,range=this.slashRange(hero)*boost.range*st.range/base.range,interval=cfg.warriorWaveInterval/masteryMultiplier(hero,'rate')/statRate/(this.squad.passives?.statMult(hero).rate??1);
