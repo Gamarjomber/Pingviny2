@@ -381,6 +381,7 @@ var Squad = class {
     healUnit(unit, amount, healer = null) {
         if (unit.mode === `down` || unit.hp <= 0 || !Number.isFinite(amount) || amount <= 0)
             return;
+        amount *= healMultOf(healer);
         let previousHealth = unit.hp;
         unit.hp = Math.min(unit.maxHp, unit.hp + amount);
         unit.hp > previousHealth && this.bus.emit(`heal`, { x: unit.x, y: unit.y, amount: unit.hp - previousHealth, unitId: unit.id, healerId: healer?.id, healerDetached: healer?.mode === `hold` });
@@ -389,6 +390,7 @@ var Squad = class {
         let leader = this.leader, previousHealth = leader.hp;
         if (leader.dead || !Number.isFinite(amount) || amount <= 0)
             return;
+        amount *= healMultOf(healer);
         leader.hp = Math.min(leader.maxHp, leader.hp + amount);
         leader.hp > previousHealth && this.bus.emit(`heal`, { x: leader.x, y: leader.y, amount: leader.hp - previousHealth, unitId: `leader`, healerId: healer?.id, healerDetached: healer?.mode === `hold` });
     }

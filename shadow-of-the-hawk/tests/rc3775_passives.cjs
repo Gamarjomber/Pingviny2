@@ -69,8 +69,9 @@ test('skald: a note every 10 s; yellow +15% attack speed, red +15% attack, blue 
     u.noteDamageUntil=p.clock+5;assert(Math.abs(formationStats(q,u).damage/base.damage-1.15)<1e-9);
     s.warrior.abilityCooldownLeft=10;h.skillCd=5;p.rng={next:(()=>{const v=[0,.5];let i=0;return()=>v[i++%2];})()};p.skaldNote(u);assert.equal(h.note.kind,'blue');assert(Math.abs(s.warrior.abilityCooldownLeft-8)<1e-9);assert(Math.abs(h.skillCd-4)<1e-9);
 });
-test('priest healing is gentler: AA 1.25 HP / 1.5 s (same rate as 3 / 3.6 s), field tick 1, casts 5/7',()=>{
-    const a=HERO_CLASSES.priest.attack;assert.equal(a.healAmount,1.25);assert.equal(a.interval,1.5);assert.deepEqual({...PRIEST_HEAL},{fieldTick:1,holdCast:5,chainCast:7});
+test('priest AA heal: 50% of attack + 1% of the target max HP, once per 1.5 s; field tick 1, casts 5/7',()=>{
+    const a=HERO_CLASSES.priest.attack;assert.equal(a.healAttack,.5);assert.equal(a.healMaxHp,.01);assert.equal(a.interval,1.5);
+    const {s,q,units:[kn,pr]}=setup('knight',['knight','priest']);kn.hp=50;const hp=kn.hp;for(let i=0;i<300&&kn.hp===hp;i++)s.update(1/120,input());const st=formationStats(q,pr);assert(Math.abs(kn.hp-hp-(40*.5+kn.maxHp*.01)*st.healing)<1e-6,String(kn.hp-hp));assert.deepEqual({...PRIEST_HEAL},{fieldTick:1,holdCast:5,chainCast:7});
 });
 test('old automatic class skills are off: no casts, innates or pickup arts',()=>{
     const {s,q,units}=setup('knight',['priest','mage','knight']);const k=s.combat.skills;let casts=0;s.bus.on('skillCast',()=>casts++);for(const u of units){u.skillCd=0;u.hp=u.maxHp*.5;}spawn(s,540,500);

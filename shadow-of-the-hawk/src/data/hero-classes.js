@@ -21,7 +21,7 @@ var HERO_CLASSES = {
         }
     }, priest: {
         id: `priest`, sprite: `priest`, name: tr("78"), color: 0xf1e9d9, role: `mystic`, maxHp: 80, attack: {
-            kind: `heal`, range: 70, damage: 0, interval: 1.5, healAmount: 1.25
+            kind: `heal`, range: 70, damage: 0, interval: 1.5, healAttack: .5, healMaxHp: .01
         }, offense: {
             kind: `projectile`, range: 115, damage: 5, interval: 1.4, projectileSpeed: 165, pierce: 0, color: 0xffedb0, visual: `holy`
         }

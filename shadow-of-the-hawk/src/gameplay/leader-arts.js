@@ -15,7 +15,7 @@ var LEADER_ARTS = Object.freeze({
     gunner:    {charge:3, range:2, damage:1.2, speed:1.15, size:2.2},
     // Мисливець: сигнальна стріла, далі злива з верхнього кута: 10 стріл +1 за кожні 10% бонусу швидкості атаки.
     // window — за скільки секунд вилітають усі стріли; stuck — скільки стріла стирчить у землі.
-    archer:    {flare:.4, base:10, perRate:.1, window:3.6, flight:.8, radius:24, damage:1.3, nearR:150, nearW:2.2, bossW:3, jitter:70, stuck:.5},
+    archer:    {flare:.4, base:10, perRate:.1, window:3.6, flight:.8, radius:24, damage:1.3, nearR:150, nearW:2.2, bossW:3, jitter:70, stuck:1, fade:.3},
     // Самурай: мітки на 9 (+1 за 10% швидкості атаки) ворогів, −50% швидкості, через 4 с — удар 100% атаки зі 100% критом.
     swordsman: {time:4, radius:130, base:9, perRate:.1, slow:.5, size:2.2, damage:1.5},
     // Скальд: 5 хвиль одна за одною, сповільнення й +30% вхідної шкоди на 10 с.
@@ -235,7 +235,7 @@ var LeaderArts = class {
                 if (u.dead || u.hp <= 0 || u.mode === 'down') continue;
                 const before = u.hp;
                 if (u === h) this.squad.healLeader(amount, h); else this.squad.healUnit(u, amount, h);
-                const gain = u.hp - before; a.over += Math.max(0, amount - gain);
+                const gain = u.hp - before; a.over += Math.max(0, amount * healMultOf(h) - gain);
                 if (gain > 0) { healed++; this.skills.fx(h, 'holyPillar', u.x, u.y, 14, u.x, u.y, .6); }
             }
             if (healed) this.credit(a, healed);

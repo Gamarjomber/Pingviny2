@@ -7,9 +7,10 @@
 //   defence     — захист, % знятої вхідної шкоди
 //   damage      — загальне підсилення шкоди, % (з бафів і вмінь; база 0)
 //   range       — дальність атаки, од.
+//   healing     — множник лікування, яке дає цей кіт (АА жриці, F, вампіризм, бафи), %; 100 = ×1
 // Нішеві підсилення (окремо АА чи окремо вміння) — не базові стати: їх дають бафи з карток через masteryValue/perks.
-var CLASS_STAT_KEYS = Object.freeze(['hp', 'attack', 'attackSpeed', 'critChance', 'critDamage', 'defence', 'damage', 'range']);
-var CLASS_STAT_LIMITS = Object.freeze({hp:[1, 5000], attack:[0, 1000], attackSpeed:[10, 1000], critChance:[0, 100], critDamage:[100, 1000], defence:[0, 90], damage:[-90, 1000], range:[5, 400]});
+var CLASS_STAT_KEYS = Object.freeze(['hp', 'attack', 'attackSpeed', 'critChance', 'critDamage', 'defence', 'damage', 'range', 'healing']);
+var CLASS_STAT_LIMITS = Object.freeze({hp:[1, 5000], attack:[0, 1000], attackSpeed:[10, 1000], critChance:[0, 100], critDamage:[100, 1000], defence:[0, 90], damage:[-90, 1000], range:[5, 400], healing:[0, 1000]});
 // Базові числа (CLASS_BASE_STATS, LEADER_BASE_HP) — у data/class-base-stats.js; його перезаписує «Set as default».
 // Одна атака раз на BASE_ATTACK_INTERVAL с при 100% швидкості атаки — однаково для всіх класів (у жриці — лікування АА).
 var BASE_ATTACK_INTERVAL = 1.5;
@@ -74,6 +75,10 @@ function resetClassStats() {
 // Шанс і множник криту кота (база класу + бонуси здібностей лідера).
 function critChanceOf(u, squad) { return (u ? unitStats(u).critChance / 100 : damageConfig.critChance) + (squad?.leaderArts?.critBonus(u) ?? 0); }
 function critMultOf(u) { return u ? unitStats(u).critDamage / 100 : damageConfig.critMult; }
+// Множник лікування від кота-цілителя (стат Healing %).
+function healMultOf(healer) { return healer ? Math.max(0, unitStats(healer).healing ?? 100) / 100 : 1; }
+// Лікування АА (жриця): частка атаки цілителя + частка максимального ХП цілі.
+function basicHealAmount(healer, attack, target) { return unitStats(healer).attack * (attack.healAttack ?? 0) + (target?.maxHp ?? 0) * (attack.healMaxHp ?? 0); }
 // Частка шкоди, що проходить крізь захист.
 function defenceFactor(u) { return 1 - Math.min(90, Math.max(0, unitStats(u).defence)) / 100; }
 loadClassStats();

@@ -33,17 +33,22 @@ function drawLeaderArts(g, warrior, pool) {
     for (const f of arts.flights) {
         const k = clamp(f.t / f.dur, 0, 1), x = f.sx + (f.tx - f.sx) * k, y = f.sy + (f.ty - f.sy) * k - Math.sin(Math.PI * k) * 24;
         const ang = Math.atan2(f.ty - f.sy + Math.cos(Math.PI * k) * -24 * Math.PI, f.tx - f.sx);
+        // М'яке золоте світіння навколо стріли.
+        g.fillStyle(0xffd27a, .18).fillCircle(x, y, 9); g.fillStyle(0xfff0c0, .28).fillCircle(x, y, 4.5);
+        g.lineStyle(5, 0xffd27a, .16).lineBetween(x - Math.cos(ang) * 16, y - Math.sin(ang) * 16, x, y);
         if (!pool?.stamp('arrow', x, y, ang, 36, 11, .97, VFX_CLIPS.arrow?.peak ?? .5))
             g.lineStyle(3, 0xd8bc79, .95).lineBetween(x - Math.cos(ang) * 14, y - Math.sin(ang) * 14, x, y);
         g.lineStyle(.6, 0xffe28a, .2 + .35 * k).strokeCircle(f.tx, f.ty, f.r * (1.25 - .25 * k));
     }
-    // Стріли, що встромились у землю, зникають за stuck секунд.
+    // Стріли, що встромились у землю: світяться stuck секунд, останні fade секунд згасають.
     for (const s of arts.stuck) {
-        const al = clamp(s.life / .15, 0, 1), tilt = s.angle > -Math.PI / 2 && s.angle < Math.PI / 2 ? .9 : Math.PI - .9;
+        const al = clamp(s.life / LEADER_ARTS.archer.fade, 0, 1), pulse = .75 + .25 * Math.sin((s.max - s.life) * 9), tilt = s.angle > -Math.PI / 2 && s.angle < Math.PI / 2 ? .9 : Math.PI - .9;
         const bx = s.x - Math.cos(tilt) * 9, by = s.y - 11;
         if (!pool?.stamp('arrow', (s.x + bx) / 2, (s.y + by) / 2, Math.atan2(s.y - by, s.x - bx), 22, 8, .95 * al, VFX_CLIPS.arrow?.peak ?? .5))
             g.lineStyle(2, 0xd8bc79, al).lineBetween(bx, by, s.x, s.y);
         g.fillStyle(0x2a2018, .35 * al).fillEllipse(s.x, s.y + 1, 7, 3);
+        g.fillStyle(0xffd27a, .16 * al * pulse).fillCircle((s.x + bx) / 2, (s.y + by) / 2, 9);
+        g.fillStyle(0xfff0c0, .22 * al * pulse).fillEllipse(s.x, s.y, 10, 4);
     }
     if (a?.cls === 'swordsman') {
         const k = clamp(a.left / LEADER_ARTS.swordsman.time, 0, 1);

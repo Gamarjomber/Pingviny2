@@ -58,7 +58,7 @@ function dossierAttack(parent, entry, scene) {
     }
     dossierStat(section, tr("427"), attack.kind === 'heal' ? tr("333") : attack.kind === 'melee' ? tr("428") : tr("429"));
     if (attack.kind === 'heal') {
-        dossierStat(section, tr("430"), dossierNumber(attack.healAmount*stats.healing));
+        dossierStat(section, tr("430"), `${dossierNumber(basicHealAmount(entry.unit, attack, null)*stats.healing*healMultOf(entry.unit))} + ${Math.round((attack.healMaxHp ?? 0)*100)}% HP`);
         dossierStat(section, tr("431"), `${dossierNumber(attack.range*stats.range)} / ${dossierSeconds(attack.interval/stats.rate)}`);
         const offense = definition.offense;
         if (offense) dossierStat(section, tr("432"), `${dossierNumber(offense.damage * damageMult)} / ${dossierNumber(offense.range*stats.range)} / ${dossierSeconds(offense.interval/stats.rate)}`);

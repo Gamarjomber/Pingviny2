@@ -106,7 +106,8 @@ var CombatSystem = class {
         if (this.passives?.basicAttack(unit, attack, stats)) return;
         if (this.perks?.basicAttack(unit, attack, stats)) {if(unit.atkCd>.3)this.passives?.afterBasic(unit);return;}
         if (attack.kind === `heal`) {
-            if (this.tryHeal(unit, attack.range * stats.range, (attack.healAmount ?? 0) * stats.healing)) {
+            // Лікування АА: 50% атаки жриці + 1% макс. ХП цілі (hero-classes: healAttack, healMaxHp).
+            if (this.tryHeal(unit, attack.range * stats.range, target => basicHealAmount(unit, attack, target) * stats.healing)) {
                 unit.atkCd = attack.interval / stats.rate;
                 return;
             }
@@ -222,7 +223,9 @@ var CombatSystem = class {
             this.skills.fx({classId:'mage'},'fire',e.x,e.y,24,e.x,e.y,.28);
         }
     }
+    // amount — число або функція від цілі (лікування залежить від її макс. ХП).
     tryHeal(healer, range, amount) {
+        const amountFor = t => typeof amount === 'function' ? amount(t) : amount;
         let target = null, lowestHealthRatio = 1;
         const urgency = u => u.hp/u.maxHp - (u.hp<u.maxHp && this.nearestEnemies(u.x,u.y,22,1).length ? .15 : 0);
         for (let n of this.squad.aliveUnits()) {
@@ -233,9 +236,9 @@ var CombatSystem = class {
             a < lowestHealthRatio && (lowestHealthRatio = a, target = n);
         }
         let leader = this.squad.leader, leaderHealthRatio = urgency(leader);
-        return !leader.dead && leader.hp > 0 && leader.hp<leader.maxHp && Math.hypot(leader.x - healer.x, leader.y - healer.y) <= range && leaderHealthRatio < lowestHealthRatio && this.enemies.lineClear(healer.x, healer.y, leader.x, leader.y) ? (playHeroAttackArt(healer,Math.atan2(leader.y-healer.y,leader.x-healer.x)), this.squad.healLeader(amount, healer), this.skills.innate(healer,leader), this.bus.emit(`attack`, {
+        return !leader.dead && leader.hp > 0 && leader.hp<leader.maxHp && Math.hypot(leader.x - healer.x, leader.y - healer.y) <= range && leaderHealthRatio < lowestHealthRatio && this.enemies.lineClear(healer.x, healer.y, leader.x, leader.y) ? (playHeroAttackArt(healer,Math.atan2(leader.y-healer.y,leader.x-healer.x)), this.squad.healLeader(amountFor(leader), healer), this.skills.innate(healer,leader), this.bus.emit(`attack`, {
             kind: `heal`, classId:healer.classId, unitId:healer.id, x: healer.x, y: healer.y, tx: leader.x, ty: leader.y, color: 8257456
-        }), true) : target ? (playHeroAttackArt(healer,Math.atan2(target.y-healer.y,target.x-healer.x)), this.squad.healUnit(target, amount, healer), this.skills.innate(healer,target), this.bus.emit(`attack`, {
+        }), true) : target ? (playHeroAttackArt(healer,Math.atan2(target.y-healer.y,target.x-healer.x)), this.squad.healUnit(target, amountFor(target), healer), this.skills.innate(healer,target), this.bus.emit(`attack`, {
             kind: `heal`, classId:healer.classId, unitId:healer.id, x: healer.x, y: healer.y, tx: target.x, ty: target.y, color: 8257456
         }), true) : false;
     }

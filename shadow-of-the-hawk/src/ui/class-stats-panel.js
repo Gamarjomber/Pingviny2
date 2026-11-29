@@ -7,7 +7,8 @@ var CLASS_STAT_UI = Object.freeze({
     critDamage:  {label:'Crit dmg',    unit:'%', hint:'Шкода криту, % від звичайної (150 = ×1.5)'},
     defence:     {label:'Defence',     unit:'%', hint:'Скільки % вхідної шкоди знімає (до 90)'},
     damage:      {label:'Damage',      unit:'%', hint:'Загальне підсилення шкоди (зазвичай з бафів і вмінь)'},
-    range:       {label:'Range',       unit:'',  hint:'Дальність атаки, од.'}
+    range:       {label:'Range',       unit:'',  hint:'Дальність атаки, од.'},
+    healing:     {label:'Healing',     unit:'%', hint:'Множник лікування, яке дає цей кіт (100 = ×1): АА жриці, F, вампіризм, бафи'}
 });
 // Малює таблицю статів у box (вкладка «Стати класів» дев-панелі).
 function renderClassStats(box, cfg) {

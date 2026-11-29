@@ -13,8 +13,8 @@ const input=(o={})=>({orders:[],targetAngle:null,turnAxis:0,dash:false,brake:fal
 const run=(s,sec,o)=>{for(let i=0;i<Math.round(sec*120);i++)s.update(1/120,input(o));};
 const spawn=(s,x,y,hp=5000)=>{const e=s.enemies.spawn('wolf',x,y);e.hp=e.maxHp=hp;e.state='recover';s.enemies.rebuildGrid();return e;};
 
-test('every class has all 8 stats; base attack speed is one AA per 1.5 s for everyone',()=>{
-    setup();const keys=['hp','attack','attackSpeed','critChance','critDamage','defence','damage','range'];
+test('every class has all 9 stats; base attack speed is one AA per 1.5 s for everyone',()=>{
+    setup();const keys=['hp','attack','attackSpeed','critChance','critDamage','defence','damage','range','healing'];
     for(const [cls,s] of Object.entries(CLASS_STATS)){assert.deepEqual(Object.keys(s).sort(),[...keys].sort(),cls);const d=HERO_CLASSES[cls];
         assert.equal(d.maxHp,s.hp,cls);assert.equal(d.attack.range,s.range,cls);assert(Math.abs(d.attack.interval-1.5)<1e-9&&BASE_ATTACK_INTERVAL===1.5,cls);if(d.attack.kind!=='heal')assert.equal(d.attack.damage,s.attack,cls);
         assert.equal(s.critChance,10);assert.equal(s.critDamage,150);assert.equal(s.defence,0);assert.equal(s.damage,0);}
@@ -43,6 +43,11 @@ test('priest attack stat drives the light beam and the dome heal',()=>{
     const {s,units:[,pr]}=setup('knight',['knight','priest']);setClassStat('priest','attack',80);
     const e=spawn(s,700,500,99999);e.hitCd=99;s.passives.update=core.ClassPassives?.prototype?.update??s.passives.constructor.prototype.update;
     const hp=e.hp;run(s,5.05);assert(hp-e.hp>=80*1.5*.99,String(hp-e.hp));
+});
+test('Healing % multiplies every heal the cat gives (priest AA, lifesteal, future buffs)',()=>{
+    const {q,units:[kn,pr]}=setup('knight',['knight','priest']);assert.equal(classStats('priest').healing,100);kn.hp=50;q.healUnit(kn,10,pr);assert.equal(kn.hp,60);
+    setClassStat('priest','healing',150);q.healUnit(kn,10,pr);assert.equal(kn.hp,75);q.healUnit(kn,10,null);assert.equal(kn.hp,85,'no healer — no multiplier');
+    const h=q.leader;h.hp=100;q.healLeader(10,pr);assert.equal(h.hp,115);setClassStat('priest','healing',0);q.healLeader(10,pr);assert.equal(h.hp,115);
 });
 test('marksman F shot pierces every enemy on its line',()=>{
     const {s,h}=setup('gunner',[]);const list=[spawn(s,600,500),spawn(s,640,500),spawn(s,680,500)];

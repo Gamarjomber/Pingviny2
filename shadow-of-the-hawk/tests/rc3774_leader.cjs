@@ -43,7 +43,7 @@ test('priest: 5 ticks heal 200% of attack in total; overheal explodes 1 s after 
     const {s,a,h,units}=setup('priest',['knight','mage']);const d=LEADER_ARTS.priest,tick=require(process.argv[2]).classStats('priest').attack*d.total/d.ticks;
     units[0].hp=units[0].maxHp-tick*2;const e=spawn(s,515,500);e.state='recover';e.hitCd=99;press(s);
     assert.equal(a.cur.cls,'priest');run(s,4.05);assert.equal(a.cur.tick,5);assert(a.cur.r>d.r0);assert.equal(units[0].hp,units[0].maxHp);
-    const expected=tick*5*3-tick*2;assert(a.cur.over>=expected-1e-6&&a.cur.over<=expected+HERO_CLASSES.priest.attack.healAmount*2,a.cur.over+' vs '+expected);
+    const expected=tick*5*3-tick*2;assert(a.cur.over>=expected-1e-6&&a.cur.over<=expected+2*(40*.5+units[0].maxHp*.01),a.cur.over+' vs '+expected);
     const hp=e.hp;run(s,1.1);assert(e.hp<hp,'burst hits');assert(hp-e.hp>=expected*.9);
 });
 test('priest: no overheal → burst deals nothing',()=>{
