@@ -34,13 +34,26 @@ test('warrior: damage → stacks (max 10), +3% each; wave pierces in a line for 
     roll(p,.31);w.warriorStacks=10;assert(!p.basicAttack(w,att,st),'30% < roll');
     const b=setup('warrior',[]);b.h.warriorStacks=10;roll(b.p,0);spawn(b.s,540,500);b.s.warrior.arts.start('warrior');assert(b.p.warriorWave(b.h,10));assert.equal(b.p.waves[0].big,CLASS_PASSIVES.warrior.bigScale);
 });
-test('rogue: every 20 s stealth + Reaction; dash cancels; Reaction negates, strikes the attacker with ×2 crit, slot stays empty',()=>{
+test('rogue: every 20 s stealth + Reaction; dash cancels; Reaction negates the hit, teleports behind the attacker as a black silhouette, strikes ×2 crit, returns',()=>{
     const {s,q,p,units:[r]}=setup('knight',['rogue','mage']);run(s,19.9);assert(!r.rogueStealth);run(s,.2);assert(r.rogueStealth&&r.rogueReact);assert.equal(p.alpha(r),.35);
     s.bus.emit('dash',{});assert(!r.rogueStealth&&!r.rogueReact);run(s,20.1);assert(r.rogueReact);
-    const e=spawn(s,r.x+20,r.y),hp=r.hp,len=q.chain.length;q.damageUnit(r,15,'direct',e.x,e.y);
-    assert.equal(r.hp,hp,'no damage');assert(r.rogueGone>1.5);assert.equal(p.alpha(r),0);assert.equal(q.chain.length,len,'slot kept');
-    const base=HERO_CLASSES.rogue.attack.damage*formationStats(q,r).damage;assert(5000-e.hp>=base*2*.99);
-    r.hurtGrace=0;q.damageUnit(r,15,'direct',e.x,e.y);assert.equal(r.hp,hp,'immune while gone');run(s,1.8);assert.equal(p.alpha(r),1);
+    const near=spawn(s,r.x+8,r.y+8),e=spawn(s,r.x+90,r.y),hp=r.hp,len=q.chain.length,from={x:r.x,y:r.y};
+    // Камінь дальника: джерело enemy:<id> — телепорт саме за нього, а не до найближчого.
+    q.damageUnit(r,15,'enemy:'+e.id,r.x+2,r.y);
+    assert.equal(r.hp,hp,'no damage');assert.equal(q.chain.length,len,'slot kept');
+    const v=p.strikeView(r);assert(v,'silhouette');assert.equal(v.tint,0x000000);assert.equal(p.alpha(r),1);
+    assert(Math.hypot(v.x-e.x,v.y-e.y)<15&&v.x>e.x,'behind the thrower');assert.equal(5000-near.hp,0,'not the nearest');
+    assert.equal(e.hp,5000,'small delay before the strike');run(s,.15);
+    const base=HERO_CLASSES.rogue.attack.damage*formationStats(q,r).damage;assert(5000-e.hp>=base*2*.99,String(5000-e.hp));
+    r.hurtGrace=0;q.damageUnit(r,15,'direct',e.x,e.y);assert.equal(r.hp,hp,'immune while away');
+    run(s,.5);assert.equal(p.strikeView(r),null,'back in place');assert.equal(p.alpha(r),1);
+});
+test('warrior stacks fade after 10 s without damage',()=>{
+    const {s,q,p,units:[w]}=setup('knight',['warrior']);roll(p,.99);q.damageUnit(w,1,'direct');run(s,.7);w.hurtGrace=0;q.damageUnit(w,1,'direct');assert.equal(w.warriorStacks,2);
+    run(s,9.5);assert.equal(w.warriorStacks,2,'still there');w.hurtGrace=0;q.damageUnit(w,1,'direct');run(s,9.5);assert.equal(w.warriorStacks,3,'damage refreshes the timer');run(s,.6);assert.equal(w.warriorStacks,0,'gone after 10 s');
+});
+test('skald note: no star flash, only the note itself',()=>{
+    const {s,p,units:[b]}=setup('knight',['bard','knight']);let stars=0;const fx=s.combat.skills.fx.bind(s.combat.skills);s.combat.skills.fx=(u,kind,...r)=>{if(kind==='bardBurst')stars++;return fx(u,kind,...r);};run(s,10.1);assert.equal(stars,0);assert(p.units.some(u=>u.note));
 });
 test('priest: light beam every 5 s on a random enemy: 150% of attack (+10% per level)',()=>{
     const {s,p,units:[,pr]}=setup('knight',['knight','priest']);const e=spawn(s,700,500,9999);e.hitCd=99;let beams=0;

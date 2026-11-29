@@ -303,6 +303,11 @@ function spawnHitParticles(e, t, n) {
         const angle=Math.atan2(ty-y,tx-x);
         const key=({knight:'shield',rogue:'dagger',swordsman:'quickdraw',warrior:'cleave'})[cls]??'cleave';
         const distance=Math.hypot(tx-x,ty-y),reach=Math.min(distance*.65,14*vfxHeroScale());
+        if(cls==='knight'){
+            flash('shield',x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),44*vfxHeroScale(),260,angle,.95);
+            flash('holy_impact',tx,ty-3*vfxHeroScale(),20*vfxHeroScale(),300,angle,.9);
+            return;
+        }
         if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),(cls==='rogue'?26:cls==='knight'?30:39)*vfxHeroScale(),cls==='rogue'?150:190,angle,.82);
     };
     t.on(`abilityStart`, e => {

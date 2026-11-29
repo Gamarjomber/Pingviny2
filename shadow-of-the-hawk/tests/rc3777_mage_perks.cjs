@@ -147,6 +147,12 @@ test('phoenix vortex circles its enemy chaotically, then moves on',()=>{
     assert(Math.max(...xs)-Math.min(...xs)>4&&Math.max(...ys)-Math.min(...ys)>2,'keeps moving around, not parked');
     assert(v.target===b,'moved on to the next enemy after dwelling');
 });
+test('every buff shows in the stats: card +5% damage, skald notes, leader F',()=>{
+    const {s,q,units:[kn,mg]}=setup();const st=()=>core.effectiveStats(q,kn);assert.equal(Math.round(st().cur.damage),0);
+    give(kn,'generic.damage');assert.equal(Math.round(st().cur.damage),5);assert(st().sources.some(x=>x.text.includes('5')));
+    kn.noteRateUntil=s.enemies.clock+5;kn.noteDamageUntil=s.enemies.clock+5;const e=st();assert(Math.abs(e.cur.attackSpeed-115)<1e-6);assert(Math.round(e.cur.damage)>=20);assert(e.sources.length>=3);
+    give(mg,'mage.lord');assert.equal(Math.round(core.effectiveStats(q,mg).cur.damage),10);
+});
 test('every mage card text has its numbers; no stale old mage cards',()=>{
     const ids=Object.keys(PERK_BY_ID).filter(id=>id.startsWith('mage.'));assert.equal(ids.length,18);
     for(const id of ids){const d=PERK_BY_ID[id];for(const l of ['en','uk','ru'])assert(d.name[l]&&d.desc[l],id+' '+l);if(d.desc.en.includes('{n}'))assert(d.n?.length===d.max,id);}

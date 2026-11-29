@@ -62,7 +62,7 @@ test('hunter: flare, then 10 arrows (+1 per 10% attack speed) from the top corne
     const list=[spawn(s,560,500),spawn(s,620,470),spawn(s,700,540)];for(const e of list)e.state='recover';
     press(s);assert.equal(a.cur.count,10);run(s,.6);assert(a.flights.length>0);assert(a.flights[0].sy<=350+60,'from the top');
     run(s,4.6);assert.equal(a.cur,null);assert.equal(a.flights.length,0);assert(list.some(e=>e.hp<5000));
-    const b=setup('archer',[]);b.h.skillRally=10;press(b.s);assert.equal(b.a.cur.count,11);
+    const C=require(process.argv[2]);C.setClassStat('archer','attackSpeed',115);const b=setup('archer',[]);press(b.s);const n=b.a.cur.count;C.resetClassStats();assert.equal(n,11,'+15% attack speed → +1 arrow');
 });
 test('samurai: marks up to 9 enemies in radius, −50% speed, after 4 s one crit strike each; no basic attacks meanwhile',()=>{
     const {s,a,h,q}=setup('swordsman',[]);for(let i=0;i<12;i++)spawn(s,520+(i%4)*15,470+Math.floor(i/4)*25).state='recover';const far=spawn(s,900,500);

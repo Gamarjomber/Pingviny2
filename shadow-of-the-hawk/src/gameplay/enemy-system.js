@@ -256,7 +256,7 @@ var EnemySystem = class {
             const h=this.squad.leader;
             for(const u of [h,...this.squad.aliveUnits()]){
                 if(u.hp<=0||u.dead||this.expeditionSafe(u.x,u.y)||Math.hypot(u.x-m.x,u.y-m.y)>(u===h?this.squad.cfg.leaderRadius:this.squad.cfg.unitRadius)+1.5)continue;
-                if(u===h)this.squad.damageLeader(m.damage,m.x,m.y);else this.squad.damageUnit(u,m.damage,`enemy:${m.id}`,m.x,m.y);
+                if(u===h)this.squad.damageLeader(m.damage,m.x,m.y,`enemy:${m.id}`);else this.squad.damageUnit(u,m.damage,`enemy:${m.id}`,m.x,m.y);
                 m.life=0;break;
             }
         }
@@ -431,7 +431,7 @@ var EnemySystem = class {
             if(d>attack.range+(u===h?this.squad.cfg.leaderRadius:this.squad.cfg.unitRadius)||!this.lineClear(enemy.x,enemy.y,u.x,u.y))continue;
             if(d>1&&(dx*enemy.dirx+dy*enemy.diry)/d<Math.cos(attack.arc)-1e-6)continue;
             if((this.world.zones??[]).some(z=>z.kind===`friendly`&&Math.hypot(z.x-u.x,z.y-u.y)<z.r))continue;
-            if(u===h)this.squad.damageLeader(def.contactDamage,enemy.x,enemy.y);else this.squad.damageUnit(u,def.contactDamage,`enemy:${enemy.id}`,enemy.x,enemy.y);
+            if(u===h)this.squad.damageLeader(def.contactDamage,enemy.x,enemy.y,`enemy:${enemy.id}`);else this.squad.damageUnit(u,def.contactDamage,`enemy:${enemy.id}`,enemy.x,enemy.y);
         }
         enemy.bossSweep=false;
     }
@@ -547,7 +547,7 @@ var EnemySystem = class {
             }
             if (c) {
                 if (c.u === h)
-                    squad.damageLeader(def.contactDamage, m.x, m.y);
+                    squad.damageLeader(def.contactDamage, m.x, m.y, `enemy:${m.id}`);
                 else
                     squad.damageUnit(c.u, def.contactDamage, `enemy:${m.id}`,m.x,m.y);
                 this.afterHit(m, def.hitInterval, def.selfKnockback, c.u.x, c.u.y, c.dx, c.dy);

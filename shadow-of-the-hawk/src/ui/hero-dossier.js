@@ -77,26 +77,26 @@ function dossierAttack(parent, entry, scene) {
 function dossierBuffs(parent, scene, entry) {
     const section = dossierSection(parent, tr("442"));
     const q = scene.sim?.squad;
-    if (!q) { dossierText(section, tr("443")); return; }
-    let count = 0;
-    for (const [source, mods] of q.modifiers.bySource) {
-        const title = source === 'warrior' ? tr("444") : campaignBuffs.find(b => `buff:${b.id}` === source)?.name ?? source;
-        for (const [modifier, value] of mods) {
-            // Speed, turn are leader-only; damage and critical multiplier apply to attacks.
-            if (!entry.leader && (modifier === 'speed' || modifier === 'turn')) continue;
-            dossierStat(section, `${title} · ${dossierModNames[modifier] ?? modifier}`, `×${dossierNumber(value)}`);
-            count++;
-        }
-    }
-    if (entry.unit.shield > 0) { dossierStat(section, tr("445"), dossierNumber(entry.unit.shield)); count++; }
+    if (!q || !entry.unit) { dossierText(section, tr("443")); return; }
+    const list = statSources(q, entry.unit, entry.leader ? (entry.unit.classId || 'knight') : entry.classId);
+    for (const s of list) dossierStat(section, s.name, s.text);
+    let count = list.length;
     if (entry.leader && q.pickupBoostLeft > 0 && !q.abilitySpeed) { dossierStat(section, tr("hud.pickupBoost"), `+${dossierNumber(q.pickupBonus())} · ${dossierSeconds(q.pickupBoostLeft)}`); count++; }
     if (entry.leader && q.invulnerable) { dossierStat(section, tr("446"), dossierSeconds(q.leader.dashTimeLeft)); count++; }
     if (entry.leader && q.frontGuardHalfArc > 0) { dossierStat(section, tr("447"), `${Math.round(q.frontGuardHalfArc * 360 / Math.PI)}°`); count++; }
     if (entry.unit.hurtGrace > 0) { dossierStat(section, tr("448"), dossierSeconds(entry.unit.hurtGrace)); count++; }
-    if ((entry.unit.skillRally ?? 0)>0) { dossierStat(section,tr('skill.rally'),dossierSeconds(entry.unit.skillRally)); count++; }
     if (!count) dossierText(section, tr("449"));
-    const crit = critMultOf(entry.unit ?? null) * q.modifiers.get('critMult');
-    dossierStat(section, tr("450"), `${Math.round(critChanceOf(entry.unit ?? null, q) * 100)}% / ×${dossierNumber(crit)}`);
+}
+// Стати класу з урахуванням усіх бафів: «зараз (база)»; змінені — позначені стрілкою.
+function dossierClassStats(section, scene, entry) {
+    const q = scene.sim?.squad, unit = entry.unit;
+    if (!q || !unit || unit.mode === 'down') return;
+    const st = effectiveStats(q, unit), fmt = (k, v) => (Math.round(v * 10) / 10) + (CLASS_STAT_UI[k].unit || '');
+    for (const k of CLASS_STAT_KEYS) {
+        if (k === 'hp') continue;
+        const now = st.cur[k], base = st.base[k], diff = Math.abs(now - base) > .05;
+        dossierStat(section, CLASS_STAT_UI[k].label, diff ? `${now > base ? '▲' : '▼'} ${fmt(k, now)} (${fmt(k, base)})` : fmt(k, now));
+    }
 }
 function renderDossierDetail(parent, entry, scene) {
     parent.replaceChildren();
@@ -109,39 +109,13 @@ function renderDossierDetail(parent, entry, scene) {
     info.append(dossierElement('div', 'dossier-eyebrow', entry.state), dossierElement('h2', '', unit?.name ? `${displayReactionName(unit)} · ${profile.name}` : entry.leader ? tr("452") : profile.name), dossierElement('div', 'dossier-role', entry.leader ? tr("453") : profile.role));
     dossierText(info, entry.leader ? tr("454") : profile.description);
     const stats = dossierSection(info, tr("455"));
+    dossierClassStats(stats, scene, entry);
     dossierStat(stats, unit ? tr("456") : tr("457"), unit ? `${dossierNumber(unit.hp)} / ${unit.maxHp}` : definition.maxHp);
     if (unit) {
         const hp = dossierElement('div', 'dossier-hp'); const fill = dossierElement('div'); fill.style.width = `${clamp(unit.hp / unit.maxHp * 100, 0, 100)}%`; hp.append(fill); stats.append(hp);
         if (entry.group && !scene.sim?.squad.tactical) dossierStat(stats, tr("458"), entry.group.pendingJoin ? tr("459") : entry.group.transit ? (GAME_LANGUAGE==='ru'?'После прибытия':'On arrival') : dossierSeconds(entry.group.timeLeft));
         if (unit.mode === 'down') dossierStat(stats, tr("460"), dossierSeconds(unit.downTimeLeft));
         if (entry.leader) dossierStat(stats, tr("461"), dossierNumber(unit.speed));
-        if (entry.index === 0) dossierStat(stats, tr("462"), tr("463"));
-    }
-    const position = dossierSection(info, tr("464"));
-    dossierStat(position, tr("465"), entry.leader ? debugText("231") : profile.position);
-    dossierText(position, entry.leader ? tr("466") : profile.tactics);
-    if (!entry.leader || unit?.classId) {
-        const skill = CLASS_SKILLS[entry.classId];
-        const details = dossierSection(info, tr('skill.section'));
-        dossierStat(details, tr('skill.active'), tr('skill.'+entry.classId));
-        dossierText(details, tr('skill.desc.'+entry.classId));
-        dossierStat(details, tr('skill.preferred'), tr('skill.zone.'+skill.zone));
-        dossierStat(details, tr('skill.baseCd'), dossierSeconds(skill.cd));
-        const arts=ROLE_ARTS[entry.classId];
-        const passives=dossierSection(info,tr('roles.section'));
-        const active=unit?tacticalRole(scene.sim.squad,unit):null;
-        for(const role of ['innate','leader','guard','front','middle','rear','pickup']) {
-            dossierStat(passives,tr('roles.'+role)+(active===role?' •':''),tr('roles.art.'+(role==='innate'&&entry.classId==='bard'?'innateTempo':arts[role])));
-        }
-        dossierText(passives,tr('roles.rules'));
-
-        if (unit && unit.mode !== 'down') {
-            const p = formationStats(scene.sim.squad,unit);
-            dossierStat(position,tr('skill.actual'),tr('skill.zone.'+p.zone));
-            dossierStat(details,tr('skill.currentCd'),dossierReady(unit.skillCd ?? (1.2+((Number(unit.id)||0)%4)*.6)));
-            dossierStat(details,tr('skill.mults'),`×${dossierNumber(p.damage)} / ×${dossierNumber(p.rate)} / ×${dossierNumber(p.range)} / ×${dossierNumber(p.healing)}`);
-            if (p.guard) dossierText(details,tr('skill.guard'));
-        }
     }
     dossierAttack(info, entry, scene);
     dossierBuffs(info, scene, entry);

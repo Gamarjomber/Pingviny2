@@ -49,21 +49,10 @@ function formationSlot(squad, unit) {
     return {slot: index + 1, zone, guard: index === 0, next: squad.chain[index + 1] ?? null, prev: squad.chain[index - 1] ?? null};
 }
 function formationStats(squad, unit) {
-    const position = formationSlot(squad, unit), skill = CLASS_SKILLS[unit.classId], detached = position.zone === 'hold';
-    const preferred = position.zone === (perkPreferredZone(unit) ?? skill?.zone), pace = (unit.mode==='travel'?53:squad.leader.speed) / Math.max(1, squad.cfg.leaderSpeed), fast = pace >= 1.15 && !detached, slow = detached || pace <= .85;
+    // Без бонусів за позицію в загоні (передня/середня/задня зона, охоронець) і за швидкість руху — їх прибрано.
+    // Стати змінюють лише: стати класу, бафи-картки, пасивки, здібності лідера й модифікатори загону.
+    const position = formationSlot(squad, unit), detached = position.zone === 'hold', preferred = false, fast = false, slow = false;
     let damage = 1, rate = 1, range = 1, healing = 1;
-    if (preferred) {
-        if (unit.classId === 'priest') { healing = 1.25; range = 1.2; }
-        else if (unit.classId === 'bard') range = 1.25;
-        else if (['archer','gunner','mage'].includes(unit.classId)) range = 1.18;
-        else damage = 1.2;
-    }
-    // RC34: deployed power comes from role mechanics, not a blanket damage multiplier.
-    if (fast && ['warrior','swordsman','rogue'].includes(unit.classId)) damage *= 1.22;
-    if (fast && unit.classId === 'gunner') rate *= .72;
-    if (slow && unit.classId === 'gunner') damage *= 1.2;
-    if ((unit.skillRally ?? 0) > 0) { damage *= 1.22; rate *= 1.15; }
-    const pp = perkPositional(unit, position.zone); damage *= pp.damage; range *= pp.range;
     // Копії мага б'ють слабше; воїн-лідер у здібності сповільнює атаки загону.
     damage *= unit.artDamageScale ?? 1; rate *= squad.leaderArts?.rateMult(unit) ?? 1;
     const ps = squad.passives?.statMult(unit); if (ps) { damage *= ps.damage; rate *= ps.rate; }

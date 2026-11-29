@@ -149,6 +149,9 @@ var SquadView = class {
             }
         }
         n *= this.squad.passives?.alpha(e) ?? 1;
+        // Реакція розбійниці: малюємо її за спиною моба чорним силуетом.
+        const strike = this.squad.passives?.strikeView(e);
+        if (strike) { s = null; ip = {x:strike.x, y:strike.y}; }
         const progress = fx ? clamp(fx.age / .24, 0, 1) : 1;
         const leap = fx && (e.classId === `warrior` || e.classId === `knight` || e.classId === `archer`) ? -10 * (1 - progress) * (1 - progress) : 0;
         const dash = fx && e.classId === `swordsman` ? -Math.cos(e.heading) * 9 * (1 - progress) : 0;
@@ -160,10 +163,10 @@ var SquadView = class {
         const castAim = e.skillAim ?? e.heading;
         const recoil=e.classId==='gunner'?Math.round(2*clamp((e.recoilLeft??0)/.11,0,1)):0;
         const castX = -Math.sign(Math.cos(e.recoilAim??e.heading))*recoil, castY = 0;
-        d && this.placeSprite(e.id, d, (s ? s.x : ip.x) + dash + castX, (s ? s.y : ip.y) + leap + castY, castPose > 0 ? castAim : e.heading, s ? {
-            attack, gait:fx?undefined:heroGaits.get(e), hairColorId:e.hairColorId, alpha: n, angle: 0, depth: this.heroDepth(s.gy, e.id), frame: s.frame, flip: s.flip, bob: false, walkX: ip.x, walkY: ip.y, walkSpeed: fx ? 0 : undefined, tint: undefined
+        d && this.placeSprite(e.id, d, (s ? s.x : ip.x) + dash + castX, (s ? s.y : ip.y) + leap + castY, strike ? strike.angle : castPose > 0 ? castAim : e.heading, s ? {
+            attack, gait:fx?undefined:heroGaits.get(e), hairColorId:e.hairColorId, alpha: n, angle: 0, depth: this.heroDepth(s.gy, e.id), frame: s.frame, flip: s.flip, bob: false, walkX: ip.x, walkY: ip.y, walkSpeed: fx ? 0 : undefined, tint: strike?.tint
         } : {
-            attack, gait:fx?undefined:heroGaits.get(e), hairColorId:e.hairColorId, alpha: n, angle: 0, depth: this.heroDepth(ip.y, e.id), walkX: ip.x, walkY: ip.y, walkSpeed: fx ? 0 : undefined, tint: undefined
+            attack, gait:fx?undefined:heroGaits.get(e), hairColorId:e.hairColorId, alpha: n, angle: 0, depth: this.heroDepth(ip.y, e.id), walkX: ip.x, walkY: ip.y, walkSpeed: fx ? 0 : undefined, tint: strike?.tint
         }) || (r.fillStyle(SHADOW_COLOR, n).fillRect(c - o - 1, l - o - 1, a + 2, a + 2), r.fillStyle(i, n).fillRect(c - o, l - o, a, a), r.fillStyle(shadeColor(i, .7), n), r.fillRect(c - o, l - o - 2, 3, 3).fillRect(c + o - 2, l - o - 2, 3, 3), this.drawEyes(c, l, e.heading, n));
         if ((e.skillRally ?? 0) > 0 || (e.songCharge??0)>0) this.shieldArt.stamp('song_buff',c,l-10,0,12,7,.75);
         (e.shield+(e.fieldShield??0)) > 0 && this.shieldArt.stamp('barrier',c,l-2,0,22*vfxHeroScale(),27*vfxHeroScale(),.5);
@@ -308,10 +311,12 @@ var SquadView = class {
     drawLeader(e) {
         let t = this.g, n = this.squad.leader, r = Math.round(e.leaderRadius * 1.7), i = Math.floor(r / 2), a = Math.round(n.x), o = Math.round(n.y), s = n.dashTimeLeft > 0;
         let ip = this.interp(n);
+        const strike = this.squad.passives?.strikeView(n);
+        if (strike) ip = {x:strike.x, y:strike.y};
         this.shadowAt(ip.x,ip.y);
         const recoil=n.classId===`gunner`?Math.round(2*clamp((n.recoilLeft??0)/.11,0,1)):0;
-        let c = this.placeSprite(0, n.classId??`knight`, ip.x-Math.sign(Math.cos(n.recoilAim??n.heading))*recoil, ip.y, n.heading, {
-            attack: pixelLeaderPose(this.warrior) ?? this.warrior?.leaderArtPose() ?? scheduledBasicPose(n,heroGaits.get(n)?.moving??n.speed>5) ?? pixelSkillPose(n) ?? pixelBasicPose(n,n.speed>5) ?? heroAttackPose(n,n.speed>5), gait:heroGaits.get(n), hairColorId:n.hairColorId, alpha: (this.warrior?.arts?.invisible?.38:1)*(this.squad.passives?.alpha(n)??1), depth: this.heroDepth(ip.y, 0), flash: false, fps: n.speed > 5 ? 8 : 0, walkX: ip.x, walkY: ip.y, tint: undefined
+        let c = this.placeSprite(0, n.classId??`knight`, ip.x-Math.sign(Math.cos(n.recoilAim??n.heading))*recoil, ip.y, strike ? strike.angle : n.heading, {
+            attack: pixelLeaderPose(this.warrior) ?? this.warrior?.leaderArtPose() ?? scheduledBasicPose(n,heroGaits.get(n)?.moving??n.speed>5) ?? pixelSkillPose(n) ?? pixelBasicPose(n,n.speed>5) ?? heroAttackPose(n,n.speed>5), gait:heroGaits.get(n), hairColorId:n.hairColorId, alpha: (this.warrior?.arts?.invisible?.38:1)*(this.squad.passives?.alpha(n)??1), depth: this.heroDepth(ip.y, 0), flash: false, fps: n.speed > 5 ? 8 : 0, walkX: ip.x, walkY: ip.y, tint: strike?.tint
         });
         if (c || (t.fillStyle(s ? 16777215 : SHADOW_COLOR, 1).fillRect(a - i - 2, o - i - 2, r + 4, r + 4), t.fillStyle(HERO_COLOR, 1).fillRect(a - i - 1, o - i - 1, r + 2, r + 2), t.fillStyle(15916170, 1).fillRect(a - i, o - i, r, r), t.fillStyle(12160814, 1), t.fillRect(a - i - 1, o - i - 3, 3, 3).fillRect(a + i - 1, o - i - 3, 3, 3), this.drawEyes(a, o, n.heading, 1)), (n.shield+(n.fieldShield??0)) > 0 && !(n.classId==='knight'&&this.warrior?.abilityActive) && this.shieldArt.stamp('barrier',a,o-2,0,25*vfxHeroScale(),29*vfxHeroScale(),.5)) {}
         if (n.dashCooldownLeft > 0) {

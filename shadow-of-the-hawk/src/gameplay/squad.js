@@ -316,7 +316,7 @@ var Squad = class {
     }
     damageUnit(unit, damage, source = `direct`, attackerX=NaN, attackerY=NaN) {
         if (!this.godMode && !(unit.mode === `down` || unit.hp <= 0 || damage <= 0 || !Number.isFinite(damage) || (unit.hurtGrace ?? 0) > 0)) {
-            if(this.passives){damage=this.passives.incoming(unit,damage,attackerX,attackerY);if(damage<=0)return true;}
+            if(this.passives){damage=this.passives.incoming(unit,damage,attackerX,attackerY,source);if(damage<=0)return true;}
             damage*=defenceFactor(unit);
             if(this.bastionIntercept)damage=this.bastionIntercept(unit,damage,attackerX,attackerY);
             if(this.perks){damage=this.perks.incoming(unit,damage,attackerX,attackerY,source);if(damage<=0)return true;}
@@ -341,7 +341,7 @@ var Squad = class {
         }
         return false;
     }
-    damageLeader(damage, attackerX, attackerY) {
+    damageLeader(damage, attackerX, attackerY, source = `leader`) {
         let leader = this.leader;
         if (leader.dead || this.godMode || this.invulnerable || damage <= 0 || !Number.isFinite(damage) || (leader.hurtGrace ?? 0) > 0)
             return false;
@@ -349,7 +349,7 @@ var Squad = class {
             return this.perks?.onFrontBlock(damage,attackerX,attackerY), this.bus.emit(`blocked`, {
                 x: leader.x, y: leader.y, amount: damage, kind: `front`
             }), true;
-        if(this.passives){damage=this.passives.incoming(leader,damage,attackerX,attackerY);if(damage<=0)return true;}
+        if(this.passives){damage=this.passives.incoming(leader,damage,attackerX,attackerY,source);if(damage<=0)return true;}
         damage*=defenceFactor(leader);
         if(this.bastionIntercept)damage=this.bastionIntercept(leader,damage,attackerX,attackerY);
         if(this.perks){damage=this.perks.incoming(leader,damage,attackerX,attackerY,`leader`);if(damage<=0)return true;}

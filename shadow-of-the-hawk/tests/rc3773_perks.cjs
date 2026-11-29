@@ -48,19 +48,18 @@ test('hellmark: burning enemies take more damage from every cat',()=>{
     const base=p.enemyDamageMult(e,{id:'leader',classId:'knight'},'melee');assert.equal(base,1);
     give(mg,'mage.hellmark',3);s.enemies.burn(e);assert(Math.abs(p.enemyDamageMult(e,{id:'leader',classId:'knight'},'melee')-1.12)<1e-9);
 });
-test('shield ram: cone hits several enemies and shields tail neighbours',()=>{
+test('shield ram: cone hits several enemies and shields only the knight',()=>{
     const {s,q,units:[kn]}=setup();give(kn,'knight.style.ram');q.chain.forEach((u,i)=>{u.x=500-10*i;u.y=500;});
     const list=[-.3,0,.3].map(a=>{const e=s.enemies.spawn('wolf',kn.x+18*Math.cos(a),kn.y+18*Math.sin(a));e.hp=e.maxHp=500;return e;});s.enemies.rebuildGrid();
-    kn.atkCd=0;s.combat.updateUnit(kn,0);assert(list.filter(e=>e.hp<500).length>=2);assert((q.chain[1].fieldShield??0)>0);
+    kn.atkCd=0;s.combat.updateUnit(kn,0);assert(list.filter(e=>e.hp<500).length>=2);assert((kn.fieldShield??0)>0);assert(!((q.chain[1].fieldShield??0)>0),'no tail neighbours bonus');
 });
 test('retaliation: knight strikes the attacker; thorns reflect',()=>{
     const {s,q,p,units:[kn]}=setup();give(kn,'knight.style.retaliate');give(kn,'knight.thorns');
     const e=s.enemies.spawn('wolf',kn.x+8,kn.y);e.hp=e.maxHp=500;s.enemies.rebuildGrid();
     q.damageUnit(kn,10,'contact',e.x,e.y);assert(e.hp<500);
 });
-test('guardian oath: knight bodyguard takes a share of leader damage',()=>{
-    const {s,q,p,units:[kn]}=setup('mage',['knight','mage']);assert.equal(q.chain[0],kn);assert.equal(p.guardShare(kn),0);
-    give(kn,'knight.oath',5);assert.equal(p.guardShare(kn),.45);const hp=kn.hp;q.damageLeader(20,q.leader.x+5,q.leader.y);assert(kn.hp<hp);
+test('positional knight cards are gone (tail neighbours, bodyguard, ring slot)',()=>{
+    const {p,units:[kn]}=setup('mage',['knight','mage']);for(const id of ['knight.oath','knight.wall','knight.backtoback','knight.ironring','knight.aa.edge'])assert(!PERK_BY_ID[id],id);assert.equal(p.guardShare(kn),0);
 });
 test('plate: −30% incoming; generic +5% damage',()=>{
     const {s,q,p,units:[kn,mg,pr]}=setup();

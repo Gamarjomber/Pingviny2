@@ -7,11 +7,12 @@ var CLASS_PASSIVES = Object.freeze({
     // Маг: кожна АА (і ілюзій) — стак; на 50 — серія з 5–10 АА поспіль (rate — у скільки разів швидше).
     mage:      {stacks:50, burstMin:5, burstMax:10, burstRate:6},
     // Воїн: отримана шкода — стак (макс. 10), кожен +3% шансу, що АА стане хвилею крізь ворогів на 200% шкоди.
-    // Стаки лишаються (макс. 10). bigScale — розмір хвилі, поки діє здібність лідера-воїна.
-    warrior:   {maxStacks:10, perStack:.03, damage:2, range:120, length:34, halfWidth:12, speed:260, bigScale:1.8},
+    // Стаки згорають усі разом, якщо воїн decay с не отримував шкоди. bigScale — розмір хвилі під час здібності лідера-воїна.
+    warrior:   {maxStacks:10, decay:10, perStack:.03, damage:2, range:120, length:34, halfWidth:12, speed:260, bigScale:1.8},
     // Розбійниця: рівно раз на 20 с — невидима (лише візуально) з «Реакцією»; F або ривок знімають її, але цикл не скидають.
-    // Реакція: наступна шкода не проходить — вона телепортується до нападника й б'є АА з критом ×2; зникає на gone с.
-    rogue:     {every:20, gone:1.7, critMult:2, strikeTime:.3},
+    // Реакція: наступна шкода (напр. камінь дальника) не проходить → телепорт за спину нападника чорним силуетом →
+    // через appear с АА з критом ×critMult → ще hold с → телепорт назад на попереднє місце.
+    rogue:     {every:20, appear:.12, hold:.4, critMult:2, behind:5},
     // Жриця: раз на 5 с тонкий промінь з неба на випадкового ворога: 150% атаки (стат attack) +10% за кожен рівень понад перший.
     priest:    {every:5, base:1.5, perLevel:.1},
     // Мушкетерка: червоні мітки на ворогах на екрані; будь-яка шкода по мітці — ще damage. Мітки: 3 + 1 за кожні 2 рівні.
@@ -75,10 +76,10 @@ var ClassPassives = class {
     }
     // ─────────── шкода по загону ───────────
     // Повертає шкоду, що лишилась (0 — повністю знято).
-    incoming(u, damage, ax, ay) {
+    incoming(u, damage, ax, ay, source = null) {
         if (damage <= 0) return damage;
         if ((u.rogueGone ?? 0) > 0) return 0;
-        if (this.cls(u) === 'rogue' && u.rogueReact) { this.rogueReaction(u, ax, ay); return 0; }
+        if (this.cls(u) === 'rogue' && u.rogueReact) { this.rogueReaction(u, ax, ay, source); return 0; }
         const d = CLASS_PASSIVES.knight;
         for (const p of this.of('knight')) {
             if ((p.palReady ?? 0) > this.clock) continue;
@@ -91,7 +92,7 @@ var ClassPassives = class {
         return damage;
     }
     afterDamaged(u, damage) {
-        if (damage > 0 && this.cls(u) === 'warrior') u.warriorStacks = Math.min(CLASS_PASSIVES.warrior.maxStacks, (u.warriorStacks ?? 0) + 1);
+        if (damage > 0 && this.cls(u) === 'warrior') { u.warriorStacks = Math.min(CLASS_PASSIVES.warrior.maxStacks, (u.warriorStacks ?? 0) + 1); u.warriorHurtAt = this.clock; }
     }
     // ─────────── АА ───────────
     // Хвиля воїна має пріоритет над будь-якою АА (і стилями з бафів, і під час здібності лідера).
@@ -143,23 +144,47 @@ var ClassPassives = class {
     suppressBasic(u) { return (u.rogueGone ?? 0) > 0; }
     // ─────────── розбійниця ───────────
     resetRogue(u) { u.rogueStealth = false; u.rogueReact = false; }
-    rogueReaction(u, ax, ay) {
+    // Нападник: моб, чий удар чи снаряд прилетів (джерело «enemy:<id>»); інакше — найближчий до точки удару.
+    attackerOf(u, ax, ay, source) {
+        const id = /^enemy:(.+)$/.exec(source ?? '')?.[1];
+        const byId = id != null ? this.enemies.list.find(m => String(m.id) === id && !m.dead) : null;
+        if (byId) return byId;
+        const px = Number.isFinite(ax) ? ax : u.x, py = Number.isFinite(ay) ? ay : u.y;
+        return this.sim.combat.nearestEnemies(px, py, 60, 4)[0] ?? this.sim.combat.nearestEnemies(u.x, u.y, 60, 4)[0] ?? null;
+    }
+    rogueReaction(u, ax, ay, source) {
         const d = CLASS_PASSIVES.rogue;
         this.resetRogue(u);
-        u.rogueGone = d.gone;
-        const px = Number.isFinite(ax) ? ax : u.x, py = Number.isFinite(ay) ? ay : u.y;
-        const e = this.sim.combat.nearestEnemies(px, py, 40, 4)[0] ?? this.sim.combat.nearestEnemies(u.x, u.y, 40, 4)[0];
-        this.fx(u, 'smoke', u.x, u.y, 16);
+        const e = this.attackerOf(u, ax, ay, source);
         if (!e) return;
+        // Точка за спиною моба (з боку, протилежного розбійниці).
+        const a = Math.atan2(e.y - u.y, e.x - u.x), r = ENEMY_DEFS[e.defId].radius + d.behind;
+        u.rogueStrike = {enemy:e, ox:Math.cos(a) * r, oy:Math.sin(a) * r, x:e.x + Math.cos(a) * r, y:e.y + Math.sin(a) * r, fromX:u.x, fromY:u.y, t:0, hit:false, angle:a + Math.PI};
+        u.rogueGone = d.appear + d.hold;
+        this.fx(u, 'smoke', u.x, u.y, 16);
+        this.fx(u, 'smoke', u.rogueStrike.x, u.rogueStrike.y, 14);
+    }
+    // Удар силуетом: АА розбійниці з підсиленням (крит ×critMult).
+    rogueStrikeHit(u, s) {
+        const d = CLASS_PASSIVES.rogue, e = s.enemy; s.hit = true;
+        if (!e || e.dead) return;
         const base = HERO_CLASSES.rogue.attack.damage * formationStats(this.squad, u).damage;
         const dmg = base * this.squad.modifiers.get('damage') * Math.max(d.critMult, critMultOf(u)) * this.squad.modifiers.get('critMult');
-        this.enemies.hurt(e, dmg, u.x, u.y, 90, 'melee', attackOrigin(u));
-        this.dashes.push({x:e.x, y:e.y, fromX:u.x, fromY:u.y, life:d.strikeTime, max:d.strikeTime, classId:'rogue', unit:u});
-        this.fx(u, 'shadow', u.x, u.y, 14, e.x, e.y, .35);
+        this.enemies.hurt(e, dmg, s.x, s.y, 90, 'melee', attackOrigin(u));
+        this.fx(u, 'shadow', s.x, s.y, 14, e.x, e.y, .35);
         this.fx(u, 'crit', e.x, e.y, 10);
+        this.bus.emit('attack', {kind:'melee', classId:'rogue', x:s.x, y:s.y, tx:e.x, ty:e.y, unitId:u.id, color:0x000000});
     }
-    // Прозорість для малювання: зникла — 0, невидима (візуально) — напівпрозора.
-    alpha(u) { return (u.rogueGone ?? 0) > 0 ? 0 : u.rogueStealth ? .35 : 1; }
+    updateRogueStrike(u, dt) {
+        const s = u.rogueStrike, d = CLASS_PASSIVES.rogue; if (!s) return;
+        s.t += dt;
+        if (s.enemy && !s.enemy.dead) { s.x = s.enemy.x + s.ox; s.y = s.enemy.y + s.oy; }
+        if (!s.hit && s.t >= d.appear) this.rogueStrikeHit(u, s);
+    }
+    // Де малювати розбійницю під час реакції (за спиною моба) і чорним силуетом.
+    strikeView(u) { const s = u.rogueStrike; return s && (u.rogueGone ?? 0) > 0 ? {x:s.x, y:s.y, angle:s.angle, tint:0x000000} : null; }
+    // Прозорість для малювання: невидима (візуально) — напівпрозора; силует реакції — повністю видимий.
+    alpha(u) { return u.rogueStrike && (u.rogueGone ?? 0) > 0 ? 1 : (u.rogueGone ?? 0) > 0 ? 0 : u.rogueStealth ? .35 : 1; }
     // ─────────── вороги ───────────
     afterEnemyHurt(e, source) {
         if (!e.gunMark || source === 'gunMark' || e.dead) return;
@@ -191,7 +216,12 @@ var ClassPassives = class {
         for (const s of this.dashes) s.life -= dt;
         this.dashes = this.dashes.filter(s => s.life > 0);
         for (const u of [this.leader, ...this.squad.aliveUnits()]) {
-            if ((u.rogueGone ?? 0) > 0) { u.rogueGone = Math.max(0, u.rogueGone - dt); if (!u.rogueGone) this.fx(u, 'smoke', u.x, u.y, 14); }
+            if ((u.rogueGone ?? 0) > 0) {
+                this.updateRogueStrike(u, dt);
+                u.rogueGone = Math.max(0, u.rogueGone - dt);
+                // Телепорт назад: дим там, де бив силует, і там, де вона з'являється знову.
+                if (!u.rogueGone) { if (u.rogueStrike) this.fx(u, 'smoke', u.rogueStrike.x, u.rogueStrike.y, 14); this.fx(u, 'smoke', u.x, u.y, 14); u.rogueStrike = null; }
+            }
         }
         for (const u of units) {
             const cls = this.cls(u);
@@ -200,6 +230,7 @@ var ClassPassives = class {
                 // Рівно раз на 20 с, хоч би що відбувалось (удари, ривки, F): наступний відлік стартує одразу.
                 if (u.rogueTimer <= 0) { u.rogueTimer += CLASS_PASSIVES.rogue.every; if (!(u.rogueGone > 0)) { u.rogueStealth = true; u.rogueReact = true; this.fx(u, 'smoke', u.x, u.y, 12); } }
             }
+            if (cls === 'warrior' && (u.warriorStacks ?? 0) > 0 && c - (u.warriorHurtAt ?? c) >= CLASS_PASSIVES.warrior.decay) u.warriorStacks = 0;
             if (cls === 'priest') {
                 u.beamTimer = (u.beamTimer ?? CLASS_PASSIVES.priest.every) - dt;
                 if (u.beamTimer <= 0 && this.priestBeam(u)) u.beamTimer = CLASS_PASSIVES.priest.every;
@@ -261,7 +292,6 @@ var ClassPassives = class {
             }
         }
         u.note = {kind, until:c + (kind === 'blue' ? 1.2 : d.time), from:c};
-        this.fx(bard, 'bardBurst', u.x, u.y - 16, 10, u.x, u.y, .5);
     }
     // Найближча зона, де загін ще не був (для компаса мисливця).
     compassTarget() {

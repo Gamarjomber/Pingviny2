@@ -24,12 +24,6 @@ function perkMasteryBonus(u,key){
     }
     return v;
 }
-// Позиційні бафи й бажана зона (для formationStats).
-function perkPreferredZone(u){return null;}
-function perkPositional(u,zone){
-    let damage=1,range=1;
-    return {damage,range};
-}
 var PERK_GROUND_TICK=.25;
 var PerkSystem = class {
     constructor(sim){
@@ -37,7 +31,6 @@ var PerkSystem = class {
         this.grounds=[];this.pillars=[];this.waves=[];this.aggroTick=0;this.fBlocked=0;
         this.squad.perks=this;this.enemies.perks=this;this.combat.perks=this;
         this.mage=new MagePerks(this);
-        this.squad.ringBonus={duration:()=>this.ringDurationBonus()};
         const bus=this.bus;
         bus.on('damage',e=>{if(e.kind==='enemy'&&e.lethal)this.onKill(e);});
         bus.on('unitDown',e=>this.onAllyFell(e));
@@ -84,10 +77,9 @@ var PerkSystem = class {
         const a=Math.atan2(first.y-u.y,first.x-u.x);playHeroAttackArt(u,a);
         const hits=this.near(u.x,u.y,range,24).filter(e=>Math.abs(wrapAngle(Math.atan2(e.y-u.y,e.x-u.x)-a))<=cone/2).slice(0,max);
         const {m,kick}=this.basicMult(u,first),dmg=attack.damage*stats.damage*.7*m;
-        const neighbours=this.neighbours(u),shield=2+perkN(u,'knight.aa.edge');
         for(const e of hits){
             this.hit(u,e,dmg,160*kick,'melee');if(!e.dead)this.enemies.slow(e,.88,.8);
-            this.onKnightHit(u,e);this.gainShield(u,2);for(const a of neighbours)this.gainShield(a,shield);
+            this.onKnightHit(u,e);this.gainShield(u,2);
             if(perkHas(u,'knight.aa.backhand'))for(const b of this.near(e.x,e.y,16,6))if(b!==e&&!hits.includes(b)&&((b.x-e.x)*Math.cos(a)+(b.y-e.y)*Math.sin(a))>0)this.hit(u,b,this.aa(u)*perkN(u,'knight.aa.backhand')/100,90);
         }
         this.fx(u,'shield',u.x,u.y,range,first.x,first.y,.45);
@@ -136,13 +128,15 @@ var PerkSystem = class {
         if(u.mode==='hold'){
             for(const k of this.units)if(k!==u&&k.mode==='hold'&&perkHas(k,'knight.fortress')&&Math.hypot(k.x-u.x,k.y-u.y)<=60){d*=1-perkN(k,'knight.fortress')/100;break;}
         }
-        // Щитова стіна: лицар бере частку шкоди сусідів по хвосту.
-        if(source!=='shieldwall'&&source!=='guard-share'&&u!==this.squad.leader){
-            const i=this.squad.chain.indexOf(u);
-            for(const k of [this.squad.chain[i-1],this.squad.chain[i+1]])if(i>=0&&k&&k.classId==='knight'&&perkHas(k,'knight.wall')){
-                const part=d*perkN(k,'knight.wall')/100;if(this.squad.damageUnit(k,part,'shieldwall',ax,ay)){d-=part;break;}
-            }
-        }
+        return d;
+    }
+    // Множник вхідної шкоди від карток (без побічних дій) — для показу стату Defence у досьє.
+    incomingMult(u){
+        let d=1;
+        if(perkHas(u,'knight.key.plate'))d*=.7;
+        if(perkHas(u,'knight.key.steel')&&u.hp<u.maxHp*.5)d*=1.5;
+        const ring=this.squad.ringGroup?.();
+        if(ring&&ring.age<5&&(u===this.squad.leader||ring.units.includes(u))&&this.with('knight.roundshield').length)d*=.5;
         return d;
     }
     afterDamaged(u,dealt,ax,ay,source){
@@ -152,7 +146,6 @@ var PerkSystem = class {
             if(perkHas(u,'knight.thorns'))for(const e of this.near(u.x,u.y,15,6))this.hit(u,e,dealt*thornsOf(u),60);
             if(perkHas(u,'knight.laststand')&&u.mode==='hold')for(const e of this.near(u.x,u.y,18,4))this.hit(u,e,dealt*.4,60);
             if(perkHas(u,'knight.key.martyr'))for(const a of this.units.filter(a=>a!==u).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,3)){if(a===this.squad.leader)this.squad.healLeader(dealt*.3,u);else this.squad.healUnit(a,dealt*.3,u);}
-            if(source==='guard-share'&&perkHas(u,'knight.oath'))this.squad.healUnit(u,dealt*.2,u);
         }
         // Відплата: лицар б'є нападника.
         for(const k of this.units){
@@ -171,7 +164,7 @@ var PerkSystem = class {
         }
     }
     // Частка шкоди лідера, яку бере охоронець (chain[0]).
-    guardShare(b){return b?.classId==='knight'&&perkHas(b,'knight.oath')?Math.max(this.squad.cfg.veloGuardShare,perkN(b,'knight.oath')/100):this.squad.cfg.veloGuardShare;}
+    guardShare(b){return this.squad.cfg.veloGuardShare;}
     onFrontBlock(amount,ax,ay){
         const h=this.squad.leader;if(h.classId&&h.classId!=='knight')return;
         if(perkHas(h,'knight.weight'))this.fBlocked+=amount;
@@ -187,10 +180,8 @@ var PerkSystem = class {
     fDuration(base){const h=this.squad.leader;let t=base;if(perkHas(h,'knight.crown'))t*=1.6;t+=perkRank(h,'knight.warcry');return t;}
     fCooldownMult(){return perkHas(this.squad.leader,'knight.crown')?1.6:1;}
     fTeamDamage(base){const h=this.squad.leader;return perkHas(h,'knight.warcry')?Math.max(base,1+perkN(h,'knight.warcry')/100):base;}
-    ringDurationBonus(){const k=[this.squad.leader,this.squad.chain[0]].find(k=>k?.classId==='knight'&&perkHas(k,'knight.ironring'));return k?2:0;}
-    afterRearWard(u){if(!perkHas(u,'knight.backtoback'))return;for(const a of this.neighbours(u))this.gainShield(a,perkN(u,'knight.backtoback'));}
+    afterRearWard(u){}
     blocksRearWard(u){return perkHas(u,'knight.key.vow');}
-    neighbours(u){const c=this.squad.chain,i=c.indexOf(u);if(i<0)return [];return [i===0?this.squad.leader:c[i-1],c[i+1]].filter(Boolean);}
     gainShield(a,amount){if(!a||a.dead||a.hp<=0||a.mode==='down'||perkHas(a,'knight.key.steel'))return;a.fieldShield=Math.min((a.fieldShield??0)+amount,Math.max(12,a.maxHp*.5));a.fieldShieldTime=Math.max(a.fieldShieldTime??0,3);}
     // Наземний вогонь мага.
     ground(u,x,y,r,life,dps,extra={}){

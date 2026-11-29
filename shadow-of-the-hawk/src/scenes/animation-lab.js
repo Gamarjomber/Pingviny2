@@ -90,7 +90,7 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
     // A separate, disposable simulation drives the actual production renderers and event VFX.
     createCombatLab(data){
         const cls=rosterOrder.includes(data?.cls)?data.cls:rosterOrder[0];
-        const actions={skill_hold:'Skill · deployed',skill_move:'Skill · moving',basic_hold:'Basic attack · standing',basic_move:'Basic attack · moving',leader:'Leader ability · F',walk:'Walk',idle:'Idle',down:'Fall / downed',death:'Final death',revive:'Fall / revive'};
+        const actions={skill_hold:'Skill · deployed',skill_move:'Skill · moving',basic_hold:'Basic attack · standing',basic_move:'Basic attack · moving',leader:'Leader ability · F',passive:'Passive',walk:'Walk',idle:'Idle',down:'Fall / downed',death:'Final death',revive:'Fall / revive'};
         const action=Object.hasOwn(actions,data?.action)?data.action:'skill_hold';
         const face=data?.face===-1?-1:1, dir=face===1?0:Math.PI;
         const root=document.createElement('section');root.id='combat-animation-lab';
@@ -105,17 +105,23 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
         drawArena(this,arena);createEnemyTextures(this);
         const sim=this.sim=new Simulation(loadMovementSettings(),arena,2026),q=sim.squad,h=q.leader;
         sim.autoSpawn=false;q.tactical=true;q.godMode=false;
-        const isLeader=action==='leader', held=action==='skill_hold'||action==='basic_hold'||action==='idle', moving=action==='walk'||action.endsWith('_move')||(isLeader&&['knight','warrior','swordsman','archer','mage','rogue'].includes(cls));
+        const isLeader=action==='leader', passive=action==='passive', held=action==='skill_hold'||action==='basic_hold'||action==='idle', moving=action==='walk'||action.endsWith('_move')||(isLeader&&['knight','warrior','swordsman','archer','mage','rogue'].includes(cls));
         sim.warrior.setEnabled(isLeader);
-        const u=isLeader?h:q.addUnit(cls);if(isLeader){h.classId=cls;h.id='leader';}
+        // Пасивка — на лідері: мобы в лабі завжди цілять у лідера, тож так видно, як вона спрацьовує.
+        const u=isLeader||passive?h:q.addUnit(cls);if(isLeader||passive){h.classId=cls;h.id='leader';}
         Object.assign(u,{x,y,heading:dir,speed:0,atkCd:action.startsWith('basic')?0:999,skillCd:action.startsWith('skill')?0:999,skillProbe:0,hurtGrace:0,unsettled:false});
-        if(!isLeader){h.atkCd=999;h.skillCd=999;h.speed=0;}
+        if(!isLeader&&!passive){h.atkCd=999;h.skillCd=999;h.speed=0;}
         if(held){q.sendTail(x,y);const group=q.groups.at(-1);if(group){Object.assign(u,{x,y,heading:dir});q.deployTravel(group);group.launchLocked=false;group.leftContact=true;}}
         let rescueAlly=null;
         if(cls==='priest'||cls==='bard'||isLeader){const ally=q.addUnit(cls==='knight'?'warrior':'knight');if(ally)Object.assign(ally,{x:x-26*face,y:y+24,atkCd:999,skillCd:cls==='bard'&&isLeader?1.1:999,hp:Math.round(ally.maxHp*.45),unsettled:false});if(ally&&isLeader&&cls==='priest'){rescueAlly=ally;q.damageUnit(ally,ally.hp+100,'lab');}}
         Object.assign(u,{x,y,heading:dir});
-        const fight=action.startsWith('basic')||action.startsWith('skill')||isLeader;
-        if(fight){const ranged=['archer','mage','gunner','bard','priest'].includes(cls),near=action==='skill_hold'?18:action.startsWith('basic')&&ranged?55:action.startsWith('basic')?14:25;
+        const fight=action.startsWith('basic')||action.startsWith('skill')||isLeader||passive;
+        // Пасивка розбійниці: 2 каменометники стріляють у неї; «Реакція» готова одразу й знову за 1.5 с після кожного удару.
+        const roguePassive=passive&&cls==='rogue';
+        if(roguePassive){Object.assign(u,{atkCd:999,rogueReact:true,rogueStealth:true,rogueTimer:99});
+            for(const [dx,dy] of [[70,-22],[64,26]]){const e=sim.enemies.spawn('koboldSlinger',x+face*dx,y+dy);if(e){e.hp=e.maxHp=400;e.hitCd=0;}}
+            sim.enemies.rebuildGrid();}
+        else if(fight){const ranged=['archer','mage','gunner','bard','priest'].includes(cls),near=action==='skill_hold'?18:action.startsWith('basic')&&ranged?55:action.startsWith('basic')?14:25;
             for(let i=0;i<(action.startsWith('basic')?1:4);i++){const e=sim.enemies.spawn('gnollRaider',x+face*(near+i*11),y+(i%2?10:0));if(e){e.hp=e.maxHp=action.startsWith('basic')?120:180;e.hitCd=999;}}
             sim.enemies.rebuildGrid();
         }
@@ -124,11 +130,12 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
         this.cameras.main.setBackgroundColor('#3b3421').setZoom(Number(get('zoom').value)).centerOn(x+20*face,y);
         spawnHitParticles(this,sim.bus,null);bindCombatAudio(this,sim.bus);
         let elapsed=0,acc=0,paused=false,finished=false,didFall=false,didRevive=false,events=[];
-        const deathAction=['down','death','revive'].includes(action), duration=action==='death'?4.2:action==='revive'?4:action==='down'?3:isLeader?7:action.startsWith('skill')?6:action==='walk'||action==='idle'?3:4;
+        let rearm=0;
+        const deathAction=['down','death','revive'].includes(action), duration=passive?12:action==='death'?4.2:action==='revive'?4:action==='down'?3:isLeader?7:action.startsWith('skill')?6:action==='walk'||action==='idle'?3:4;
         this.labEvents=[];
         for(const name of ['attack','classSkill','abilityStart','abilityEnd','projectileImpact','unitDown','unitDied','unitRevived','heal','damage','sweepHit','meteorImpact'])sim.bus.on(name,e=>{this.labEvents.push({name,cls:e.classId,unitId:e.unitId});events.push(`${elapsed.toFixed(2)}s ${name}${e.classId?' · '+e.classId:''}`);if(events.length>7)events.shift();});
         const redraw=()=>{view.renderAlpha=1;view.draw();ev.draw();cv.draw();const sprite=view.sprites.get(isLeader?0:u.id);get('status').textContent=`${HERO_CLASSES[cls].name} · ${actions[action]} · ${elapsed.toFixed(2)} / ${duration}s`;get('events').textContent=(sprite?.texture?.key??'No living sprite')+' | '+events.slice(-4).join(' | ');};
-        const note=deathAction?(!pixelClip(u,'down')?'No native down clip: showing existing in-game fallback. ':'')+(action==='death'?'Fall, then shortened downed timer and actual death event. No separate death clip exists.':action==='revive'?'Fall then actual pickup/revive.':'Native fall and persistent downed pose.'):(action.startsWith('skill')&&!PIXEL_CLIPS['pl_'+(held?'skill_hold':'skill_move')+'_'+u.classId]?'No dedicated skill clip in assets: showing actual in-game cast fallback and VFX.':'Uses the live game animation and effect pipeline.');
+        const note=roguePassive?'Rogue passive: 2 kobold slingers shoot the rogue. Reaction negates the stone → teleport behind the thrower as a black silhouette → empowered AA (crit ×2) → short pause → teleport back. Reaction re-arms 1.5 s later.':deathAction?(!pixelClip(u,'down')?'No native down clip: showing existing in-game fallback. ':'')+(action==='death'?'Fall, then shortened downed timer and actual death event. No separate death clip exists.':action==='revive'?'Fall then actual pickup/revive.':'Native fall and persistent downed pose.'):(action.startsWith('skill')&&!PIXEL_CLIPS['pl_'+(held?'skill_hold':'skill_move')+'_'+u.classId]?'No dedicated skill clip in assets: showing actual in-game cast fallback and VFX.':'Uses the live game animation and effect pipeline.');
         get('note').textContent=note;
         const step=()=>{const dt=FIXED_DT;elapsed+=dt;sim.time=elapsed;
             if(moving&&!didFall){const before={x:u.x,y:u.y};u.x+=face*63*dt*(elapsed<2.4?1:0);u.speed=elapsed<2.4?63:0;if(isLeader)q.prevHead=before;else q.motionOrigins.set(u,before);}
@@ -138,7 +145,8 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
             if(action==='revive'&&didFall&&!didRevive&&elapsed>1.65){didRevive=true;h.x=u.x;h.y=u.y;}
             if(rescueAlly){if(elapsed>1.25&&!didRevive){didRevive=true;h.x=rescueAlly.x;h.y=rescueAlly.y;}q.updateFallen(dt);}
             if(deathAction)q.updateFallen(dt);
-            if(fight){sim.enemies.update(dt);sim.combat.update(dt);sim.warrior.update(dt,{ability:isLeader&&elapsed<.3});}
+            if(fight){sim.enemies.update(dt);sim.combat.update(dt);sim.warrior.update(dt,{ability:isLeader&&elapsed<.3});if(passive){sim.passives.update(dt);u.hurtGrace=Math.max(0,(u.hurtGrace??0)-dt);}}
+            if(roguePassive&&!u.rogueReact&&!(u.rogueGone>0)){rearm+=dt;if(rearm>=1.5){rearm=0;u.rogueReact=true;u.rogueStealth=true;u.rogueTimer=99;}}
             else if(!deathAction)advanceHeroGait(q,u,dt);
         };
         const pause=v=>{paused=v;get('pause').textContent=v?'Play':'Pause';this.tweens.timeScale=v?0:Number(get('speed').value);};
