@@ -34,15 +34,17 @@ test('pillar of fire: rank 1 hits 2 enemies anywhere in sight (range 2000) for 4
     assert.equal(Object.keys(d.by).length,2);for(const v of Object.values(d.by))assert(Math.abs(v-atk(q,mg)*.4)<1e-6,String(v));
     give(mg,'mage.style.pillar',4);mg.atkCd=0;s.combat.updateUnit(mg,0);assert.equal(s.perks.mage.pillars.length,4,'all 4 enemies on the field');
 });
-test('flamethrower: starts at 30, 30% Attack every 0.5 s in the cone, lasts rank seconds, eats 1 energy per second',()=>{
+test('flamethrower: starts at 30, 30% Attack every 0.5 s in the cone, burns its charges (rank 1: 2 marks), refires at half',()=>{
     const {s,q,m,mg}=setup();give(mg,'mage.style.flame');noCrit(s);const d=dealtBy(s,mg);
     const far=spawn(s,mg.x+60,mg.y);m.update(1/120);assert(!mg.mf.firing,'nobody within 30');
     const near=spawn(s,mg.x+25,mg.y);m.update(1/120);assert(mg.mf.firing);
-    for(let i=0;i<130;i++)m.update(1/120);
-    assert(Math.abs(d.by[near.id]-atk(q,mg)*.3*2)<1e-6,'2 ticks per second: '+d.by[near.id]);
-    assert(!mg.mf.firing,'rank 1 — 1 s');assert(Math.abs(mg.mf.energy-5)<.1,String(mg.mf.energy));for(let i=0;i<60;i++)m.update(1/120);assert(!mg.mf.firing,'1.5 s between bursts');for(let i=0;i<130;i++)m.update(1/120);assert(mg.mf.firing,'next burst');
-    assert(d.by[far.id]>0&&d.by[near.id]>0,'cone hits both');
-    near.dead=true;far.dead=true;s.enemies.rebuildGrid();for(let i=0;i<180;i++)m.update(1/120);assert(Math.abs(mg.mf.energy-6)<1e-6,'refills');
+    for(let i=0;i<120;i++)m.update(1/120);assert(mg.mf.firing,'still burning after 1 s');
+    for(let i=0;i<125;i++)m.update(1/120);
+    assert(!mg.mf.firing,'2 marks = 2 s');assert(mg.mf.energy<.05,String(mg.mf.energy));
+    assert(Math.abs(d.by[near.id]-atk(q,mg)*.3*4)<1e-6,'4 ticks in 2 s: '+d.by[near.id]);assert(d.by[far.id]>0,'cone hits both');
+    for(let i=0;i<100;i++)m.update(1/120);assert(!mg.mf.firing,'waits for half the bar');for(let i=0;i<30;i++)m.update(1/120);assert(mg.mf.firing,'half (1 mark) is back → fires');
+    give(mg,'mage.style.flame',4);assert.equal(m.flameMax(mg),6,'rank 5: 6 marks');
+    near.dead=true;far.dead=true;s.enemies.rebuildGrid();mg.mf.firing=false;for(let i=0;i<6*120+5;i++)m.update(1/120);assert(Math.abs(mg.mf.energy-6)<1e-6,'refills to 6 in 6 s');
 });
 test('fire orbs: up to 2 orbs (rank 1), one forms every 1.5 s, homing shot explodes for 100% Attack',()=>{
     const {s,q,m,mg}=setup();give(mg,'mage.style.orbs');noCrit(s);const d=dealtBy(s,mg);
@@ -152,6 +154,13 @@ test('every buff shows in the stats: card +5% damage, skald notes, leader F',()=
     give(kn,'generic.damage');assert.equal(Math.round(st().cur.damage),5);assert(st().sources.some(x=>x.text.includes('5')));
     kn.noteRateUntil=s.enemies.clock+5;kn.noteDamageUntil=s.enemies.clock+5;const e=st();assert(Math.abs(e.cur.attackSpeed-115)<1e-6);assert(Math.round(e.cur.damage)>=20);assert(e.sources.length>=3);
     give(mg,'mage.lord');assert.equal(Math.round(core.effectiveStats(q,mg).cur.damage),10);
+});
+test('phoenix gift: the mage does nothing else — no AA, no style, no autocasts — only the fire pulses',()=>{
+    const {s,q,m,mg}=setup();give(mg,'mage.phoenix');give(mg,'mage.style.orbs');give(mg,'mage.meteor');const e=spawn(s,mg.x+20,mg.y);
+    q.damageUnit(mg,9999,'direct');m.update(1/120);assert(mg.mf.phoenix);const orbs=mg.mf.orbs,cast=mg.mf.casts['mage.meteor'];
+    let other=0;s.bus.on('attack',ev=>{if(ev.unitId===mg.id)other++;});mg.atkCd=0;s.combat.updateUnit(mg,0);assert(s.perks.suppressBasic(mg));
+    for(let i=0;i<Math.round(3*120);i++)m.update(1/120);
+    assert.equal(other,0,'no AA');assert.equal(mg.mf.orbs,orbs,'orbs frozen');assert.equal(mg.mf.casts['mage.meteor'],cast,'autocast timer frozen');assert.equal(m.shots.length+m.meteors.length,0);
 });
 test('every mage card text has its numbers; no stale old mage cards',()=>{
     const ids=Object.keys(PERK_BY_ID).filter(id=>id.startsWith('mage.'));assert.equal(ids.length,18);

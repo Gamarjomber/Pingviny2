@@ -26,7 +26,9 @@ var MAGE_FIRE = Object.freeze({
     // Горіння — дебаф DOT: 1% макс. ХП ворога кожні 0.5 с, 3 с. Посилене (ритуал): 2% і −30% швидкості на 3 с.
     burn:{tick:.5, duration:3, pct:.01, strongPct:.02, strongSlow:.3},
     pillar:{range:2000, damage:.40, radius:12, telegraph:.3},
-    flame:{trigger:30, range:100, halfAngle:.42, damage:.30, tick:.5, energy:6, regen:1.5},   // regen — секунд на 1 позначку в спокої
+    // Заряди: позначок за рівнем — n картки (2–6); 1 позначка = 1 с вогню; regen — секунд на 1 позначку в спокої;
+    // нова серія — коли набралась частка start від максимуму (половина).
+    flame:{trigger:30, range:100, halfAngle:.42, damage:.30, tick:.5, energy:6, regen:1, start:.5},
     orbs:{range:500, damage:1, radius:18, spawn:1.5, spawnPerRate:1, spawnMin:.75, speed:170, turn:6, life:4},
     smolder:{radius:15, life:2},
     phoenix:{hp:.01, shield:.5, pulse:.75, pulseRadius:36, burst:5, burstRadius:60, time:5, deployHp:.5, cooldown:60},
@@ -48,11 +50,11 @@ var PERK_DEFS = [
      desc:{en:'AoE. AA becomes fire pillars rising from the ground under enemies (range 2000): 40% Attack each, {n} targets, small radius.',
            uk:'АОЕ. АА стає вогняними стовпами з-під землі під ворогами (дальність 2000): 40% Атаки кожен, цілей: {n}, малий радіус.',
            ru:'АОЕ. АА становится огненными столпами из-под земли под врагами (дальность 2000): 40% Атаки каждый, целей: {n}, малый радиус.'}},
-    {id:'mage.style.flame',cls:'mage',kind:'style',style:'flame',tags:['burn','pos'],max:5,n:[1,2,3,4,5],
+    {id:'mage.style.flame',cls:'mage',kind:'style',style:'flame',tags:['burn','pos'],max:5,n:[2,3,4,5,6],
      name:{en:'Flamethrower',uk:'Вогнемет (Задув)',ru:'Огнемёт (Задув)'},
-     desc:{en:'AoE. A fire jet in a widening cone ahead (starts when an enemy is within 30, jet range 100): 30% Attack every 0.5 s for up to {n} s. A new burst at most every 1.5 s (attack speed buffs don’t apply). Uses energy: 6 marks, −1 per second of fire, refills while idle.',
-           uk:'АОЕ. Напір вогню в конусі перед собою (вмикається, коли ворог ближче 30, дальність струї 100): 30% Атаки кожні 0.5 с, до {n} с. Швидкість атаки стала — нова серія не частіше ніж раз на 1.5 с. Шкала енергії: 6 позначок, −1 за кожну секунду вогню, поповнюється в спокої.',
-           ru:'АОЕ. Напор огня в конусе перед собой (включается, когда враг ближе 30, дальность струи 100): 30% Атаки каждые 0.5 с, до {n} с. Скорость атаки постоянная — новая серия не чаще раза в 1.5 с. Шкала энергии: 6 делений, −1 за каждую секунду огня, восполняется в покое.'}},
+     desc:{en:'AoE. A fire jet in a widening cone ahead (starts when an enemy is within 30, jet range 100): 30% Attack every 0.5 s (fixed speed). Charges: {n} marks, 1 mark = 1 s of fire; it burns while charges last, then waits. Refills 1 mark per second; fires again once half the bar is back.',
+           uk:'АОЕ. Напір вогню в конусі перед собою (вмикається, коли ворог ближче 30, дальність струї 100): 30% Атаки кожні 0.5 с (швидкість стала). Заряди: {n} позначок, 1 позначка = 1 с вогню; палить, поки є заряди, далі чекає. Поповнення — 1 позначка за секунду; стріляє знову, коли набралась половина шкали.',
+           ru:'АОЕ. Напор огня в конусе перед собой (включается, когда враг ближе 30, дальность струи 100): 30% Атаки каждые 0.5 с (скорость постоянная). Заряды: {n} делений, 1 деление = 1 с огня; жжёт, пока есть заряды, потом ждёт. Восполнение — 1 деление в секунду; стреляет снова, когда набралась половина шкалы.'}},
     {id:'mage.style.orbs',cls:'mage',kind:'style',style:'orbs',tags:['burn'],max:5,n:[2,2,3,3,4],k:[2,1.5,1.25,1,.75],
      name:{en:'Fire Orbs',uk:'Вогняні сфери',ru:'Огненные сферы'},
      desc:{en:'Homing fire orbs (range 500) that explode on contact: 100% Attack in a small area. Up to {n} orbs; one forms every 1.5 s (−0.1 s per +10% attack speed, min 0.75 s); a shot every {k} s.',

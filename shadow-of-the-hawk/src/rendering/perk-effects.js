@@ -52,7 +52,7 @@ function drawMagePerks(g, m, clock, art) {
                 }
             }
             // Шкала енергії: 6 позначок над магом (в ілюзій не малюємо).
-            const n = MAGE_FIRE.flame.energy, w = 3.2;
+            const n = m.flameMax(u), w = 3.2;
             for (let i = 0; i < (u.artClone ? 0 : n); i++) {
                 const x = u.x - (n * w) / 2 + i * w, fill = clamp(f.energy - i, 0, 1);
                 g.fillStyle(0x2a1a10, .7).fillRect(x, u.y - 24, w - .8, 3);

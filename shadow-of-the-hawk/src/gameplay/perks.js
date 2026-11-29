@@ -49,7 +49,7 @@ var PerkSystem = class {
     onPicked(u,id){this.fx(u,'perkLevel',u.x,u.y,18,u.x,u.y,.8);}
     // ─────────── стилі АА ───────────
     // Стилі без звичайної атаки не запускають базовий цикл анімації.
-    suppressBasic(u){const s=perkStyle(u);return s==='retaliate';}
+    suppressBasic(u){const s=perkStyle(u);return s==='retaliate'||!!u.mf?.phoenix;}
     // Повертає true, якщо АА повністю оброблена тут.
     basicAttack(u,attack,stats){
         const s=perkStyle(u);

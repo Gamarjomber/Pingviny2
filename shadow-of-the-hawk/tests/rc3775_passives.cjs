@@ -43,10 +43,10 @@ test('rogue: every 20 s stealth + Reaction; dash cancels; Reaction negates the h
     assert.equal(r.hp,hp,'no damage');assert.equal(q.chain.length,len,'slot kept');
     const v=p.strikeView(r);assert(v,'silhouette');assert.equal(v.tint,0x000000);assert.equal(p.alpha(r),1);
     assert(Math.hypot(v.x-e.x,v.y-e.y)<15&&v.x>e.x,'behind the thrower');assert.equal(5000-near.hp,0,'not the nearest');
-    assert.equal(e.hp,5000,'small delay before the strike');run(s,.15);
+    run(s,.4);assert.equal(e.hp,5000,'0.5 s before the strike');run(s,.15);
     const base=HERO_CLASSES.rogue.attack.damage*formationStats(q,r).damage;assert(5000-e.hp>=base*2*.99,String(5000-e.hp));
     r.hurtGrace=0;q.damageUnit(r,15,'direct',e.x,e.y);assert.equal(r.hp,hp,'immune while away');
-    run(s,.5);assert.equal(p.strikeView(r),null,'back in place');assert.equal(p.alpha(r),1);
+    run(s,.3);assert(p.strikeView(r),'0.5 s after the strike');run(s,.2);assert.equal(p.strikeView(r),null,'back in place');assert.equal(p.alpha(r),1);
 });
 test('warrior stacks fade after 10 s without damage',()=>{
     const {s,q,p,units:[w]}=setup('knight',['warrior']);roll(p,.99);q.damageUnit(w,1,'direct');run(s,.7);w.hurtGrace=0;q.damageUnit(w,1,'direct');assert.equal(w.warriorStacks,2);

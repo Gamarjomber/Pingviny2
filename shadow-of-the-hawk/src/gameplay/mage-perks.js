@@ -13,7 +13,7 @@ var MagePerks = class {
     get clones() { return (this.sim.warrior?.arts?.clones ?? []).filter(c => !c.dead && c.hp > 0); }
     // Чи може власник ще бити: кіт загону або жива ілюзія.
     owns(u) { return this.perks.units.includes(u) || (!!u?.artClone && !u.dead && u.hp > 0); }
-    st(u) { return u.mf ??= {energy:MAGE_FIRE.flame.energy, firing:false, fireLeft:0, flameTick:0, flameCd:0, flameAngle:0, orbs:0, orbSpawn:MAGE_FIRE.orbs.spawn, orbShot:0, casts:{}, pressReady:0, phoenixReady:0, phoenix:null, sal:null}; }
+    st(u) { return u.mf ??= {energy:MAGE_FIRE.flame.energy, firing:false, flameTick:0, flameAngle:0, orbs:0, orbSpawn:MAGE_FIRE.orbs.spawn, orbShot:0, casts:{}, pressReady:0, phoenixReady:0, phoenix:null, sal:null}; }
     aa(u) { return this.perks.aa(u); }
     hit(u, e, amount, kick = 0, source = 'perk') { return this.perks.hit(u, e, amount, kick, source); }
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
@@ -23,6 +23,8 @@ var MagePerks = class {
     // ─────────── стилі АА ───────────
     // Вогнемет і сфери працюють у update(): звичайний цикл АА лише чекає.
     basicAttack(u, attack, stats) {
+        // Під час дару фенікса маг нічого не робить, лише пульсує вогнем (updatePhoenix).
+        if (u.mf?.phoenix) { u.atkCd = .1; return true; }
         const s = perkStyle(u);
         if (s === 'pillar') return this.pillarAttack(u, attack, stats);
         if (s === 'flame' || s === 'orbs') { u.atkCd = .1; return true; }
@@ -50,22 +52,25 @@ var MagePerks = class {
         }
     }
     // Вогнемет: енергія 6 позначок, −1 за секунду вогню; поповнюється в спокої.
+    // Скільки позначок-зарядів у вогнемета на цьому рівні.
+    flameMax(u) { return perkN(u, 'mage.style.flame') || 2; }
     updateFlame(u, dt) {
-        const c = MAGE_FIRE.flame, f = this.st(u), dur = perkN(u, 'mage.style.flame') || 1;
+        const c = MAGE_FIRE.flame, f = this.st(u), max = this.flameMax(u);
+        f.energy = Math.min(max, f.energy);
         if (!f.firing) {
-            f.energy = Math.min(c.energy, f.energy + dt / c.regen); f.flameCd = Math.max(0, f.flameCd - dt);
+            f.energy = Math.min(max, f.energy + dt / c.regen);
             // Ілюзія вмикає вогнемет разом із лідером-магом, якщо ворог у межах струї.
             const lead = u.artClone && this.squad.leader.mf?.firing;
             const close = this.near(u.x, u.y, lead ? c.range : c.trigger, 1)[0];
-            // Нова серія — не частіше за стандартний інтервал АА (бафи швидкості не діють).
-            if (close && f.energy >= 1 && f.flameCd <= 0) { f.firing = true; f.fireLeft = dur; f.flameTick = 0; f.flameAngle = Math.atan2(close.y - u.y, close.x - u.x); }
+            // Заряди вистріляв — чекаєш, поки набереться половина шкали.
+            if (close && f.energy >= max * c.start - 1e-9) { f.firing = true; f.flameTick = 0; f.flameAngle = Math.atan2(close.y - u.y, close.x - u.x); }
             return;
         }
         const aim = this.near(u.x, u.y, c.range, 1)[0];
         if (aim) { const want = Math.atan2(aim.y - u.y, aim.x - u.x); f.flameAngle += wrapAngle(want - f.flameAngle) * Math.min(1, dt * 8); }
-        f.energy = Math.max(0, f.energy - dt); f.fireLeft -= dt; f.flameTick -= dt;
-        // Кінець серії перевіряємо до тіку: 1 с = тіки на 0 і 0.5 с.
-        if (f.fireLeft <= 1e-6 || f.energy <= 0 || !aim) { f.firing = false; f.flameCd = BASE_ATTACK_INTERVAL; return; }
+        f.energy = Math.max(0, f.energy - dt); f.flameTick -= dt;
+        // Кінець серії перевіряємо до тіку: 1 позначка = тіки на 0 і 0.5 с.
+        if (f.energy <= 1e-6 || !aim) { f.firing = false; return; }
         if (f.flameTick <= 0) {
             // Швидкість атаки стала: тік раз на 0.5 с незалежно від бафів швидкості.
             // heading не міняємо: у лідера-мага він веде весь загін. Лише поворот пози атаки.
@@ -320,6 +325,7 @@ var MagePerks = class {
         // Дар фенікса: вихід із загону — поза кроком шкоди, щоб не міняти ланцюг посеред удару.
         for (const u of this.detachQueue.splice(0)) if (u.mode === 'chain' && u.hp > 0) this.detach(u);
         for (const u of this.mages) {
+            if (u.mf?.phoenix) { u.mf.firing = false; this.updatePhoenix(u, dt); continue; }
             const s = perkStyle(u);
             if (s === 'flame') this.updateFlame(u, dt); else if (u.mf) u.mf.firing = false;
             if (s === 'orbs') this.updateOrbs(u, dt);
