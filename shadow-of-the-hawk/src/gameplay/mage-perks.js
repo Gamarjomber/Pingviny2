@@ -54,7 +54,9 @@ var MagePerks = class {
         const c = MAGE_FIRE.flame, f = this.st(u), dur = perkN(u, 'mage.style.flame') || 1;
         if (!f.firing) {
             f.energy = Math.min(c.energy, f.energy + dt / c.regen); f.flameCd = Math.max(0, f.flameCd - dt);
-            const close = this.near(u.x, u.y, c.trigger, 1)[0];
+            // Ілюзія вмикає вогнемет разом із лідером-магом, якщо ворог у межах струї.
+            const lead = u.artClone && this.squad.leader.mf?.firing;
+            const close = this.near(u.x, u.y, lead ? c.range : c.trigger, 1)[0];
             // Нова серія — не частіше за стандартний інтервал АА (бафи швидкості не діють).
             if (close && f.energy >= 1 && f.flameCd <= 0) { f.firing = true; f.fireLeft = dur; f.flameTick = 0; f.flameAngle = Math.atan2(close.y - u.y, close.x - u.x); }
             return;
@@ -66,7 +68,8 @@ var MagePerks = class {
         if (f.fireLeft <= 1e-6 || f.energy <= 0 || !aim) { f.firing = false; f.flameCd = BASE_ATTACK_INTERVAL; return; }
         if (f.flameTick <= 0) {
             // Швидкість атаки стала: тік раз на 0.5 с незалежно від бафів швидкості.
-            f.flameTick += c.tick; u.heading = f.flameAngle;
+            // heading не міняємо: у лідера-мага він веде весь загін. Лише поворот пози атаки.
+            f.flameTick += c.tick; playHeroAttackArt(u, f.flameAngle);
             const list = this.near(u.x, u.y, c.range, 24).filter(e => Math.abs(wrapAngle(Math.atan2(e.y - u.y, e.x - u.x) - f.flameAngle)) <= c.halfAngle);
             const dmg = this.aa(u) * c.damage;
             list.forEach((e, i) => { this.hit(u, e, dmg, 25, 'ranged'); this.onAAHit(u, e, i === 0); });
@@ -241,7 +244,7 @@ var MagePerks = class {
         });
         this.cast(u, 'mage.vortex', perkN(u, 'mage.vortex'), dt, () => {
             const t = this.near(u.x, u.y, MAGE_FIRE.castRange, 1)[0]; if (!t) return false;
-            this.vortices.push({owner:u, x:u.x, y:u.y, target:t, age:0, left:MAGE_FIRE.vortex.time, tick:0, spin:0}); return true;
+            this.vortices.push({owner:u, x:u.x, y:u.y, target:t, age:0, left:MAGE_FIRE.vortex.time, tick:0, spin:0, dwell:0, wx:0, wy:0, orbit:this.sim.rng.next() * TAU}); return true;
         });
         this.cast(u, 'mage.meteor', perkN(u, 'mage.meteor', undefined, 'k'), dt, () => {
             const t = this.cluster(u, MAGE_FIRE.meteor.radius); if (!t) return false;
@@ -269,9 +272,18 @@ var MagePerks = class {
         const v = MAGE_FIRE.vortex;
         for (const x of this.vortices) {
             x.age += dt; x.left -= dt; x.spin += dt * 9;
-            if (!x.target || x.target.dead || Math.hypot(x.target.x - x.x, x.target.y - x.y) < 6) { const prev = x.target; x.target = this.near(x.x, x.y, 200, 6).find(e => e !== prev) ?? null; }
+            // Побув на ворозі dwell секунд — шукає наступного (якщо інших нема, лишається на цьому).
+            if (!x.target || x.target.dead || x.dwell >= v.dwell) { const prev = x.target; x.target = this.near(x.x, x.y, 200, 6).find(e => e !== prev) ?? (prev && !prev.dead ? prev : null); x.dwell = 0; }
+            // Хаос, як у справжнього торнадо: точка тяжіння блукає випадково й кружляє навколо ворога з плаваючим радіусом.
+            const rng = () => this.sim.rng.next() - .5;
+            x.wx = clamp(x.wx + rng() * dt * v.jitter, -v.wander, v.wander); x.wy = clamp(x.wy + rng() * dt * v.jitter, -v.wander, v.wander);
+            x.orbit += dt * (v.orbitSpeed + 1.6 * Math.sin(x.age * 1.3) + rng() * 2);
             const speed = Math.max(v.minSpeed, v.speed - v.slowdown * x.age);
-            if (x.target) { const dx = x.target.x - x.x, dy = x.target.y - x.y, d = Math.hypot(dx, dy) || 1, step = Math.min(d, speed * dt); x.x += dx / d * step; x.y += dy / d * step; }
+            if (x.target) {
+                const or = v.orbit * (1 + .5 * Math.sin(x.age * 2.1)), ax = x.target.x + x.wx + Math.cos(x.orbit) * or, ay = x.target.y + x.wy + Math.sin(x.orbit) * or * .6;
+                const dx = ax - x.x, dy = ay - x.y, d = Math.hypot(dx, dy) || 1, step = Math.min(d, speed * dt); x.x += dx / d * step; x.y += dy / d * step;
+                if (Math.hypot(x.target.x - x.x, x.target.y - x.y) <= v.radius + v.wander) x.dwell += dt;
+            }
             x.tick -= dt;
             if (x.tick <= 0 && alive(x.owner)) { x.tick += v.every; for (const e of this.near(x.x, x.y, v.radius, 12)) { this.hit(x.owner, e, this.aa(x.owner) * v.damage, 30); this.chaos(x.owner, e); } }
         }

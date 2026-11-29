@@ -34,7 +34,8 @@ var MAGE_FIRE = Object.freeze({
     fervor:{window:3, cooldown:10, radius:72},
     castRange:260,                                                       // де автокасти шукають ціль
     ritual:{radius:48, life:1.5, tick:.25},
-    vortex:{damage:2, every:1, time:5, speed:70, slowdown:10, minSpeed:10, radius:20},
+    // dwell — скільки кружляє на одному ворогові; orbit/wander/jitter — хаотичний рух навколо нього.
+    vortex:{damage:2, every:1, time:5, speed:70, slowdown:10, minSpeed:10, radius:20, dwell:1.2, orbit:9, orbitSpeed:2.6, wander:10, jitter:120},
     meteor:{radius:46, fall:.8, kick:120},
     salamander:{every:16, time:8, burst:2.2, radius:70, kick:220},
     livefire:{every:30, damage:.5, tick:.5, jump:100, jumps:10}

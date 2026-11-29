@@ -131,6 +131,22 @@ test('mage leader F: illusions copy fire orbs (40% damage) and pillars',()=>{
         assert(clone>0,style+': clones dealt damage');
     }
 });
+test('flamethrower never turns the leader: the squad keeps its course; illusions fire together with the leader',()=>{
+    const {s,q,h}=setup('mage',['knight']);give(h,'mage.style.flame');
+    s.update(1/120,input({ability:true}));const clones=s.warrior.arts.clones;assert(clones.length>=2);
+    const e=spawn(s,h.x+20,h.y+8,99999);for(const c of clones)spawn(s,c.x+60,c.y,99999);
+    const heading=h.heading;let fired=new Set;s.bus.on('damage',ev=>{if(ev.kind==='enemy'&&typeof ev.attackerId==='number'&&ev.attackerId<=-901)fired.add(ev.attackerId);});
+    for(let i=0;i<60;i++){s.perks.mage.update(1/120);}
+    assert(h.mf.firing,'leader fires');assert.equal(h.heading,heading,'heading untouched');assert.equal(fired.size,clones.length,'every illusion fires');
+});
+test('phoenix vortex circles its enemy chaotically, then moves on',()=>{
+    const {s,m,mg}=setup();give(mg,'mage.vortex');const a=spawn(s,mg.x+60,mg.y),b=spawn(s,mg.x+140,mg.y+40);
+    for(let i=0;i<Math.round(10.02*120);i++)m.updateCasts(mg,1/120);assert.equal(m.vortices.length,1);const v=m.vortices[0];
+    const pts=[];for(let i=0;i<Math.round(2.4*120);i++){m.updateWorld(1/120);pts.push([v.x,v.y]);}
+    const xs=pts.slice(120).map(p=>p[0]),ys=pts.slice(120).map(p=>p[1]);
+    assert(Math.max(...xs)-Math.min(...xs)>4&&Math.max(...ys)-Math.min(...ys)>2,'keeps moving around, not parked');
+    assert(v.target===b,'moved on to the next enemy after dwelling');
+});
 test('every mage card text has its numbers; no stale old mage cards',()=>{
     const ids=Object.keys(PERK_BY_ID).filter(id=>id.startsWith('mage.'));assert.equal(ids.length,18);
     for(const id of ids){const d=PERK_BY_ID[id];for(const l of ['en','uk','ru'])assert(d.name[l]&&d.desc[l],id+' '+l);if(d.desc.en.includes('{n}'))assert(d.n?.length===d.max,id);}

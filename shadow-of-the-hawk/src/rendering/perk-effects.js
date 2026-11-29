@@ -8,9 +8,9 @@ function drawPerkEffects(g, perks, fieldsArt) {
         if (!fieldsArt?.stamp('field_fire', f.x, vfxGroundY(f.y), 0, f.r * 2.15, f.r * 1.35, .85 * fade, .19 + ((clock / 2000) % 1) * .17))
             g.fillStyle(0xff6a2a, .22 * fade).fillCircle(f.x, f.y, f.r);
     }
-    if (perks.mage) drawMagePerks(g, perks.mage, clock);
+    if (perks.mage) drawMagePerks(g, perks.mage, clock, fieldsArt);
 }
-function drawMagePerks(g, m, clock) {
+function drawMagePerks(g, m, clock, art) {
     const flick = t => .75 + .25 * Math.sin(clock / 60 + t);
     // Стовп вогню: коло під ворогом, що стискається до удару.
     for (const p of m.pillars) {
@@ -51,9 +51,9 @@ function drawMagePerks(g, m, clock) {
                     g.fillTriangle(u.x, u.y - 4, u.x + Math.cos(a - w) * r, u.y - 4 + Math.sin(a - w) * r, u.x + Math.cos(a + w) * r, u.y - 4 + Math.sin(a + w) * r);
                 }
             }
-            // Шкала енергії: 6 позначок над магом.
+            // Шкала енергії: 6 позначок над магом (в ілюзій не малюємо).
             const n = MAGE_FIRE.flame.energy, w = 3.2;
-            for (let i = 0; i < n; i++) {
+            for (let i = 0; i < (u.artClone ? 0 : n); i++) {
                 const x = u.x - (n * w) / 2 + i * w, fill = clamp(f.energy - i, 0, 1);
                 g.fillStyle(0x2a1a10, .7).fillRect(x, u.y - 24, w - .8, 3);
                 if (fill > 0) g.fillStyle(0xff9a3a, .95).fillRect(x, u.y - 24, (w - .8) * fill, 3);
@@ -87,12 +87,14 @@ function drawMagePerks(g, m, clock) {
         for (let i = 0; i <= 5; i++) { const a = rot - Math.PI / 2 + i * 2 * TAU / 5, x = p.x + Math.cos(a) * p.r * .92, y = p.y + Math.sin(a) * p.r * .92; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
         g.strokePath();
     }
-    // Вихор фенікса: обертові вогники.
-    for (const x of m.vortices) {
-        const k = Math.min(1, x.left / .4), r = MAGE_FIRE.vortex.radius;
+    // Вихор фенікса: анімований вогняний торнадо (арт mage_tornado), трохи хитається; без арту — вогники.
+    m.vortices.forEach((x, i) => {
+        const k = Math.min(1, x.left / .4, x.age / .25), r = MAGE_FIRE.vortex.radius, sway = Math.sin(x.age * 7 + i) * .08;
+        g.fillStyle(0x000000, .15 * k).fillEllipse(x.x, x.y + 2, r * 1.8, r * .7);
+        if (art?.stamp('mage_tornado', x.x, x.y + 6, sway, r * 2.4, r * 3.1, .95 * k, ((clock / 650 + i * .37) % 1) * .999)) return;
         for (let i = 0; i < 3; i++) { const a = x.spin + i * TAU / 3; g.fillStyle(i ? 0xff6a1a : 0xffd27a, .55 * k).fillCircle(x.x + Math.cos(a) * r * .45, x.y - 6 + Math.sin(a) * r * .25, 4 - i * .6); }
         g.lineStyle(2, 0xff8a2a, .5 * k).strokeEllipse(x.x, x.y, r * 2, r * 1.1);
-    }
+    });
     // Метеор: тінь-телеграф і куля, що падає згори.
     for (const t of m.meteors) {
         const k = 1 - t.left / t.max, r = MAGE_FIRE.meteor.radius;
