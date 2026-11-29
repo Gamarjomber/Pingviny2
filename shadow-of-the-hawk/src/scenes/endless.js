@@ -133,7 +133,7 @@ var EndlessScene = class extends PhaserEngine.Scene {
         const panel = this.panel;
         (panel.root.querySelector(`.panel-head`) ?? panel.root.firstChild)?.after(this.hud);
         this.events.once(`shutdown`, () => panel.dispose());
-        document.getElementById(`help`).textContent = `Dark Forest · R = new seed · Shift+R = repeat seed · E = debug spawn · B = boss override (wave lab only) · [ / ] = -/+ cat · ' or ` = dev panel.`;
+        document.getElementById(`help`).textContent = `Dark Forest · R = new seed · Shift+R = repeat seed · E = debug spawn · B = boss override (wave lab only) · [ / ] = -/+ cat · ' (or the key left of 1) = dev panel.`;
         let r = this.input.keyboard;
         r.removeAllListeners();
         r.addCapture(`SPACE,TAB`);
