@@ -1,4 +1,4 @@
-// Дев-панель: клавіша ' (апостроф) відкриває налаштування по центру екрана й ставить гру на паузу.
+// Дев-панель: клавіша ' (апостроф) або ` (ліворуч від 1; на українській розкладці там апостроф) відкриває налаштування по центру екрана й ставить гру на паузу.
 // Вміст — та сама SettingsPanel (#panel), розкладена по вкладках за темами. Лише для розробників, без краси.
 var DEV_PANEL_TABS = Object.freeze([
     {id:'main',    label:'Огляд'},
@@ -12,6 +12,8 @@ var DEV_PANEL_TABS = Object.freeze([
 // Групи повзунків (заголовки .group у .fields) → вкладка.
 var DEV_PANEL_GROUPS = Object.freeze({squad:['Откус', 'Отделённые коты', 'Коты'], combat:['Воин: атака лидера', 'Защитник: способность F', 'Бой']});
 var devPanelState = {open:false};
+var DEV_PANEL_CODES = Object.freeze(['Quote', 'Backquote']);
+var DEV_PANEL_KEYS = Object.freeze(["'", 'ʼ', '’', '`']);
 function devPanelTabOfGroup(name) {
     if (/^(Enemy|Lunge|Враги)/.test(name)) return 'enemies';
     for (const [tab, list] of Object.entries(DEV_PANEL_GROUPS)) if (list.includes(name)) return tab;
@@ -79,7 +81,9 @@ function installDevPanel(scene, panel) {
     backdrop.addEventListener('click', () => root.classList.add('hidden'));
     const typing = t => ['INPUT', 'SELECT', 'TEXTAREA'].includes(/** @type {HTMLElement} */ (t)?.tagName);
     const onKey = ev => {
-        const quote = ev.code === 'Quote' || ev.key === `'`;
+        // Апостроф на будь-якій розкладці: англійська — клавіша біля Enter (Quote); українська — клавіша ліворуч від 1
+        // (Backquote), де апостроф буває ' або ʼ. Обидві фізичні клавіші відкривають панель.
+        const quote = DEV_PANEL_CODES.includes(ev.code) || DEV_PANEL_KEYS.includes(ev.key);
         if (quote && !typing(ev.target)) { ev.preventDefault(); ev.stopImmediatePropagation(); toggle(); return; }
         if (!devPanelState.open) return;
         if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); root.classList.add('hidden'); return; }
