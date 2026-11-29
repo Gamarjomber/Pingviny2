@@ -1,25 +1,105 @@
-// Малювання бафів поверх поля: наземний вогонь мага, вогники жарової корони, телеграф стовпа вогню.
-// Арт — наявні текстури (field_fire, fire); де їх немає — проста графіка.
+// Малювання бафів поверх поля: наземний вогонь, стилі АА й автокасти мага (gameplay/mage-perks.js).
+// Арт — наявні текстури (field_fire); решта — проста графіка, поки нема окремих спрайтів.
 function drawPerkEffects(g, perks, fieldsArt) {
     if (!perks) return;
+    const clock = fieldsArt?.scene.time.now ?? 0;
     for (const f of perks.grounds) {
-        const fade = Math.min(1, f.life / Math.min(.4, f.max)), clock = fieldsArt?.scene.time.now ?? 0;
+        const fade = Math.min(1, f.life / Math.min(.4, f.max));
         if (!fieldsArt?.stamp('field_fire', f.x, vfxGroundY(f.y), 0, f.r * 2.15, f.r * 1.35, .85 * fade, .19 + ((clock / 2000) % 1) * .17))
             g.fillStyle(0xff6a2a, .22 * fade).fillCircle(f.x, f.y, f.r);
     }
-    for (const p of perks.pillars) {
-        // Телеграф: коло, що стискається до моменту удару.
-        const k = clamp(1 - p.left / .5, 0, 1);
-        g.lineStyle(2, 0xffa046, .35 + .5 * k).strokeCircle(p.x, p.y, 22 * (1.4 - .4 * k));
-        g.fillStyle(0xff7a2a, .10 + .18 * k).fillCircle(p.x, p.y, 22 * (1.4 - .4 * k));
+    if (perks.mage) drawMagePerks(g, perks.mage, clock);
+}
+function drawMagePerks(g, m, clock) {
+    const flick = t => .75 + .25 * Math.sin(clock / 60 + t);
+    // Стовп вогню: коло під ворогом, що стискається до удару.
+    for (const p of m.pillars) {
+        const k = clamp(1 - p.left / p.max, 0, 1), r = MAGE_FIRE.pillar.radius * (1.5 - .5 * k);
+        g.lineStyle(1.5, 0xffa046, .4 + .5 * k).strokeCircle(p.x, p.y, r);
+        g.fillStyle(0xff7a2a, .12 + .2 * k).fillCircle(p.x, p.y, r);
     }
-    for (const u of perks.units) {
-        if (u.classId !== 'mage' || perkStyle(u) !== 'corona') continue;
-        const o = perks.coronaOrbit(u), size = 2.6 + .5 * perkRank(u, 'mage.aa.giant');
-        for (let k = 0; k < o.count; k++) {
-            const a = (u.coronaAngle ?? 0) + k * TAU / o.count, x = u.x + Math.cos(a) * o.r, y = u.y + Math.sin(a) * o.r - 4;
-            g.fillStyle(0xff6a1a, .35).fillCircle(x, y, size * 1.9);
-            g.fillStyle(0xffd27a, .95).fillCircle(x, y, size);
+    for (const b of m.blasts) {
+        const k = b.life / b.max;
+        if (b.kind === 'pillar') {
+            // Стовп: висока колона полум'я з землі.
+            const h = 34 * (1 - (1 - k) * (1 - k));
+            g.fillStyle(0xff5a1a, .55 * k).fillRect(b.x - b.r * .5, b.y - h, b.r, h);
+            g.fillStyle(0xffd27a, .8 * k).fillRect(b.x - b.r * .22, b.y - h, b.r * .44, h);
+            g.fillStyle(0xff8a3a, .35 * k).fillEllipse(b.x, b.y, b.r * 2.2, b.r);
+        } else if (b.kind === 'jump') {
+            g.lineStyle(2, 0xffb04a, .8 * k).lineBetween(b.x, b.y - 6, b.tx, b.ty - 6);
+        } else if (b.kind === 'charm') {
+            g.fillStyle(0xffd27a, .8 * k).fillCircle(b.x, b.y - 8, b.r * (1.6 - k * .6));
+        } else {
+            // Вибухи: сфера, щит, метеор, кільце запалу, фенікс.
+            const color = b.kind === 'phoenix' ? 0xffe08a : 0xff6a1a;
+            g.lineStyle(b.kind === 'ring' ? 4 : 2.5, color, .85 * k).strokeCircle(b.x, b.y, b.r * (1.08 - .3 * k));
+            g.fillStyle(color, .25 * k).fillCircle(b.x, b.y, b.r * (1 - .4 * k));
         }
     }
+    for (const u of m.mages) {
+        const f = u.mf; if (!f) continue;
+        const s = perkStyle(u);
+        if (s === 'flame') {
+            // Конус вогнемета, що розширюється від мага.
+            if (f.firing) {
+                const c = MAGE_FIRE.flame, a = f.flameAngle;
+                for (let i = 3; i >= 1; i--) {
+                    const r = c.range * i / 3 * flick(i), w = c.halfAngle * (.7 + .1 * i);
+                    g.fillStyle(i === 1 ? 0xffd27a : 0xff6a1a, .16 + .06 * (3 - i));
+                    g.fillTriangle(u.x, u.y - 4, u.x + Math.cos(a - w) * r, u.y - 4 + Math.sin(a - w) * r, u.x + Math.cos(a + w) * r, u.y - 4 + Math.sin(a + w) * r);
+                }
+            }
+            // Шкала енергії: 6 позначок над магом.
+            const n = MAGE_FIRE.flame.energy, w = 3.2;
+            for (let i = 0; i < n; i++) {
+                const x = u.x - (n * w) / 2 + i * w, fill = clamp(f.energy - i, 0, 1);
+                g.fillStyle(0x2a1a10, .7).fillRect(x, u.y - 24, w - .8, 3);
+                if (fill > 0) g.fillStyle(0xff9a3a, .95).fillRect(x, u.y - 24, (w - .8) * fill, 3);
+            }
+        }
+        if (s === 'orbs') for (let i = 0; i < f.orbs; i++) {
+            // Запасені сфери кружляють навколо мага.
+            const a = clock / 500 + i * TAU / Math.max(1, f.orbs), x = u.x + Math.cos(a) * 12, y = u.y - 8 + Math.sin(a) * 6;
+            g.fillStyle(0xff6a1a, .35).fillCircle(x, y, 4.2); g.fillStyle(0xffd27a, .95).fillCircle(x, y, 2.2);
+        }
+        if (f.sal) { const k = f.sal.amount / Math.max(1, f.sal.max); g.lineStyle(2, 0xff7a2a, .45 + .4 * k).strokeCircle(u.x, u.y - 4, 13); g.fillStyle(0xff7a2a, .08 + .1 * k).fillCircle(u.x, u.y - 4, 13); }
+        if (f.phoenix) {
+            const p = f.phoenix, k = p.max ? p.shield / p.max : 0;
+            g.fillStyle(0xffe08a, .14 * flick(1)).fillCircle(u.x, u.y - 4, MAGE_FIRE.phoenix.pulseRadius);
+            g.lineStyle(2.5, 0xffc04a, .5 + .45 * k).strokeCircle(u.x, u.y - 4, 15);
+            // Дуга-таймер 5 с.
+            g.lineStyle(2, 0xffffff, .8).beginPath();
+            g.arc(u.x, u.y - 4, 19, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(p.left / MAGE_FIRE.phoenix.time, 0, 1));
+            g.strokePath();
+        }
+    }
+    for (const u of m.perks.units) if (u.fireCharm > 0) g.fillStyle(0xff8a2a, .9 * flick(u.x)).fillCircle(u.x + 6, u.y - 14, 2.2);
+    // Самонавідні сфери в польоті.
+    for (const s of m.shots) { g.fillStyle(0xff6a1a, .35).fillCircle(s.x, s.y, 5.5); g.fillStyle(0xffd27a, 1).fillCircle(s.x, s.y, 2.8); }
+    // Пентаграма ритуалу.
+    for (const p of m.pentagrams) {
+        const k = Math.min(1, p.life / .3, (p.max - p.life) / .15 + .2), rot = clock / 1500;
+        g.lineStyle(2, 0xff4a1a, .75 * k).strokeCircle(p.x, p.y, p.r);
+        g.fillStyle(0xff3a0a, .12 * k).fillCircle(p.x, p.y, p.r);
+        g.lineStyle(1.6, 0xffa04a, .85 * k).beginPath();
+        for (let i = 0; i <= 5; i++) { const a = rot - Math.PI / 2 + i * 2 * TAU / 5, x = p.x + Math.cos(a) * p.r * .92, y = p.y + Math.sin(a) * p.r * .92; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.strokePath();
+    }
+    // Вихор фенікса: обертові вогники.
+    for (const x of m.vortices) {
+        const k = Math.min(1, x.left / .4), r = MAGE_FIRE.vortex.radius;
+        for (let i = 0; i < 3; i++) { const a = x.spin + i * TAU / 3; g.fillStyle(i ? 0xff6a1a : 0xffd27a, .55 * k).fillCircle(x.x + Math.cos(a) * r * .45, x.y - 6 + Math.sin(a) * r * .25, 4 - i * .6); }
+        g.lineStyle(2, 0xff8a2a, .5 * k).strokeEllipse(x.x, x.y, r * 2, r * 1.1);
+    }
+    // Метеор: тінь-телеграф і куля, що падає згори.
+    for (const t of m.meteors) {
+        const k = 1 - t.left / t.max, r = MAGE_FIRE.meteor.radius;
+        g.lineStyle(2, 0xff5a1a, .3 + .6 * k).strokeCircle(t.x, t.y, r);
+        g.fillStyle(0x000000, .12 + .2 * k).fillEllipse(t.x, t.y, r * 1.2 * k + 1, r * .6 * k + 1);
+        const y = t.y - 160 * (1 - k);
+        g.fillStyle(0xff6a1a, .5).fillCircle(t.x + 50 * (1 - k), y, 9); g.fillStyle(0xffd27a, .95).fillCircle(t.x + 50 * (1 - k), y, 5);
+    }
+    // Живий вогонь на цілі.
+    for (const s of m.sparks) { g.fillStyle(0xff6a1a, .45).fillCircle(s.x, s.y - 10, 5 * flick(s.x)); g.fillStyle(0xffe08a, .95).fillCircle(s.x, s.y - 11, 2.4); }
 }

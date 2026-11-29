@@ -3,7 +3,8 @@ var damageConfig = { critChance: .1, critMult: 1.5 };
 function rollDamage(baseDamage, squad, random, unit = null) {
     let r = baseDamage * squad.modifiers.get(`damage`);
     // Шанс і шкода криту — зі статів класу (data/class-stats.js); без кота — загальні damageConfig.
-    return random.next() < critChanceOf(unit, squad) && (r *= critMultOf(unit) * squad.modifiers.get(`critMult`)), r;
+    if (random.next() < critChanceOf(unit, squad)) { r *= critMultOf(unit) * squad.modifiers.get(`critMult`); if (unit) squad.perks?.onCrit?.(unit); }
+    return r;
 }
 var WARRIOR_ID = `warrior`;
 var WAVE_ARC = 70 * Math.PI / 180;

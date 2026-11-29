@@ -27,12 +27,14 @@ test('ring: cooldown — second touch bites like before; non-knight leader never
     const w=setup('warrior',['knight','mage','priest']);closeRing(w.s,w.q);assert(!w.q.groups.find(g=>g.ring));
 });
 test('level-up: full XP bar → pending; choose a cat → 3 cards (mage/knight), 1 card for other classes',()=>{const {m,units:[kn,mg,pr]}=setup();m.enabled=true;m.earn(m.cap);assert(m.pending);assert(m.select(mg));assert.equal(mg.perk.offer.length,3);assert(mg.perk.offer.every(id=>id.startsWith('mage.')));assert(m.select(pr));assert.deepEqual(pr.perk.offer,['generic.damage']);const xp=m.xp;assert(m.choose(pr,'generic.damage'));assert.equal(pr.perk.level,2);assert.equal(m.xp,xp-30);assert(m.pending,'menu stays open');assert(m.close());});
-test('levels 4 and 8 always offer one key card; other levels never do',()=>{const {m,units:[,mg]}=setup();m.enabled=true;m.xp=1e6;assert(m.open());m.select(mg);for(let lv=1;lv<9;lv++){const keys=mg.perk.offer.filter(id=>id.includes('.key.')).length;assert.equal(keys,[4,8].includes(lv+1)?1:0,'level '+(lv+1));assert(m.choose(mg,mg.perk.offer[0]));}});
-test('style lifecycle: picking a style removes style cards and standard AA cards, adds style AA cards',()=>{
+test('levels 4 and 8 always offer one key card; other levels never do',()=>{const {m,units:[kn]}=setup();m.enabled=true;m.xp=1e6;assert(m.open());m.select(kn);for(let lv=1;lv<9;lv++){const keys=kn.perk.offer.filter(id=>id.includes('.key.')).length;assert.equal(keys,[4,8].includes(lv+1)?1:0,'level '+(lv+1));assert(m.choose(kn,kn.perk.offer[0]));}});
+test('style lifecycle: picking a style removes other styles; the same style card ranks it up to 5',()=>{
     const {m,units:[,mg]}=setup();perkState(mg);
-    assert(perkPool(mg).some(d=>d.id==='mage.aa.split'));assert(perkPool(mg).some(d=>d.kind==='style'));
+    assert.deepEqual(perkPool(mg).filter(d=>d.kind==='style').map(d=>d.id).sort(),['mage.style.flame','mage.style.orbs','mage.style.pillar']);
     perkApply(mg,'mage.style.pillar');
-    assert(!perkPool(mg).some(d=>d.kind==='style'));assert(!perkPool(mg).some(d=>d.id==='mage.aa.split'));assert(perkPool(mg).some(d=>d.id==='mage.aa.echo'));
+    assert.deepEqual(perkPool(mg).filter(d=>d.kind==='style').map(d=>d.id),['mage.style.pillar']);
+    for(let i=0;i<4;i++)perkApply(mg,'mage.style.pillar');assert.equal(mg.perk.ranks['mage.style.pillar'],5);assert(!perkPool(mg).some(d=>d.kind==='style'));
+    assert(!perkPool(mg).some(d=>d.kind==='key'),'mage has no key cards');
 });
 test('style pity grows when no style card is offered; ranks stop at max',()=>{
     const {m,units:[,mg]}=setup();m.enabled=true;perkState(mg);let grew=false;
@@ -44,21 +46,7 @@ test('reroll/banish only in safe zones (or debug anywhere); later keeps the leve
 test('hellmark: burning enemies take more damage from every cat',()=>{
     const {s,p,units:[,mg]}=setup();const e=s.enemies.spawn('wolf',560,500);e.hp=e.maxHp=1000;
     const base=p.enemyDamageMult(e,{id:'leader',classId:'knight'},'melee');assert.equal(base,1);
-    give(mg,'mage.hellmark',3);s.enemies.burn(e);assert(Math.abs(p.enemyDamageMult(e,{id:'leader',classId:'knight'},'melee')-1.16)<1e-9);
-});
-test('black flame: burning never ends; friends to hell doubles duration',()=>{
-    const {s,p,units:[,mg]}=setup();give(mg,'mage.key.hell');assert.equal(p.burnDuration(),4);give(mg,'mage.key.black');assert.equal(p.burnDuration(),Infinity);
-    const e=s.enemies.spawn('wolf',560,500);s.enemies.burn(e);assert.equal(e.burnUntil,Infinity);
-});
-test('pillar of fire hits several enemies after the telegraph',()=>{
-    const {s,q,units:[,mg]}=setup();give(mg,'mage.style.pillar');mg.x=500;mg.y=520;
-    const list=[0,1,2,3].map(i=>{const e=s.enemies.spawn('wolf',600+i*6,520);e.hp=e.maxHp=500;return e;});s.enemies.rebuildGrid();
-    mg.atkCd=0;s.combat.updateUnit(mg,0);assert.equal(s.perks.pillars.length,1);s.perks.update(.6);
-    assert(list.filter(e=>e.hp<500).length>=3);
-});
-test('ember crown: embers damage enemies touching them; no basic attack',()=>{
-    const {s,p,units:[,mg]}=setup();give(mg,'mage.style.corona');assert(p.suppressBasic(mg));
-    const e=s.enemies.spawn('wolf',mg.x+22,mg.y);e.hp=e.maxHp=500;s.enemies.rebuildGrid();mg.coronaAngle=0;mg.coronaTick=0;p.updateCorona(.01);assert(e.hp<500);
+    give(mg,'mage.hellmark',3);s.enemies.burn(e);assert(Math.abs(p.enemyDamageMult(e,{id:'leader',classId:'knight'},'melee')-1.12)<1e-9);
 });
 test('shield ram: cone hits several enemies and shields tail neighbours',()=>{
     const {s,q,units:[kn]}=setup();give(kn,'knight.style.ram');q.chain.forEach((u,i)=>{u.x=500-10*i;u.y=500;});
@@ -74,9 +62,9 @@ test('guardian oath: knight bodyguard takes a share of leader damage',()=>{
     const {s,q,p,units:[kn]}=setup('mage',['knight','mage']);assert.equal(q.chain[0],kn);assert.equal(p.guardShare(kn),0);
     give(kn,'knight.oath',5);assert.equal(p.guardShare(kn),.45);const hp=kn.hp;q.damageLeader(20,q.leader.x+5,q.leader.y);assert(kn.hp<hp);
 });
-test('glass cannon: −40% max HP, +30% incoming; plate: −30% incoming; generic +5% damage',()=>{
-    const {s,q,p,units:[kn,mg,pr]}=setup();const hp=mg.maxHp;perkApply(mg,'mage.key.glass');assert.equal(mg.maxHp,Math.round(hp*.6));
-    assert.equal(p.incoming(mg,10,NaN,NaN,'x'),13);give(kn,'knight.key.plate');assert.equal(p.incoming(kn,10,NaN,NaN,'x'),7);
+test('plate: −30% incoming; generic +5% damage',()=>{
+    const {s,q,p,units:[kn,mg,pr]}=setup();
+    give(kn,'knight.key.plate');assert.equal(p.incoming(kn,10,NaN,NaN,'x'),7);
     const d0=formationStats(q,pr).damage;give(pr,'generic.damage');assert(Math.abs(formationStats(q,pr).damage/d0-1.05)<1e-9);
 });
 test('paladin F: battle cry raises squad damage, crown lengthens F and its cooldown',()=>{

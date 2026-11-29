@@ -46,6 +46,7 @@
   "gameplay/perks-data.js",
   "gameplay/mastery.js",
   "gameplay/perks.js",
+  "gameplay/mage-perks.js",
   "gameplay/class-passives.js",
   "gameplay/encounter-director.js",
   "gameplay/simulation.js",

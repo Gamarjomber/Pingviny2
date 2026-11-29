@@ -77,7 +77,15 @@ var EnemySystem = class {
         (enemy.slowTime <= 0 || multiplier < enemy.slowMult) && (enemy.slowMult = multiplier);
         enemy.slowTime = Math.max(enemy.slowTime, duration);
     }
-    burn(enemy) { if(!enemy.dead){enemy.burnUntil=Math.max(enemy.burnUntil??0,this.clock+(this.perks?.burnDuration()??2));enemy.burnNext=enemy.burnNext>this.clock?enemy.burnNext:this.clock+(this.perks?.burnInterval()??.5);} }
+    // Горіння (DOT): 1% макс. ХП кожні 0.5 с протягом 3 с. strong — Посилене горіння: 2% і −30% швидкості (MAGE_FIRE.burn).
+    burn(enemy, strong = false) {
+        if (enemy.dead) return;
+        const b = MAGE_FIRE.burn;
+        enemy.burnUntil = Math.max(enemy.burnUntil ?? 0, this.clock + b.duration);
+        if (strong) { enemy.burnStrongUntil = Math.max(enemy.burnStrongUntil ?? 0, this.clock + b.duration); this.slow(enemy, 1 - b.strongSlow, b.duration); }
+        enemy.burnNext = enemy.burnNext > this.clock ? enemy.burnNext : this.clock + b.tick;
+    }
+    burnPct(enemy) { const b = MAGE_FIRE.burn; return (enemy.burnStrongUntil ?? 0) >= this.clock ? b.strongPct : b.pct; }
     hurt(enemy, damage, sourceX, sourceY, knockback, source = `other`, attacker = null) {
         if (enemy.dead || enemy.dropLeft>0 || !Number.isFinite(damage) || damage <= 0)
             return;
@@ -290,8 +298,9 @@ var EnemySystem = class {
             const safe=(this.world.zones??[]).find(z=>z.kind===`friendly`&&Math.hypot(enemy.x-z.x,enemy.y-z.y)<z.r+ENEMY_DEFS[enemy.defId].radius);
             if(safe&&!enemy.forestBoss){enemy.dead=true;return;}
         }
-        if((enemy.burnUntil??0)>=this.clock && (enemy.burnNext??Infinity)<=this.clock){
-            enemy.burnNext+=this.perks?.burnInterval()??.5; this.hurt(enemy,2*(this.perks?.burnTickMult()??1),enemy.x,enemy.y,0,'fieldCombo');
+        // Тік за розкладом burnNext, поки він не пізніше кінця горіння: 3 с / 0.5 с = рівно 6 тіків.
+        if((enemy.burnNext??Infinity)<=this.clock && enemy.burnNext<=(enemy.burnUntil??0)+1e-6){
+            enemy.burnNext+=MAGE_FIRE.burn.tick; this.hurt(enemy,(enemy.maxHp??enemy.hp)*this.burnPct(enemy),enemy.x,enemy.y,0,'fieldCombo');
             if(enemy.dead) return;
         }
         let definition = ENEMY_DEFS[enemy.defId];

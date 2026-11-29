@@ -40,7 +40,7 @@ function perkPool(u,forKey=false){
         if(p.banished.includes(d.id)||perkRank(u,d.id)>=d.max)return false;
         if(d.kind==='key')return forKey;
         if(forKey)return false;
-        if(d.kind==='style')return !p.style;
+        if(d.kind==='style')return !p.style||p.style===d.style;
         if(d.kind==='aa')return d.style===style;
         return true;
     });
@@ -68,7 +68,6 @@ function perkApply(u,id){
     const p=perkState(u),d=PERK_BY_ID[id];if(!d)return false;
     p.ranks[id]=(p.ranks[id]??0)+1;
     if(d.kind==='style'){p.style=d.style;p.pity=0;}
-    if(id==='mage.key.glass'){u.maxHp=Math.max(1,Math.round(u.maxHp*.6));u.hp=Math.min(u.hp,u.maxHp);}
     p.level++;p.offer=null;return true;
 }
 // Ціна наступного рівня кота росте з його рівнем: 30, 45, 68, 101, 152, 228, 342, 513 …
