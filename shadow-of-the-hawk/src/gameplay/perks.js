@@ -92,7 +92,7 @@ var PerkSystem = class {
         }
         this.fx(u,'shield',u.x,u.y,range,first.x,first.y,.45);
         this.bus.emit('attack',{kind:'melee',classId:'knight',x:u.x,y:u.y,tx:first.x,ty:first.y,unitId:u.id,color:0xffffff});
-        u.atkCd=attack.interval/stats.rate;return true;
+        u.atkCd=attack.interval/stats.rate;u.perkSwing=true;return true;
     }
     // ─────────── влучання звичайної АА ───────────
     onBasicHit(u,e){if(u.classId==='mage')this.mage.onAAHit(u,e);if(u.classId==='knight')this.onKnightHit(u,e);}

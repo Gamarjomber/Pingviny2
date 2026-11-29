@@ -116,6 +116,21 @@ test('spread and fervor: burning death passes fire; 10 kills in 3 s fire a ring'
     give(mg,'mage.fervor');const ring=spawn(s,q.leader.x+30,q.leader.y);const d=dealtBy(s,mg);
     for(let i=0;i<10;i++)m.onKill({});assert(d.by[ring.id]>0);assert.equal(m.fervorCd,10);
 });
+test('mage passive burst ends with a perk style (pillar): every pillar volley counts, even at ×6 speed',()=>{
+    const {s,q,mg}=setup();give(mg,'mage.style.pillar');for(let i=0;i<6;i++)spawn(s,mg.x+300+i*30,mg.y);
+    mg.mageBurst=5;let volleys=0;s.bus.on('attack',e=>{if(e.unitId===mg.id)volleys++;});
+    for(let i=0;i<Math.round(4*120);i++)s.update(1/120,input());
+    assert.equal(mg.mageBurst,0,'burst finished');assert(volleys>=5&&volleys<=9,String(volleys));
+});
+test('mage leader F: illusions copy fire orbs (40% damage) and pillars',()=>{
+    for(const style of ['mage.style.orbs','mage.style.pillar']){
+        const {s,q,h}=setup('mage',['knight']);give(h,style);noCrit(s);const e=spawn(s,h.x+200,h.y+20,99999);
+        let clone=0;s.bus.on('damage',ev=>{if(ev.kind==='enemy'&&typeof ev.attackerId==='number'&&ev.attackerId<=-901)clone+=ev.amount;});
+        s.update(1/120,input({ability:true}));const arts=s.warrior.arts;assert(arts.clones.length>=2,style+' clones');
+        for(let i=0;i<Math.round(6*120);i++)s.update(1/120,input());
+        assert(clone>0,style+': clones dealt damage');
+    }
+});
 test('every mage card text has its numbers; no stale old mage cards',()=>{
     const ids=Object.keys(PERK_BY_ID).filter(id=>id.startsWith('mage.'));assert.equal(ids.length,18);
     for(const id of ids){const d=PERK_BY_ID[id];for(const l of ['en','uk','ru'])assert(d.name[l]&&d.desc[l],id+' '+l);if(d.desc.en.includes('{n}'))assert(d.n?.length===d.max,id);}

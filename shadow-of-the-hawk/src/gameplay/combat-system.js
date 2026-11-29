@@ -104,7 +104,9 @@ var CombatSystem = class {
         const stats = formationStats(this.squad, unit);
         // Хвиля воїна (пасивка) — перед будь-якою іншою АА.
         if (this.passives?.basicAttack(unit, attack, stats)) return;
-        if (this.perks?.basicAttack(unit, attack, stats)) {if(unit.atkCd>.3)this.passives?.afterBasic(unit);return;}
+        // Стиль АА з бафа: стак пасивки — лише за справжній постріл (perkSwing), а не за очікування.
+        // Не за перезарядкою: у серії мага (швидкість ×6) вона коротка, і серія не закінчувалась.
+        if (this.perks?.basicAttack(unit, attack, stats)) {if(unit.perkSwing){unit.perkSwing=false;this.passives?.afterBasic(unit);}return;}
         if (attack.kind === `heal`) {
             // Лікування АА: 50% атаки жриці + 1% макс. ХП цілі (hero-classes: healAttack, healMaxHp).
             if (this.tryHeal(unit, attack.range * stats.range, target => basicHealAmount(unit, attack, target) * stats.healing)) {

@@ -37,7 +37,8 @@ function drawMagePerks(g, m, clock) {
             g.fillStyle(color, .25 * k).fillCircle(b.x, b.y, b.r * (1 - .4 * k));
         }
     }
-    for (const u of m.mages) {
+    // Маги загону та їхні ілюзії (ЗЛ мага копіює й стиль АА).
+    for (const u of [...m.mages, ...m.clones]) {
         const f = u.mf; if (!f) continue;
         const s = perkStyle(u);
         if (s === 'flame') {

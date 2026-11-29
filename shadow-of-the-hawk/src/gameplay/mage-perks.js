@@ -9,6 +9,10 @@ var MagePerks = class {
         this.bus.on('damage', e => { if (e.kind === 'enemy') this.onEnemyDamage(e); });
     }
     get mages() { return this.perks.units.filter(u => u.classId === 'mage'); }
+    // Ілюзії мага (ЗЛ): копіюють лише АА — і стилі з бафів теж (сфери, вогнемет, стовпи).
+    get clones() { return (this.sim.warrior?.arts?.clones ?? []).filter(c => !c.dead && c.hp > 0); }
+    // Чи може власник ще бити: кіт загону або жива ілюзія.
+    owns(u) { return this.perks.units.includes(u) || (!!u?.artClone && !u.dead && u.hp > 0); }
     st(u) { return u.mf ??= {energy:MAGE_FIRE.flame.energy, firing:false, fireLeft:0, flameTick:0, flameCd:0, flameAngle:0, orbs:0, orbSpawn:MAGE_FIRE.orbs.spawn, orbShot:0, casts:{}, pressReady:0, phoenixReady:0, phoenix:null, sal:null}; }
     aa(u) { return this.perks.aa(u); }
     hit(u, e, amount, kick = 0, source = 'perk') { return this.perks.hit(u, e, amount, kick, source); }
@@ -32,7 +36,7 @@ var MagePerks = class {
         const dmg = this.aa(u) * c.damage;
         for (const t of targets) this.pillars.push({owner:u, target:t, x:t.x, y:t.y, left:c.telegraph, max:c.telegraph, dmg});
         this.bus.emit('attack', {kind:'cast', classId:'mage', x:u.x, y:u.y, tx:targets[0].x, ty:targets[0].y, unitId:u.id, color:0xff813e});
-        u.atkCd = attack.interval / stats.rate; return true;
+        u.atkCd = attack.interval / stats.rate; u.perkSwing = true; return true;
     }
     updatePillars(dt) {
         const c = MAGE_FIRE.pillar, pending = this.pillars; this.pillars = [];
@@ -40,7 +44,7 @@ var MagePerks = class {
             // Стовп іде за ціллю до моменту удару (з-під ніг).
             if (p.target && !p.target.dead) { p.x = p.target.x; p.y = p.target.y; }
             p.left -= dt; if (p.left > 0) { this.pillars.push(p); continue; }
-            if (!this.perks.units.includes(p.owner)) continue;
+            if (!this.owns(p.owner)) continue;
             for (const e of this.near(p.x, p.y, c.radius, 6)) { this.hit(p.owner, e, p.dmg, 30, 'ranged'); this.onAAHit(p.owner, e); }
             this.blasts.push({kind:'pillar', x:p.x, y:p.y, r:c.radius + 4, life:.45, max:.45});
         }
@@ -254,7 +258,7 @@ var MagePerks = class {
         const s = u.mf?.sal; if (s) { s.left -= dt; if (s.left <= 0) u.mf.sal = null; }
     }
     updateWorld(dt) {
-        const alive = u => this.perks.units.includes(u);
+        const alive = u => this.owns(u);
         // Пентаграма: посилене горіння й сповільнення всім усередині.
         for (const p of this.pentagrams) {
             p.life -= dt; p.tick -= dt; if (p.tick > 0) continue; p.tick = MAGE_FIRE.ritual.tick;
@@ -309,6 +313,7 @@ var MagePerks = class {
             if (s === 'orbs') this.updateOrbs(u, dt);
             this.updateCasts(u, dt); this.updatePhoenix(u, dt);
         }
+        for (const c of this.clones) { const s = perkStyle(c); if (s === 'flame') this.updateFlame(c, dt); if (s === 'orbs') this.updateOrbs(c, dt); }
         // Маг упав або вибув — його стан бою гасне.
         for (const u of this.squad.fallen ?? []) if (u.mf) { u.mf.firing = false; u.mf.phoenix = null; u.mf.sal = null; }
         this.updatePillars(dt); this.updateShots(dt); this.updateWorld(dt);
