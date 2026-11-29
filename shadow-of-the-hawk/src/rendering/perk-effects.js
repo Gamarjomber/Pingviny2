@@ -9,6 +9,34 @@ function drawPerkEffects(g, perks, fieldsArt) {
             g.fillStyle(0xff6a2a, .22 * fade).fillCircle(f.x, f.y, f.r);
     }
     if (perks.mage) drawMagePerks(g, perks.mage, clock, fieldsArt);
+    if (perks.knight) drawKnightPerks(g, perks.knight, perks.combat.projectiles, clock);
+}
+// Паладин: молот у польоті, відкинутий ворог, аура захисту, ударні хвилі.
+function drawKnightPerks(g, k, projectiles, clock) {
+    for (const p of projectiles) {
+        if (p.visual !== 'hammer' || p.dead) continue;
+        // Молот обертається: руків'я + головка.
+        const a = clock / 70, c = Math.cos(a), s = Math.sin(a), x = p.x, y = p.y - 6;
+        g.lineStyle(2, 0x7a5a3a, 1).lineBetween(x - c * 6, y - s * 6, x + c * 4, y + s * 4);
+        g.fillStyle(0xd8d0c0, 1).fillCircle(x + c * 5, y + s * 5, 3.4);
+        g.fillStyle(0xfff2c0, .35).fillCircle(x, y, 8);
+    }
+    for (const s of k.smashes) {
+        // Слід відкинутого ворога.
+        for (let i = 1; i < s.trail.length; i++) { const a = s.trail[i - 1], b = s.trail[i], f = i / s.trail.length; g.lineStyle(4 * f, 0xffffff, .35 * f).lineBetween(a.x, a.y - 4, b.x, b.y - 4); }
+    }
+    for (const a of k.auras) {
+        // Аура захисту: золоте кільце, що розходиться, і легка заливка.
+        const fade = Math.min(1, a.left / .4), pulse = .85 + .15 * Math.sin(clock / 120);
+        g.fillStyle(0xffe6a0, .07 * fade).fillCircle(a.x, a.y, a.r);
+        g.lineStyle(3, 0xffd27a, .75 * fade * pulse).strokeCircle(a.x, a.y, a.r);
+        g.lineStyle(1.5, 0xffffff, .5 * fade).strokeCircle(a.x, a.y, a.r * .97);
+    }
+    for (const w of k.waves) {
+        const f = w.life / w.max;
+        g.lineStyle(3, w.color, .8 * f).strokeCircle(w.x, w.y, w.r * (1.1 - .4 * f));
+        g.fillStyle(w.color, .18 * f).fillCircle(w.x, w.y, w.r * (1 - .5 * f));
+    }
 }
 function drawMagePerks(g, m, clock, art) {
     const flick = t => .75 + .25 * Math.sin(clock / 60 + t);

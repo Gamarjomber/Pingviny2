@@ -109,6 +109,8 @@ var EnemyView = class {
             const magnitude = Math.hypot(projectile.vx, projectile.vy) || 1;
             const dx = projectile.vx / magnitude, dy = projectile.vy / magnitude;
             let {x, y, visual} = projectile;
+            // Молот паладина малює rendering/perk-effects.js (обертовий силует).
+            if (visual === 'hammer') continue;
             // Do not render flight inside the firing character. The simulation still owns collisions.
             if(projectile.origin&&projectile.sourceClass){
                 const traveled=Math.hypot(x-projectile.origin.x,y-projectile.origin.y);

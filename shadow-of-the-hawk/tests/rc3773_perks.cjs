@@ -27,7 +27,7 @@ test('ring: cooldown — second touch bites like before; non-knight leader never
     const w=setup('warrior',['knight','mage','priest']);closeRing(w.s,w.q);assert(!w.q.groups.find(g=>g.ring));
 });
 test('level-up: full XP bar → pending; choose a cat → 3 cards (mage/knight), 1 card for other classes',()=>{const {m,units:[kn,mg,pr]}=setup();m.enabled=true;m.earn(m.cap);assert(m.pending);assert(m.select(mg));assert.equal(mg.perk.offer.length,3);assert(mg.perk.offer.every(id=>id.startsWith('mage.')));assert(m.select(pr));assert.deepEqual(pr.perk.offer,['generic.damage']);const xp=m.xp;assert(m.choose(pr,'generic.damage'));assert.equal(pr.perk.level,2);assert.equal(m.xp,xp-30);assert(m.pending,'menu stays open');assert(m.close());});
-test('levels 4 and 8 always offer one key card; other levels never do',()=>{const {m,units:[kn]}=setup();m.enabled=true;m.xp=1e6;assert(m.open());m.select(kn);for(let lv=1;lv<9;lv++){const keys=kn.perk.offer.filter(id=>id.includes('.key.')).length;assert.equal(keys,[4,8].includes(lv+1)?1:0,'level '+(lv+1));assert(m.choose(kn,kn.perk.offer[0]));}});
+test('no class has key cards now: levels 4 and 8 offer regular cards',()=>{const {m,units:[kn]}=setup();m.enabled=true;m.xp=1e6;assert(m.open());m.select(kn);for(let lv=1;lv<9;lv++){assert.equal(kn.perk.offer.filter(id=>id.includes('.key.')).length,0,'level '+(lv+1));if(!kn.perk.offer.length)break;assert(m.choose(kn,kn.perk.offer[0]));}});
 test('style lifecycle: picking a style removes other styles; the same style card ranks it up to 5',()=>{
     const {m,units:[,mg]}=setup();perkState(mg);
     assert.deepEqual(perkPool(mg).filter(d=>d.kind==='style').map(d=>d.id).sort(),['mage.style.flame','mage.style.orbs','mage.style.pillar']);
@@ -48,31 +48,12 @@ test('hellmark: burning enemies take more damage from every cat',()=>{
     const base=p.enemyDamageMult(e,{id:'leader',classId:'knight'},'melee');assert.equal(base,1);
     give(mg,'mage.hellmark',3);s.enemies.burn(e);assert(Math.abs(p.enemyDamageMult(e,{id:'leader',classId:'knight'},'melee')-1.12)<1e-9);
 });
-test('shield ram: cone hits several enemies and shields only the knight',()=>{
-    const {s,q,units:[kn]}=setup();give(kn,'knight.style.ram');q.chain.forEach((u,i)=>{u.x=500-10*i;u.y=500;});
-    const list=[-.3,0,.3].map(a=>{const e=s.enemies.spawn('wolf',kn.x+18*Math.cos(a),kn.y+18*Math.sin(a));e.hp=e.maxHp=500;return e;});s.enemies.rebuildGrid();
-    kn.atkCd=0;s.combat.updateUnit(kn,0);assert(list.filter(e=>e.hp<500).length>=2);assert((kn.fieldShield??0)>0);assert(!((q.chain[1].fieldShield??0)>0),'no tail neighbours bonus');
+test('old knight cards are gone; the new paladin pool is the spec list',()=>{
+    const ids=Object.keys(PERK_BY_ID).filter(id=>id.startsWith('knight.')).sort();
+    assert.deepEqual(ids,['knight.aura','knight.bulwark','knight.forge','knight.heavy','knight.holy','knight.hope','knight.protect','knight.quake','knight.ram','knight.shieldsword','knight.stance','knight.style.hammer','knight.style.smash','knight.thorns','knight.wall','knight.wrath']);
 });
-test('retaliation: knight strikes the attacker; thorns reflect',()=>{
-    const {s,q,p,units:[kn]}=setup();give(kn,'knight.style.retaliate');give(kn,'knight.thorns');
-    const e=s.enemies.spawn('wolf',kn.x+8,kn.y);e.hp=e.maxHp=500;s.enemies.rebuildGrid();
-    q.damageUnit(kn,10,'contact',e.x,e.y);assert(e.hp<500);
-});
-test('positional knight cards are gone (tail neighbours, bodyguard, ring slot)',()=>{
-    const {p,units:[kn]}=setup('mage',['knight','mage']);for(const id of ['knight.oath','knight.wall','knight.backtoback','knight.ironring','knight.aa.edge'])assert(!PERK_BY_ID[id],id);assert.equal(p.guardShare(kn),0);
-});
-test('plate: −30% incoming; generic +5% damage',()=>{
-    const {s,q,p,units:[kn,mg,pr]}=setup();
-    give(kn,'knight.key.plate');assert.equal(p.incoming(kn,10,NaN,NaN,'x'),7);
-    const d0=formationStats(q,pr).damage;give(pr,'generic.damage');assert(Math.abs(formationStats(q,pr).damage/d0-1.05)<1e-9);
-});
-test('paladin F: battle cry raises squad damage, crown lengthens F and its cooldown',()=>{
-    const {s,q,p}=setup('knight');give(q.leader,'knight.warcry',5);give(q.leader,'knight.crown');
-    assert.equal(p.fTeamDamage(1.25),1.5);assert.equal(p.fDuration(6),6*1.6+5);assert.equal(p.fCooldownMult(),1.6);
-});
-test('round shield halves damage in the first 5 s of the ring',()=>{
-    const {s,q,p,units:[kn]}=setup('knight',['knight','mage','priest']);give(kn,'knight.roundshield');closeRing(s,q);
-    const g=q.ringGroup();assert(g);assert.equal(p.incoming(g.units[1],10,NaN,NaN,'x'),5);
+test('generic +5% damage',()=>{
+    const {q,units:[,,pr]}=setup();const d0=formationStats(q,pr).damage;give(pr,'generic.damage');assert(Math.abs(formationStats(q,pr).damage/d0-1.05)<1e-9);
 });
 test('manual open without enough EXP shows the price, nothing can be bought',()=>{const {m,units:[,mg]}=setup();m.enabled=true;m.earn(10);assert(m.open());m.select(mg);assert(!m.affordable(mg));assert(!m.choose(mg,mg.perk.offer[0]));assert.equal(mg.perk.level,1);});
 test('detached cat returns after the timer: teleport or running back',()=>{for(const walk of [0,1]){const {s,q}=setup('knight',['knight','mage','priest','archer']);q.cfg.holdDuration=5;q.cfg.holdReturnWalk=walk;run(s,.5);assert(q.splitAt(2));const n=q.chain.length;run(s,5.2);run(s,6);assert.equal(q.chain.length+q.groups.reduce((a,g)=>a+g.units.length,0),4);assert(q.chain.length>n,'walk='+walk);}});

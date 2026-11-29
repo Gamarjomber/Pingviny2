@@ -65,6 +65,8 @@ function statSources(q, u, cls) {
     if (mf?.sal) add(perkText(PERK_BY_ID['mage.salamander'].name), `${Math.round(mf.sal.amount)} ${statLang('shield', 'щиту', 'щита')} · ${left(mf.sal.left)}`);
     if (mf?.phoenix) add(perkText(PERK_BY_ID['mage.phoenix'].name), `${Math.round(mf.phoenix.shield)} ${statLang('shield', 'щиту', 'щита')} · ${left(mf.phoenix.left)}`);
     if ((u.fireCharm ?? 0) > 0) add(perkText(PERK_BY_ID['mage.charm'].name), `+${Math.round(u.fireCharm)} ${statLang('to the next hit', 'до наступного удару', 'к следующему удару')}`);
+    if ((u.wrathLeft ?? 0) > 0) add(perkText(PERK_BY_ID['knight.wrath'].name), `+${Math.round(KNIGHT_PERKS.wrath.damage * 100)}% ${statLang('damage', 'шкоди', 'урона')}, +${Math.round((u.wrathRate ?? 0) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${left(u.wrathLeft)}`);
+    if ((u.protectLeft ?? 0) > 0) add(perkText(PERK_BY_ID['knight.protect'].name), `+${Math.round((u.protectRate ?? 0) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${left(u.protectLeft)}${u.protectBlock ? ' · ' + statLang('next hit blocked', 'наступна шкода заблокована', 'следующий урон заблокирован') : ''}`);
     const shield = (u.shield ?? 0) + (u.fieldShield ?? 0);
     if (shield > 0) add(statLang('Shield', 'Щит', 'Щит'), String(Math.round(shield)));
     return out;
