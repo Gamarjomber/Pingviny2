@@ -28,6 +28,9 @@ function devPanelTabOf(el) {
 }
 function installDevPanel(scene, panel) {
     const root = panel.root, cfg = panel.cfg;
+    // Рестарт забігу (R) ставить панель заново: прибираємо рядок вкладок і таблицю від попередньої сцени.
+    for (const old of root.querySelectorAll('.dev-tabs, .dev-stats')) old.remove();
+    document.getElementById('dev-backdrop')?.remove();
     root.classList.add('dev-modal', 'hidden');
     const backdrop = document.createElement('div'); backdrop.id = 'dev-backdrop'; document.body.append(backdrop);
     const bar = document.createElement('div'); bar.className = 'dev-tabs';
@@ -70,7 +73,8 @@ function installDevPanel(scene, panel) {
         if (open) { if (active === 'stats') renderClassStats(statsBox, cfg); retag(); if (scene.scene.isActive()) scene.scene.pause(); }
         else if (scene.scene.isPaused()) scene.scene.resume();
     };
-    new MutationObserver(sync).observe(root, {attributes:true, attributeFilter:['class']});
+    const classObserver = new MutationObserver(sync);
+    classObserver.observe(root, {attributes:true, attributeFilter:['class']});
     const toggle = () => root.classList.toggle('hidden');
     backdrop.addEventListener('click', () => root.classList.add('hidden'));
     const typing = t => ['INPUT', 'SELECT', 'TEXTAREA'].includes(/** @type {HTMLElement} */ (t)?.tagName);
@@ -85,7 +89,7 @@ function installDevPanel(scene, panel) {
     window.addEventListener('keydown', onKey, true);
     retag(); sync();
     scene.events.once('shutdown', () => {
-        window.removeEventListener('keydown', onKey, true); observer.disconnect(); backdrop.remove();
+        window.removeEventListener('keydown', onKey, true); observer.disconnect(); classObserver.disconnect(); backdrop.remove(); bar.remove(); statsBox.remove();
         if (devPanelState.open) devPanelState.open = false;
     });
 }

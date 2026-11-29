@@ -1,7 +1,7 @@
 'use strict';
 // Базові стати класів (data/class-stats.js) і їхній вплив на бій; постріл ЗЛ мушкетерки наскрізь.
 const fs=require('node:fs'),assert=require('node:assert/strict'),core=require(process.argv[2]);
-const {Fn,en,HERO_CLASSES,CLASS_STATS,CLASS_BASE_STATS,CLASS_BASE_INTERVAL,setClassStat,resetClassStats,classStats,rollDamage,formationStats,LEADER_ARTS}=core;const rows=[];
+const {Fn,en,HERO_CLASSES,CLASS_STATS,CLASS_BASE_STATS,BASE_ATTACK_INTERVAL,setClassStat,resetClassStats,classStats,rollDamage,formationStats,LEADER_ARTS}=core;const rows=[];
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}finally{resetClassStats();}}
 function setup(cls='knight',roster=['knight','mage']){
     const s=new Fn({...en,tacticalCommand:false},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;
@@ -13,12 +13,12 @@ const input=(o={})=>({orders:[],targetAngle:null,turnAxis:0,dash:false,brake:fal
 const run=(s,sec,o)=>{for(let i=0;i<Math.round(sec*120);i++)s.update(1/120,input(o));};
 const spawn=(s,x,y,hp=5000)=>{const e=s.enemies.spawn('wolf',x,y);e.hp=e.maxHp=hp;e.state='recover';s.enemies.rebuildGrid();return e;};
 
-test('every class has all 8 stats; defaults reproduce the old numbers',()=>{
+test('every class has all 8 stats; base attack speed is one AA per 1.5 s for everyone',()=>{
     setup();const keys=['hp','attack','attackSpeed','critChance','critDamage','defence','damage','range'];
     for(const [cls,s] of Object.entries(CLASS_STATS)){assert.deepEqual(Object.keys(s).sort(),[...keys].sort(),cls);const d=HERO_CLASSES[cls];
-        assert.equal(d.maxHp,s.hp,cls);assert.equal(d.attack.range,s.range,cls);assert(Math.abs(d.attack.interval-CLASS_BASE_INTERVAL[cls])<1e-9,cls);if(d.attack.kind!=='heal')assert.equal(d.attack.damage,s.attack,cls);
+        assert.equal(d.maxHp,s.hp,cls);assert.equal(d.attack.range,s.range,cls);assert(Math.abs(d.attack.interval-1.5)<1e-9&&BASE_ATTACK_INTERVAL===1.5,cls);if(d.attack.kind!=='heal')assert.equal(d.attack.damage,s.attack,cls);
         assert.equal(s.critChance,10);assert.equal(s.critDamage,150);assert.equal(s.defence,0);assert.equal(s.damage,0);}
-    assert.deepEqual({hp:HERO_CLASSES.knight.maxHp,dmg:HERO_CLASSES.mage.attack.damage,int:HERO_CLASSES.mage.attack.interval,rng:HERO_CLASSES.gunner.attack.range},{hp:160,dmg:16,int:1.5,rng:175});
+    assert.deepEqual({hp:HERO_CLASSES.knight.maxHp,dmg:HERO_CLASSES.mage.attack.damage,int:HERO_CLASSES.rogue.attack.interval,rng:HERO_CLASSES.gunner.attack.range},{hp:160,dmg:16,int:1.5,rng:175});
 });
 test('editing stats applies at once: attack, attack speed %, range, HP (existing cats keep their HP share)',()=>{
     const {units:[,mg]}=setup();mg.hp=mg.maxHp/2;

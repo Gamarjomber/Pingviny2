@@ -7,7 +7,7 @@ var CLASS_PASSIVES = Object.freeze({
     // Маг: кожна АА (і ілюзій) — стак; на 50 — серія з 5–10 АА поспіль (rate — у скільки разів швидше).
     mage:      {stacks:50, burstMin:5, burstMax:10, burstRate:6},
     // Воїн: отримана шкода — стак (макс. 10), кожен +3% шансу, що АА стане хвилею крізь ворогів на 200% шкоди.
-    // Стаки згорають, коли хвиля вилетіла. bigScale — розмір хвилі, поки діє здібність лідера-воїна.
+    // Стаки лишаються (макс. 10). bigScale — розмір хвилі, поки діє здібність лідера-воїна.
     warrior:   {maxStacks:10, perStack:.03, damage:2, range:120, length:34, halfWidth:12, speed:260, bigScale:1.8},
     // Розбійниця: раз на 20 с — невидима (лише візуально) з «Реакцією»; F або ривок скасовують.
     // Реакція: наступна шкода не проходить — вона телепортується до нападника й б'є АА з критом ×2; зникає на gone с.
@@ -105,7 +105,6 @@ var ClassPassives = class {
         const target = this.sim.combat.nearestEnemies(u.x, u.y, d.range * big, 8)[0];
         if (!target) return false;
         const dir = Math.atan2(target.y - u.y, target.x - u.x);
-        u.warriorStacks = 0;
         this.waves.push({owner:u, x:u.x, y:u.y, dir, traveled:0, range:d.range * big, length:d.length * big, halfWidth:d.halfWidth * big, big,
             damage:baseDamage * d.damage, hit:new Set, life:0});
         contactAim(u, dir); playHeroAttackArt(u, dir);

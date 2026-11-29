@@ -48,7 +48,8 @@ var LeaderArts = class {
     get active() { return !!this.cur; }
     has(cls) { return !!LEADER_ARTS[cls]; }
     // Бонус швидкості атаки понад базову (для кількості стріл/цілей).
-    bonusRate(u) { return Math.max(0, formationStats(this.squad, u).rate - 1); }
+    // Разом зі статом Attack speed (100% = база).
+    bonusRate(u) { return Math.max(0, formationStats(this.squad, u).rate * unitStats(u).attackSpeed / 100 - 1); }
     aa(u) { return (HERO_CLASSES[u.classId]?.attack?.damage ?? 0) * formationStats(this.squad, u).damage; }
     // ─────────── хуки для інших систем ───────────
     critBonus(u) {

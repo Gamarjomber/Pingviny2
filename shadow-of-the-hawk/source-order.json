@@ -10,6 +10,7 @@
   "campaign/progression.js",
   "campaign/save-store.js",
   "data/hero-classes.js",
+  "data/class-base-stats.js",
   "data/class-stats.js",
   "data/hero-dossiers.js",
   "ui/campaign-components.js",

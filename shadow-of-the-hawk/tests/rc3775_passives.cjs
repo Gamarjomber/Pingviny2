@@ -28,7 +28,7 @@ test('mage: 50 basic attacks (illusions count) → burst of 5–10 fast attacks'
 test('warrior: damage → stacks (max 10), +3% each; wave pierces in a line for 200%, bigger during warrior F',()=>{
     const {s,q,p,units:[w]}=setup('knight',['warrior','mage']);for(let i=0;i<14;i++){w.hurtGrace=0;q.damageUnit(w,1,'direct',w.x+5,w.y);}assert.equal(w.warriorStacks,10);
     const e1=spawn(s,w.x+40,w.y),e2=spawn(s,w.x+70,w.y);roll(p,.29);
-    const att=HERO_CLASSES.warrior.attack,st=formationStats(q,w);assert(p.basicAttack(w,att,st));assert.equal(w.warriorStacks,0);
+    const att=HERO_CLASSES.warrior.attack,st=formationStats(q,w);assert(p.basicAttack(w,att,st));assert.equal(w.warriorStacks,10,'stacks stay');
     const wave=p.waves[0];assert.equal(wave.big,1);for(let i=0;i<60;i++)p.updateWaves(1/60);
     assert(e1.hp<5000&&e2.hp<5000,'through enemies');assert(5000-e1.hp>=att.damage*st.damage*2*.99);
     roll(p,.31);w.warriorStacks=10;assert(!p.basicAttack(w,att,st),'30% < roll');
@@ -69,8 +69,8 @@ test('skald: a note every 10 s; yellow +15% attack speed, red +15% attack, blue 
     u.noteDamageUntil=p.clock+5;assert(Math.abs(formationStats(q,u).damage/base.damage-1.15)<1e-9);
     s.warrior.abilityCooldownLeft=10;h.skillCd=5;p.rng={next:(()=>{const v=[0,.5];let i=0;return()=>v[i++%2];})()};p.skaldNote(u);assert.equal(h.note.kind,'blue');assert(Math.abs(s.warrior.abilityCooldownLeft-8)<1e-9);assert(Math.abs(h.skillCd-4)<1e-9);
 });
-test('priest healing is gentler: AA 3 HP / 3.6 s, field tick 1, casts 5/7',()=>{
-    const a=HERO_CLASSES.priest.attack;assert.equal(a.healAmount,3);assert.equal(a.interval,3.6);assert.deepEqual({...PRIEST_HEAL},{fieldTick:1,holdCast:5,chainCast:7});
+test('priest healing is gentler: AA 1.25 HP / 1.5 s (same rate as 3 / 3.6 s), field tick 1, casts 5/7',()=>{
+    const a=HERO_CLASSES.priest.attack;assert.equal(a.healAmount,1.25);assert.equal(a.interval,1.5);assert.deepEqual({...PRIEST_HEAL},{fieldTick:1,holdCast:5,chainCast:7});
 });
 test('old automatic class skills are off: no casts, innates or pickup arts',()=>{
     const {s,q,units}=setup('knight',['priest','mage','knight']);const k=s.combat.skills;let casts=0;s.bus.on('skillCast',()=>casts++);for(const u of units){u.skillCd=0;u.hp=u.maxHp*.5;}spawn(s,540,500);
