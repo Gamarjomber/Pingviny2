@@ -9,7 +9,7 @@ var CLASS_PASSIVES = Object.freeze({
     // Воїн: отримана шкода — стак (макс. 10), кожен +3% шансу, що АА стане хвилею крізь ворогів на 200% шкоди.
     // Стаки лишаються (макс. 10). bigScale — розмір хвилі, поки діє здібність лідера-воїна.
     warrior:   {maxStacks:10, perStack:.03, damage:2, range:120, length:34, halfWidth:12, speed:260, bigScale:1.8},
-    // Розбійниця: раз на 20 с — невидима (лише візуально) з «Реакцією»; F або ривок скасовують.
+    // Розбійниця: рівно раз на 20 с — невидима (лише візуально) з «Реакцією»; F або ривок знімають її, але цикл не скидають.
     // Реакція: наступна шкода не проходить — вона телепортується до нападника й б'є АА з критом ×2; зникає на gone с.
     rogue:     {every:20, gone:1.7, critMult:2, strikeTime:.3},
     // Жриця: раз на 5 с тонкий промінь з неба на випадкового ворога: 150% атаки (стат attack) +10% за кожен рівень понад перший.
@@ -41,6 +41,7 @@ var ClassPassives = class {
         this.rng = new SeededRandom(((sim.arena?.seed ?? 1) * 4099 + 71) >>> 0);
         this.squad.passives = this; this.enemies.passives = this; sim.combat.passives = this;
         // Ривок або F знімають невидимість і «Реакцію» розбійниці.
+        // F або ривок лише знімають поточну невидимість; 20-секундний цикл не скидають.
         const cancel = () => { for (const u of this.units) if (u.classId === 'rogue') this.resetRogue(u); };
         this.bus.on('dash', cancel);
         this.bus.on('abilityStart', cancel);
@@ -141,7 +142,7 @@ var ClassPassives = class {
     }
     suppressBasic(u) { return (u.rogueGone ?? 0) > 0; }
     // ─────────── розбійниця ───────────
-    resetRogue(u) { u.rogueStealth = false; u.rogueReact = false; u.rogueTimer = CLASS_PASSIVES.rogue.every; }
+    resetRogue(u) { u.rogueStealth = false; u.rogueReact = false; }
     rogueReaction(u, ax, ay) {
         const d = CLASS_PASSIVES.rogue;
         this.resetRogue(u);
@@ -196,7 +197,8 @@ var ClassPassives = class {
             const cls = this.cls(u);
             if (cls === 'rogue') {
                 u.rogueTimer = (u.rogueTimer ?? CLASS_PASSIVES.rogue.every) - dt;
-                if (!u.rogueStealth && u.rogueTimer <= 0 && !(u.rogueGone > 0)) { u.rogueStealth = true; u.rogueReact = true; this.fx(u, 'smoke', u.x, u.y, 12); }
+                // Рівно раз на 20 с, хоч би що відбувалось (удари, ривки, F): наступний відлік стартує одразу.
+                if (u.rogueTimer <= 0) { u.rogueTimer += CLASS_PASSIVES.rogue.every; if (!(u.rogueGone > 0)) { u.rogueStealth = true; u.rogueReact = true; this.fx(u, 'smoke', u.x, u.y, 12); } }
             }
             if (cls === 'priest') {
                 u.beamTimer = (u.beamTimer ?? CLASS_PASSIVES.priest.every) - dt;

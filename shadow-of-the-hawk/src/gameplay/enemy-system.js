@@ -4,7 +4,8 @@ var IMPACT_PROFILES = {
     knight:{kick:320,hold:.070,tilt:14}, warrior:{kick:250,hold:.055,tilt:12},
     swordsman:{kick:82,hold:.040,tilt:7}, rogue:{kick:36,hold:.020,tilt:4},
     archer:{kick:112,hold:.025,tilt:6}, gunner:{kick:330,hold:.065,tilt:15},
-    mage:{kick:220,hold:.050,tilt:12}, priest:{kick:60,hold:.025,tilt:5},
+    // Маг: АА без відкидання (лише вогонь).
+    mage:{kick:0,hold:.050,tilt:12}, priest:{kick:60,hold:.025,tilt:5},
     bard:{kick:45,hold:.015,tilt:4}
 };
 // Bosses commit to one readable attack and expose a punish window afterwards.

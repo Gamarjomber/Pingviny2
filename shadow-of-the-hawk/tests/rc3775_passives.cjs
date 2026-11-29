@@ -83,6 +83,15 @@ test('only AA, passives, leader F and card buffs remain: every legacy combat mec
     assert.deepEqual({...q.tranceTempo()},{basic:1,skill:1,leader:1});const e=spawn(s,540,500);assert.equal(s.combat.catalysts.pick(e,{id:1,classId:'archer'}),null);assert.equal(s.enemies.crossfire(e,{id:1,x:1,y:1,classId:'archer'}),false);
     s.update(1/120,input({ability:true}));run(s,.5);assert(s.warrior.abilityTimeLeft>0);assert.equal(q.abilitySpeed,0);assert(!(e.slowTime>0),'paladin F no longer slows');
 });
+test('rogue stealth is a fixed 20 s cycle: hits, dashes and F do not restart it',()=>{
+    const {s,q,p,units:[r]}=setup('knight',['rogue','mage']);run(s,20.1);assert(r.rogueStealth);run(s,4.9);s.bus.emit('dash',{});assert(!r.rogueStealth);
+    const e=spawn(s,r.x+20,r.y);run(s,10);s.bus.emit('abilityStart',{classId:'knight'});run(s,5.05);assert(r.rogueStealth,'stealth again at 40 s, not 45 s');
+});
+test('mage basic attack: no knockback, no pierce; leader F has no fire vortex',()=>{
+    assert.equal(HERO_CLASSES.mage.attack.pierce,0);const {s,units:[mg]}=setup(undefined,['mage']);const e=spawn(s,mg.x+60,mg.y);e.hitCd=99;let hits=0,kicks=0;const hurt=s.enemies.hurt.bind(s.enemies);s.enemies.hurt=(en_,d,x,y,kb,src,att)=>{const k=Math.hypot(en_.kx,en_.ky),r=hurt(en_,d,x,y,kb,src,att);if(att?.classId==='mage'){hits++;if(Math.hypot(en_.kx,en_.ky)>k+1e-9)kicks++;}return r;};
+    for(let i=0;i<360;i++)s.update(1/120,input());assert(hits>0,'mage hits');assert.equal(kicks,0,'no knockback from mage');
+    const b=setup('mage',['knight']);const fx=[];const k=b.s.combat.skills,orig=k.fx.bind(k);k.fx=(u,kind,...r)=>{fx.push(kind);return orig(u,kind,...r);};b.s.update(1/120,input({ability:true}));assert(b.s.warrior.arts.cur);assert(!fx.includes('inferno'),fx.join());
+});
 test('stress: all passives together for 40 s — no NaN, no exceptions',()=>{
     const {s,q,h}=setup('knight',['knight','mage','warrior','rogue','priest','gunner','archer','swordsman','bard']);s.setViewport({x:200,y:300,width:600,height:400});
     for(let i=0;i<120*40;i++){if(i%120===0){for(let k=0;k<3;k++){const t=i/90+k*2.1;s.enemies.spawn('wolf',h.x+Math.cos(t)*120,h.y+Math.sin(t)*120);}s.enemies.rebuildGrid();}s.update(1/120,input({turnAxis:Math.sin(i/300),dash:i%900===0,ability:i%1500===0}));if(h.dead){h.dead=false;h.hp=h.maxHp;}}

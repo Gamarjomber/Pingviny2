@@ -17,7 +17,7 @@ var HERO_CLASSES = {
         }
     }, mage: {
         id: `mage`, sprite: `mage`, name: tr("77"), color: 0xf1843e, role: `mystic`, maxHp: 60, attack: {
-            kind: `projectile`, range: 120, damage: 16, interval: 1.5, projectileSpeed: 150, pierce: 1, color: 0xff813e, visual: `fire`
+            kind: `projectile`, range: 120, damage: 16, interval: 1.5, projectileSpeed: 150, pierce: 0, color: 0xff813e, visual: `fire`
         }
     }, priest: {
         id: `priest`, sprite: `priest`, name: tr("78"), color: 0xf1e9d9, role: `mystic`, maxHp: 80, attack: {

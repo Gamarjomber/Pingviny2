@@ -81,7 +81,6 @@ var LeaderArts = class {
         if (cls === 'mage') {
             a.left = d.time + masteryValue(h, 'commandTime');
             this.spawnClones(h, d, a.left);
-            k.fx(h, 'inferno', h.x, h.y, 30);
         } else if (cls === 'warrior') {
             a.left = d.time;
             k.fx(h, 'perkRage', h.x, h.y - 14, 12, h.x, h.y, a.left);
