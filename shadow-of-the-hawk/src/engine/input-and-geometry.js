@@ -44,6 +44,8 @@ function wrapAngle(angle) {
     let wrapped = (angle + Math.PI) % TAU;
     return wrapped < 0 && (wrapped += TAU), wrapped - Math.PI;
 }
+// Ручний зум гравця поверх автоматичного (zoomSteps): множник і межі. Крок ×1.15 за натискання.
+var CAMERA_USER_ZOOM = {mult:1, step:1.15, min:.4, max:3};
 var CameraRig = class {
     cam;
     cfg;
@@ -56,9 +58,19 @@ var CameraRig = class {
         this.cx = origin.x;
         this.cy = origin.y;
         this.zoom = config.zoomSteps[0]?.zoom ?? 1;
-        camera.setZoom(this.zoom);
+        camera.setZoom(this.zoom * CAMERA_USER_ZOOM.mult);
         camera.roundPixels = false;
         camera.centerOn(this.cx, this.cy);
+        // Ручний зум: Shift + Num+ (або Shift + =) — ближче, Shift + Num− (або Shift + −) — далі. Множник живе між сценами.
+        const onKey = ev => {
+            if (!ev.shiftKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(/** @type {HTMLElement} */ (ev.target)?.tagName)) return;
+            const dir = ev.code === 'NumpadAdd' || ev.code === 'Equal' ? 1 : ev.code === 'NumpadSubtract' || ev.code === 'Minus' ? -1 : 0;
+            if (!dir) return;
+            ev.preventDefault();
+            CAMERA_USER_ZOOM.mult = clamp(CAMERA_USER_ZOOM.mult * CAMERA_USER_ZOOM.step ** dir, CAMERA_USER_ZOOM.min, CAMERA_USER_ZOOM.max);
+        };
+        globalThis.addEventListener?.('keydown', onKey);
+        camera.scene?.events?.once('shutdown', () => globalThis.removeEventListener?.('keydown', onKey));
     }
     update(dt, leader, cursor, unitCount) {
         let i = this.cfg, a = clamp((cursor.x - leader.x) * i.cursorLook, -i.cursorLookMax, i.cursorLookMax), o = clamp((cursor.y - leader.y) * i.cursorLook, -i.cursorLookMax, i.cursorLookMax), s = 1 - Math.exp(-i.followLerp * dt);
@@ -68,7 +80,7 @@ var CameraRig = class {
         for (let e of i.zoomSteps)
             unitCount >= e.fromUnits && (c = e.zoom);
         this.zoom = lerp(this.zoom, c, 1 - Math.exp(-i.zoomLerp * dt));
-        this.cam.setZoom(this.zoom);
+        this.cam.setZoom(this.zoom * CAMERA_USER_ZOOM.mult);
         this.cam.centerOn(this.cx, this.cy);
     }
     // Legacy diagnostic hooks: deliberate no-ops. Camera never shakes for combat events.

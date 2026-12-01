@@ -167,4 +167,18 @@ test('every mage card text has its numbers; no stale old mage cards',()=>{
     for(const id of ids){const d=PERK_BY_ID[id];for(const l of ['en','uk','ru'])assert(d.name[l]&&d.desc[l],id+' '+l);if(d.desc.en.includes('{n}'))assert(d.n?.length===d.max,id);}
     assert(MAGE_FIRE.burn.pct===.01&&MAGE_FIRE.burn.duration===3);
 });
+test('mage passive burst speeds up the flamethrower: ticks ×burstRate, charges not spent, burst counts down per tick',()=>{
+    const {s,m,mg}=setup();give(mg,'mage.style.flame');noCrit(s);const d=dealtBy(s,mg);
+    const e=spawn(s,mg.x+25,mg.y,1e6);m.st(mg).energy=.2;mg.mageBurst=6;m.update(1/120);assert(mg.mf.firing,'burst fires even below half the bar');
+    const energy=mg.mf.energy;let steps=0;while(mg.mageBurst>0&&steps<120){m.update(1/120);steps++;}
+    assert.equal(mg.mageBurst,0);assert(steps<=60,'6 burst ticks within 0.5 s: '+steps);assert(d.by[e.id]>0);assert(mg.mf.energy>=energy-1e-9,'no charge spent during the burst');
+    const hits=d.hits;for(let i=0;i<60;i++)m.update(1/120);assert(d.hits-hits<=2,'normal 0.5 s tick after the burst');
+});
+test('mage passive burst fires fire orbs rapidly without spending the stock',()=>{
+    const {s,m,mg}=setup();give(mg,'mage.style.orbs');noCrit(s);
+    spawn(s,mg.x+120,mg.y,1e6);m.st(mg).orbs=0;mg.mf.orbShot=0;mg.mageBurst=5;
+    let shots=0;s.bus.on('attack',a=>{if(a.kind==='projectile'&&a.unitId===mg.id)shots++;});
+    for(let i=0;i<Math.round(1.4*120);i++)m.update(1/120);
+    assert.equal(shots,5,'5 burst orbs within 1.4 s with an empty stock (normal: one every 2 s, first orb after 1.5 s)');assert.equal(mg.mageBurst,0);
+});
 fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));console.log(JSON.stringify(rows.map(r=>r.pass?r.name:{fail:r.name,error:r.error.split('\n').slice(0,3).join(' | ')}),null,1));if(rows.some(x=>!x.pass))process.exitCode=1;

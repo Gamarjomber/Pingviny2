@@ -48,12 +48,16 @@ var MagePerks = class {
             p.left -= dt; if (p.left > 0) { this.pillars.push(p); continue; }
             if (!this.owns(p.owner)) continue;
             for (const e of this.near(p.x, p.y, c.radius, 6)) { this.hit(p.owner, e, p.dmg, 30, 'ranged'); this.onAAHit(p.owner, e); }
-            this.blasts.push({kind:'pillar', x:p.x, y:p.y, r:c.radius + 4, life:.45, max:.45});
+            // Життя збігається з кліпом flame_pillar (13 кадрів, 0.87 с); на шкоду не впливає.
+            this.blasts.push({kind:'pillar', x:p.x, y:p.y, r:c.radius + 4, life:.87, max:.87});
         }
     }
     // Вогнемет: енергія 6 позначок, −1 за секунду вогню; поповнюється в спокої.
     // Скільки позначок-зарядів у вогнемета на цьому рівні.
     flameMax(u) { return perkN(u, 'mage.style.flame') || 2; }
+    // Пасивка мага (CLASS_PASSIVES.mage): під час серії (mageBurst) стилі АА б'ють у burstRate разів частіше.
+    // Звичайна АА і стовпи отримують це через formationStats; вогнемет і сфери мають власний темп — множник тут.
+    burstRate(u) { return (u.mageBurst ?? 0) > 0 ? CLASS_PASSIVES.mage.burstRate : 1; }
     updateFlame(u, dt) {
         const c = MAGE_FIRE.flame, f = this.st(u), max = this.flameMax(u);
         f.energy = Math.min(max, f.energy);
@@ -63,18 +67,23 @@ var MagePerks = class {
             const lead = u.artClone && this.squad.leader.mf?.firing;
             const close = this.near(u.x, u.y, lead ? c.range : c.trigger, 1)[0];
             // Заряди вистріляв — чекаєш, поки набереться половина шкали.
-            if (close && f.energy >= max * c.start - 1e-9) { f.firing = true; f.flameTick = 0; f.flameAngle = Math.atan2(close.y - u.y, close.x - u.x); }
+            // Серія пасивки запускає струмінь і з неповною шкалою.
+            if (close && (f.energy >= max * c.start - 1e-9 || this.burstRate(u) > 1)) { f.firing = true; f.flameTick = 0; f.flameAngle = Math.atan2(close.y - u.y, close.x - u.x); }
             return;
         }
         const aim = this.near(u.x, u.y, c.range, 1)[0];
         if (aim) { const want = Math.atan2(aim.y - u.y, aim.x - u.x); f.flameAngle += wrapAngle(want - f.flameAngle) * Math.min(1, dt * 8); }
-        f.energy = Math.max(0, f.energy - dt); f.flameTick -= dt;
+        // Під час серії пасивки заряди не витрачаються, а тіки йдуть у burstRate разів частіше.
+        const burst = this.burstRate(u);
+        if (burst === 1) f.energy = Math.max(0, f.energy - dt);
+        if (burst > 1) f.flameTick = Math.min(f.flameTick, c.tick / burst);
+        f.flameTick -= dt;
         // Кінець серії перевіряємо до тіку: 1 позначка = тіки на 0 і 0.5 с.
-        if (f.energy <= 1e-6 || !aim) { f.firing = false; return; }
+        if ((f.energy <= 1e-6 && burst === 1) || !aim) { f.firing = false; return; }
         if (f.flameTick <= 0) {
             // Швидкість атаки стала: тік раз на 0.5 с незалежно від бафів швидкості.
             // heading не міняємо: у лідера-мага він веде весь загін. Лише поворот пози атаки.
-            f.flameTick += c.tick; playHeroAttackArt(u, f.flameAngle);
+            f.flameTick += c.tick / burst; playHeroAttackArt(u, f.flameAngle);
             const list = this.near(u.x, u.y, c.range, 24).filter(e => Math.abs(wrapAngle(Math.atan2(e.y - u.y, e.x - u.x) - f.flameAngle)) <= c.halfAngle);
             const dmg = this.aa(u) * c.damage;
             list.forEach((e, i) => { this.hit(u, e, dmg, 25, 'ranged'); this.onAAHit(u, e, i === 0); });
@@ -88,13 +97,17 @@ var MagePerks = class {
         const c = MAGE_FIRE.orbs, f = this.st(u), max = perkN(u, 'mage.style.orbs') || 2, every = perkN(u, 'mage.style.orbs', undefined, 'k') || 2;
         if (f.orbs < max) { f.orbSpawn -= dt; if (f.orbSpawn <= 0) { f.orbs++; f.orbSpawn = this.orbSpawnTime(u); } }
         else f.orbSpawn = Math.min(f.orbSpawn, this.orbSpawnTime(u));
+        // Серія пасивки: постріл кожні every/burstRate с, сфера з'являється одразу (запас не витрачається).
+        const burst = this.burstRate(u);
+        if (burst > 1) f.orbShot = Math.min(f.orbShot, every / burst);
         f.orbShot -= dt;
-        if (f.orbs > 0 && f.orbShot <= 0) {
+        if ((f.orbs > 0 || burst > 1) && f.orbShot <= 0) {
             const t = this.combat.selectTargets(u, c.range, 1)[0];
             if (!t) { f.orbShot = 0; return; }
             const a = Math.atan2(t.y - u.y, t.x - u.x);
             this.shots.push({owner:u, target:t, x:u.x, y:u.y - 6, vx:Math.cos(a) * c.speed, vy:Math.sin(a) * c.speed, life:c.life});
-            f.orbs--; f.orbShot = every; playHeroAttackArt(u, a);
+            if (burst === 1) f.orbs--;
+            f.orbShot = every / burst; playHeroAttackArt(u, a);
             this.bus.emit('attack', {kind:'projectile', classId:'mage', x:u.x, y:u.y, tx:t.x, ty:t.y, unitId:u.id, color:0xff813e});
             this.sim.passives?.afterBasic(u);
         }
@@ -298,8 +311,8 @@ var MagePerks = class {
         for (const m of this.meteors) {
             m.left -= dt; if (m.left > 0) continue;
             if (alive(m.owner)) for (const e of this.near(m.x, m.y, mc.radius, 40)) { this.hit(m.owner, e, this.aa(m.owner) * m.pct, mc.kick); this.chaos(m.owner, e); }
-            this.fx(m.owner, 'meteor', m.x, m.y, mc.radius * .6, m.x, m.y, .9); const last = this.perks.skills.effects.at(-1); if (last) last.landed = true;
-            this.blasts.push({kind:'burst', x:m.x, y:m.y, r:mc.radius, life:.6, max:.6});
+            // Вибух малює спрайт meteor_strike (кадри після удару, ~0.56 с) у perk-effects.js.
+            this.blasts.push({kind:'meteor', x:m.x, y:m.y, r:mc.radius, life:.56, max:.56});
         }
         this.meteors = this.meteors.filter(m => m.left > 0);
         // Живий вогонь: тікає по цілі; після смерті цілі — стрибок (onEnemyKilled).

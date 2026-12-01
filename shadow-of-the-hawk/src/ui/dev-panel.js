@@ -7,10 +7,12 @@ var DEV_PANEL_TABS = Object.freeze([
     {id:'combat',  label:'Бій'},
     {id:'enemies', label:'Вороги'},
     {id:'stats',   label:'Стати класів'},
-    {id:'perks',   label:'Прокачка'}
+    {id:'perks',   label:'Прокачка'},
+    {id:'lab',     label:'Лаба'},
+    {id:'tuning',  label:debugText('Скиллы и бафы')}
 ]);
 // Групи повзунків (заголовки .group у .fields) → вкладка.
-var DEV_PANEL_GROUPS = Object.freeze({squad:['Откус', 'Отделённые коты', 'Коты'], combat:['Воин: атака лидера', 'Защитник: способность F', 'Бой']});
+var DEV_PANEL_GROUPS = Object.freeze({squad:['Отделённые коты', 'Коты'], combat:['Воин: атака лидера', 'Защитник: способность F', 'Бой']});
 var devPanelState = {open:false};
 var DEV_PANEL_CODES = Object.freeze(['Quote', 'Backquote']);
 var DEV_PANEL_KEYS = Object.freeze(["'", 'ʼ', '’', '`']);
@@ -25,13 +27,15 @@ function devPanelTabOf(el) {
     if (c.contains('presets') || c.contains('preset-note')) return 'move';
     if (c.contains('hold-box')) return 'squad';
     if (c.contains('perk-dev')) return 'perks';
+    if (c.contains('lab-dev')) return 'lab';
     if (c.contains('dev-stats')) return 'stats';
+    if (c.contains('skill-tuning')) return 'tuning';
     return 'main';
 }
 function installDevPanel(scene, panel) {
     const root = panel.root, cfg = panel.cfg;
     // Рестарт забігу (R) ставить панель заново: прибираємо рядок вкладок і таблицю від попередньої сцени.
-    for (const old of root.querySelectorAll('.dev-tabs, .dev-stats')) old.remove();
+    for (const old of root.querySelectorAll('.dev-tabs, .dev-stats, .skill-tuning')) old.remove();
     document.getElementById('dev-backdrop')?.remove();
     root.classList.add('dev-modal', 'hidden');
     const backdrop = document.createElement('div'); backdrop.id = 'dev-backdrop'; document.body.append(backdrop);
@@ -39,6 +43,9 @@ function installDevPanel(scene, panel) {
     bar.innerHTML = DEV_PANEL_TABS.map(t => `<button type="button" data-devtab-btn="${t.id}">${t.label}</button>`).join('') + `<span class="dev-hint">' або Esc — закрити, гра на паузі</span>`;
     (root.querySelector('.panel-head') ?? root.firstChild)?.after(bar);
     const statsBox = document.createElement('div'); statsBox.className = 'dev-stats'; root.append(statsBox);
+    // Вкладка «Скіли й бафи» (ui/skill-tuning-panel.js): малюється при першому відкритті, далі зберігає стан секцій.
+    const tuningBox = document.createElement('div'); tuningBox.className = 'skill-tuning'; root.append(tuningBox);
+    const showTuning = () => { if (!tuningBox.childElementCount) renderSkillTuning(tuningBox); };
     let active = 'main', tagging = false;
     // Розмічає кожен елемент панелі вкладкою й ховає чужі. Викликається й після перебудови вмісту панелі.
     const retag = () => {
@@ -60,7 +67,7 @@ function installDevPanel(scene, panel) {
         for (const b of bar.querySelectorAll('[data-devtab-btn]')) b.classList.toggle('on', /** @type {HTMLElement} */ (b).dataset.devtabBtn === active);
         tagging = false;
     };
-    const select = id => { active = id; if (id === 'stats') renderClassStats(statsBox, cfg); retag(); };
+    const select = id => { active = id; if (id === 'stats') renderClassStats(statsBox, cfg); if (id === 'tuning') showTuning(); retag(); };
     bar.addEventListener('click', ev => {
         const id = /** @type {HTMLElement} */ (ev.target).closest?.('[data-devtab-btn]')?.getAttribute('data-devtab-btn');
         if (id) { ev.stopPropagation(); select(id); }
@@ -72,7 +79,7 @@ function installDevPanel(scene, panel) {
         const open = !root.classList.contains('hidden');
         if (open === devPanelState.open) return;
         devPanelState.open = open; backdrop.style.display = open ? 'block' : 'none';
-        if (open) { if (active === 'stats') renderClassStats(statsBox, cfg); retag(); if (scene.scene.isActive()) scene.scene.pause(); }
+        if (open) { if (active === 'stats') renderClassStats(statsBox, cfg); if (active === 'tuning') showTuning(); retag(); if (scene.scene.isActive()) scene.scene.pause(); }
         else if (scene.scene.isPaused()) scene.scene.resume();
     };
     const classObserver = new MutationObserver(sync);
@@ -93,7 +100,7 @@ function installDevPanel(scene, panel) {
     window.addEventListener('keydown', onKey, true);
     retag(); sync();
     scene.events.once('shutdown', () => {
-        window.removeEventListener('keydown', onKey, true); observer.disconnect(); classObserver.disconnect(); backdrop.remove(); bar.remove(); statsBox.remove();
+        window.removeEventListener('keydown', onKey, true); observer.disconnect(); classObserver.disconnect(); backdrop.remove(); bar.remove(); statsBox.remove(); tuningBox.remove();
         if (devPanelState.open) devPanelState.open = false;
     });
 }

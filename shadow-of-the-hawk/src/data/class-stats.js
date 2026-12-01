@@ -73,8 +73,9 @@ function resetClassStats() {
     applyClassStats();
 }
 // Шанс і множник криту кота (база класу + бонуси здібностей лідера).
-function critChanceOf(u, squad) { return (u ? unitStats(u).critChance / 100 : damageConfig.critChance) + (squad?.leaderArts?.critBonus(u) ?? 0); }
-function critMultOf(u) { return u ? unitStats(u).critDamage / 100 : damageConfig.critMult; }
+// + бонус криту з карток (Гостре лезо самурая).
+function critChanceOf(u, squad) { return (u ? unitStats(u).critChance / 100 : damageConfig.critChance) + (squad?.leaderArts?.critBonus(u) ?? 0) + (u ? perkN(u, 'swordsman.sharp') / 100 : 0); }
+function critMultOf(u) { return u ? unitStats(u).critDamage / 100 + perkN(u, 'rogue.agility') / 100 : damageConfig.critMult; }
 // Множник лікування від кота-цілителя (стат Healing %).
 function healMultOf(healer) { return healer ? Math.max(0, unitStats(healer).healing ?? 100) / 100 : 1; }
 // Лікування АА (жриця): частка атаки цілителя + частка максимального ХП цілі.

@@ -22,9 +22,13 @@ function createTranceHud(scene) {
         sig = next;
         el.style.setProperty(`--rank`, rank.color);
         el.querySelector(`.trance-rank`).textContent = rank.name;
+        // Скін: значок рангу картинкою (текст лишається для тестів і читачів екрана).
+        const rankArt = typeof UI_RANK_ART !== `undefined` ? UI_RANK_ART[rank.name] : undefined;
+        /** @type {HTMLElement} */ (el.querySelector(`.trance-rank`)).style.backgroundImage = rankArt ? `url("${rankArt}")` : ``;
         el.querySelector(`.trance-mult`).textContent = `×${rank.mult}`;
         el.querySelector(`.trance-score`).textContent = t.score.toLocaleString(GAME_NUMBER_LOCALE) + tr("341");
-        el.querySelector(`.trance-fill`).setAttribute(`style`, `width:${value}%`);
+        // Зі скіном смуга заходить під кінці рамки (по 17 px з кожного боку).
+        el.querySelector(`.trance-fill`).setAttribute(`style`, document.documentElement.classList.contains(`ui-skin`) ? `width:calc((100% + 34px) * ${value / 100})` : `width:${value}%`);
         el.querySelector(`.trance-action`).textContent = labels[t.lastAction] ?? tr("342");
         const tempo=t.tempo, pct=n=>Math.round((n-1)*100);
         tempoLine.hidden=tempo.skill===1;

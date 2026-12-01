@@ -36,7 +36,7 @@ function statSources(q, u, cls) {
     if (u.note?.kind === 'blue' && u.note.until > c) add(statLang('Blue note', 'Синя нота', 'Синяя нота'), statLang('all cooldowns −20%', 'усі перезарядки −20%', 'все перезарядки −20%'));
     // Пасивки.
     const P = CLASS_PASSIVES;
-    if (cls === 'swordsman' && q.passives?.lone(u)) add(statLang('Alone (passive)', 'На самоті (пасивка)', 'В одиночестве (пассивка)'), `+${Math.round((P.swordsman.damage - 1) * 100)}% ${statLang('damage', 'шкоди', 'урона')}, +${Math.round((P.swordsman.rate - 1) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')}, ${Math.round(P.swordsman.lifesteal * 100)}% ${statLang('lifesteal', 'вампіризму', 'вампиризма')}`);
+    if (cls === 'swordsman' && q.passives?.lone(u)) add(statLang('Alone (passive)', 'На самоті (пасивка)', 'В одиночестве (пассивка)'), `+${Math.round((P.swordsman.damage - 1) * 100)}% ${statLang('damage', 'шкоди', 'урона')}, +${Math.round((P.swordsman.rate - 1) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')}, +${P.swordsman.heal} ${statLang('HP per AA hit (once per', 'ХП за влучання АА (раз на', 'HP за попадание АА (раз в')} ${P.swordsman.healEvery} ${statLang('s)', 'с)', 'с)')}`);
     if (cls === 'warrior' && (u.warriorStacks ?? 0) > 0) add(statLang('Rage stacks', 'Стаки люті', 'Стаки ярости'), `${u.warriorStacks}/${P.warrior.maxStacks}: +${Math.round(u.warriorStacks * P.warrior.perStack * 100)}% ${statLang('wave chance', 'шансу хвилі', 'шанса волны')} · ${statLang('fade in', 'згорять через', 'сгорят через')} ${left(P.warrior.decay - (c - (u.warriorHurtAt ?? c)))}`);
     if (cls === 'mage') add(statLang('Mage stacks', 'Стаки мага', 'Стаки мага'), (u.mageBurst ?? 0) > 0 ? `${statLang('burst', 'серія', 'серия')}: ${u.mageBurst} AA ×${P.mage.burstRate}` : `${u.mageStacks ?? 0}/${P.mage.stacks}`);
     if (cls === 'rogue') add(statLang('Reaction', 'Реакція', 'Реакция'), u.rogueReact ? statLang('ready', 'готова', 'готова') : `${statLang('in', 'через', 'через')} ${left(u.rogueTimer ?? P.rogue.every)}`);
@@ -67,6 +67,11 @@ function statSources(q, u, cls) {
     if ((u.fireCharm ?? 0) > 0) add(perkText(PERK_BY_ID['mage.charm'].name), `+${Math.round(u.fireCharm)} ${statLang('to the next hit', 'до наступного удару', 'к следующему удару')}`);
     if ((u.wrathLeft ?? 0) > 0) add(perkText(PERK_BY_ID['knight.wrath'].name), `+${Math.round(KNIGHT_PERKS.wrath.damage * 100)}% ${statLang('damage', 'шкоди', 'урона')}, +${Math.round((u.wrathRate ?? 0) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${left(u.wrathLeft)}`);
     if ((u.protectLeft ?? 0) > 0) add(perkText(PERK_BY_ID['knight.protect'].name), `+${Math.round((u.protectRate ?? 0) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${left(u.protectLeft)}${u.protectBlock ? ' · ' + statLang('next hit blocked', 'наступна шкода заблокована', 'следующий урон заблокирован') : ''}`);
+    const sf = u.sf;
+    if (sf?.focus > 0) add(perkText(PERK_BY_ID['swordsman.focus'].name), `${sf.focus} × +${perkN(u, 'swordsman.focus')}% ${statLang('to the next attack', 'до наступної атаки', 'к следующей атаке')}`);
+    if (sf && sf.sudden > 0 && (sf.suddenUntil ?? 0) > c) add(perkText(PERK_BY_ID['swordsman.sudden'].name), `+${sf.sudden * perkN(u, 'swordsman.sudden')}% ${statLang('crit damage', 'шкоди криту', 'урона крита')} · ${left(sf.suddenUntil - c)}`);
+    if ((u.lastStandLeft ?? 0) > 0) add(perkText(PERK_BY_ID['swordsman.laststand'].name), `+${Math.round((u.lastStandBonus ?? 0) * 100)}% ${statLang('damage, immortal', 'шкоди, безсмертя', 'урона, бессмертие')} · ${left(u.lastStandLeft)}`);
+    if ((u.windLeft ?? 0) > 0) add(perkText(PERK_BY_ID['swordsman.wind'].name), `+${Math.round((u.windRate ?? 0) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${left(u.windLeft)}`);
     const shield = (u.shield ?? 0) + (u.fieldShield ?? 0);
     if (shield > 0) add(statLang('Shield', 'Щит', 'Щит'), String(Math.round(shield)));
     return out;

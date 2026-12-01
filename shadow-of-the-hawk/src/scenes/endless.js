@@ -130,10 +130,11 @@ var EndlessScene = class extends PhaserEngine.Scene {
             }, toggleSpawner: () => this.sim.autoSpawn = !this.sim.autoSpawn, toggleGod: () => this.sim.squad.godMode = !this.sim.squad.godMode, killAll: () => this.sim.enemies.clear(), toggleChainMode: () => this.toggleChainMode(), toggleWarrior: () => this.toggleWarrior()
         });
         installDevPanel(this, this.panel); // дев-панель на ' (пауза, вкладки)
+        installLabTools(this); // вкладка «Лаба»: моби, лідер, коти в загін
         const panel = this.panel;
         (panel.root.querySelector(`.panel-head`) ?? panel.root.firstChild)?.after(this.hud);
         this.events.once(`shutdown`, () => panel.dispose());
-        document.getElementById(`help`).textContent = `Dark Forest · R = new seed · Shift+R = repeat seed · E = debug spawn · B = boss override (wave lab only) · [ / ] = -/+ cat · ' (or the key left of 1) = dev panel.`;
+        document.getElementById(`help`).textContent = `Dark Forest · R = new seed · Shift+R = repeat seed · E = debug spawn · B = boss override (wave lab only) · [ / ] = -/+ cat · Shift+Num± = zoom · ' (or the key left of 1) = dev panel.`;
         let r = this.input.keyboard;
         r.removeAllListeners();
         r.addCapture(`SPACE,TAB`);

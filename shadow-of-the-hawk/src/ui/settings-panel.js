@@ -65,6 +65,7 @@ var SettingsPanel = class {
         this.syncPresetSelect();
         let a = ``;
         for (let e of movementControls) {
+            if (e.hidden) continue;
             if (e.group !== a) {
                 a = e.group;
                 let t = document.createElement(`div`);

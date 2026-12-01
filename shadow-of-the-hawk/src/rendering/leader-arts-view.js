@@ -1,20 +1,32 @@
 // Малювання лідерських здібностей (F): стіна паладина, купол жриці, приціл мушкетерки,
 // злива стріл мисливця, хвилі скальда, удари самурая. Арт — наявні VFX; де нема — проста графіка.
-function drawLeaderArts(g, warrior, pool) {
+// Сигнальна стріла: кадри 1–6 (зліт до спалаху, фаза 0.5) стискаються у фазу flare, салют — ще 0.5 с.
+var SIGNAL_FLARE_BURST_PHASE = .5, SIGNAL_FLARE_TAIL = .5;
+// Купол жерця light_dome: 1–3 виростає (до .1875), 4–12 «дихає» в циклі (до .75), 13–16 лопається.
+var LIGHT_DOME_GROW = .1875, LIGHT_DOME_HOLD = .75;
+function drawLeaderArts(g, warrior, pool, fxArt = pool) {
     if (!warrior) return;
     const h = warrior.squad.leader, arts = warrior.arts, now = pool?.scene.time.now ?? 0;
     // Паладин: магічна стіна-півмісяць перед собою, поки діє щит.
-    if (warrior.abilityTimeLeft > 0 && (h.classId || 'knight') === 'knight' && !h.dead) drawPaladinWall(g, warrior, h, now, pool);
+    if (warrior.abilityTimeLeft > 0 && (h.classId || 'knight') === 'knight' && !h.dead) drawPaladinWall(g, warrior, h, now, pool, fxArt);
     if (!arts) return;
     const a = arts.cur;
     // Воїн: удари «Екскалібур» — світлий клинок падає зверху й лишає на землі сяючий слід.
     for (const s of arts.slams) drawSlam(g, s);
     if (a?.cls === 'priest') {
         const fade = a.burst ? clamp(a.left / .35, 0, 1) : 1, warn = a.tick >= LEADER_ARTS.priest.ticks ? .5 + .5 * Math.sin(now / 60) : 0;
-        if (!pool?.stamp('aegis', h.x, h.y - 2, 0, a.r * 2.1, a.r * 2.2, .5 * fade, .45))
-            g.fillStyle(0xfff0b0, .12 * fade).fillCircle(h.x, h.y, a.r);
-        g.lineStyle(2, 0xffe08a, (.55 + .35 * warn) * fade).strokeCircle(h.x, h.y, a.r);
-        g.lineStyle(1, 0xffffff, .25 * fade).strokeCircle(h.x, h.y, a.r * .72);
+        // Купол світла: основа під ногами, ширина = діаметр зони; лопається разом зі сплеском.
+        const domeMs = VFX_CLIPS.light_dome?.ms ?? 1328, grow = LIGHT_DOME_GROW * domeMs / 1000;
+        const phase = a.burst ? LIGHT_DOME_HOLD + (1 - LIGHT_DOME_HOLD) * clamp(1 - a.left / .35, 0, .999)
+            : a.age < grow ? LIGHT_DOME_GROW * a.age / grow
+            : LIGHT_DOME_GROW + (LIGHT_DOME_HOLD - LIGHT_DOME_GROW) * (((a.age - grow) * 1000 / (domeMs * (LIGHT_DOME_HOLD - LIGHT_DOME_GROW))) % 1);
+        const dome = VFX_LAYOUT.light_dome;
+        if (!dome || !stampVfxScaled(fxArt, 'light_dome', h.x, vfxGroundY(h.y), 0, a.r * 2 / dome.w, .85, phase)) {
+            if (!pool?.stamp('aegis', h.x, h.y - 2, 0, a.r * 2.1, a.r * 2.2, .5 * fade, .45))
+                g.fillStyle(0xfff0b0, .12 * fade).fillCircle(h.x, h.y, a.r);
+            g.lineStyle(2, 0xffe08a, (.55 + .35 * warn) * fade).strokeCircle(h.x, h.y, a.r);
+            g.lineStyle(1, 0xffffff, .25 * fade).strokeCircle(h.x, h.y, a.r * .72);
+        } else if (warn) g.lineStyle(1.5, 0xffe08a, .35 * warn).strokeEllipse(h.x, vfxGroundY(h.y), a.r * 2, a.r * 2 * dome.h / dome.w * .35);
     }
     if (a?.cls === 'gunner' && !a.fired) {
         const k = clamp(a.age / LEADER_ARTS.gunner.charge, 0, 1), att = HERO_CLASSES.gunner.attack;
@@ -24,11 +36,15 @@ function drawLeaderArts(g, warrior, pool) {
         g.lineStyle(1.5, 0xff5a4a, .5 + .4 * k).strokeCircle(ex, ey, rr).lineBetween(ex - rr - 3, ey, ex + rr + 3, ey).lineBetween(ex, ey - rr - 3, ex, ey + rr + 3);
         g.lineStyle(2, 0xffd27a, .8).beginPath(); g.arc(h.x, h.y, 14, -Math.PI / 2, -Math.PI / 2 + TAU * k, false); g.strokePath();
     }
-    if (a?.cls === 'archer' && a.age < LEADER_ARTS.archer.flare + .25) {
-        // Сигнальна стріла вгору.
-        const k = clamp(a.age / LEADER_ARTS.archer.flare, 0, 1), y = h.y - 12 - 110 * k;
-        g.lineStyle(2, 0xffe28a, .9 * (1 - k * .5)).lineBetween(h.x, y + 14, h.x, y);
-        g.fillStyle(0xffb347, .9).fillCircle(h.x, y, 2.5 + 2 * k);
+    const flare = LEADER_ARTS.archer.flare;
+    if (a?.cls === 'archer' && a.age < flare + SIGNAL_FLARE_TAIL && a.flareX !== undefined) {
+        const phase = a.age < flare ? SIGNAL_FLARE_BURST_PHASE * a.age / flare : SIGNAL_FLARE_BURST_PHASE + (1 - SIGNAL_FLARE_BURST_PHASE) * (a.age - flare) / SIGNAL_FLARE_TAIL;
+        const drawn = stampVfxScaled(fxArt, 'signal_flare', a.flareX, a.flareY - 4, 0, .7 * vfxHeroScale(), 1, Math.min(.999, phase));
+        if (!drawn && a.age < flare + .25) {
+            const k = clamp(a.age / flare, 0, 1), y = a.flareY - 12 - 110 * k;
+            g.lineStyle(2, 0xffe28a, .9 * (1 - k * .5)).lineBetween(a.flareX, y + 14, a.flareX, y);
+            g.fillStyle(0xffb347, .9).fillCircle(a.flareX, y, 2.5 + 2 * k);
+        }
     }
     for (const f of arts.flights) {
         const k = clamp(f.t / f.dur, 0, 1), x = f.sx + (f.tx - f.sx) * k, y = f.sy + (f.ty - f.sy) * k - Math.sin(Math.PI * k) * 24;
@@ -68,10 +84,14 @@ function drawLeaderArts(g, warrior, pool) {
     }
 }
 // Півмісяць: зовнішня дуга більшого радіуса, внутрішня — зсунута до лідера, тож краї сходяться в ріжки.
-function drawPaladinWall(g, warrior, h, now, pool) {
+// F паладина (knight): світлий бар'єр-серп priest_barrier (той самий, що в жерця) перед собою, опуклістю за напрямком;
+// без текстури — процедурна стіна. (Раніше — plasma_barrier; замінено на прохання власника.)
+function drawPaladinWall(g, warrior, h, now, pool, fxArt = pool) {
     const q = warrior.squad, half = clamp(q.frontGuardHalfArc || q.cfg.warriorShieldHalfArcDeg * Math.PI / 180, .4, Math.PI * .9);
     const dir = h.heading, R = 24, cx = h.x + Math.cos(dir) * 2, cy = h.y + Math.sin(dir) * 2 - 3;
     const left = warrior.abilityTimeLeft, fade = clamp(left / .4, 0, 1) * clamp((q.cfg.warriorAbilityDuration - left + .05) / .25, 0, 1);
+    const arc = VFX_LAYOUT.priest_barrier, chord = 2 * R * Math.sin(Math.min(half, Math.PI / 2));
+    if (arc && stampVfxScaled(fxArt, 'priest_barrier', cx + Math.cos(dir) * R * 1.15, cy + Math.sin(dir) * R * .9, dir, Math.max(chord * 1.25, 34) / arc.h, .95 * fade)) return;
     const pulse = .5 + .5 * Math.sin(now / 140), n = 18, outer = [], inner = [];
     for (let i = 0; i <= n; i++) {
         const t = dir - half + 2 * half * i / n, bulge = Math.sin(Math.PI * i / n);

@@ -1,0 +1,91 @@
+{
+ "frames": [
+  {
+   "filename": "bomb_blue 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 28
+   },
+   "duration": 70
+  },
+  {
+   "filename": "bomb_blue 1.png",
+   "frame": {
+    "x": 24,
+    "y": 0,
+    "w": 24,
+    "h": 28
+   },
+   "duration": 70
+  },
+  {
+   "filename": "bomb_blue 2.png",
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 24,
+    "h": 28
+   },
+   "duration": 70
+  },
+  {
+   "filename": "bomb_blue 3.png",
+   "frame": {
+    "x": 0,
+    "y": 28,
+    "w": 24,
+    "h": 28
+   },
+   "duration": 70
+  },
+  {
+   "filename": "bomb_blue 4.png",
+   "frame": {
+    "x": 24,
+    "y": 28,
+    "w": 24,
+    "h": 28
+   },
+   "duration": 70
+  },
+  {
+   "filename": "bomb_blue 5.png",
+   "frame": {
+    "x": 48,
+    "y": 28,
+    "w": 24,
+    "h": 28
+   },
+   "duration": 70
+  },
+  {
+   "filename": "bomb_blue 6.png",
+   "frame": {
+    "x": 0,
+    "y": 56,
+    "w": 24,
+    "h": 28
+   },
+   "duration": 70
+  },
+  {
+   "filename": "bomb_blue 7.png",
+   "frame": {
+    "x": 24,
+    "y": 56,
+    "w": 24,
+    "h": 28
+   },
+   "duration": 70
+  }
+ ],
+ "meta": {
+  "size": {
+   "w": 72,
+   "h": 84
+  },
+  "note": "8 frames, 24x28, 70 ms, loop"
+ }
+}

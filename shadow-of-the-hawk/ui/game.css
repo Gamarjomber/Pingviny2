@@ -406,3 +406,40 @@ body:has(#combat-animation-lab) #trancehud{display:none!important;}
     grid-template-columns:repeat(4,1fr)}
 #panel.dev-modal [hidden] {
     display:none !important}
+
+/* UI skin: металеві рамки, плашки й значки з assets/ui. Змінні --ui-* і клас .ui-skin ставить src/ui/ui-skin.js.
+   frame — 9-slice 52|56|52, plate — кінці 44 px, bar — 3-slice 60|30|60 (висота 44), slot — кут 24 px. */
+.ui-skin body{cursor:var(--ui-cursor) 2 2,auto}
+.ui-skin button,.ui-skin .dossier-tab,.ui-skin select{cursor:var(--ui-cursor) 2 2,pointer}
+/* Рамка поверх вмісту (кути не перекриваються дочірніми фонами). */
+.ui-skin .hero-dossier::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:20;
+    border:30px solid transparent;border-image:var(--ui-frame) 52 / 30px stretch}
+.ui-skin .hero-dossier{border:0;padding:10px;background:#131215;box-shadow:0 22px 80px #000b}
+/* Вікно прокачки прокручується — рамка як border-image (накладка поїхала б із вмістом). */
+.ui-skin .ui-panel{border:22px solid transparent!important;border-image:var(--ui-frame) 52 fill / 30px stretch!important;padding:12px 14px!important;background:none!important}
+.ui-skin .ui-panel>div[style*=sticky]{background:#19181b!important}
+/* Кнопки-плашки. */
+.ui-skin .squad-pause-button,.ui-skin .dossier-close{border:0;border-style:solid;border-color:transparent;border-width:10px 22px;
+    border-image:var(--ui-plate) 20 44 fill / 10px 22px stretch;background:none;padding:1px 6px;min-height:20px;color:#e9e1d2;text-shadow:0 1px 2px #000}
+.ui-skin .squad-pause-button:hover,.ui-skin .dossier-close:hover{border-image-source:var(--ui-plate-on);background:none;color:#fff3dc}
+/* Вкладки досьє — слоти. */
+.ui-skin .dossier-tab{border:10px solid transparent;border-image:var(--ui-slot) 24 / 12px stretch;background:#1b1a1d padding-box;padding:0 0 3px}
+.ui-skin .dossier-tab[aria-pressed=true]{border-image-source:var(--ui-slot-on);background:#2b2620 padding-box}
+.ui-skin .dossier-roster{background:#0f0e11}
+/* Бойовий транс: рамка, значок рангу, смуга. */
+.ui-skin #trancehud{border:8px solid transparent;border-image:var(--ui-frame) 52 fill / 22px stretch;background:none;width:206px;padding:7px 10px 8px}
+.ui-skin .trance-rank{font-size:0;letter-spacing:0;width:76px;height:66px;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px #000)}
+.ui-skin .trance-track{position:relative;overflow:visible;height:12px;margin:6px 0;background:none;
+    border-style:solid;border-color:transparent;border-width:5px 30px;border-image:var(--ui-bar) 10 60 10 60 fill / 5px 30px stretch}
+.ui-skin .trance-fill{position:absolute;left:-17px;top:0;bottom:0;max-width:calc(100% + 34px);box-shadow:0 0 6px var(--rank)}
+/* Репліки котів: рамка портрета й поле тексту. */
+.ui-skin .reaction-rx{--iron:#8d8e95;--panel:#141316}
+.ui-skin .reaction-frame{border:0;outline:0;box-shadow:none;background:#0c0b0d}
+.ui-skin .reaction-frame::after{content:'';position:absolute;inset:-3px;z-index:3;pointer-events:none;border:16px solid transparent;border-image:var(--ui-portrait) 34 / 16px stretch}
+.ui-skin .reaction-frame .reaction-stud{display:none}
+.ui-skin .reaction-bubble{margin-left:2px;clip-path:none;outline:0;box-shadow:none;background:none;border:8px solid transparent;
+    border-image:var(--ui-frame) 52 fill / 20px stretch;padding:4px 8px 6px}
+/* Повідомлення по центру — табличка з орнаментом. */
+.ui-skin #msg{border:12px solid transparent;border-image:var(--ui-plaque) 34 90 fill / 17px 45px stretch;background:none;padding:6px 40px}
+/* Смуга здоров'я загону (пісочниця). */
+.ui-skin #chainbar{border:8px solid transparent;border-radius:0;border-image:var(--ui-frame) 52 fill / 18px stretch;background:none;box-shadow:none}

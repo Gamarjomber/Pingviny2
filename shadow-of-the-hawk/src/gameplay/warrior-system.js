@@ -1,9 +1,12 @@
 var damageConfig = { critChance: .1, critMult: 1.5 };
 // unit — хто б'є: лідерські здібності (воїн, розбійниця) додають шанс криту.
+// Чи був крит в останньому rollDamage — читається одразу після кидка, щоб позначити подію damage як крит (анімація crit, червоні цифри).
+var LAST_DAMAGE_ROLL_CRIT = false;
 function rollDamage(baseDamage, squad, random, unit = null) {
     let r = baseDamage * squad.modifiers.get(`damage`);
+    LAST_DAMAGE_ROLL_CRIT = false;
     // Шанс і шкода криту — зі статів класу (data/class-stats.js); без кота — загальні damageConfig.
-    if (random.next() < critChanceOf(unit, squad)) { r *= critMultOf(unit) * squad.modifiers.get(`critMult`); if (unit) squad.perks?.onCrit?.(unit); }
+    if (random.next() < critChanceOf(unit, squad)) { r *= critMultOf(unit) * squad.modifiers.get(`critMult`); LAST_DAMAGE_ROLL_CRIT = true; if (unit) squad.perks?.onCrit?.(unit); }
     return r;
 }
 var WARRIOR_ID = `warrior`;
@@ -404,7 +407,8 @@ var WarriorSystem = class {
             const offset = Math.abs(wrapAngle(Math.atan2(m.y - hero.y, m.x - hero.x) - angle));
             if (offset > WAVE_ARC + Math.asin(Math.min(1, ENEMY_DEFS[m.defId].radius / Math.max(d, .001))))
                 continue;
-            damageDealt+=this.enemies.hurt(m, rollDamage(damage * ((hero.skillRally ?? 0) > 0 ? 1.22 : 1), this.squad, this.rng, hero), hero.x, hero.y, knockback, `sweep`, attackOrigin(hero))??0;
+            const sweepDamage=rollDamage(damage * ((hero.skillRally ?? 0) > 0 ? 1.22 : 1), this.squad, this.rng, hero);
+            damageDealt+=this.enemies.hurt(m, sweepDamage, hero.x, hero.y, knockback, `sweep`, attackOrigin(hero), LAST_DAMAGE_ROLL_CRIT)??0;
             this.skills?.innate(hero,m);
             if (++hits >= maxTargets)
                 break;

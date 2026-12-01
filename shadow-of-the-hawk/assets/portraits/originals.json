@@ -1,38 +1,38 @@
 {
-  "knight": {
-    "file": "portraits/originals/knight.png",
-    "sha256": "6f562a8e850e81ad890447684a5e5454bda11db3c06c9ba48273c43917cf0515"
-  },
-  "bard": {
-    "file": "portraits/originals/bard.png",
-    "sha256": "653e2484f6b950b8c6bf9901361e721c47321fba88e11044aca0aebdbbfe06f2"
+  "rogue": {
+    "file": "portraits/originals/rogue.webp",
+    "sha256": "e4f2afaad2dc9a30a13466b8a1d878aa3aa1dcba1ca9acf8cb8f00fc41310a5d"
   },
   "gunner": {
-    "file": "portraits/originals/gunner.png",
-    "sha256": "f2cfe1a80601969114cb164b62c3b5b7e04aecda3bd7c9219c1c0619ad30ce23"
+    "file": "portraits/originals/gunner.webp",
+    "sha256": "9c4929148c0b404e5292f2c16319f6d31c4f3b289cbca56c220ab1e1eb675d49"
   },
   "swordsman": {
-    "file": "portraits/originals/swordsman.png",
-    "sha256": "33fa604ced567018d008b7b896d6ddf2d691992cf1551cff59eea98d2fd1b567"
+    "file": "portraits/originals/swordsman.webp",
+    "sha256": "d74849c8f63f8c90628606d30e82ad8e4553f88819bf36ce52f410abcff836fd"
   },
-  "archer": {
-    "file": "portraits/originals/archer.png",
-    "sha256": "9d8b41de7d9ab8aa4ae7a773fff7c50e5c2387f74bf8f65ee351543fab6618d2"
-  },
-  "priest": {
-    "file": "portraits/originals/priest.png",
-    "sha256": "46987ba1ce87bbdc54afb18503c9b36a0fbccdd1bb2810ba5d30ec57ac34a7ea"
+  "bard": {
+    "file": "portraits/originals/bard.webp",
+    "sha256": "44494eaad1652442a1162f87a2cfa6e830ed3dc42d1d544355b3a76511bc15cd"
   },
   "mage": {
-    "file": "portraits/originals/mage.png",
-    "sha256": "97600fa105325cf58624cb8f055d82de877511dd791c723d4ba56f2133fa47e7"
+    "file": "portraits/originals/mage.webp",
+    "sha256": "7341a0cd2ec462cee02c8be04bb2fe487efd641575b2e179417ccea0c8925779"
+  },
+  "archer": {
+    "file": "portraits/originals/archer.webp",
+    "sha256": "a0823c5b7464aba1cf138228dea772d8a01d3b22eb0b2ca5b2a72b94357078c0"
+  },
+  "knight": {
+    "file": "portraits/originals/knight.webp",
+    "sha256": "3659e8538db381977121673fc864f9c27e94793a7f8ce8f4f70f70faf876dce1"
+  },
+  "priest": {
+    "file": "portraits/originals/priest.webp",
+    "sha256": "2958caf22d88b68412c7796e89a86f78a26b03f447ba2f4920f4974070cdbb2f"
   },
   "warrior": {
-    "file": "portraits/originals/warrior.png",
-    "sha256": "b8c4f86853d6585ed464e4b2038b4f8dd2d29e39897ac16b2891b693ef5ed601"
-  },
-  "rogue": {
-    "file": "portraits/originals/rogue.png",
-    "sha256": "332466cd3540da303b3cc514b3a4c627e90b3ee97c682bf2409e1bdfae6e4e40"
+    "file": "portraits/originals/warrior.webp",
+    "sha256": "c30078c1b68ab902c075931fc1661a2cb9648eebad09f047c9b83f84bf4b1228"
   }
 }

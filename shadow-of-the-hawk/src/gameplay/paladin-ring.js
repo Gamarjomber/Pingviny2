@@ -2,7 +2,7 @@
 // Лідер-лицар замикає коло — торкається кінця хвоста (≥ minUnits котів).
 // Коти й сам лицар стають у вершини правильного n-кутника (центр вільний): щит-поглинач і бонус шкоди загону.
 // Ривок (після dashGrace) розриває кільце. На перезарядці дотик працює як звичайно (відкус / рикошет).
-var PALADIN_RING = Object.freeze({minUnits:2,touchPad:3,spacingMult:2.2,shieldFraction:.5,duration:10,cooldown:90,damageMult:1.15,dashGrace:.5});
+var PALADIN_RING = ({minUnits:2,touchPad:3,spacingMult:2.2,shieldFraction:.5,duration:10,cooldown:90,damageMult:1.15,dashGrace:.5});
 var PALADIN_RING_ID = `paladinRing`;
 function paladinRingSlots(n, side) {
     if (n <= 1) return [{x:0,y:-side*.6}];

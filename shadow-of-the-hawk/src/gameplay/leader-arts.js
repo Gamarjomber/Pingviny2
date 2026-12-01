@@ -99,6 +99,8 @@ var LeaderArts = class {
         } else if (cls === 'archer') {
             a.count = d.base + Math.floor(this.bonusRate(h) / d.perRate + 1e-7);
             a.launched = 0; a.next = d.flare; a.side = this.rng.next() < .5 ? -1 : 1;
+            // Сигнальна стріла летить вгору з точки запуску й не рухається за лідером.
+            a.flareX = h.x; a.flareY = h.y;
             a.left = d.flare + d.window + d.flight + .1;
             k.fx(h, 'shot', h.x, h.y, 8, h.x, h.y - 90, .4);
         } else if (cls === 'swordsman') {
@@ -174,7 +176,7 @@ var LeaderArts = class {
         for (const e of this.skills.targets(h.x + nx * len / 2, h.y + ny * len / 2, len / 2 + half + 12, 64)) {
             const dx = e.x - h.x, dy = e.y - h.y, along = dx * nx + dy * ny, side = Math.abs(dx * ny - dy * nx), r = ENEMY_DEFS[e.defId].radius;
             if (along < -r || along > len + r || side > half + r) continue;
-            dealt += this.enemies.hurt(e, rollDamage(damage, this.squad, this.rng, h), h.x, h.y, 160, 'sweep', attackOrigin(h)) ?? 0; hits++;
+            const sweepDamage = rollDamage(damage, this.squad, this.rng, h); dealt += this.enemies.hurt(e, sweepDamage, h.x, h.y, 160, 'sweep', attackOrigin(h), LAST_DAMAGE_ROLL_CRIT) ?? 0; hits++;
             this.skills.innate(h, e);
         }
         contactAim(h, ang); playHeroAttackArt(h, ang);

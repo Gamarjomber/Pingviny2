@@ -19,12 +19,14 @@ var CLASS_PASSIVES = Object.freeze({
     gunner:    {base:3, perLevels:2, damage:20, every:1},
     // Мисливець: компас до найближчої неперевіреної зони; +7% шансу, що з ворога випаде мішечок золота.
     archer:    {pouch:.07, goldMin:5, goldMax:15, pickup:24, pouchLife:25},
-    // Самурай: поруч нікого із загону (radius) — +20% вампіризму, швидкості атаки й атаки.
-    swordsman: {radius:30, lifesteal:.2, rate:1.2, damage:1.2},
+    // Самурай: поруч нікого із загону (radius) — +20% швидкості атаки й атаки; влучання АА лікує на heal ХП, не частіше разу на healEvery с.
+    swordsman: {radius:30, heal:5, healEvery:.5, rate:1.2, damage:1.2},
     // Скальд: раз на 10 с нота над випадковим котом: жовта +15% швидкості атаки 5 с, синя −20% усіх перезарядок,
     // червона +15% атаки 5 с.
     bard:      {every:10, time:5, rate:1.15, damage:1.15, cooldown:.8}
 });
+// Скільки живе промінь жриці на екрані (спрайт holy_impact), с. Лише картинка: шкода — у момент удару.
+var PRIEST_BEAM_VISUAL = 1.2;
 var ClassPassives = class {
     /** @type {any} */ sim;
     /** @type {any} */ squad;
@@ -123,7 +125,7 @@ var ClassPassives = class {
             for (const e of this.sim.combat.nearestEnemies(w.x, w.y, w.length + w.halfWidth + 12, 32)) {
                 if (w.hit.has(e.id) || !waveHitsCircle(w, e.x, e.y, ENEMY_DEFS[e.defId].radius)) continue;
                 w.hit.add(e.id);
-                this.enemies.hurt(e, rollDamage(w.damage, this.squad, this.sim.rng, w.owner), w.x, w.y, 120, 'sweep', attackOrigin(w.owner));
+                { const sweepDamage = rollDamage(w.damage, this.squad, this.sim.rng, w.owner); this.enemies.hurt(e, sweepDamage, w.x, w.y, 120, 'sweep', attackOrigin(w.owner), LAST_DAMAGE_ROLL_CRIT); }
             }
         }
         this.waves = this.waves.filter(w => !w.dead);
@@ -155,6 +157,7 @@ var ClassPassives = class {
     rogueReaction(u, ax, ay, source) {
         const d = CLASS_PASSIVES.rogue;
         this.resetRogue(u);
+        this.squad.perks?.rogue?.onMove(u);                        // Підміна (баф): Реакція — здібність руху
         const e = this.attackerOf(u, ax, ay, source);
         if (!e) return;
         // Точка за спиною моба (з боку, протилежного розбійниці).
@@ -170,9 +173,9 @@ var ClassPassives = class {
         if (!e || e.dead) return;
         const base = HERO_CLASSES.rogue.attack.damage * formationStats(this.squad, u).damage;
         const dmg = base * this.squad.modifiers.get('damage') * Math.max(d.critMult, critMultOf(u)) * this.squad.modifiers.get('critMult');
-        this.enemies.hurt(e, dmg, s.x, s.y, 90, 'melee', attackOrigin(u));
+        // Завжди крит: анімацію crit і червоні цифри малює вигляд за прапорцем crit у події damage.
+        this.enemies.hurt(e, dmg, s.x, s.y, 90, 'melee', attackOrigin(u), true);
         this.fx(u, 'shadow', s.x, s.y, 14, e.x, e.y, .35);
-        this.fx(u, 'crit', e.x, e.y, 10);
         this.bus.emit('attack', {kind:'melee', classId:'rogue', x:s.x, y:s.y, tx:e.x, ty:e.y, unitId:u.id, color:0x000000});
     }
     updateRogueStrike(u, dt) {
@@ -198,12 +201,13 @@ var ClassPassives = class {
         const d = CLASS_PASSIVES.archer, chance = 1 - Math.pow(1 - d.pouch, hunters);
         if (this.rng.next() < chance) this.pouches.push({x:e.x, y:e.y, life:d.pouchLife, gold:d.goldMin + Math.floor(this.rng.next() * (d.goldMax - d.goldMin + 1))});
     }
-    // Вампіризм самурая на самоті.
+    // Лікування самурая на самоті: стале, лише з влучань АА (source melee) і не частіше разу на healEvery с.
     onDamage(e) {
-        if (e.kind !== 'enemy' || !(e.amount > 0) || e.attackerId === undefined) return;
+        if (e.kind !== 'enemy' || !(e.amount > 0) || e.attackerId === undefined || e.source !== 'melee') return;
         const u = this.units.find(u => u.id === e.attackerId && u.classId === 'swordsman');
-        if (!u || !this.lone(u)) return;
-        const heal = e.amount * CLASS_PASSIVES.swordsman.lifesteal;
+        if (!u || !this.lone(u) || this.clock < (u.samuraiHealReady ?? 0)) return;
+        u.samuraiHealReady = this.clock + CLASS_PASSIVES.swordsman.healEvery;
+        const heal = CLASS_PASSIVES.swordsman.heal;
         if (u === this.leader) this.squad.healLeader(heal, u); else this.squad.healUnit(u, heal, u);
     }
     // ─────────── кадр ───────────
@@ -263,7 +267,7 @@ var ClassPassives = class {
         const e = list[Math.floor(this.rng.next() * list.length)], d = CLASS_PASSIVES.priest;
         const dmg = unitStats(u).attack * (d.base + d.perLevel * (this.level(u) - 1));
         this.enemies.hurt(e, rollDamage(dmg, this.squad, this.sim.rng, u), e.x, e.y, 0, 'classSkill', attackOrigin(u));
-        this.beams.push({x:e.x, y:e.y, life:.45, max:.45});
+        this.beams.push({x:e.x, y:e.y, life:PRIEST_BEAM_VISUAL, max:PRIEST_BEAM_VISUAL});
         this.fx(u, 'holy', e.x, e.y, 12, e.x, e.y, .5);
         return true;
     }

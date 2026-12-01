@@ -32,9 +32,9 @@ var ROLE_ARTS = Object.freeze({
 });
 // Ranged skills acquire targets at their full class range; support remains ally-centered.
 // Лікування жриці (було 3/10/16 — загін майже не втрачав ХП): тік святого поля, каст у фігурі, каст у ланцюжку.
-var PRIEST_HEAL = Object.freeze({fieldTick:1, holdCast:5, chainCast:7});
+var PRIEST_HEAL = ({fieldTick:1, holdCast:5, chainCast:7});
 var RANGED_CLASS_IDS = new Set(['archer','mage','priest','gunner','bard']);
-var LIGHT_SUSTAIN_HP = Object.freeze({archer:3,gunner:3,bard:3});
+var LIGHT_SUSTAIN_HP = ({archer:3,gunner:3,bard:3});
 function tacticalRole(squad,u) {
     if(u===squad.leader)return 'leader';
     const p=formationSlot(squad,u);return p.guard?'guard':p.zone;
@@ -232,10 +232,11 @@ var FormationSkills = class {
         if(kick&&origin){const dx=e.x-origin.x,dy=e.y-origin.y,d=Math.hypot(dx,dy)||1;const scale=ENEMY_DEFS[e.defId]?.knockResist??1;e.kx+=dx/d*kick*scale;e.ky+=dy/d*kick*scale;}
         return true;
     }
-    ward(u,amount=6) {
+    // casterClass — клас того, хто дав щит; жрецький щит малюється світлим бар'єром (priestWardTime, лише презентація).
+    ward(u,amount=6,casterClass=null) {
         if(u.dead||u.hp<=0||u.mode==='down')return false;
         if((u.fieldShield??0)>=amount && (u.fieldShieldTime??0)>1)return false;
-        u.fieldShield=Math.max(u.fieldShield??0,amount);u.fieldShieldTime=Math.max(u.fieldShieldTime??0,2.5);return true;
+        u.fieldShield=Math.max(u.fieldShield??0,amount);u.fieldShieldTime=Math.max(u.fieldShieldTime??0,2.5);u.priestWardTime=casterClass==='priest'?u.fieldShieldTime:0;return true;
     }
     // Innates trigger from a successful basic hit or actual basic healing, at most once per 3s.
     innate(u,e) {
@@ -244,7 +245,7 @@ var FormationSkills = class {
         const art=ROLE_ARTS[u.classId]?.innate;if(!art)return false;
         let ok=false;
         if(art==='selfGuard')ok=this.ward(u,5*masteryMultiplier(u,'ward'));
-        else if(art==='bless'&&e&&[this.squad.leader,...this.squad.aliveUnits()].includes(e))ok=this.ward(e,4*masteryMultiplier(u,'ward'));
+        else if(art==='bless'&&e&&[this.squad.leader,...this.squad.aliveUnits()].includes(e))ok=this.ward(e,4*masteryMultiplier(u,'ward'),u.classId);
         else if(art==='tempo'){
             const ally=this.allies(u.x,u.y,48).find(a=>a!==u&&a.classId!=='bard'&&(a.skillRally??0)<1);if(ally){ally.skillRally=1.5;ok=true;}
         }else if(e&&!e.dead){
@@ -268,7 +269,7 @@ var FormationSkills = class {
         const first=target&&!target.dead&&nearby.includes(target)?target:nearby[0];
         let ok=false,fx='impact',end=first??center;
         const apply=(list,mult,time,interrupt=false,kick=0)=>{for(const e of list)ok=this.control(e,mult,Math.min(1.35,time*masteryMultiplier(u,'cc')),interrupt,kick,center)||ok;};
-        const protect=(list,amount)=>{for(const a of list)ok=this.ward(a,amount*masteryMultiplier(u,'ward'))||ok;};
+        const protect=(list,amount)=>{for(const a of list)ok=this.ward(a,amount*masteryMultiplier(u,'ward'),u.classId)||ok;};
         switch(art){
             case 'leaderGuard': if(nearby.length&&allies.includes(h)){protect([h],9);fx='guardArc';}break;
             case 'guardLine': if(nearby.length){protect(allies.filter(a=>a!==u).slice(0,2),6);fx='guardArc';}break;
@@ -436,7 +437,7 @@ var FormationSkills = class {
     capstone(u,target,radius) {
         if(masteryRank(u)<4)return false;
         const h=this.squad.leader, origin=target??u, near=(r,n)=>this.targets(origin.x,origin.y,r,n).filter(e=>this.enemies.lineClear(u.x,u.y,e.x,e.y));
-        const protect=(units,amount)=>{let ok=false;for(const a of units)ok=this.ward(a,amount)||ok;return ok;};
+        const protect=(units,amount)=>{let ok=false;for(const a of units)ok=this.ward(a,amount,u.classId)||ok;return ok;};
         const cc=(units,mult,time,interrupt=false,kick=0)=>{let ok=false;for(const e of units)ok=this.control(e,mult,time,interrupt,kick,u)||ok;return ok;};
         let ok=false,kind='impact',x=origin.x,y=origin.y,r=26;
         switch(u.classId){
@@ -534,7 +535,7 @@ var FormationSkills = class {
             }
             case 'priest':
                 {const patients=allies.filter(a=>a.hp<a.maxHp*.88).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);this.healArea(u.x,u.y,radius,PRIEST_HEAL.chainCast*p.healing,u);
-                for(const a of patients.slice(0,6)){this.ward(a,6);this.fx(u,'holyPillar',a.x,a.y,22);}this.fx(u,'holy',u.x,u.y,radius);break;}
+                for(const a of patients.slice(0,6)){this.ward(a,6,u.classId);this.fx(u,'holyPillar',a.x,a.y,22);}this.fx(u,'holy',u.x,u.y,radius);break;}
             case 'gunner': {
                 const dx=target.x-u.x,dy=target.y-u.y,len=Math.hypot(dx,dy)||1, nx=dx/len,ny=dy/len;
                 const end={x:u.x+nx*radius,y:u.y+ny*radius};

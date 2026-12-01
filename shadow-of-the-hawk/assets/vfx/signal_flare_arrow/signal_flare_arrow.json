@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "signal-flare-arrow 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 1.png",
+   "frame": {
+    "x": 82,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 2.png",
+   "frame": {
+    "x": 164,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 3.png",
+   "frame": {
+    "x": 246,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 4.png",
+   "frame": {
+    "x": 0,
+    "y": 204,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 5.png",
+   "frame": {
+    "x": 82,
+    "y": 204,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 6.png",
+   "frame": {
+    "x": 164,
+    "y": 204,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 7.png",
+   "frame": {
+    "x": 246,
+    "y": 204,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 8.png",
+   "frame": {
+    "x": 0,
+    "y": 408,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 9.png",
+   "frame": {
+    "x": 82,
+    "y": 408,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 10.png",
+   "frame": {
+    "x": 164,
+    "y": 408,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  },
+  {
+   "filename": "signal-flare-arrow 11.png",
+   "frame": {
+    "x": 246,
+    "y": 408,
+    "w": 82,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 204
+   },
+   "pivot": {
+    "x": 1.2804878048780488,
+    "y": 0.5245098039215687
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "signal-flare-arrow.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 328,
+   "h": 612
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 105,
+   "y": 107
+  },
+  "frameTags": [
+   {
+    "name": "signal-flare-arrow",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

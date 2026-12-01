@@ -88,8 +88,14 @@ var Squad = class {
         return list.slice(0,maxTargets);
     }
     sendTail(x,y) {
-        if(!this.tactical||this.stunLeft>0||this.sendCd>1e-8||this.chain.length<1||!Number.isFinite(x)||!Number.isFinite(y))return false;
+        if(!this.tactical||this.stunLeft>0||this.sendCd>1e-8||!Number.isFinite(x)||!Number.isFinite(y))return false;
+        // Двійник розбійниці в загоні йде в Deployment першим — навіть коли котів у ланцюзі вже нема.
+        if(this.perks?.rogue?.sendDouble(x,y)){this.sendCd=COMMAND_SEND_COOLDOWN;return true;}
+        // Котів у ланцюзі нема — та сама кнопка відправляє в Deployment самого лідера (Space — скасувати).
+        if(this.chain.length<1)return this.deployLeader(x,y);
         const u=this.chain.at(-1),r=this.cfg.unitRadius,spacing=4*r;
+        // Кіт щойно повернувся з Deployment — ще не можна (КД 6 с після того, як устав у стрій).
+        if(this.deployBlocked(u))return false;
         x=clamp(x,r,this.world.width-r);y=clamp(y,r,this.world.height-r);
         const reserved=this.groups.map(g=>g.destination??g);
         const points=[{x,y}];
@@ -103,14 +109,48 @@ var Squad = class {
         }
         if(!destination)return false;
         const slot=this.chain.length;this.chain.pop();this.cutContactLocks.delete(u.id);
-        u.mode='travel';u.cutSlot=slot;u.unsettled=false;u.recoverPath=null;u.recovering=false;u.headPass=false;u.slot=0;
-        const g={id:this.nextGroupId++,units:[u],cx:u.x,cy:u.y,slots:[{x:0,y:0}],radius:r+3,timeLeft:null,permanent:true,age:0,leftContact:false,pendingJoin:false,destination,path,blocked:0,travelAge:0,transit:true,launchLocked:true,launchDelay:.6};
+        u.mode='travel';u.prevDeployMode='travel';u.cutSlot=slot;u.unsettled=false;u.recoverPath=null;u.recovering=false;u.headPass=false;u.slot=0;
+        const g={id:this.nextGroupId++,units:[u],cx:u.x,cy:u.y,slots:[{x:0,y:0}],radius:r+3,timeLeft:null,permanent:true,age:0,leftContact:false,pendingJoin:false,destination,path,blocked:0,travelAge:0,transit:true,launchLocked:true,launchDelay:COMMAND_PICKUP_LOCK};
         u.groupId=g.id;this.groups.push(g);this.sendCd=COMMAND_SEND_COOLDOWN;
         return true;
     }
     deployTravel(g) {
-        const u=g.units[0];g.transit=false;g.destination={x:u.x,y:u.y};g.cx=u.x;g.cy=u.y;g.age=0;g.timeLeft=null;u.mode='hold';
+        const u=g.units[0];g.transit=false;g.destination={x:u.x,y:u.y};g.cx=u.x;g.cy=u.y;g.age=0;g.timeLeft=this.cfg.holdDuration;u.mode='hold';
         this.bus.emit('split',{groupId:g.id,groupIds:[g.id],unitIds:[u.id],eligibleUnitIds:[u.id],count:1,x:u.x,y:u.y,placement:'command',rewardCount:0});
+    }
+    /**
+     * Tactical Command: лідер іде в Deployment, коли котів у ланцюзі вже нема. Іде до точки (прямою, 53 ед./с),
+     * там стоїть як висаджений кіт (mode 'hold': бафи Deployment працюють і для нього). Space — скасувати.
+     * Точку, до якої нема прямого проходу, замінює найближча досяжна; нічого не знайшлось — стає на місці.
+     */
+    deployLeader(x,y) {
+        const h=this.leader;if(!this.tactical||this.leaderDeploy||(this.leaderDeployCd??0)>0||this.stunLeft>0||h.dead||this.ringGroup())return false;
+        const r=this.cfg.leaderRadius,reserved=this.groups.map(g=>g.destination??g),spacing=4*this.cfg.unitRadius;
+        x=clamp(x,r,this.world.width-r);y=clamp(y,r,this.world.height-r);
+        let dest=null;
+        for(let ring=0;ring<=6&&!dest;ring++)for(let k=0;k<Math.max(1,ring*8)&&!dest;k++){
+            const a=k*TAU/Math.max(1,ring*8),p={x:x+ring*spacing*Math.cos(a),y:y+ring*spacing*Math.sin(a)};
+            if(this.safeTransferPoint(p.x,p.y,r)&&this.segmentClear(h.x,h.y,p.x,p.y)&&!reserved.some(g=>Math.hypot(p.x-(g.x??g.cx),p.y-(g.y??g.cy))<spacing-.01))dest=p;
+        }
+        dest??={x:h.x,y:h.y};
+        this.leaderDeploy={x:dest.x,y:dest.y,prevMode:h.mode};h.mode='travel';this.sendCd=COMMAND_SEND_COOLDOWN;this.leaderDeployCd=LEADER_DEPLOY_COOLDOWN;
+        this.bus.emit('leaderDeploy',{x:dest.x,y:dest.y});
+        return true;
+    }
+    /** Кіт ще на КД Deployment: повертається у стрій або 6 с після того. */
+    deployBlocked(u){return !!u&&(!!u.deployLock||(u.deployCd??0)>0);}
+    cancelLeaderDeploy() {
+        const d=this.leaderDeploy;if(!d)return false;
+        this.leader.mode=d.prevMode;this.leaderDeploy=null;
+        this.bus.emit('leaderRecall',{x:this.leader.x,y:this.leader.y});
+        return true;
+    }
+    // Лідер у Deployment: іде до своєї точки, далі стоїть. Звичайне кермування й ривок вимкнено.
+    moveDeployedLeader(dt) {
+        const h=this.leader,d=this.leaderDeploy,dist=Math.hypot(d.x-h.x,d.y-h.y),step=Math.min(53*dt,dist);
+        if(dist>.5){h.heading=Math.atan2(d.y-h.y,d.x-h.x);h.x+=(d.x-h.x)*step/dist;h.y+=(d.y-h.y)*step/dist;h.speed=step/Math.max(dt,1e-6);}
+        else{h.speed=0;h.mode='hold';}
+        this.recordHeadPath();
     }
     updateTravel(g,dt) {
         if(g.pendingJoin)return;
@@ -328,6 +368,8 @@ var Squad = class {
                 }), damage <= 0)
                     return true;
             }
+            // Безсмертя після підбору: ХП не нижче 1.
+            if ((unit.reviveGuard ?? 0) > 0) { damage = Math.min(damage, unit.hp - 1); if (damage <= 0) return true; }
             unit.hurtGrace = .65;
             unit.hitFlash = .12;
             damage = Math.min(damage, unit.hp);
@@ -395,6 +437,8 @@ var Squad = class {
         leader.hp > previousHealth && this.bus.emit(`heal`, { x: leader.x, y: leader.y, amount: leader.hp - previousHealth, unitId: `leader`, healerId: healer?.id, healerDetached: healer?.mode === `hold` });
     }
     knockDown(unit) {
+        // Божественний порятунок (жриця): кіт у Deployment замість падіння повертається до лідера.
+        if (this.perks?.priest?.rescue(unit)) return;
         clearBasicCycle(unit);heroGaits.delete(unit);
         this.cutContactLocks.delete(unit.id);
         let chainIndex = this.chain.indexOf(unit);
@@ -425,7 +469,7 @@ var Squad = class {
             i.downTimeLeft -= dt;
             i.downTimeLeft <= 0 ? (this.fallen.splice(r, 1), this.bus.emit(`unitDied`, {
                 unitId: i.id, classId: i.classId, x: i.x, y: i.y
-            })) : Math.hypot(i.x - leader.x, i.y - leader.y) < pickupRadius && this.segmentClear(leader.x, leader.y, i.x, i.y) && (this.fallen.splice(r, 1), i.mode = `chain`, i.hp = Math.max(1, Math.round(i.maxHp * this.cfg.reviveHpFraction)), this.chain.push(i), i.collectShieldCooldown = 0, this.markRejoined([i]), this.bus.emit(`unitRevived`, { unitId: i.id, classId: i.classId, hp: i.hp, x: i.x, y: i.y }));
+            })) : Math.hypot(i.x - leader.x, i.y - leader.y) < pickupRadius && this.segmentClear(leader.x, leader.y, i.x, i.y) && (this.fallen.splice(r, 1), i.mode = `chain`, i.hp = Math.max(1, Math.round(i.maxHp * this.cfg.reviveHpFraction)), i.reviveGuard = REVIVE_GUARD, this.chain.push(i), i.collectShieldCooldown = 0, this.markRejoined([i]), this.bus.emit(`unitRevived`, { unitId: i.id, classId: i.classId, hp: i.hp, x: i.x, y: i.y }));
         }
     }
     update(dt, input) {
@@ -434,8 +478,16 @@ var Squad = class {
             fx.age += dt;
         this.transferEffects = this.transferEffects.filter(fx => fx.age < fx.duration);
         for (const u of [this.leader, ...this.aliveUnits()]) {
-            u.fieldShieldTime=Math.max(0,(u.fieldShieldTime??0)-dt);if(u.fieldShieldTime<=0)u.fieldShield=0;
+            // КД Deployment кота: був у Deployment (дорога, місце, падіння) → повернувся в ланцюг → як устав у стрій, 6 с без нової висадки.
+            if (u !== this.leader) {
+                if ((u.prevDeployMode === `hold` || u.prevDeployMode === `travel` || u.prevDeployMode === `down`) && u.mode === `chain`) u.deployLock = true;
+                if (u.deployLock && u.mode === `chain` && !u.unsettled) { u.deployLock = false; u.deployCd = CAT_DEPLOY_COOLDOWN; }
+                u.deployCd = Math.max(0, (u.deployCd ?? 0) - dt);
+                u.prevDeployMode = u.mode;
+            }
+            u.fieldShieldTime=Math.max(0,(u.fieldShieldTime??0)-dt);if(u.fieldShieldTime<=0)u.fieldShield=0;if(u.priestWardTime)u.priestWardTime=u.fieldShield>0?Math.max(0,u.priestWardTime-dt):0;
             u.hurtGrace = Math.max(0, (u.hurtGrace ?? 0) - dt);
+            if (u.reviveGuard) u.reviveGuard = Math.max(0, u.reviveGuard - dt);
             u.hitFlash = Math.max(0, (u.hitFlash ?? 0) - dt);
             if (u !== this.leader)
                 u.collectShieldCooldown = Math.max(0, (u.collectShieldCooldown ?? 0) - dt);
@@ -444,10 +496,16 @@ var Squad = class {
         this.pickupBoostLeft = Math.max(0, this.pickupBoostLeft - dt);
         if (this.pickupBoostLeft === 0) { this.pickupBoostPeak = 0; this.pickupImpulse = false; }
         this.biteCooldownLeft = Math.max(0, this.biteCooldownLeft - dt);
+        this.leaderDeployCd = Math.max(0, (this.leaderDeployCd ?? 0) - dt);
         this.markSplitSnapshot();
         this.motionOrigins = new Map(this.aliveUnits().map(u => [u, { x: u.x, y: u.y }]));
         const feared=this.tactical&&this.stunLeft>0;
         if(feared)input={...input,dash:false,ability:false,brake:false};
+        // Лідер у Deployment: натискання Space повертає керування; ривок — лише після того, як Space відпустили.
+        const spacePressed=!!input.dash&&!this.dashHeld;this.dashHeld=!!input.dash;
+        if(this.leaderDeploy&&spacePressed){this.cancelLeaderDeploy();this.dashSuppressed=true;}
+        if(!input.dash)this.dashSuppressed=false;
+        if(this.leaderDeploy||this.dashSuppressed)input={...input,dash:false};
         this.updatePaladinRing(dt, input);
         this.updateAbilities(dt, input);
         this.headBlockedThisTick = false;
@@ -489,6 +547,7 @@ var Squad = class {
     moveLeader(dt, input) {
         let leader = this.leader, config = this.cfg;
         if(this.tactical&&this.stunLeft>0){this.moveFeared(dt);return;}
+        if(this.leaderDeploy){this.moveDeployedLeader(dt);return;}
         const ring=this.ringGroup();
         if(ring){this.holdLeaderInRing(ring,dt,input);return;}
         let isDashing = leader.dashTimeLeft > 0, driveStep = this.drive.begin(dt, input, {
@@ -1428,14 +1487,15 @@ var Squad = class {
             if(this.tactical&&r.transit){this.updateTravel(r,dt);this.updateLaunchPickup(r,dt);this.requestOffscreenRecall(r);continue;}
             this.updateLaunchPickup(r,dt);
             // Таймер кільця паладина веде updatePaladinRing; кільце не гине по закінченню.
-            if(!r.ring){r.age += dt;if(!this.tactical)r.timeLeft -= r.pendingJoin ? 0 : dt;}
+            // Таймер Deployment (holdDuration, дев-панель): Classic — з відчеплення, Tactical — з прибуття на місце (у дорозі timeLeft=null).
+            if(!r.ring){r.age += dt;if(r.timeLeft!=null)r.timeLeft -= r.pendingJoin ? 0 : dt;}
             if(r.returning){this.updateReturning(r,dt);continue;}
             // Час відчеплення вийшов: кіт повертається в загін (телепорт або бігом, налаштування в Tab).
             // Виняток — «Самоспалення»: такий маг не повертається, а гине (і вибухає).
-            if (!r.ring && !this.tactical && r.timeLeft <= 0 && !r.noPickup) {
+            if (!r.ring && r.timeLeft != null && r.timeLeft <= 0 && !r.noPickup) {
                 if (!r.pendingJoin) this.returnHeldGroup(r);
             }
-            else if (!r.ring && !this.tactical && r.timeLeft <= 0) {
+            else if (!r.ring && r.timeLeft != null && r.timeLeft <= 0) {
                 this.groups.splice(n, 1);
                 for (let e of r.units)
                     this.bus.emit(`unitDied`, {

@@ -1,6 +1,25 @@
 // Малювання бафів поверх поля: наземний вогонь, стилі АА й автокасти мага (gameplay/mage-perks.js).
-// Арт — наявні текстури (field_fire); решта — проста графіка, поки нема окремих спрайтів.
-function drawPerkEffects(g, perks, fieldsArt) {
+// Арт — спрайти PixelLab (assets/vfx/rc3757, імпорт tools/import-vfx-pixellab.cjs); процедурна графіка лишається
+// запасним варіантом, якщо текстура не завантажилась. fieldsArt — під героями, fxArt — над ними.
+// Спрайт за точкою прив'язки в натуральному розмірі × scale (VFX_LAYOUT.w/h — межі кадрів кліпу).
+function stampVfxScaled(pool, key, x, y, angle, scale, alpha, phase = null, flipY = false) {
+    const m = VFX_LAYOUT[key];
+    return !!(m && pool?.stamp(key, x, y, angle, m.w * scale, m.h * scale, alpha, phase, flipY));
+}
+// Метеор мага: кадри 1–8 падіння, удар на початку 9-го кадру (фаза 8/18).
+var METEOR_STRIKE_IMPACT_PHASE = 8 / 18;
+// Аура захисту паладина: спрайт paladin_barrier напівпрозорий, щоб під ним було видно бій.
+var KNIGHT_AURA_OPACITY = .6;
+// Вогняні сфери мага (спрайт orb — комета з хвостом): довжина в польоті й навколо мага, світові одиниці.
+var ORB_FLIGHT_LENGTH = 34;
+// Фаза петлі для кліпу без позначки loop (mage_breath): без неї vfxFrame віддає лише перший кадр.
+// Бомби розбійниці: колір спрайта за типом арсеналу (без арсеналу — чорна) і масштаб відносно кадру 24×28.
+var ROGUE_BOMB_ART = Object.freeze({poison:'bomb_green', frag:'bomb_blue', napalm:'bomb_red'});
+var ROGUE_BOMB_ART_SCALE = .7;
+// Серп тіні (стоковий слеш rogue_sickle, пік — повний півмісяць) і склянка (стокове зілля rogue_vial): масштаб від натурального кадру.
+var ROGUE_SICKLE_ART_SCALE = .32, ROGUE_VIAL_ART_SCALE = .8;
+function vfxLoopPhase(key, clock) { const ms = VFX_CLIPS[key]?.ms ?? 1000; return ((clock % ms) + ms) % ms / ms; }
+function drawPerkEffects(g, perks, fieldsArt, fxArt = fieldsArt) {
     if (!perks) return;
     const clock = fieldsArt?.scene.time.now ?? 0;
     for (const f of perks.grounds) {
@@ -8,14 +27,91 @@ function drawPerkEffects(g, perks, fieldsArt) {
         if (!fieldsArt?.stamp('field_fire', f.x, vfxGroundY(f.y), 0, f.r * 2.15, f.r * 1.35, .85 * fade, .19 + ((clock / 2000) % 1) * .17))
             g.fillStyle(0xff6a2a, .22 * fade).fillCircle(f.x, f.y, f.r);
     }
-    if (perks.mage) drawMagePerks(g, perks.mage, clock, fieldsArt);
-    if (perks.knight) drawKnightPerks(g, perks.knight, perks.combat.projectiles, clock);
+    if (perks.mage) drawMagePerks(g, perks.mage, clock, fieldsArt, fxArt);
+    if (perks.knight) drawKnightPerks(g, perks.knight, perks.combat.projectiles, clock, fxArt);
+    if (perks.samurai) drawSamuraiPerks(g, perks.samurai, clock, fieldsArt, fxArt);
+    if (perks.rogue) drawRoguePerks(g, perks.rogue, clock, fieldsArt, fxArt);
+    if (perks.priest) drawPriestPerks(g, perks.priest, clock, fieldsArt, fxArt);
+}
+// Жриця: усе процедурно (світло — золото й білий, Злодій — пурпур). Порядок: земля → дим → вири → промені → хвилі → спалахи → мітки.
+var PRIEST_FX = Object.freeze({gold:0xffe08a, white:0xfff7da, smoke:0x9c90a8, villain:0xb34bff, blood:0xc0202c});
+function drawPriestPerks(g, pp, clock, art, fxArt = art) {
+    const C = PRIEST_FX;
+    // Благословенна земля: тепле коло, що дихає; краї гаснуть в останню секунду.
+    for (const l of pp.lands) {
+        const fade = Math.min(1, l.left / 1, (l.max - l.left) / .4), pulse = .5 + .5 * Math.sin(clock / 260);
+        if (!art?.stamp('field_holy', l.x, vfxGroundY(l.y), 0, l.r * 2.15, l.r * 1.35, .7 * fade, .2 + ((clock / 2400) % 1) * .16))
+            g.fillStyle(C.gold, (.14 + .06 * pulse) * fade).fillEllipse(l.x, l.y, l.r * 2, l.r * 1.3);
+        g.lineStyle(1.5, C.white, (.45 + .25 * pulse) * fade).strokeEllipse(l.x, l.y, l.r * 2, l.r * 1.3);
+    }
+    // Дим кадила: кілька клубків, що повільно крутяться; золоті іскри — тік шкоди/лікування.
+    for (const k of pp.clouds) {
+        const fade = Math.min(1, k.left / .5, (k.max - k.left) / .25 + .2);
+        for (let i = 0; i < 6; i++) {
+            const a = i * TAU / 6 + clock / 900 + k.seed, d = k.r * (.35 + .25 * Math.sin(clock / 500 + i * 1.7));
+            g.fillStyle(C.smoke, .22 * fade).fillCircle(k.x + Math.cos(a) * d, k.y + Math.sin(a) * d * .6 - 3, k.r * (.45 + .1 * Math.sin(clock / 300 + i)));
+        }
+        const spark = (clock / 110 + k.seed) % 6;
+        g.fillStyle(C.gold, .8 * fade).fillRect(Math.round(k.x + Math.cos(spark) * k.r * .5), Math.round(k.y - 6 + Math.sin(spark * 2) * 4), 1.5, 1.5);
+    }
+    // Шляхи світла: спрайт cast_song (по колу, поки вир живий); без текстури — золота спіраль до центру.
+    for (const v of pp.vortices) {
+        const fade = Math.min(1, v.left / .3, (v.max - v.left) / .2), r = Math.max(v.r, 14);
+        if (stampVfxWidth(fxArt, 'cast_song', v.x, v.y - 4, 0, Math.max(v.r * 2.6, 44), .95 * fade, ((v.max - v.left) / 1.6) % 1)) continue;
+        for (let arm = 0; arm < 3; arm++) {
+            g.lineStyle(1.6, arm ? C.gold : C.white, .7 * fade).beginPath();
+            for (let i = 0; i <= 14; i++) { const t = i / 14, a = arm * TAU / 3 + t * 4 - clock / 160, d = r * (1 - t); const px = v.x + Math.cos(a) * d, py = v.y + Math.sin(a) * d * .6; if (i) g.lineTo(px, py); else g.moveTo(px, py); }
+            g.strokePath();
+        }
+    }
+    // Відплата: прицільне коло, що стискається, і промінь, що згущується; удар — fx skybeam.
+    for (const s of pp.strikes) {
+        const p = 1 - s.t / s.max, R = PRIEST_PERKS.retribution.radius;
+        g.lineStyle(1.5, C.gold, .4 + .5 * p).strokeEllipse(s.x, s.y, R * 2 * (1.4 - .4 * p), R * 1.3 * (1.4 - .4 * p));
+        g.fillStyle(C.white, .08 + .25 * p).fillRect(s.x - 3 - 6 * p, s.y - 160, 6 + 12 * p, 160);
+    }
+    // Хвилі світла «Скрутного становища»: півмісяць, що летить уперед.
+    for (const w of pp.waves) {
+        const a = w.a, r = 9;
+        g.lineStyle(4, C.gold, .35).beginPath(); g.arc(w.x, w.y - 4, r, a - 1.1, a + 1.1); g.strokePath();
+        g.lineStyle(1.8, C.white, .95).beginPath(); g.arc(w.x, w.y - 4, r, a - 1, a + 1); g.strokePath();
+    }
+    // Засліплення: точка-прицільник до спалаху.
+    for (const f of pp.flashes) { const p = 1 - f.t / PRIEST_PERKS.blind.delay; g.lineStyle(1, C.white, .3 + .5 * p).strokeCircle(f.x, f.y - 4, PRIEST_PERKS.blind.radius * (1.2 - .5 * p)); }
+    // Одноразові ефекти.
+    for (const f of pp.fxList) {
+        const p = Math.min(.999, 1 - f.life / f.max), k = 1 - p;
+        switch (f.key) {
+            case 'flash': g.fillStyle(C.white, .85 * k).fillCircle(f.x, f.y - 4, f.size * (.4 + .8 * p)); g.lineStyle(2, C.gold, .9 * k).strokeCircle(f.x, f.y - 4, f.size * (.6 + .7 * p)); break;
+            case 'back': g.lineStyle(3, C.gold, .8 * k).strokeEllipse(f.x, f.y, f.size * 2 * (.3 + .9 * p), f.size * 1.3 * (.3 + .9 * p)); g.fillStyle(C.white, .35 * k).fillEllipse(f.x, f.y, f.size * (.6 + p), f.size * .65 * (.6 + p)); break;
+            case 'beam': {
+                const w = (f.width ?? 12) * (1 - .6 * p);
+                g.lineStyle(w + 6, C.gold, .3 * k).lineBetween(f.x, f.y, f.x1, f.y1); g.lineStyle(w, C.white, .9 * k).lineBetween(f.x, f.y, f.x1, f.y1); break;
+            }
+            case 'sacrifice': g.lineStyle(4, C.blood, .5 * k).lineBetween(f.x0, f.y0, f.x, f.y); g.lineStyle(1.6, C.gold, .95 * k).lineBetween(f.x0, f.y0, f.x, f.y); g.fillStyle(C.blood, .7 * k).fillCircle(f.x, f.y, 5 * (1 + p)); break;
+            case 'blood': for (let i = 0; i < 4; i++) g.fillStyle(C.blood, .9 * k).fillRect(Math.round(f.x - 5 + i * 3), Math.round(f.y + p * 8 + (i % 2) * 2), 1.5, 2); break;
+            case 'skybeam': g.fillStyle(C.white, .9 * k).fillRect(f.x - 10 * k, f.y - 200, 20 * k, 200); g.fillStyle(C.gold, .35 * k).fillEllipse(f.x, f.y, f.size * 2 * (.6 + .5 * p), f.size * 1.3 * (.6 + .5 * p)); break;
+            case 'rescue': g.fillStyle(C.white, .55 * k).fillRect(f.x - 5, f.y - 60 * (1 - .3 * p), 10, 60 * (1 - .3 * p)); g.lineStyle(2, C.gold, .8 * k).strokeEllipse(f.x, f.y, 24 * (.6 + p), 14 * (.6 + p)); break;
+            case 'relief': for (let i = 0; i < 3; i++) g.fillStyle(C.white, .9 * k).fillRect(Math.round(f.x - 5 + i * 5), Math.round(f.y - p * 10 - i * 2), 1.5, 1.5); break;
+            case 'villainPop': g.lineStyle(2, C.villain, .9 * k).strokeCircle(f.x, f.y, f.size * (.3 + .7 * p)); break;
+            case 'telegraph': break;
+        }
+    }
+    // Злодій: зменшений спрайт bard_burst над ворогом (по колу); без текстури — пурпурний ромб, що пульсує.
+    for (const e of pp.marked) {
+        if (e.dead || !e.villain) continue;
+        const y = e.y - (ENEMY_DEFS[e.defId]?.radius ?? 8) - 12, s = 3.2 + .6 * Math.sin(clock / 150);
+        if (stampVfxWidth(fxArt, 'bard_burst', e.x, y, 0, 14, .95, (clock / 4000) % 1)) continue;
+        g.fillStyle(C.villain, .9).fillTriangle(e.x, y - s, e.x + s * .8, y, e.x, y + s).fillTriangle(e.x, y - s, e.x - s * .8, y, e.x, y + s);
+        g.lineStyle(1, 0xffffff, .7).strokeTriangle(e.x, y - s, e.x + s * .8, y, e.x, y + s);
+    }
 }
 // Паладин: молот у польоті, відкинутий ворог, аура захисту, ударні хвилі.
-function drawKnightPerks(g, k, projectiles, clock) {
+function drawKnightPerks(g, k, projectiles, clock, art) {
     for (const p of projectiles) {
         if (p.visual !== 'hammer' || p.dead) continue;
-        // Молот обертається: руків'я + головка.
+        // Спрайт молота, що обертається (петля 8 кадрів по 70 мс); без текстури — руків'я + головка.
+        if (stampVfxScaled(art, 'hammer_spin', p.x, p.y - 6, 0, .6 * vfxHeroScale(), 1)) continue;
         const a = clock / 70, c = Math.cos(a), s = Math.sin(a), x = p.x, y = p.y - 6;
         g.lineStyle(2, 0x7a5a3a, 1).lineBetween(x - c * 6, y - s * 6, x + c * 4, y + s * 4);
         g.fillStyle(0xd8d0c0, 1).fillCircle(x + c * 5, y + s * 5, 3.4);
@@ -26,11 +122,18 @@ function drawKnightPerks(g, k, projectiles, clock) {
         for (let i = 1; i < s.trail.length; i++) { const a = s.trail[i - 1], b = s.trail[i], f = i / s.trail.length; g.lineStyle(4 * f, 0xffffff, .35 * f).lineBetween(a.x, a.y - 4, b.x, b.y - 4); }
     }
     for (const a of k.auras) {
-        // Аура захисту: золоте кільце, що розходиться, і легка заливка.
-        const fade = Math.min(1, a.left / .4), pulse = .85 + .15 * Math.sin(clock / 120);
+        // Аура захисту: тендітний світлий бар'єр паладина (paladin_light_barrier) на весь радіус, непрозорість 60%.
+        const fade = Math.min(1, a.left / .4), pulse = .85 + .15 * Math.sin(clock / 120), bubble = VFX_LAYOUT.paladin_barrier;
+        if (bubble && a.r > 1 && stampVfxScaled(art, 'paladin_barrier', a.x, a.y, 0, a.r * 2 / bubble.w, KNIGHT_AURA_OPACITY * fade)) continue;
         g.fillStyle(0xffe6a0, .07 * fade).fillCircle(a.x, a.y, a.r);
         g.lineStyle(3, 0xffd27a, .75 * fade * pulse).strokeCircle(a.x, a.y, a.r);
         g.lineStyle(1.5, 0xffffff, .5 * fade).strokeCircle(a.x, a.y, a.r * .97);
+    }
+    // «Я захищу!»: тендітна світла бульбашка на паладині й союзнику, доки не заблоковано наступний удар.
+    for (const u of k.perks?.units ?? []) {
+        if (!u.protectBlock || !(u.protectLeft > 0) || u.dead) continue;
+        if (!stampVfxScaled(art, 'paladin_barrier', u.x, u.y - 4 * vfxHeroScale(), 0, .5 * vfxHeroScale(), .9))
+            g.lineStyle(1.5, 0xe4ecff, .7).strokeCircle(u.x, u.y - 4, 15);
     }
     for (const w of k.waves) {
         const f = w.life / w.max;
@@ -38,7 +141,7 @@ function drawKnightPerks(g, k, projectiles, clock) {
         g.fillStyle(w.color, .18 * f).fillCircle(w.x, w.y, w.r * (1 - .5 * f));
     }
 }
-function drawMagePerks(g, m, clock, art) {
+function drawMagePerks(g, m, clock, art, fxArt = art) {
     const flick = t => .75 + .25 * Math.sin(clock / 60 + t);
     // Стовп вогню: коло під ворогом, що стискається до удару.
     for (const p of m.pillars) {
@@ -48,6 +151,12 @@ function drawMagePerks(g, m, clock, art) {
     }
     for (const b of m.blasts) {
         const k = b.life / b.max;
+        if (b.kind === 'pillar' && stampVfxScaled(fxArt, 'flame_pillar', b.x, b.y, 0, b.r / 28 * vfxHeroScale(), 1, Math.min(.999, 1 - k))) continue;
+        if (b.kind === 'meteor') {
+            // Вибух метеора: кадри після удару, з фази METEOR_STRIKE_IMPACT_PHASE до кінця.
+            const phase = METEOR_STRIKE_IMPACT_PHASE + (1 - METEOR_STRIKE_IMPACT_PHASE) * (1 - k);
+            if (stampVfxScaled(fxArt, 'meteor_strike', b.x, b.y, 0, b.r * 2 / (VFX_LAYOUT.meteor_strike?.w ?? 104) * 1.1, 1, Math.min(.999, phase))) continue;
+        }
         if (b.kind === 'pillar') {
             // Стовп: висока колона полум'я з землі.
             const h = 34 * (1 - (1 - k) * (1 - k));
@@ -70,8 +179,10 @@ function drawMagePerks(g, m, clock, art) {
         const f = u.mf; if (!f) continue;
         const s = perkStyle(u);
         if (s === 'flame') {
-            // Конус вогнемета, що розширюється від мага.
-            if (f.firing) {
+            // Струмінь вогнемета: спрайт mage_breath (петля) з руки мага на всю дальність струї; без текстури — конус.
+            // Кадр намальований збоку (дим угорі): ліворуч його дзеркалимо по вертикалі, щоб дим не опинявся знизу.
+            const breathScale = MAGE_FIRE.flame.range / (VFX_LAYOUT.mage_breath?.w ?? 144), hand = vfxContactAnchor('mage', u.x, u.y, f.flameAngle);
+            if (f.firing && !stampVfxScaled(fxArt, 'mage_breath', hand.x, hand.y, f.flameAngle, breathScale, .95, vfxLoopPhase('mage_breath', clock + (u.id ?? 0) * 137), Math.cos(f.flameAngle) < 0)) {
                 const c = MAGE_FIRE.flame, a = f.flameAngle;
                 for (let i = 3; i >= 1; i--) {
                     const r = c.range * i / 3 * flick(i), w = c.halfAngle * (.7 + .1 * i);
@@ -88,15 +199,18 @@ function drawMagePerks(g, m, clock, art) {
             }
         }
         if (s === 'orbs') for (let i = 0; i < f.orbs; i++) {
-            // Запасені сфери кружляють навколо мага.
+            // Запасені сфери кружляють навколо мага — прості вогники; спрайт orb — лише в польоті.
             const a = clock / 500 + i * TAU / Math.max(1, f.orbs), x = u.x + Math.cos(a) * 12, y = u.y - 8 + Math.sin(a) * 6;
             g.fillStyle(0xff6a1a, .35).fillCircle(x, y, 4.2); g.fillStyle(0xffd27a, .95).fillCircle(x, y, 2.2);
         }
-        if (f.sal) { const k = f.sal.amount / Math.max(1, f.sal.max); g.lineStyle(2, 0xff7a2a, .45 + .4 * k).strokeCircle(u.x, u.y - 4, 13); g.fillStyle(0xff7a2a, .08 + .1 * k).fillCircle(u.x, u.y - 4, 13); }
+        // Щит саламандри / дар фенікса: вогняна сфера, що поглинає вогонь (петля).
+        const shieldScale = .42 * vfxHeroScale();
+        if (f.sal && !stampVfxScaled(fxArt, 'fire_shield', u.x, u.y - 4, 0, shieldScale, .55 + .4 * f.sal.amount / Math.max(1, f.sal.max))) { const k = f.sal.amount / Math.max(1, f.sal.max); g.lineStyle(2, 0xff7a2a, .45 + .4 * k).strokeCircle(u.x, u.y - 4, 13); g.fillStyle(0xff7a2a, .08 + .1 * k).fillCircle(u.x, u.y - 4, 13); }
         if (f.phoenix) {
             const p = f.phoenix, k = p.max ? p.shield / p.max : 0;
             g.fillStyle(0xffe08a, .14 * flick(1)).fillCircle(u.x, u.y - 4, MAGE_FIRE.phoenix.pulseRadius);
-            g.lineStyle(2.5, 0xffc04a, .5 + .45 * k).strokeCircle(u.x, u.y - 4, 15);
+            if (!stampVfxScaled(fxArt, 'fire_shield', u.x, u.y - 4, 0, shieldScale * 1.25, .6 + .4 * k))
+                g.lineStyle(2.5, 0xffc04a, .5 + .45 * k).strokeCircle(u.x, u.y - 4, 15);
             // Дуга-таймер 5 с.
             g.lineStyle(2, 0xffffff, .8).beginPath();
             g.arc(u.x, u.y - 4, 19, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(p.left / MAGE_FIRE.phoenix.time, 0, 1));
@@ -105,9 +219,13 @@ function drawMagePerks(g, m, clock, art) {
     }
     for (const u of m.perks.units) if (u.fireCharm > 0) g.fillStyle(0xff8a2a, .9 * flick(u.x)).fillCircle(u.x + 6, u.y - 14, 2.2);
     // Самонавідні сфери в польоті.
-    for (const s of m.shots) { g.fillStyle(0xff6a1a, .35).fillCircle(s.x, s.y, 5.5); g.fillStyle(0xffd27a, 1).fillCircle(s.x, s.y, 2.8); }
+    for (const s of m.shots) {
+        if (stampVfxScaled(fxArt, 'orb', s.x, s.y, Math.atan2(s.vy, s.vx), ORB_FLIGHT_LENGTH / (VFX_LAYOUT.orb?.w ?? 114), 1)) continue;
+        g.fillStyle(0xff6a1a, .35).fillCircle(s.x, s.y, 5.5); g.fillStyle(0xffd27a, 1).fillCircle(s.x, s.y, 2.8); }
     // Пентаграма ритуалу.
     for (const p of m.pentagrams) {
+        // Воскова пентаграма: малюється, спалахують вогники (кліп 1.5 с = життя ритуалу).
+        if (stampVfxScaled(art, 'wax_pentagram', p.x, p.y, 0, p.r * 2 / (VFX_LAYOUT.wax_pentagram?.w ?? 75), 1, Math.min(.999, 1 - p.life / p.max))) continue;
         const k = Math.min(1, p.life / .3, (p.max - p.life) / .15 + .2), rot = clock / 1500;
         g.lineStyle(2, 0xff4a1a, .75 * k).strokeCircle(p.x, p.y, p.r);
         g.fillStyle(0xff3a0a, .12 * k).fillCircle(p.x, p.y, p.r);
@@ -126,6 +244,8 @@ function drawMagePerks(g, m, clock, art) {
     // Метеор: тінь-телеграф і куля, що падає згори.
     for (const t of m.meteors) {
         const k = 1 - t.left / t.max, r = MAGE_FIRE.meteor.radius;
+        g.lineStyle(1.5, 0xff5a1a, .2 + .4 * k).strokeCircle(t.x, t.y, r);
+        if (stampVfxScaled(fxArt, 'meteor_strike', t.x, t.y, 0, r * 2 / (VFX_LAYOUT.meteor_strike?.w ?? 104) * 1.1, 1, k * METEOR_STRIKE_IMPACT_PHASE * .999)) continue;
         g.lineStyle(2, 0xff5a1a, .3 + .6 * k).strokeCircle(t.x, t.y, r);
         g.fillStyle(0x000000, .12 + .2 * k).fillEllipse(t.x, t.y, r * 1.2 * k + 1, r * .6 * k + 1);
         const y = t.y - 160 * (1 - k);
@@ -133,4 +253,181 @@ function drawMagePerks(g, m, clock, art) {
     }
     // Живий вогонь на цілі.
     for (const s of m.sparks) { g.fillStyle(0xff6a1a, .45).fillCircle(s.x, s.y - 10, 5 * flick(s.x)); g.fillStyle(0xffe08a, .95).fillCircle(s.x, s.y - 11, 2.4); }
+}
+// Самурай: удари стилів (samurai_arc, quickdraw, cleave), Йокогірі (warrior_spin), Блискавичний удар (spear),
+// медитація (xp_pickup), Кровотеча (wound); без текстури — проста графіка.
+function stampVfxWidth(pool, key, x, y, angle, width, alpha, phase) {
+    const m = VFX_LAYOUT[key]; return !!(m && stampVfxScaled(pool, key, x, y, angle, width / m.w, alpha, phase));
+}
+function drawSamuraiPerks(g, sm, clock, art, fxArt = art) {
+    for (const f of sm.fxList) {
+        const p = Math.min(.999, 1 - f.life / f.max), k = 1 - p;
+        // Біла підсвітка під спрайтом, щоб удар читався навіть дрібним.
+        if (f.glow === 'arc') {
+            const sweep = f.side > 0 ? [f.a0, f.a0 + (f.a1 - f.a0) * Math.min(1, p * 2.2)] : [f.a1 - (f.a1 - f.a0) * Math.min(1, p * 2.2), f.a1];
+            g.lineStyle(7, 0x9fe6ff, .22 * k).beginPath(); g.arc(f.cx, f.cy, f.r, sweep[0], sweep[1]); g.strokePath();
+            g.lineStyle(2.5, 0xffffff, .9 * k).beginPath(); g.arc(f.cx, f.cy, f.r, sweep[0], sweep[1]); g.strokePath();
+        } else if (f.glow === 'line') {
+            const t = Math.min(1, p * 2.5), x1 = f.x0 + (f.x1 - f.x0) * t, y1 = f.y0 + (f.y1 - f.y0) * t;
+            g.lineStyle(7, 0x9fe6ff, .22 * k).lineBetween(f.x0, f.y0, x1, y1);
+            g.lineStyle(2.5, 0xffffff, .95 * k).lineBetween(f.x0, f.y0, x1, y1);
+        } else if (f.glow === 'slash') {
+            const c = Math.cos(f.angle), s2 = Math.sin(f.angle);
+            g.lineStyle(2.5, 0xffffff, .95 * k).lineBetween(f.x - c * f.r, f.y - s2 * f.r, f.x + c * f.r, f.y + s2 * f.r);
+        }
+        if (stampVfxWidth(fxArt, f.key, f.x, f.y, f.angle, f.size, 1, p)) continue;
+        if (!f.glow) g.lineStyle(2, 0xffffff, .8 * k).strokeCircle(f.x, f.y, f.size * .3 * (.6 + p * .6));
+    }
+    // Ріжуча хвиля «Майстра меча».
+    for (const w of sm.waves) {
+        g.lineStyle(6, 0x9fe6ff, .25).beginPath(); g.arc(w.x, w.y, 12, w.a - 1.15, w.a + 1.15); g.strokePath();
+        g.lineStyle(2.5, 0xffffff, .95).beginPath(); g.arc(w.x, w.y, 12, w.a - 1.15, w.a + 1.15); g.strokePath();
+        stampVfxWidth(fxArt, 'cleave', w.x, w.y - 3, w.a, 56, 1, Math.min(.999, .3 + (1 - Math.min(1, w.left * 2)) * .5));
+    }
+    // Кровотеча на ворогах: петля wound + краплі-стаки.
+    for (const e of sm.bleeding) {
+        const b = e.bleed; if (!b || e.dead) continue;
+        if (!stampVfxWidth(art, 'wound', e.x, e.y - 6, 0, 16, .85, null)) g.fillStyle(0xb01818, .6).fillCircle(e.x, e.y - 6, 3);
+        for (let i = 0; i < Math.min(10, b.stacks); i++) g.fillStyle(0xd02020, .95).fillRect(e.x - 10 + i * 2.1, e.y + 6, 1.4, 2);
+    }
+    for (const u of sm.samurai) {
+        const s = u.sf; if (!s) continue;
+        // Рампейдж: червоне кільце, поки діє +33% шансу криту.
+        if (sm.clock < (s.rampUntil ?? 0)) g.lineStyle(2, 0xff4a4a, .6 + .3 * Math.sin(clock / 80)).strokeCircle(u.x, u.y - 4, 14);
+        // Блискавичний удар: ламана блискавка від старту до голови, яскрава голова.
+        const b = s.bolt;
+        if (b && b.phase !== 'hold') {
+            const sx = b.phase === 'go' ? b.x0 : b.tx, sy = b.phase === 'go' ? b.y0 : b.ty, dx = b.x - sx, dy = b.y - sy, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+            const pts = [[sx, sy - 4]];
+            for (let i = 1; i < 7; i++) { const t = i / 7, j = (((b.seed + i * 37 + Math.floor(clock / 40)) % 9) - 4) * 1.6; pts.push([sx + dx * t + nx * j, sy + dy * t + ny * j - 4]); }
+            pts.push([b.x, b.y - 4]);
+            for (const [w, col, al] of [[7, 0x7fd8ff, .3], [3, 0xdff6ff, .95], [1.2, 0xffffff, 1]]) { g.lineStyle(w, col, al).beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) g.lineTo(p[0], p[1]); g.strokePath(); }
+            g.fillStyle(0xdff6ff, .45).fillCircle(b.x, b.y - 4, 9); g.fillStyle(0xffffff, 1).fillCircle(b.x, b.y - 4, 4);
+            stampVfxWidth(fxArt, 'spear', b.x, b.y - 4, Math.atan2(dy, dx), 40, .9, null);
+        }
+        // Клинок мандрівника: заряд — кільце, що стискається; заряджено — пульсує.
+        if (perkStyle(u) === 'wanderer') {
+            if (s.charge > 0) { const k = 1 - s.charge / SAMURAI_PERKS.wanderer.delay; g.lineStyle(1.5, 0xdff6ff, .3 + .5 * k).strokeCircle(u.x, u.y - 4, 18 - 8 * k); }
+            else if (!(s.flurry > 0)) { const pl = .6 + .4 * Math.sin(clock / 90); g.lineStyle(2, 0xffffff, .8 * pl).strokeCircle(u.x, u.y - 4, 10); g.fillStyle(0xdff6ff, .15 * pl).fillCircle(u.x, u.y - 4, 10); }
+        }
+        // Концентрація: світлі риски над головою.
+        for (let i = 0; i < s.focus; i++) g.fillStyle(0xbfe6ff, .95).fillRect(u.x - s.focus * 1.6 + i * 3.2, u.y - 22, 2.2, 2.2);
+        if (s.meditating) g.lineStyle(1, 0xbfe6ff, .35 + .2 * Math.sin(clock / 300)).strokeCircle(u.x, u.y - 2, 14);
+        if ((s.immortal ?? 0) > 0) g.lineStyle(2, 0xffe08a, .8).strokeCircle(u.x, u.y - 4, 15);
+    }
+}
+// Розбійниця: удари стилів (dagger, rogue_flurry), ножі й голки, бомби, склянки, серпи тіні,
+// Отрута (зелені краплі) і Надріз від Голок (червона риска) на ворогах.
+var GROUND_DUST_COLORS = Object.freeze([0xd9c49a, 0xbfa57c, 0x9c8462]);
+/**
+ * Невеликий пил із землі на місці відриву: клубки низько розходяться в боки (зі світлішою верхівкою)
+ * і кілька крихт злітають дугою. p — 0…1 прогрес, size — розліт у world units, seed — розкид форми.
+ */
+function drawGroundDust(g, x, y, size, p, seed) {
+    const ease = 1 - (1 - p) ** 3, fade = Math.min(1, (1 - p) * 1.8), rnd = i => ((seed * 29 + i * 53) % 17) / 17;
+    for (let i = 0; i < 6; i++) {
+        const side = i % 2 ? 1 : -1, reach = .25 + .75 * rnd(i);
+        const px = x + side * size * reach * ease, py = y - (.5 + 3.5 * rnd(i + 7)) * ease;
+        const r = (1.6 + 1.8 * rnd(i + 3)) * (.55 + .75 * ease);
+        g.fillStyle(GROUND_DUST_COLORS[2], .55 * fade).fillCircle(px, py, r);
+        g.fillStyle(GROUND_DUST_COLORS[0], .7 * fade).fillCircle(px - r * .25, py - r * .3, r * .55);
+    }
+    // Крихти: вилітають угору-вбік і падають назад.
+    for (let i = 0; i < 5; i++) {
+        const side = i % 2 ? 1 : -1, px = x + side * size * (.3 + .9 * rnd(i + 11)) * ease, py = y - (5 + 5 * rnd(i + 5)) * Math.sin(Math.PI * Math.min(1, p * 1.2));
+        g.fillStyle(GROUND_DUST_COLORS[1], .9 * fade).fillRect(Math.round(px), Math.round(py), 1, 1);
+    }
+}
+/**
+ * Червоний Х розбійниці: два вигнуті надрізи — спершу «\», трохи пізніше «/». Кожен швидко прорізається
+ * (гострий кінчик іде вперед), тримається мить і тане; лінія звужується до кінців.
+ * p — 0…1 прогрес, s — піврозмах у world units, tilt — нахил усього Х, рад.
+ */
+function drawXSlash(g, x, y, s, tilt, p) {
+    const strokes = [{from:0, a:-Math.PI * .75, bow:1}, {from:.22, a:-Math.PI * .25, bow:-1}];
+    const draw = .28, hold = .2;
+    for (const st of strokes) {
+        const local = (p - st.from) / (1 - st.from); if (local <= 0) continue;
+        const grow = Math.min(1, local / draw), fade = local < draw + hold ? 1 : Math.max(0, 1 - (local - draw - hold) / (1 - draw - hold));
+        if (fade <= 0) continue;
+        const a = st.a + tilt, dx = Math.cos(a) * s, dy = Math.sin(a) * s;
+        // Квадратична крива від (x+d) до (x−d), вигнута вбік; контрольна точка зсунута перпендикулярно.
+        const cx = x - dy * .45 * st.bow, cy = y + dx * .45 * st.bow, n = 12, pts = [];
+        for (let i = 0; i <= Math.ceil(n * grow); i++) {
+            const t = Math.min(grow, i / n), u = 1 - t;
+            pts.push([u * u * (x + dx) + 2 * u * t * cx + t * t * (x - dx), u * u * (y + dy) + 2 * u * t * cy + t * t * (y - dy)]);
+        }
+        for (const [w, col, al] of [[5, 0x5a0008, .45], [2.6, 0xe0141e, .95], [1, 0xffb0a8, .9]]) {
+            for (let i = 1; i < pts.length; i++) {
+                const t = i / n, taper = Math.sin(Math.PI * Math.min(1, t)) * .8 + .2;
+                g.lineStyle(Math.max(.6, w * taper * (.6 + .4 * fade)), col, al * fade).lineBetween(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
+            }
+        }
+    }
+}
+function drawRoguePerks(g, rp, clock, art, fxArt = art) {
+    for (const f of rp.fxList) {
+        const p = Math.min(.999, 1 - f.life / f.max), k = 1 - p, col = f.color ?? 0xe6d2ff;
+        // Пил відриву (Нічне полювання): кілька піксельних клубків розходяться по землі вбоки й угору, тануть.
+        if (f.key === 'dust') { drawGroundDust(g, f.x, f.y, f.size, p, f.seed ?? 0); continue; }
+        if (f.key === 'xslash') { drawXSlash(g, f.x, f.y, f.size, f.angle, p); continue; }
+        if (f.glow === 'arc') {
+            const sweep = f.side > 0 ? [f.a0, f.a0 + (f.a1 - f.a0) * Math.min(1, p * 2.4)] : [f.a1 - (f.a1 - f.a0) * Math.min(1, p * 2.4), f.a1];
+            g.lineStyle(6, 0xb58cff, .22 * k).beginPath(); g.arc(f.cx, f.cy, f.r, sweep[0], sweep[1]); g.strokePath();
+            g.lineStyle(2, 0xffffff, .9 * k).beginPath(); g.arc(f.cx, f.cy, f.r, sweep[0], sweep[1]); g.strokePath();
+        } else if (f.glow === 'line') {
+            const t = Math.min(1, p * 3), x1 = f.x0 + (f.x1 - f.x0) * t, y1 = f.y0 + (f.y1 - f.y0) * t;
+            g.lineStyle(6, 0xb58cff, .22 * k).lineBetween(f.x0, f.y0, x1, y1);
+            g.lineStyle(2, col, .95 * k).lineBetween(f.x0, f.y0, x1, y1);
+        }
+        if (stampVfxWidth(fxArt, f.key, f.x, f.y, f.angle, f.size, f.key === 'smoke' ? .7 : 1, p)) continue;
+        if (!f.glow) g.lineStyle(2, col, .8 * k).strokeCircle(f.x, f.y, f.size * .3 * (.6 + p * .6));
+    }
+    // Ножі (Віяло) і голки (стиль).
+    for (const b of rp.blades) {
+        const c = Math.cos(b.a), s = Math.sin(b.a), len = b.kind === 'needle' ? 9 : 6;
+        if (b.kind === 'knife' && stampVfxWidth(fxArt, 'dagger', b.x, b.y - 3, b.a, 14, 1, .5)) continue;
+        g.lineStyle(b.kind === 'needle' ? 1.5 : 2, b.kind === 'needle' ? 0xd8ffd0 : 0xffffff, 1).lineBetween(b.x - c * len, b.y - 3 - s * len, b.x, b.y - 3);
+        g.fillStyle(0xffffff, 1).fillCircle(b.x, b.y - 3, 1.2);
+    }
+    // Бомби: у польоті — дугою, на землі — гніт блимає частіше перед вибухом.
+    const tint = {poison:0x6fd04a, frag:0xffd04a, napalm:0xff6a2a};
+    for (const b of rp.bombs) {
+        const y = b.y - 3 - (b.arc ?? 0);
+        g.fillStyle(0x000000, .25).fillEllipse(b.x, b.y + 2, 9, 4);
+        // Спрайт бомби з палаючим ґнотом (колір — за типом арсеналу); прив'язка — низ тіла бомби.
+        const key = ROGUE_BOMB_ART[b.type] ?? 'bomb_black';
+        if (!stampVfxScaled(fxArt, key, b.x, y + 4, 0, ROGUE_BOMB_ART_SCALE * vfxHeroScale(), 1, vfxLoopPhase(key, clock))) {
+            g.fillStyle(0x2a2630, 1).fillCircle(b.x, y, 4.5); g.lineStyle(1.2, tint[b.type] ?? 0x9a8cb0, 1).strokeCircle(b.x, y, 4.5);
+        }
+        if (b.landed) {
+            const rate = 120 + 600 * Math.max(0, b.fuse) / ROGUE_PERKS.bomb.fuse, on = Math.floor(clock / rate) % 2 === 0;
+            if (on) g.fillStyle(0xffe08a, 1).fillCircle(b.x + 2.5, y - 5, 1.8);
+            g.lineStyle(1, tint[b.type] ?? 0xffffff, .25 + .25 * (1 - b.fuse / ROGUE_PERKS.bomb.fuse)).strokeCircle(b.x, b.y, ROGUE_PERKS.bomb.radius);
+        }
+    }
+    // Склянки: зелене світіння під спрайтом зілля (rogue_vial, петля); без текстури — проста склянка.
+    for (const v of rp.vials) {
+        const bob = Math.sin(clock / 220) * 1.2, a = Math.min(1, v.life);
+        g.fillStyle(0x6fd04a, .25 * a).fillCircle(v.x, v.y, 7);
+        if (stampVfxScaled(fxArt, 'rogue_vial', v.x, v.y + bob, 0, ROGUE_VIAL_ART_SCALE * vfxHeroScale(), a, vfxLoopPhase('rogue_vial', clock))) continue;
+        g.fillStyle(0x9cff7a, .95 * a).fillRect(v.x - 2.5, v.y - 6 + bob, 5, 6); g.fillStyle(0xe8e8e8, a).fillRect(v.x - 1.5, v.y - 9 + bob, 3, 3);
+    }
+    // Серпи тіні (саму тінь малює squad-view.drawShadowDouble).
+    for (const s of rp.sickles) {
+        // Спрайт півмісяця (пік кліпу rogue_sickle), що обертається; без текстури — дуга.
+        if (stampVfxScaled(fxArt, 'rogue_sickle', s.x, s.y - 3, s.spin, ROGUE_SICKLE_ART_SCALE * vfxHeroScale(), 1, VFX_CLIPS.rogue_sickle?.peak ?? null)) continue;
+        g.lineStyle(2.2, 0xe6d2ff, .95).beginPath(); g.arc(s.x, s.y - 3, 5, s.spin, s.spin + 3.6); g.strokePath();
+        g.fillStyle(0xffffff, .9).fillCircle(s.x + Math.cos(s.spin) * 5, s.y - 3 + Math.sin(s.spin) * 5, 1.4);
+    }
+    // Отрута: зелені краплі-стаки; Надріз: червона риска, що наливається до спрацювання.
+    for (const e of rp.poisoned) {
+        const p = e.poison; if (!p || e.dead) continue;
+        for (let i = 0; i < p.stacks; i++) g.fillStyle(0x7fe05a, .95).fillCircle(e.x - (p.stacks - 1) * 2.2 + i * 4.4, e.y - 16, 1.6);
+    }
+    for (const e of rp.notched) {
+        const n = e.notch; if (!n || e.dead) continue;
+        const k = 1 - Math.max(0, n.at - rp.clock) / ROGUE_PERKS.notch.delay;
+        g.lineStyle(2, 0xff3a3a, .5 + .5 * k).lineBetween(e.x - 5, e.y - 9, e.x + 5, e.y - 1);
+    }
 }

@@ -27,8 +27,8 @@ var EnemyView = class {
         this.art.begin();
         this.fieldsArt.begin();
         drawFormationSkills(e, this.sim.combat.skills,this.art,this.fieldsArt);
-        drawPerkEffects(e, this.sim.perks, this.fieldsArt);
-        drawLeaderArts(e, this.sim.warrior, this.fieldsArt);
+        drawPerkEffects(e, this.sim.perks, this.fieldsArt, this.art);
+        drawLeaderArts(e, this.sim.warrior, this.fieldsArt, this.art);
         drawClassPassives(e, this.sim.passives, this.fieldsArt);
         this.drawCommand();
         this.drawPath();
@@ -124,7 +124,7 @@ var EnemyView = class {
             }
             let key = 'orb';
             if (visual === 'arrow') key = projectile.infused ? 'fire_arrow' : 'arrow';
-            else if (visual === 'bullet') key = projectile.infused ? 'fire_bullet' : 'bullet';
+            else if (visual === 'bullet') key = 'fire_bullet';   // постріл мушкетерки — вогняна куля
             else if (visual === 'note') key = 'sound';
             else if (visual === 'holy') key = 'holy_bolt';
             const textures = this.missileArt.scene.textures;
@@ -262,6 +262,12 @@ var CombatView = class {
         this.images.clear();
     }
 };
+// Цифри шкоди від крита — червоні.
+// Прямі удари: цифри ділять канал обмеження «hit»; решта джерел — проки, їхні цифри вище на PROC_TEXT_RISE.
+var DIRECT_HIT_SOURCES = new Set([`melee`,`ranged`,`sweep`,`classSkill`,`leaderArt`,`other`]);
+var PROC_TEXT_RISE = 9;
+var HEAL_TEXT_FLUSH_MS = 450;
+var CRIT_DAMAGE_TEXT_COLOR = `#ff2a2a`;
 var COMBAT_TEXT_STYLE = {
     fontFamily: `monospace`, fontSize: `9px`, stroke: `#120d1a`, strokeThickness: 2
 };
@@ -318,7 +324,7 @@ function spawnHitParticles(e, t, n) {
     });
     // No generic dust / rejoin effect at ability expiry.
     t.on(`blocked`, e => {
-        e.kind === `front` ? (i(e.x, e.y, tr("227"), `#66ccff`), flash('parry',e.x,e.y-3,16,160)) : i(e.x, e.y, `-${Math.round(e.amount)}`, `#8fd1ff`);
+        e.kind === `front` ? (i(e.x, e.y, tr("227"), `#66ccff`), flash('parry',e.x,e.y-3,16,160)) : Math.round(e.amount) >= 1 && i(e.x, e.y, `-${Math.round(e.amount)}`, `#8fd1ff`);
     });
     t.on(`bounce`, e => {
         flash('landing',e.x-e.nx*6,e.y-e.ny*6+5,19,190,0,.6);
@@ -328,9 +334,15 @@ function spawnHitParticles(e, t, n) {
     t.on(`dash`, e => flash("dash",e.x,e.y+4,27,230,e.heading??0,.7));
     t.on(`damage`, e => {
         let t = String(Math.round(e.amount));
-        e.kind === `enemy` ? ((e.crossfire || bucket(recentEnemyText,e.x,e.y,100)) && i(e.x, e.y, e.crossfire?`✦ ${t}`:t, e.crossfire?`#ffcf77`:`#ffffff`), (e.crossfire||e.source==='melee'||e.source==='sweep') && bucket(recentFlash,e.x,e.y,65,'impact') && flash(e.crossfire?'crit':'hit',e.x,e.y-3,e.crossfire?26:19,200)) : e.kind === `unit` ? (i(e.x, e.y, t, `#ff6b6b`), flash('blood',e.x,e.y-2,11,170,0,.65)) : (i(e.x, e.y, t, `#ffb347`),flash('blood',e.x,e.y-2,14,170,0,.65));
+        // Цифри проків (Надріз, Кат, ефекти бафів) мають свій канал обмеження і зсув угору, щоб не ховатися за цифрою удару, який їх викликав.
+        const proc = e.kind === `enemy` && !DIRECT_HIT_SOURCES.has(e.source), textY = proc ? e.y - PROC_TEXT_RISE : e.y;
+        // Нульові цифри (дрібні тіки) не показуємо.
+        if (Math.round(e.amount) < 1) return;
+        e.kind === `enemy` ? ((e.crit || e.crossfire || bucket(recentEnemyText,e.x,textY,100,proc?'proc:'+e.source:'hit')) && i(e.x, textY, e.crossfire?`✦ ${t}`:t, e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?`#ffcf77`:`#ffffff`), e.crit ? (bucket(recentFlash,e.x,e.y,65,'crit') && flash('crit',e.x,e.y-3,28,420)) : ((e.crossfire||e.source==='melee'||e.source==='sweep') && bucket(recentFlash,e.x,e.y,65,'impact') && flash(e.crossfire?'crit':'hit',e.x,e.y-3,e.crossfire?26:19,200))) : e.kind === `unit` ? (i(e.x, e.y, t, `#ff6b6b`), flash('blood',e.x,e.y-2,11,170,0,.65)) : (i(e.x, e.y, t, `#ffb347`),flash('blood',e.x,e.y-2,14,170,0,.65));
     });
-    t.on(`heal`, e => {i(e.x,e.y,`+${Math.round(e.amount)}`,`#cde9a1`);const q=eScene.sim?.squad;const healer=q&&[q.leader,...q.aliveUnits()].find(u=>u.id===e.healerId);if(healer?.classId==='priest'&&bucket(recentFlash,e.x,e.y,700,'heal'))flash('heal_rise',e.x,vfxGroundY(e.y),46,700,0,.9);});
+    // Лікування за тік (медитація, регенерація) дає дробові «+0»: накопичуємо на кота й показуємо, коли набереться хоча б 1, не частіше HEAL_TEXT_FLUSH_MS.
+    const pendingHeal=new Map();
+    t.on(`heal`, e => {const key=e.unitId??'?',p=pendingHeal.get(key)??{amount:0,at:-Infinity};p.amount+=e.amount;pendingHeal.set(key,p);const now=eScene.time.now;if(p.amount>=1&&(e.amount>=1||now-p.at>=HEAL_TEXT_FLUSH_MS)){const shown=Math.floor(p.amount);p.amount-=shown;p.at=now;i(e.x,e.y,`+${shown}`,`#cde9a1`);}const q=eScene.sim?.squad;const healer=q&&[q.leader,...q.aliveUnits()].find(u=>u.id===e.healerId);if(healer?.classId==='priest'&&bucket(recentFlash,e.x,e.y,700,'heal'))flash('heal_rise',e.x,vfxGroundY(e.y),46,700,0,.9);});
     t.on(`attack`, e => {
         if(e.kind==='melee')o(e.x,e.y,e.tx,e.ty,e.classId);
         else if(e.kind==='heal'){} // actual HP restoration owns the healing visual

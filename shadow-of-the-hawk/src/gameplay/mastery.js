@@ -37,7 +37,11 @@ function perkPool(u,forKey=false){
     const p=perkState(u),cls=u.classId,full=PERK_FULL_CLASSES.has(cls),style=perkStyle(u);
     return PERK_DEFS.filter(d=>{
         if(d.cls!==cls&&!(d.cls==='*'&&!full))return false;
+        if(d.disabled)return false;                                  // картка поки без ефекту в грі (напр. «Зачарування»: артефактів ще нема)
         if(p.banished.includes(d.id)||perkRank(u,d.id)>=d.max)return false;
+        if(d.notLeader&&u.isSquadLeader)return false;              // картка не для лідера (напр. «Я їх затримаю»)
+        if(d.requires&&!perkHas(u,d.requires))return false;          // відкривається іншою карткою («Вибуховий арсенал» після «Бомби»)
+        if(d.group&&Object.keys(p.ranks).some(id=>id!==d.id&&PERK_BY_ID[id]?.group===d.group))return false;   // лише одна картка з групи
         if(d.kind==='key')return forKey;
         if(forKey)return false;
         if(d.kind==='style')return !p.style||p.style===d.style;
@@ -118,7 +122,13 @@ var RunMastery = class {
     get level(){return Math.min(5,1+Math.floor(this.spent/3));}
     eligible(){return this.heroes().filter(u=>perkPool(u).length>0||perkPool(u,true).length>0);}
     costFor(u){return perkLevelCost(u);}
-    affordable(u){return this.xp>=this.costFor(u);}
+    // Дев-лаба: perk.free — безкоштовні рівні кота (вибір картки без витрати EXP).
+    affordable(u){return (u?.perk?.free??0)>0||this.xp>=this.costFor(u);}
+    grantFreeLevels(units,n){let any=false;for(const u of units){if(!this.eligible().includes(u))continue;const p=perkState(u);p.free=(p.free??0)+n;any=true;}return any;}
+    // Рівень назад на 1 (картки лишаються), EXP і лічильник покупок — з нуля.
+    resetLevels(units){for(const u of units){const p=perkState(u);p.level=1;p.free=0;p.offer=null;}this.xp=0;this.spent=0;this.fullNotified=false;this.pending=null;}
+    // Усі картки геть: стан бафів, рівень 1, стан класових систем бафів (u.sf/u.mf/u.kp/u.rf) з нуля.
+    resetPerks(units){for(const u of units){u.perk=null;perkState(u);delete u.sf;delete u.mf;delete u.kp;delete u.rf;}this.pending=null;}
     // Місткість шкали: на старті ≈3 рівні, у лейті — ледве 1 рівень найдорожчого кота.
     get cap(){
         const most=Math.max(0,...this.eligible().map(u=>this.costFor(u)));
@@ -143,7 +153,7 @@ var RunMastery = class {
     select(unit){const p=this.pending;if(!p||!p.units.includes(unit))return false;p.unit=unit;if(!perkState(unit).offer)perkMakeOffer(unit,this.rng);return true;}
     choose(unit,id){
         const p=this.pending;if(!p||this.sim.gameOver||p.unit!==unit||!perkState(unit).offer?.includes(id)||!this.affordable(unit))return false;
-        this.xp-=this.costFor(unit);this.spent++;
+        const s=perkState(unit);if((s.free??0)>0)s.free--;else this.xp-=this.costFor(unit);this.spent++;
         perkApply(unit,id);
         if(this.xp<this.cap)this.fullNotified=false;
         this.sim.bus.emit('masteryUp',{unitId:unit.id,classId:unit.classId,level:unit.perk.level,perk:id});

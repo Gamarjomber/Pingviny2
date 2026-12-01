@@ -20,6 +20,51 @@ function makeForestDensity(seed) {
     }
     return (x,y)=>value(x*.00085,y*.00085)*.52+value(x*.0021,y*.0021)*.30+value(x*.0052,y*.0052)*.18;
 }
+// Галявина (RC37.73): числа дерев і стін.
+var FOREST_GLADE = ({
+    trees:{step:110, jitter:48, base:.07, grove:.65, crownMin:24, crownMax:42, trunkMin:7, trunkMax:10, gap:10},
+    // half — частка радіуса зони під половину сторони квадрата; gap — півширина проходу; thick — товщина стіни.
+    walls:{half:.8, gap:58, thick:14, minPiece:14, ruinBreaks:2,
+        style:{village:`wood`, banditCamp:`wood`, cemetery:`stone`, abandonedPost:`ruin`}}
+});
+// Стіни зони z: сторони квадрата (n/s/w/e) мінус проходи там, де дорога перетинає квадрат.
+function forestZoneWalls(z,roads,style,rng,backAngle=null){
+    const c=FOREST_GLADE.walls,S=Math.round(z.r*c.half),T=c.thick,gaps={n:[],s:[],w:[],e:[]};
+    for(const road of roads){
+        if(road.from!==z.id&&road.to!==z.id)continue;
+        const pts=road.from===z.id?road.points:[...road.points].reverse();
+        for(let i=1;i<pts.length;i++){
+            const p=pts[i-1],q=pts[i],cheb=v=>Math.max(Math.abs(v.x-z.x),Math.abs(v.y-z.y));
+            if(cheb(q)<S)continue;
+            let lo=0,hi=1;for(let k=0;k<30;k++){const m=(lo+hi)/2,v={x:p.x+(q.x-p.x)*m,y:p.y+(q.y-p.y)*m};if(cheb(v)<S)lo=m;else hi=m;}
+            const v={x:p.x+(q.x-p.x)*hi,y:p.y+(q.y-p.y)*hi},dx=v.x-z.x,dy=v.y-z.y;
+            if(Math.abs(dx)>=Math.abs(dy))gaps[dx>0?`e`:`w`].push(dy);else gaps[dy>0?`s`:`n`].push(dx);
+            break;
+        }
+    }
+    if(backAngle!==null){const dx=Math.cos(backAngle),dy=Math.sin(backAngle),k=S/Math.max(Math.abs(dx),Math.abs(dy));
+        if(Math.abs(dx)>=Math.abs(dy))gaps[dx>0?`e`:`w`].push(dy*k);else gaps[dy>0?`s`:`n`].push(dx*k);}
+    // Дорога біля самого кута: відкрити кут і на сусідній стороні, щоб її край не стирчав на шляху.
+    const adjacent={n:[`w`,`e`],s:[`w`,`e`],w:[`n`,`s`],e:[`n`,`s`]},end={n:-S,s:S,w:-S,e:S};
+    for(const side of [`n`,`s`,`w`,`e`])for(const g of [...gaps[side]])if(Math.abs(g)>S-c.gap*1.6){const other=adjacent[side][g<0?0:1];gaps[other].push(end[side]);}
+    const opposite={n:`s`,s:`n`,w:`e`,e:`w`},used=Object.keys(gaps).filter(k=>gaps[k].length);
+    if(used.length===1&&gaps[used[0]].length===1)gaps[opposite[used[0]]].push(0);
+    // Зруйнований мур: ще кілька проломів.
+    if(style===`ruin`)for(let i=0;i<c.ruinBreaks;i++)gaps[[`n`,`s`,`w`,`e`][Math.floor(rng.next()*4)]].push(Math.round(rng.range(-S*.6,S*.6)));
+    const walls=[];
+    for(const side of [`n`,`s`,`w`,`e`]){
+        const holes=gaps[side].map(g=>[clamp(g,-S+c.gap,S-c.gap)-c.gap,clamp(g,-S+c.gap,S-c.gap)+c.gap]).sort((a,b)=>a[0]-b[0]);
+        let from=-S-T/2;const pieces=[];
+        for(const [h0,h1] of holes){if(h0-from>=c.minPiece)pieces.push([from,h0]);from=Math.max(from,h1);}
+        if(S+T/2-from>=c.minPiece)pieces.push([from,S+T/2]);
+        for(const [p0,p1] of pieces){
+            const horiz=side===`n`||side===`s`,off=side===`n`||side===`w`?-S:S;
+            walls.push(horiz?{kind:`rect`,type:`wall`,style,zone:z.id,side,x:Math.round(z.x+p0),y:Math.round(z.y+off-T/2),w:Math.round(p1-p0),h:T}
+                :{kind:`rect`,type:`wall`,style,zone:z.id,side,x:Math.round(z.x+off-T/2),y:Math.round(z.y+p0),w:T,h:Math.round(p1-p0)});
+        }
+    }
+    return walls;
+}
 function createDarkForestArena(seed=1) {
     const width=4000,height=2400,rng=new SeededRandom(seed),bossRng=new SeededRandom(seed^0x2e6bf91);
     const base=createForestWaveArena();
@@ -67,40 +112,22 @@ function createDarkForestArena(seed=1) {
     const spawn={x:zones[0].x,y:zones[0].y,heading:Math.atan2(firstTurn.y-zones[0].y,firstTurn.x-zones[0].x)};
     /** @type {Array<any>} */
     const borders=[{kind:`rect`,x:-64,y:-64,w:width+128,h:64},{kind:`rect`,x:-64,y:height,w:width+128,h:64},{kind:`rect`,x:-64,y:0,w:64,h:height},{kind:`rect`,x:width,y:0,w:64,h:height}];
+    /** @type {Array<any>} */
     const obstacles=[];
     const extent=s=>s.kind===`circle`?s.r:Math.hypot(s.w,s.h)/2;
     const roadClear=(x,y,r)=>roads.every(road=>road.points.slice(1).every((b,i)=>forestSegmentDistance(x,y,road.points[i],b)>road.halfWidth+r+12));
     const zoneClear=(x,y,r)=>zones.every(z=>Math.hypot(z.x-x,z.y-y)>z.r+r+48);
     const fitsCircle=(x,y,r,gap)=>x>r+8&&y>r+8&&x<width-r-8&&y<height-r-8&&roadClear(x,y,r)&&zoneClear(x,y,r)&&obstacles.every(o=>Math.hypot(o.x-x,o.y-y)>extent(o)+r+gap);
-    // Rect obstacles keep the full half-diagonal as road/zone clearance (so a rotated
-    // long side can never clip a corridor), but use the short side for object spacing.
-    const fitsRect=(x,y,w,h,gap)=>{const cx=x+w/2,cy=y+h/2,rd=Math.hypot(w,h)/2,rn=Math.min(w,h)/2+gap;return x>8&&y>8&&x+w<width-8&&y+h<height-8&&roadClear(cx,cy,rd)&&zoneClear(cx,cy,rd)&&obstacles.every(o=>Math.hypot(o.x-cx,o.y-cy)>extent(o)+rn);};
     const density=makeForestDensity((seed^0x51d3a1)>>>0);
-    // Dark ponds claim open ground before the trees grow in around them; deep water blocks movement.
-    {let ponds=0;const target=rng.next()<.5?1:2;
-    for(let i=0;i<target*20&&ponds<target;i++){const r=Math.round(rng.range(45,85)),x=Math.round(rng.range(260,width-260)),y=Math.round(rng.range(260,height-260));
-        if(fitsCircle(x,y,r,18)){obstacles.push({kind:`circle`,type:`pond`,x,y,r});ponds++;}}}
-    // Trees and undergrowth cluster organically; clearings, ponds and roads stay open.
-    for(let y=70;y<height-50;y+=100)for(let x=70;x<width-50;x+=100){
-        const px=Math.round(x+rng.range(-46,46)),py=Math.round(y+rng.range(-46,46));
-        if(rng.next()>0.06+0.62*((density(px,py)+1)/2))continue;
-        const bush=rng.next()<0.16,r=Math.round(bush?rng.range(18,30):rng.range(34,58));
-        if(fitsCircle(px,py,r,8))obstacles.push({kind:`circle`,type:bush?`bush`:`tree`,x:px,y:py,r});
+    // Галявина: перешкод майже нема — лише рідкі гаї дерев із маленькою колізією стовбура (r), крона — vr (лише малюнок).
+    // Трава, кущі, пеньки, камінці й калюжі — декор без колізії (малює castle.js → drawExpeditionForest).
+    const T=FOREST_GLADE.trees;
+    for(let y=60;y<height-40;y+=T.step)for(let x=60;x<width-40;x+=T.step){
+        const px=Math.round(x+rng.range(-T.jitter,T.jitter)),py=Math.round(y+rng.range(-T.jitter,T.jitter));
+        if(rng.next()>T.base+T.grove*Math.max(0,density(px,py)))continue;
+        const vr=Math.round(rng.range(T.crownMin,T.crownMax)),r=Math.round(rng.range(T.trunkMin,T.trunkMax));
+        if(fitsCircle(px,py,vr*.55,T.gap)&&obstacles.every(o=>Math.hypot(o.x-px,o.y-py)>(o.vr??extent(o))+vr*.7))obstacles.push({kind:`circle`,type:`tree`,x:px,y:py,r,vr});
     }
-    // Rocks break the monotony and add hard cover.
-    {let rocks=0;const target=Math.round(rng.range(48,74));
-    for(let i=0;i<target*4&&rocks<target;i++){const r=Math.round(rng.range(15,30)),x=Math.round(rng.range(70,width-70)),y=Math.round(rng.range(70,height-70));
-        if(fitsCircle(x,y,r,10)){obstacles.push({kind:`circle`,type:`rock`,x,y,r});rocks++;}}}
-    // Fallen logs form natural barriers and cover.
-    {let logs=0;const target=Math.round(rng.range(15,22));
-    for(let i=0;i<target*4&&logs<target;i++){const horiz=rng.next()<.5,long=Math.round(rng.range(90,150)),short=Math.round(rng.range(24,34));
-        const w=horiz?long:short,h=horiz?short:long,x=Math.round(rng.range(40,width-w-40)),y=Math.round(rng.range(40,height-h-40));
-        if(fitsRect(x,y,w,h,12)){obstacles.push({kind:`rect`,type:`log`,x,y,w,h});logs++;}}}
-    // Broken stone ruin walls dot the forest floor.
-    {let ruins=0;const target=Math.round(rng.range(8,13));
-    for(let i=0;i<target*4&&ruins<target;i++){const horiz=rng.next()<.5,long=Math.round(rng.range(70,150)),short=Math.round(rng.range(20,30));
-        const w=horiz?long:short,h=horiz?short:long,x=Math.round(rng.range(50,width-w-50)),y=Math.round(rng.range(50,height-h-50));
-        if(fitsRect(x,y,w,h,12)){obstacles.push({kind:`rect`,type:`ruin`,x,y,w,h});ruins++;}}}
     // RC37.68 — each POI carries one real building collider, offset from the zone centre
     // so roads and the village spawn stay clear. Rendering aligns to the same shape.
     const buildingSpec={
@@ -117,6 +144,9 @@ function createDarkForestArena(seed=1) {
         else b={kind:`rect`,type:`building`,x:Math.round(z.x+spec.dx*z.r-spec.w/2),y:Math.round(z.y+spec.dy*z.r-spec.h/2),w:spec.w,h:spec.h};
         z.building=b;obstacles.push(b);
     }
+    // Стіни «забудованих» зон: квадрат із проходами там, де заходять дороги (мінімум два проходи).
+    // У стартовій зоні — ще прохід позаду лідера: ланцюг загону на старті тягнеться туди й не має впиратися в стіну.
+    for(const z of zones){const style=FOREST_GLADE.walls.style[z.id];if(style)obstacles.push(...forestZoneWalls(z,roads,style,rng,z===zones[0]?spawn.heading+Math.PI:null));}
     const solids=[...borders,...obstacles];
     return {...base,width,height,seed:seed>>>0,procedural:true,roads,zones,spawn,solids,bossVariant,expeditionSeconds:600,routeLength,estimatedTravelSeconds:routeLength/45,
         defaultEnemyPool:[`koboldKnife`,`koboldSpear`,`koboldSlinger`,`forestWolf`,`forestSpider`,`wildBoar`]};

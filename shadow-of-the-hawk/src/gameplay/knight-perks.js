@@ -2,19 +2,19 @@
 // Дані й тексти — gameplay/perks-data.js (PERK_DEFS, KNIGHT_PERKS). Викликається з PerkSystem (gameplay/perks.js).
 var KNIGHT_PERKS = Object.freeze({
     hammer:{range:200, speed:170, radius:4, debuffTime:4},
-    smash:{distance:250, time:.45, bossScale:.25, crash:6},       // crash — запас до радіусів, щоб зіткнення рахувалось
-    forge:{every:5, radius:25},
-    thorns:{radius:30},
+    smash:{distance:250, time:.45, bossScale:.25, crash:6, kick:160},       // crash — запас до радіусів, щоб зіткнення рахувалось
+    forge:{every:5, radius:25, kick:90},
+    thorns:{radius:30, kick:60},
     ram:{targetCd:2, dashRadius:10, fRadius:60, fArc:1.2},
-    wrath:{radius:200, time:6, damage:.4},
+    wrath:{radius:200, time:6, damage:.4, tauntRadius:60, tauntTime:.6, tauntEvery:.5, tauntRepeat:.3},
     stance:{speedShare:.1, time:5, cooldown:50},
     bulwark:{every:15, time:7},
-    aura:{radius:250, grow:.4, time:3, cooldown:40},
+    aura:{radius:83, grow:.4, time:3, cooldown:40},
     hope:{cooldown:40},
     protect:{below:.5, time:5, cooldown:8},                        // cooldown — щоб не стрибав щокадру між кількома союзниками
     heavy:{every:6},
-    shieldSword:{radius:32, cooldown:30},
-    quake:{radius:30}
+    shieldSword:{radius:32, cooldown:30, kick:120},
+    quake:{radius:30, kick:40}
 });
 var KnightPerks = class {
     constructor(perks) {
@@ -45,7 +45,7 @@ var KnightPerks = class {
         const q = this.perks.with('knight.quake').sort((a, b) => perkRank(b, 'knight.quake') - perkRank(a, 'knight.quake'))[0];
         if (!q) return;
         const dmg = classStats('knight').attack * formationStats(this.squad, q).damage * perkN(q, 'knight.quake') / 100;
-        for (const m of this.near(e.x, e.y, KNIGHT_PERKS.quake.radius, 12)) this.perks.hit(q, m, dmg, 40);
+        for (const m of this.near(e.x, e.y, KNIGHT_PERKS.quake.radius, 12)) this.perks.hit(q, m, dmg, KNIGHT_PERKS.quake.kick);
         this.waves.push({x:e.x, y:e.y, r:KNIGHT_PERKS.quake.radius, life:.4, max:.4, color:0xc8a060});
     }
     // ─────────── стилі АА ───────────
@@ -96,7 +96,7 @@ var KnightPerks = class {
             s.trail.push({x:e.x, y:e.y}); if (s.trail.length > 8) s.trail.shift();
             for (const m of this.near(e.x, e.y, r + c.crash, 8)) {
                 if (s.hit.has(m.id) || m === e) continue;
-                s.hit.add(m.id); this.abilityHit(s.owner, m, s.dmg, 160);
+                s.hit.add(m.id); this.abilityHit(s.owner, m, s.dmg, c.kick);
                 this.waves.push({x:m.x, y:m.y, r:12, life:.3, max:.3, color:0xffffff});
             }
         }
@@ -109,7 +109,7 @@ var KnightPerks = class {
         const k = this.st(u); k.forge++;
         if (k.forge % KNIGHT_PERKS.forge.every) return;
         const r = KNIGHT_PERKS.forge.radius, dmg = this.aa(u) * perkN(u, 'knight.forge') / 100;
-        for (const m of this.near(e.x, e.y, r, 12)) this.abilityHit(u, m, dmg, 90);
+        for (const m of this.near(e.x, e.y, r, 12)) this.abilityHit(u, m, dmg, KNIGHT_PERKS.forge.kick);
         this.fx(u, 'perkFracture', e.x, e.y, r, e.x, e.y, .6);
         this.waves.push({x:e.x, y:e.y, r, life:.45, max:.45, color:0xffd27a});
     }
@@ -129,14 +129,14 @@ var KnightPerks = class {
     }
     afterDamaged(u, dealt) {
         if (u.classId !== 'knight' || !(dealt > 0)) return;
-        if (perkHas(u, 'knight.thorns')) for (const e of this.near(u.x, u.y, KNIGHT_PERKS.thorns.radius, 8)) this.abilityHit(u, e, dealt * perkN(u, 'knight.thorns') / 100, 60);
+        if (perkHas(u, 'knight.thorns')) for (const e of this.near(u.x, u.y, KNIGHT_PERKS.thorns.radius, 8)) this.abilityHit(u, e, dealt * perkN(u, 'knight.thorns') / 100, KNIGHT_PERKS.thorns.kick);
         const k = this.st(u);
         if (perkHas(u, 'knight.aura') && this.clock >= k.auraReady) {
             k.auraReady = this.clock + KNIGHT_PERKS.aura.cooldown;
             this.auras.push({owner:u, x:u.x, y:u.y, r:0, age:0, left:KNIGHT_PERKS.aura.time});
         }
     }
-    // Аура: росте до 250, виштовхує ворогів за край і гасить ворожі снаряди всередині.
+    // Аура: росте до 83 (RC37.72: радіус зменшено втричі), виштовхує ворогів за край і гасить ворожі снаряди всередині.
     updateAuras(dt) {
         const c = KNIGHT_PERKS.aura;
         for (const a of this.auras) {
@@ -162,7 +162,7 @@ var KnightPerks = class {
             if (k.id === ev.unitId) continue;
             if (perkHas(k, 'knight.wrath') && Math.hypot(k.x - ev.x, k.y - ev.y) <= c.wrath.radius) {
                 k.wrathLeft = c.wrath.time; k.wrathRate = perkN(k, 'knight.wrath') / 100;
-                this.perks.taunt(k, 60, .6); this.fx(k, 'perkRage', k.x, k.y - 8, 14, k.x, k.y, .7);
+                this.perks.taunt(k, c.wrath.tauntRadius, c.wrath.tauntTime); this.fx(k, 'perkRage', k.x, k.y - 8, 14, k.x, k.y, .7);
             }
             const s = this.st(k);
             if (perkHas(k, 'knight.hope') && now >= s.hopeReady) { s.hopeReady = now + c.hope.cooldown; this.resetCooldowns(k); }
@@ -213,14 +213,14 @@ var KnightPerks = class {
             const s = this.st(sword); if (now < (s.swordReady[u.id ?? 'leader'] ?? 0)) continue;
             s.swordReady[u.id ?? 'leader'] = now + c.shieldSword.cooldown;
             const dmg = this.aa(sword) * perkN(sword, 'knight.shieldsword') / 100;
-            for (const e of this.near(u.x, u.y, c.shieldSword.radius, 16)) this.abilityHit(sword, e, dmg, 120);
+            for (const e of this.near(u.x, u.y, c.shieldSword.radius, 16)) this.abilityHit(sword, e, dmg, c.shieldSword.kick);
             this.waves.push({x:u.x, y:u.y, r:c.shieldSword.radius, life:.5, max:.5, color:0xbfe6ff});
         }
         this.updateSmashes(dt); this.updateAuras(dt);
         for (const w of this.waves) w.life -= dt;
         this.waves = this.waves.filter(w => w.life > 0);
         // Праведний гнів: провокація, поки діє.
-        for (const k of this.knights) if ((k.wrathLeft ?? 0) > 0) { k.wrathTaunt = (k.wrathTaunt ?? 0) - dt; if (k.wrathTaunt <= 0) { k.wrathTaunt = .5; this.perks.taunt(k, 60, .3); } }
+        for (const k of this.knights) if ((k.wrathLeft ?? 0) > 0) { k.wrathTaunt = (k.wrathTaunt ?? 0) - dt; if (k.wrathTaunt <= 0) { k.wrathTaunt = KNIGHT_PERKS.wrath.tauntEvery; this.perks.taunt(k, KNIGHT_PERKS.wrath.tauntRadius, KNIGHT_PERKS.wrath.tauntRepeat); } }
     }
     // «Я захищу!»: союзник у Deployment впав нижче 50% — телепорт до нього, блок наступної шкоди обом, +швидкість атаки.
     updateProtect(k, s) {

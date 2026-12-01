@@ -1,3 +1,7 @@
+# Таблиця бафів (Google Sheets)
+
+Усі бафи (картки) і їхні числа — у Google-таблиці: https://docs.google.com/spreadsheets/d/1x9IIszVsrHOfMf0yl_pA_UPY4L2mgCJNJgDiLj6tqu0/edit . Власник міняє числа там; перенести їх у гру — `docs/PERKS_SHEET.md` (`node tools/perks-sheet.cjs diff|apply`). Після змін балансу в коді — оновити таблицю.
+
 # RC37.72 — Boss Hunt
 
 Current build: `dist/Shadow-alpha-0.01-RC37.72-boss-hunt-balanced.html`. See `docs/RC37.72-boss-hunt.md`. Boss attack patterns, committed windup and recovery, rear counterattack, terrain impacts. Content freeze; no normal crowd movement changes or new art. Windows x64.

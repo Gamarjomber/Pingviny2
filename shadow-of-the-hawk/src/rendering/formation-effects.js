@@ -117,15 +117,16 @@ var CombatArtPool = class {
         const v=this.scene.cameras.main.worldView;
         return !v || v.width<=0 || (x>=v.x-margin&&x<=v.right+margin&&y>=v.y-margin&&y<=v.bottom+margin);
     }
-    stamp(key,x,y,angle,width,height,alpha,phase=null){
-        return this.stampTexture(vfxFrame(key,phase,this.scene.time.now),x,y,angle,width,height,alpha,key);
+    // flipY — дзеркало по вертикалі (бічні кадри, повернуті ліворуч, не стають догори дриґом).
+    stamp(key,x,y,angle,width,height,alpha,phase=null,flipY=false){
+        return this.stampTexture(vfxFrame(key,phase,this.scene.time.now),x,y,angle,width,height,alpha,key,flipY);
     }
-    stampTexture(texture,x,y,angle,width,height,alpha,key=null){
+    stampTexture(texture,x,y,angle,width,height,alpha,key=null,flipY=false){
         if(!this.inView(x,y,Math.max(width,height)+32) || this.used>=this.limit || !this.scene.textures.exists(texture))return false;
         const idx=this.used++;
         const img=this.images[idx]??(this.images[idx]=this.scene.add.image(x,y,texture).setDepth(this.depth));
         if(img.texture.key!==texture)img.setTexture(texture);
-        img.setPosition(x,y).setRotation(angle).setAlpha(alpha).setVisible(true);
+        img.setPosition(x,y).setRotation(angle).setAlpha(alpha).setVisible(true).setFlipY(!!flipY);
         applyVfxSprite(img,key,width,height);
         return true;
     }

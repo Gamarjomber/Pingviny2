@@ -2,6 +2,8 @@
 // стаки мага, мішечки золота й компас мисливця. Арт — наявні VFX; решта — проста графіка.
 var NOTE_COLORS = Object.freeze({yellow:0xffd84a, blue:0x5aa8ff, red:0xff5252});
 var passiveCompassText = new WeakMap();
+// Висота стовпа світла жриці на екрані (до масштабу героя), світові одиниці.
+var PRIEST_BEAM_HEIGHT = 110;
 function drawClassPassives(g, p, pool) {
     if (!p) return;
     const now = pool?.scene.time.now ?? 0, clock = p.clock;
@@ -12,9 +14,11 @@ function drawClassPassives(g, p, pool) {
         g.lineStyle(w.halfWidth * .7, 0xffe2b0, .55 * fade).strokePoints(pts, false);
         g.lineStyle(2, 0xffffff, .9 * fade).strokePoints(pts, false);
     }
-    // Промінь жриці: тонкий стовп світла з неба.
+    // Промінь жриці: спрайт holy_impact (стовп світла з неба й сплеск біля ніг); без текстури — тонка лінія.
     for (const b of p.beams) {
-        const k = b.life / b.max, top = b.y - 170;
+        const k = b.life / b.max, size = PRIEST_BEAM_HEIGHT * vfxHeroScale();
+        if (pool?.stamp('holy_impact', b.x, b.y + 4, 0, size * 2, size, Math.min(1, k * 4), Math.min(.999, vfxPresentationPhase('holy_impact', 1 - k)))) continue;
+        const top = b.y - 170;
         g.lineStyle(5, 0xfff2b0, .18 * k).lineBetween(b.x, top, b.x, b.y);
         g.lineStyle(1.5, 0xffffff, .9 * k).lineBetween(b.x, top, b.x, b.y);
         g.fillStyle(0xfff2b0, .35 * k).fillEllipse(b.x, b.y + 1, 18 * (1.4 - k * .4), 7 * (1.4 - k * .4));

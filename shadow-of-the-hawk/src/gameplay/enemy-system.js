@@ -86,7 +86,8 @@ var EnemySystem = class {
         enemy.burnNext = enemy.burnNext > this.clock ? enemy.burnNext : this.clock + b.tick;
     }
     burnPct(enemy) { const b = MAGE_FIRE.burn; return (enemy.burnStrongUntil ?? 0) >= this.clock ? b.strongPct : b.pct; }
-    hurt(enemy, damage, sourceX, sourceY, knockback, source = `other`, attacker = null) {
+    // crit — удар критував (лише ближній бій передає його): вигляд грає анімацію crit і червоні цифри.
+    hurt(enemy, damage, sourceX, sourceY, knockback, source = `other`, attacker = null, crit = false) {
         if (enemy.dead || enemy.dropLeft>0 || !Number.isFinite(damage) || damage <= 0)
             return;
         const crossfireKind = this.crossfire(enemy, attacker);
@@ -134,7 +135,7 @@ var EnemySystem = class {
             enemy.domino={token:{remaining:3,visited:new Set([enemy.id]),until:this.clock+.62,classId:attacker.classId},depth:0};
         }
         this.bus.emit(`damage`, {
-            x: enemy.x, y: enemy.y, amount: damage, kind: `enemy`, source, crossfire, movingCrossfire:crossfireKind==='moving', enemyId: enemy.id, lethal: enemy.hp<=0, attackerId: attacker?.id, classId: attacker?.classId, detached: !!attacker?.detached
+            x: enemy.x, y: enemy.y, amount: damage, kind: `enemy`, source, crossfire, movingCrossfire:crossfireKind==='moving', enemyId: enemy.id, lethal: enemy.hp<=0, attackerId: attacker?.id, classId: attacker?.classId, detached: !!attacker?.detached, crit: !!crit
         });
         if(enemy.hp<=0){
             enemy.dead=true;
@@ -262,21 +263,29 @@ var EnemySystem = class {
         }
         this.missiles=this.missiles.filter(m=>m.life>0);
     }
+    // Приманки, на які теж агряться: ілюзії мага і тіні розбійниці (живі).
+    decoys() {
+        const clones = this.perks?.sim?.warrior?.arts?.clones ?? [], shadows = this.perks?.rogue?.doubles ?? [];
+        return [...clones.filter(c => !c.dead && c.hp > 0), ...shadows.filter(d => d.left > 0)];
+    }
+    decoyAlive(d) { return d.rogueShadow ? d.left > 0 : !d.dead && d.hp > 0; }
+    // Ціль — найближчий: лідер, кіт загону (і в Deployment), ілюзія мага чи тінь розбійниці.
+    // targetUnitId: null — лідер, id кота, id приманки (від'ємний; сама приманка — targetDecoy).
     pickTarget(enemy) {
-        enemy.targetUnitId = null;
-        const detached = this.detached;
-        const n=detached.length, main=4+n;
-        const ticket=(enemy.aggroRoll ?? 0)*(main+n);
-        if(ticket>=main && n) {
-            enemy.targetUnitId=detached[Math.min(n-1,Math.floor(ticket-main))].id;
-            return;
-        }
-        // The main pursuit is always directed at the head. Contact damage
-        // still hits any actual cat in the enemy's path.
+        enemy.targetUnitId = null; enemy.targetDecoy = null;
+        const h = this.squad.leader, dist = t => Math.hypot(t.x - enemy.x, t.y - enemy.y);
+        let best = h.dead ? null : h, bd = best ? dist(h) : Infinity;
+        for (const u of this.alive ?? this.squad.aliveUnits()) if (u.hp > 0 && u.mode !== `down` && dist(u) < bd) { best = u; bd = dist(u); }
+        for (const d of this.decoys()) if (dist(d) < bd) { best = d; bd = dist(d); }
+        if (!best || best === h) return;
+        enemy.targetUnitId = best.id;
+        if (best.artClone || best.rogueShadow) enemy.targetDecoy = best;
     }
     targetPos(enemy) {
         const d=enemy.decoy;
         if(d && d.left>0 && d.owner===this.squad.leader && d.owner.classId==='rogue' && !d.owner.dead && enemy.state==='chase' && enemy.targetUnitId===null && Math.hypot(enemy.x-d.x,enemy.y-d.y)<=145 && this.lineClear(enemy.x,enemy.y,d.x,d.y))return d;
+        const decoy = enemy.targetDecoy;
+        if (decoy) { if (this.decoyAlive(decoy)) return decoy; this.pickTarget(enemy); if (enemy.targetDecoy) return enemy.targetDecoy; }
         if (enemy.targetUnitId !== null) {
             let t = this.alive.find(t => t.id === enemy.targetUnitId);
             if (t && t.hp > 0 && t.mode !== `down`)

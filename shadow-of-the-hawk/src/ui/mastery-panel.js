@@ -18,6 +18,15 @@ var PERK_UI = Object.freeze({
     next:{en:'Lv {0} → {1}: {2} EXP',uk:'Рівень {0} → {1}: {2} EXP',ru:'Уровень {0} → {1}: {2} EXP'},
     current:{en:'Standard',uk:'Стандарт',ru:'Стандарт'}, noCards:{en:'No cards left for this cat.',uk:'Для цього кота карток більше немає.',ru:'Для этого кота карт больше нет.'}
 });
+// Іконка картки з атласу PERK_ICON_ATLAS (піксель-арт, без згладжування); size — сторона в px. Без іконки — null.
+function perkIconElement(id,size){
+    const n=PERK_ICONS[id];if(!n)return null;
+    const a=PERK_ICON_ATLAS,k=size/a.cell,e=document.createElement('span');
+    e.className='perk-icon';e.setAttribute('aria-hidden','true');
+    e.style.cssText=`flex:0 0 ${size}px;width:${size}px;height:${size}px;display:inline-block;image-rendering:pixelated;background-image:url("${a.src}");background-repeat:no-repeat;`+
+        `background-size:${a.columns*a.cell*k}px ${a.rows*a.cell*k}px;background-position:-${(n-1)%a.columns*a.cell*k}px -${Math.floor((n-1)/a.columns)*a.cell*k}px;`;
+    return e;
+}
 function perkUi(key,...args){return formatLocalizedText(perkText(PERK_UI[key]),args);}
 function perkStyleName(u){const id=Object.keys(u.perk?.ranks??{}).find(id=>PERK_BY_ID[id]?.kind==='style');return id?perkText(PERK_BY_ID[id].name):perkUi('current');}
 function installMasteryPanel(scene){
@@ -45,7 +54,7 @@ function installMasteryPanel(scene){
         const img=el('img','width:100%;height:118px;object-fit:cover;object-position:top;background:#140f19;');img.src=HERO_DOSSIERS[u.classId]?.portrait??'';img.alt='';img.draggable=false;
         c.append(img,el('strong','font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',catName(u)),
             el('span','font-size:11px;color:#d0c5b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',`${HERO_CLASSES[u.classId].name}${u===scene.sim.squad.leader?' · '+perkUi('leader'):''}`),
-            el('span','font-size:12px;color:'+(can?'#9fe39a':'#9a8fa3'),`Lv ${u.perk?.level??1} · ${m.costFor(u)} EXP`));
+            el('span','font-size:12px;color:'+(can?'#9fe39a':'#9a8fa3'),`Lv ${u.perk?.level??1} · ${u.perk?.free?`free ×${u.perk.free}`:`${m.costFor(u)} EXP`}`));
         c.setAttribute('data-unit',String(u.id));c.onclick=e=>{e.stopPropagation();c.blur();m.select(u);render(true);};
         return c;
     };
@@ -53,7 +62,8 @@ function installMasteryPanel(scene){
         const d=PERK_BY_ID[id],rank=perkRank(u,id),can=m.affordable(u),c=el('div','background:#2d2135;border:1px solid '+(d.kind==='key'?'#ffb04a':'#6a556e')+';padding:12px;display:flex;flex-direction:column;gap:6px;');
         const head=el('div','display:flex;justify-content:space-between;gap:8px;font-size:12px;');
         head.append(el('span','color:'+kindColor[d.kind],perkUi(d.kind)),el('span','color:#d0c5b4',d.tags.map(t=>PERK_TAGS[t].icon).join(' ')));
-        c.append(head,el('strong','font-size:16px;color:#f4e9d7',perkText(d.name)),el('div','font-size:12px;color:#d0c5b4',d.max>1?`${perkUi('rank')} ${rank} → ${rank+1} / ${d.max}`:''),el('div','font-size:13px;color:#e6dccb',perkDescribe(d,rank+1)));
+        const title=el('div','display:flex;align-items:center;gap:10px;'),icon=perkIconElement(id,48);if(icon)title.append(icon);title.append(el('strong','font-size:16px;color:#f4e9d7',perkText(d.name)));
+        c.append(head,title,el('div','font-size:12px;color:#d0c5b4',d.max>1?`${perkUi('rank')} ${rank} → ${rank+1} / ${d.max}`:''),el('div','font-size:13px;color:#e6dccb',perkDescribe(d,rank+1)));
         if(d.cost)c.append(el('div','font-size:12px;color:#ff8f7a',`${perkUi('cost')}: ${perkText(d.cost)}`));
         const row=el('div','display:flex;gap:8px;margin-top:auto;padding-top:6px;');
         const pick=button(perkText(d.name),'flex:1;background:'+(can?'#413047':'#2a2430')+';padding:9px;',()=>m.choose(u,id),!can);pick.setAttribute('data-perk',id);
@@ -66,7 +76,7 @@ function installMasteryPanel(scene){
         box.append(el('span','font-size:12px;padding:3px 7px;border:1px solid #c58cff;color:#e7d3ff;',`${perkUi('style')}: ${perkStyleName(u)}`));
         const ids=Object.keys(u.perk?.ranks??{}).filter(id=>PERK_BY_ID[id]&&PERK_BY_ID[id].kind!=='style');
         if(!ids.length)box.append(el('span','font-size:12px;color:#9a8fa3',perkUi('none')));
-        for(const id of ids){const d=PERK_BY_ID[id];box.append(el('span',`font-size:12px;padding:3px 7px;border:1px solid ${kindColor[d.kind]};`,`${perkText(d.name)}${d.max>1?` ${u.perk.ranks[id]}/${d.max}`:''}`));}
+        for(const id of ids){const d=PERK_BY_ID[id],chip=el('span',`font-size:12px;padding:3px 7px;border:1px solid ${kindColor[d.kind]};display:inline-flex;align-items:center;gap:5px;`),icon=perkIconElement(id,20);if(icon)chip.append(icon);chip.append(`${perkText(d.name)}${d.max>1?` ${u.perk.ranks[id]}/${d.max}`:''}`);box.append(chip);}
         return box;
     };
     const updateHud=()=>{
@@ -83,7 +93,7 @@ function installMasteryPanel(scene){
         if(next===sig&&!force)return;sig=next;
         const strip0=panel.querySelector('.perk-strip');if(strip0)lastScroll=strip0.scrollLeft;
         panel.replaceChildren();panel.style.display=p?'flex':'none';if(!p)return;
-        const box=el('div','max-width:1100px;width:100%;max-height:94vh;overflow:auto;background:#201828;border:2px solid #9d815a;padding:20px;box-shadow:0 8px 32px #0009;box-sizing:border-box;');
+        const box=el('div','max-width:1100px;width:100%;max-height:94vh;overflow:auto;background:#201828;border:2px solid #9d815a;padding:20px;box-shadow:0 8px 32px #0009;box-sizing:border-box;');box.className='ui-panel';
         const top=el('div','display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;');
         top.append(el('h2','margin:0',perkUi('title')),el('span','color:#7fe0ff',`EXP ${Math.floor(m.xp)} / ${m.cap}`));
         box.append(top,el('p','margin:4px 0 10px;color:#d0c5b4;font-size:13px;',perkUi('hint')));
@@ -97,7 +107,7 @@ function installMasteryPanel(scene){
         requestAnimationFrame(()=>{strip.style.scrollBehavior='auto';strip.scrollLeft=lastScroll;strip.style.scrollBehavior='smooth';});
         const u=p.unit;
         if(u){
-            box.append(el('div','font-size:14px;margin-top:4px;color:'+(m.affordable(u)?'#9fe39a':'#d0c5b4'),`${catName(u)} — ${perkUi('next',u.perk?.level??1,(u.perk?.level??1)+1,m.costFor(u))}`),ownedList(u));
+            box.append(el('div','font-size:14px;margin-top:4px;color:'+(m.affordable(u)?'#9fe39a':'#d0c5b4'),`${catName(u)} — ${perkUi('next',u.perk?.level??1,(u.perk?.level??1)+1,m.costFor(u))}${u.perk?.free?` · free ×${u.perk.free}`:''}`),ownedList(u));
             const offer=u.perk?.offer??[];
             if(!m.affordable(u))box.append(el('p','margin:0 0 8px;color:#ff8f7a;font-size:13px;',perkUi('need',m.costFor(u),Math.floor(m.xp))));
             const grid=el('div','display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;');
@@ -119,6 +129,21 @@ function installMasteryPanel(scene){
         const give=el('button','',perkUi('giveXp'));give.type='button';give.onclick=e=>{e.stopPropagation();m.earn(m.cap);give.blur();render(true);};
         const label=el('label','font-size:12px;display:flex;gap:6px;align-items:center;');const cb=el('input');cb.type='checkbox';cb.checked=m.freeAnywhere;cb.onchange=()=>{m.freeAnywhere=cb.checked;cb.blur();render(true);};
         label.append(cb,document.createTextNode(perkUi('anywhere')));box.append(give,label);
+        // Лаба: кому — весь загін або один кіт; безкоштовні рівні, скидання рівня й карток.
+        const row=el('div','display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;');
+        const who=el('select');who.className='lab-target';
+        const fillWho=()=>{const keep=who.value;who.replaceChildren(el('option','','Весь загін'));who.lastChild.value='all';
+            for(const u of m.heroes()){const o=el('option','',`${u===scene.sim.squad.leader?'★ ':''}${catName(u)} (${HERO_CLASSES[u.classId].name}) · Lv ${u.perk?.level??1}${u.perk?.free?` +${u.perk.free}`:''}`);o.value=String(u.id);who.append(o);}
+            who.value=[...who.options].some(o=>o.value===keep)?keep:'all';};
+        who.addEventListener('focus',fillWho);who.addEventListener('mousedown',fillWho);fillWho();
+        const targets=()=>{fillWho();return who.value==='all'?m.heroes():m.heroes().filter(u=>String(u.id)===who.value);};
+        const devBtn=(text,fn,title='')=>{const b=el('button','',text);b.type='button';if(title)b.title=title;b.onclick=e=>{e.stopPropagation();b.blur();fn();fillWho();render(true);};return b;};
+        // Видає рівні й одразу відкриває меню карток (дев-панель закривається, щоб його було видно).
+        const levels=n=>devBtn(`+${n} рів.`,()=>{if(!m.grantFreeLevels(targets(),n))return;root.classList.add('hidden');m.close();m.open();},`${n} безкоштовних виборів картки кожному обраному коту`);
+        row.append(el('span','','Кому:'),who,levels(1),levels(3),levels(5),
+            devBtn('Скинути рівень',()=>m.resetLevels(targets()),'Рівень → 1, EXP → 0; картки лишаються'),
+            devBtn('Скинути перки',()=>m.resetPerks(targets()),'Прибрати всі картки й стиль, рівень → 1'));
+        box.append(row);
         (root.querySelector('.btns')??root.lastChild)?.after(box);
     }
     const onKey=e=>{

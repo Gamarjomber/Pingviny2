@@ -71,9 +71,11 @@ test('hunter: 7% gold pouch per kill, the leader picks it up; compass points to 
     s.director={};s.squad.world.zones=[{id:'a',name:'Far',x:2000,y:500},{id:'b',name:'Near',x:800,y:500},{id:'c',name:'Seen',x:520,y:500}];s.expeditionVisited.add('c');
     assert.equal(p.compassTarget().id,'b');const n=setup('knight',['mage']);n.s.director={};n.s.squad.world.zones=[{id:'b',x:800,y:500}];assert.equal(n.p.compassTarget(),null,'no hunter, no compass');
 });
-test('samurai: alone → +20% attack, attack speed and 20% lifesteal; with a neighbour — nothing',()=>{
+test('samurai: alone → +20% attack and attack speed, AA heals 5 HP at most once per 0.5 s; with a neighbour — nothing',()=>{
     const {s,q,p,units:[sm]}=setup('knight',['swordsman']);sm.x=q.leader.x+200;sm.y=q.leader.y;assert(p.lone(sm));assert.deepEqual(p.statMult(sm),{damage:1.2,rate:1.2});
-    sm.hp=sm.maxHp-30;const hp=sm.hp;p.onDamage({kind:'enemy',amount:50,attackerId:sm.id});assert(Math.abs(sm.hp-hp-10)<1e-9);
+    sm.hp=sm.maxHp-30;const hp=sm.hp;p.onDamage({kind:'enemy',amount:50,attackerId:sm.id,source:'melee'});assert(Math.abs(sm.hp-hp-5)<1e-9,'fixed 5');
+    p.onDamage({kind:'enemy',amount:50,attackerId:sm.id,source:'melee'});assert(Math.abs(sm.hp-hp-5)<1e-9,'once per 0.5 s');p.onDamage({kind:'enemy',amount:50,attackerId:sm.id,source:'perk'});assert(Math.abs(sm.hp-hp-5)<1e-9,'AA only');
+    s.enemies.clock+=.51;p.onDamage({kind:'enemy',amount:50,attackerId:sm.id,source:'melee'});assert(Math.abs(sm.hp-hp-10)<1e-9);
     sm.x=q.leader.x+10;assert(!p.lone(sm));assert.deepEqual(p.statMult(sm),{damage:1,rate:1});
 });
 test('skald: a note every 10 s; yellow +15% attack speed, red +15% attack, blue −20% cooldowns',()=>{

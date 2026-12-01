@@ -1,3 +1,9 @@
+// Щит від жерця: тонкий світлий бар'єр-серп перед котом (опуклістю за напрямком руху), а не загальний barrier.
+function stampPriestWard(pool, u, x, y) {
+    if (!(u.priestWardTime > 0)) return false;
+    const hs = vfxHeroScale(), dir = u.heading ?? 0;
+    return stampVfxScaled(pool, 'priest_barrier', x + Math.cos(dir) * 9 * hs, y - 3 * hs + Math.sin(dir) * 5 * hs, dir, .42 * hs, .9);
+}
 var SquadView = class {
     squad;
     warrior;
@@ -120,10 +126,15 @@ var SquadView = class {
             this.drawCat(e.chain[t], n, this.warrior?.arts?.invisible?.38:1);
         this.drawLeader(n);
         for (const c of this.warrior?.arts?.clones ?? []) this.drawClone(c);
+        for (const c of this.squad.perks?.rogue?.doubles ?? []) this.drawShadowDouble(c);
         if(e.tactical){
+            // Лідер у Deployment: пунктир і кружок до його точки, як у висланого кота.
+            if(e.leaderDeploy&&e.leader.mode!=='hold'){const h=e.leader,p=e.leaderDeploy,d=Math.hypot(p.x-h.x,p.y-h.y),dx=(p.x-h.x)/(d||1),dy=(p.y-h.y)/(d||1);t.lineStyle(1.5,0xffe08a,.7).strokeCircle(p.x,p.y,n.leaderRadius+3);for(let k=0;k<d;k+=9)t.lineStyle(1.2,0xffe08a,.55).lineBetween(h.x+dx*k,h.y+dy*k,h.x+dx*Math.min(d,k+4),h.y+dy*Math.min(d,k+4));}
+            else if(e.leaderDeploy){const p=e.leaderDeploy;t.lineStyle(1,0xffe08a,.35).strokeCircle(p.x,p.y,n.leaderRadius+3);}
             if(e.stunLeft>0)this.shieldArt.stamp('stun',e.leader.x,e.leader.y-18,0,12,10,.95,(1.5-e.stunLeft)*4%1);
             if(e.focus){const p=e.focus.target??e.focus;t.lineStyle(2,0xed7777,.8).strokeCircle(p.x,p.y,e.focus.target?ENEMY_DEFS[e.focus.target.defId].radius+5:64);t.lineBetween(p.x-5,p.y,p.x+5,p.y).lineBetween(p.x,p.y-5,p.x,p.y+5);}
-            const h=e.leader;t.fillStyle(0x22212a,.8).fillRect(h.x-13,h.y+14,26,5);t.fillStyle(0xbacddd,.9).fillRect(h.x-12,h.y+15,12*(1-e.sendCd/COMMAND_SEND_COOLDOWN),3);t.fillStyle(0xed7777,.9).fillRect(h.x+1,h.y+15,12*(1-e.focusCd/10),3);
+            const h=e.leader;t.fillStyle(0x22212a,.8).fillRect(h.x-13,h.y+14,26,5);// Ліва шкала — ЛКМ: КД висилки кота (і КД Deployment хвостового кота — 6 с після повернення у стрій); коли котів у ланцюзі нема — КД Deployment лідера (золота).
+            const lead=!e.chain.length,lcd=lead?Math.max(e.sendCd/COMMAND_SEND_COOLDOWN,(e.leaderDeployCd??0)/LEADER_DEPLOY_COOLDOWN):Math.max(e.sendCd/COMMAND_SEND_COOLDOWN,(()=>{const tail=e.chain.at(-1);return tail?.deployLock?1:(tail?.deployCd??0)/CAT_DEPLOY_COOLDOWN;})());t.fillStyle(lead?0xffe08a:0xbacddd,.9).fillRect(h.x-12,h.y+15,12*(1-Math.min(1,lcd)),3);t.fillStyle(0xed7777,.9).fillRect(h.x+1,h.y+15,12*(1-e.focusCd/10),3);
         }
         this.drawTransfers();
         this.shieldArt.end();
@@ -150,15 +161,15 @@ var SquadView = class {
         }
         n *= this.squad.passives?.alpha(e) ?? 1;
         // Реакція розбійниці: малюємо її за спиною моба чорним силуетом.
-        const strike = this.squad.passives?.strikeView(e);
-        if (strike) { s = null; ip = {x:strike.x, y:strike.y}; }
+        const strike = this.squad.passives?.strikeView(e) ?? this.squad.perks?.viewOverride?.(e);
+        if (strike) { s = null; ip = {x:strike.x, y:strike.y}; if (strike.alpha !== undefined) n *= strike.alpha; }
         const progress = fx ? clamp(fx.age / .24, 0, 1) : 1;
         const leap = fx && (e.classId === `warrior` || e.classId === `knight` || e.classId === `archer`) ? -10 * (1 - progress) * (1 - progress) : 0;
         const dash = fx && e.classId === `swordsman` ? -Math.cos(e.heading) * 9 * (1 - progress) : 0;
         this.shadowAt(s?s.x:ip.x,s?s.gy:ip.y,n);
         const bastion=e.classId==='knight'&&e.mode==='hold' ? this.scene.sim?.combat?.skills?.fields.find(f=>f.kind==='bastion'&&f.owner===e.id&&f.life>0) : null;
         const moving=heroGaits.get(e)?.moving??((e.mode==='chain'||e.mode==='travel')&&(s?.speed??this.sprites.get(e.id)?.__walk?.speed??0)>5);
-        const attack = !fx ? scheduledBasicPose(e,moving) ?? pixelSkillPose(e) ?? deployedCastPose(e) ?? (bastion?(pixelPose(e,'skill_hold',5,bastion.angle)??{frame:5,aim:bastion.angle,art:'deployed_'}):null) ?? pixelBasicPose(e,moving) ?? heroAttackPose(e,moving) ?? (e.mode==='hold'?pixelLoop(e,'idle',this.scene.time.now/1000+e.id*.37,6):null) : null;
+        const attack = !fx ? pixelHuntPose(e,this.squad.perks?.rogue?.huntPose?.(e)) ?? scheduledBasicPose(e,moving) ?? pixelSkillPose(e) ?? deployedCastPose(e) ?? (bastion?(pixelPose(e,'skill_hold',5,bastion.angle)??{frame:5,aim:bastion.angle,art:'deployed_'}):null) ?? pixelBasicPose(e,moving) ?? heroAttackPose(e,moving) ?? (e.mode==='hold'?pixelMeditatePose(e):null) ?? (e.mode==='hold'?pixelLoop(e,'idle',this.scene.time.now/1000+e.id*.37,6):null) ?? samuraiStancePose(e,moving,this.scene.time.now/1000+e.id*.37) : null;
         const castPose = !attack && (e.skillPose ?? 0) > 0 ? Math.sin(Math.PI * clamp(e.skillPose / .36,0,1)) : 0;
         const castAim = e.skillAim ?? e.heading;
         const recoil=e.classId==='gunner'?Math.round(2*clamp((e.recoilLeft??0)/.11,0,1)):0;
@@ -169,7 +180,9 @@ var SquadView = class {
             attack, gait:fx?undefined:heroGaits.get(e), hairColorId:e.hairColorId, alpha: n, angle: 0, depth: this.heroDepth(ip.y, e.id), walkX: ip.x, walkY: ip.y, walkSpeed: fx ? 0 : undefined, tint: strike?.tint
         }) || (r.fillStyle(SHADOW_COLOR, n).fillRect(c - o - 1, l - o - 1, a + 2, a + 2), r.fillStyle(i, n).fillRect(c - o, l - o, a, a), r.fillStyle(shadeColor(i, .7), n), r.fillRect(c - o, l - o - 2, 3, 3).fillRect(c + o - 2, l - o - 2, 3, 3), this.drawEyes(c, l, e.heading, n));
         if ((e.skillRally ?? 0) > 0 || (e.songCharge??0)>0) this.shieldArt.stamp('song_buff',c,l-10,0,12,7,.75);
-        (e.shield+(e.fieldShield??0)) > 0 && this.shieldArt.stamp('barrier',c,l-2,0,22*vfxHeroScale(),27*vfxHeroScale(),.5);
+        // Безсмертя після підбору: золоте кільце, що блимає.
+        if ((e.reviveGuard ?? 0) > 0) this.g.lineStyle(1.5, 0xffe08a, .45 + .35 * Math.sin(this.scene.time.now / 90)).strokeCircle(c, l - 3, 12);
+        (e.shield+(e.fieldShield??0)) > 0 && (stampPriestWard(this.shieldArt,e,c,l) || this.shieldArt.stamp('barrier',c,l-2,0,22*vfxHeroScale(),27*vfxHeroScale(),.5));
     }
     placeSprite(e, t, n, r, i, a) {
         let o = countSpriteFrames(this.scene, t);
@@ -283,6 +296,12 @@ var SquadView = class {
         this.g.fillStyle(0x22212a, .7 * fade).fillRect(c.x - 8, c.y + 12, 16, 2);
         this.g.fillStyle(0xff9a4a, .9 * fade).fillRect(c.x - 8, c.y + 12, 16 * k, 2);
     }
+    // Тінь розбійниці (баф «Двійник»): її спрайт чорним силуетом, без смужки ХП.
+    drawShadowDouble(c) {
+        const fade = clamp(c.left / .4, 0, 1) * clamp((c.max - c.left + .05) / .25, 0, 1);
+        this.shadowAt(c.x, c.y, .5 * fade);
+        this.placeSprite(c.id, HERO_CLASSES.rogue.sprite, c.x, c.y, c.heading, {attack: heroAttackPose(c, (c.speed ?? 0) > 5), hairColorId: c.hairColorId, alpha: .9 * fade, depth: this.heroDepth(c.y, 600 - c.id), walkX: c.x, walkY: c.y, tint: 0x000000});
+    }
     drawTransfers() {
         this.transferArt.begin();
         for (const fx of this.squad.transferEffects) {
@@ -311,14 +330,14 @@ var SquadView = class {
     drawLeader(e) {
         let t = this.g, n = this.squad.leader, r = Math.round(e.leaderRadius * 1.7), i = Math.floor(r / 2), a = Math.round(n.x), o = Math.round(n.y), s = n.dashTimeLeft > 0;
         let ip = this.interp(n);
-        const strike = this.squad.passives?.strikeView(n);
+        const strike = this.squad.passives?.strikeView(n) ?? this.squad.perks?.viewOverride?.(n);
         if (strike) ip = {x:strike.x, y:strike.y};
         this.shadowAt(ip.x,ip.y);
         const recoil=n.classId===`gunner`?Math.round(2*clamp((n.recoilLeft??0)/.11,0,1)):0;
         let c = this.placeSprite(0, n.classId??`knight`, ip.x-Math.sign(Math.cos(n.recoilAim??n.heading))*recoil, ip.y, strike ? strike.angle : n.heading, {
-            attack: pixelLeaderPose(this.warrior) ?? this.warrior?.leaderArtPose() ?? scheduledBasicPose(n,heroGaits.get(n)?.moving??n.speed>5) ?? pixelSkillPose(n) ?? pixelBasicPose(n,n.speed>5) ?? heroAttackPose(n,n.speed>5), gait:heroGaits.get(n), hairColorId:n.hairColorId, alpha: (this.warrior?.arts?.invisible?.38:1)*(this.squad.passives?.alpha(n)??1), depth: this.heroDepth(ip.y, 0), flash: false, fps: n.speed > 5 ? 8 : 0, walkX: ip.x, walkY: ip.y, tint: strike?.tint
+            attack: pixelLeaderPose(this.warrior) ?? pixelHuntPose(n,this.squad.perks?.rogue?.huntPose?.(n)) ?? this.warrior?.leaderArtPose() ?? scheduledBasicPose(n,heroGaits.get(n)?.moving??n.speed>5) ?? pixelSkillPose(n) ?? pixelBasicPose(n,n.speed>5) ?? heroAttackPose(n,n.speed>5) ?? (n.mode==='hold'?pixelMeditatePose(n)??pixelLoop(n,'idle',this.scene.time.now/1000,6):null) ?? samuraiStancePose(n,heroGaits.get(n)?.moving??n.speed>5,this.scene.time.now/1000), gait:heroGaits.get(n), hairColorId:n.hairColorId, alpha: (this.warrior?.arts?.invisible?.38:1)*(this.squad.passives?.alpha(n)??1)*(strike?.alpha??1), depth: this.heroDepth(ip.y, 0), flash: false, fps: n.speed > 5 ? 8 : 0, walkX: ip.x, walkY: ip.y, tint: strike?.tint
         });
-        if (c || (t.fillStyle(s ? 16777215 : SHADOW_COLOR, 1).fillRect(a - i - 2, o - i - 2, r + 4, r + 4), t.fillStyle(HERO_COLOR, 1).fillRect(a - i - 1, o - i - 1, r + 2, r + 2), t.fillStyle(15916170, 1).fillRect(a - i, o - i, r, r), t.fillStyle(12160814, 1), t.fillRect(a - i - 1, o - i - 3, 3, 3).fillRect(a + i - 1, o - i - 3, 3, 3), this.drawEyes(a, o, n.heading, 1)), (n.shield+(n.fieldShield??0)) > 0 && !(n.classId==='knight'&&this.warrior?.abilityActive) && this.shieldArt.stamp('barrier',a,o-2,0,25*vfxHeroScale(),29*vfxHeroScale(),.5)) {}
+        if (c || (t.fillStyle(s ? 16777215 : SHADOW_COLOR, 1).fillRect(a - i - 2, o - i - 2, r + 4, r + 4), t.fillStyle(HERO_COLOR, 1).fillRect(a - i - 1, o - i - 1, r + 2, r + 2), t.fillStyle(15916170, 1).fillRect(a - i, o - i, r, r), t.fillStyle(12160814, 1), t.fillRect(a - i - 1, o - i - 3, 3, 3).fillRect(a + i - 1, o - i - 3, 3, 3), this.drawEyes(a, o, n.heading, 1)), (n.shield+(n.fieldShield??0)) > 0 && !(n.classId==='knight'&&this.warrior?.abilityActive) && (stampPriestWard(this.shieldArt,n,a,o) || this.shieldArt.stamp('barrier',a,o-2,0,25*vfxHeroScale(),29*vfxHeroScale(),.5))) {}
         if (n.dashCooldownLeft > 0) {
             let r = 1 - n.dashCooldownLeft / e.dashCooldown;
             t.lineStyle(1, 9425407, .8).beginPath();

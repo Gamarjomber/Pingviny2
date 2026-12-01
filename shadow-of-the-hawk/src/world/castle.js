@@ -365,86 +365,125 @@ function drawZoneStructure(scene, z, rng){
             break;
     }
 }
-// RC37.56 — textured terrain composed in bounded chunks, from supplied pixel art.
+// RC37.73 — галявина: майже чорна земля з ледь помітною текстурою і клаптиками, що натякають на поверхню
+// (трава, бруд, камінці, квіти, калюжі-болото). Усе дрібне запікається в землю шматками 512×512 — без об'єктів у кадрі.
+// Над землею: рідкі дерева (колізія — лише стовбур), стіни «забудованих» зон, споруди зон. Арт — world/terrain-art.js.
+var GLADE_LOOK = ({
+    ground:`#121318`, grain:[`#15161c`,`#0f1014`,`#17181e`,`#13151a`], grainShare:.10,
+    road:`rgba(64,52,40,0.13)`,
+    zoneFloor:{village:`rgba(70,54,38,0.22)`, banditCamp:`rgba(74,52,36,0.22)`, cemetery:`rgba(58,58,68,0.18)`, abandonedPost:`rgba(60,60,54,0.18)`,
+        wolfPit:`rgba(58,46,36,0.20)`, witchesHut:`rgba(52,40,62,0.18)`, elfWish:`rgba(40,64,56,0.18)`, ancientTree:`rgba(36,54,64,0.18)`},
+    // Скільки клаптиків на 100×100 одиниць поля; scale — пікселі арту → одиниці поля.
+    per100:{patch:.16, tuft:1.2, flake:.45, flower:.12, puddle:.02, prop:.06}, scale:.5,
+    treeSets:[{set:`d`,n:6,w:3},{set:`g`,n:6,w:2},{set:`o`,n:6,w:1},{set:`a`,n:3,w:.35}],
+    palisade:{stake:0x5c4430, light:0x7d5f40, dark:0x35261a, tip:0x8f6f4a}
+});
 function drawExpeditionForest(scene,arena){
-    const rng=new SeededRandom(arena.seed^0x1717d0), size=512;
-    const source=key=>scene.textures.get(`forest_${key}`).getSourceImage();
+    const L=GLADE_LOOK,rng=new SeededRandom((arena.seed^0x1717d0)>>>0),size=512,img=key=>scene.textures.get(`terrain_${key}`).getSourceImage();
+    const has=key=>scene.textures.exists(`terrain_${key}`),pick=(prefix,n)=>`${prefix}${Math.floor(rng.next()*n)}`;
+    const count=prefix=>Object.keys(TERRAIN_ART).filter(k=>new RegExp(`^${prefix}\\d+$`).test(k)).length;
+    const N={patch:count(`patch`),tuft:count(`tuft`),flake:count(`flake`),flower:count(`flower`),rock:count(`rock`),bush:count(`bush_d`),stump:count(`stump`)};
+    // Ледь помітне зерно землі — візерунок 64×64.
+    const grainKey=`glade_grain`;
+    if(!scene.textures.exists(grainKey)){const t=scene.textures.createCanvas(grainKey,64,64),c=t.getContext(),gr=new SeededRandom(97);
+        c.fillStyle=L.ground;c.fillRect(0,0,64,64);
+        for(let i=0;i<64*64*L.grainShare;i++){c.fillStyle=L.grain[Math.floor(gr.next()*L.grain.length)];c.fillRect(Math.floor(gr.range(0,64)),Math.floor(gr.range(0,64)),gr.next()<.25?2:1,1);}
+        t.refresh();}
+    // Клаптики: «мокрі» місця щільності — бруд і калюжі, «сухі» — трава й квіти.
+    /** @type {Array<any>} */
+    const decals=[];
+    const wet=makeForestDensity((arena.seed^0x7a11e)>>>0),area=arena.width*arena.height/1e4;
+    const inBuilding=(x,y)=>arena.zones.some(z=>z.building?.kind===`rect`&&x>z.building.x-6&&x<z.building.x+z.building.w+6&&y>z.building.y-6&&y<z.building.y+z.building.h+6);
+    const add=(kind,key,x,y,sc=L.scale)=>{if(!inBuilding(x,y))decals.push({kind,key,x,y,sc});};
+    for(let i=0;i<area*L.per100.patch;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height);if(wet(x,y)<.12)add(`img`,pick(`patch`,N.patch),x,y,L.scale*rng.range(.7,1.2));}
+    for(let i=0;i<area*L.per100.tuft;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height);if(rng.next()<.75+wet(x,y))add(`img`,pick(`tuft`,N.tuft),x,y);}
+    for(let i=0;i<area*L.per100.flake;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height),n=1+Math.floor(rng.next()*3);
+        for(let k=0;k<n;k++)add(`img`,pick(`flake`,N.flake),x+rng.range(-14,14),y+rng.range(-10,10));}
+    for(let i=0;i<area*L.per100.flower;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height);if(wet(x,y)<0)add(`img`,pick(`flower`,N.flower),x,y);}
+    for(let i=0;i<area*L.per100.puddle;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height);if(wet(x,y)>.08)decals.push({kind:`puddle`,x,y,rx:rng.range(14,34),ry:rng.range(7,15)});}
+    for(let i=0;i<area*L.per100.prop;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height),r=rng.next();
+        add(`img`,r<.45?pick(`bush_d`,N.bush):r<.7?pick(`rock`,N.rock):r<.85?pick(`stump`,N.stump):pick(`bush_g`,N.bush),x,y,L.scale*rng.range(.8,1.1));}
+    const walled=new Set(arena.solids.filter(s=>s.type===`wall`).map(s=>s.zone));
+    for(const z of arena.zones){
+        // У кладовищі й руїнах — більше кам'яних плиток (як на пікчі-референсі).
+        const extra=z.id===`cemetery`||z.id===`abandonedPost`?40:12;
+        for(let i=0;i<extra;i++){const a=rng.range(0,TAU),d=Math.sqrt(rng.next())*z.r*.75;add(`img`,pick(`flake`,N.flake),z.x+Math.cos(a)*d,z.y+Math.sin(a)*d);}
+    }
     for(let y=0;y<arena.height;y+=size)for(let x=0;x<arena.width;x+=size){
         const w=Math.min(size,arena.width-x),h=Math.min(size,arena.height-y),key=`forest_ground_${x}_${y}`;
         if(scene.textures.exists(key))scene.textures.remove(key);
         const tex=scene.textures.createCanvas(key,w,h),ctx=tex.getContext();
         ctx.imageSmoothingEnabled=false;ctx.translate(-x,-y);
-        const grass=ctx.createPattern(source(`ground`),`repeat`), dirt=ctx.createPattern(source(`road`),`repeat`);
-        ctx.fillStyle=grass;ctx.fillRect(x,y,w,h);
-        ctx.lineJoin=`round`;ctx.lineCap=`round`;
-        for(const road of arena.roads){
-            ctx.beginPath();road.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-            ctx.strokeStyle=`#383d27`;ctx.lineWidth=road.halfWidth*1.85;ctx.stroke();
-            ctx.strokeStyle=dirt;ctx.lineWidth=road.halfWidth*1.26;ctx.stroke();
-        }
-        const zoneTint={village:`7a8a52`,cemetery:`4d4d55`,wolfPit:`5a4434`,banditCamp:`6a5740`,witchesHut:`4c5a44`,elfWish:`4a6a52`,abandonedPost:`585a4a`,ancientTree:`3a5644`};
+        ctx.fillStyle=ctx.createPattern(scene.textures.get(grainKey).getSourceImage(),`repeat`);ctx.fillRect(x,y,w,h);
+        // Стежки: ледь темніший витоптаний ґрунт, щоб читався шлях між зонами.
+        ctx.lineJoin=`round`;ctx.lineCap=`round`;ctx.strokeStyle=L.road;
+        for(const road of arena.roads){ctx.beginPath();road.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineWidth=road.halfWidth*.7;ctx.stroke();}
         for(const z of arena.zones){
-            ctx.beginPath();for(let i=0;i<40;i++){const a=i*Math.PI/20,r=z.r+18+10*Math.sin(i*1.8+z.x)+8*Math.sin(i*.63+z.y);const px=z.x+Math.cos(a)*r,py=z.y+Math.sin(a)*r;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();
-            ctx.fillStyle=dirt;ctx.fill();
-            ctx.save();ctx.globalAlpha=.30;ctx.fillStyle=`#${zoneTint[z.id]??`585a48`}`;ctx.fill();ctx.restore();
-            ctx.save();ctx.lineWidth=3;ctx.strokeStyle=`#2a3322`;ctx.globalAlpha=.55;ctx.stroke();ctx.restore();
-            if([`cemetery`,`elfWish`,`abandonedPost`].includes(z.id)){
-                ctx.save();ctx.beginPath();ctx.ellipse(z.x,z.y,z.r*.62,z.r*.46,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.6;ctx.fillStyle=ctx.createPattern(source(`stonefloor`),`repeat`);ctx.fillRect(z.x-z.r,z.y-z.r,z.r*2,z.r*2);ctx.restore();
+            ctx.fillStyle=L.zoneFloor[z.id]??`rgba(60,60,60,0.16)`;
+            if(walled.has(z.id)){const S=Math.round(z.r*FOREST_GLADE.walls.half);ctx.fillRect(z.x-S,z.y-S,S*2,S*2);}
+            else{ctx.beginPath();for(let i=0;i<40;i++){const a=i*Math.PI/20,r=z.r*.85+10*Math.sin(i*1.8+z.x)+8*Math.sin(i*.63+z.y);i?ctx.lineTo(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r):ctx.moveTo(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r);}ctx.closePath();ctx.fill();}
+        }
+        for(const d of decals){
+            if(d.kind===`puddle`){
+                if(d.x+d.rx<x||d.x-d.rx>x+w||d.y+d.ry<y||d.y-d.ry>y+h)continue;
+                ctx.fillStyle=`#1a2422`;ctx.beginPath();ctx.ellipse(d.x,d.y,d.rx+2,d.ry+2,0,0,TAU);ctx.fill();
+                ctx.fillStyle=`#0b1214`;ctx.beginPath();ctx.ellipse(d.x,d.y,d.rx,d.ry,0,0,TAU);ctx.fill();
+                ctx.fillStyle=`rgba(90,120,130,0.10)`;ctx.beginPath();ctx.ellipse(d.x-d.rx*.25,d.y-d.ry*.3,d.rx*.45,d.ry*.3,0,0,TAU);ctx.fill();
+                continue;
             }
+            if(!has(d.key))continue;
+            const s=img(d.key),dw=Math.round(s.width*d.sc),dh=Math.round(s.height*d.sc);
+            if(d.x+dw<x||d.x-dw>x+w||d.y+dh<y||d.y-dh>y+h)continue;
+            ctx.drawImage(s,Math.round(d.x-dw/2),Math.round(d.y-dh*.8),dw,dh);
         }
         ctx.resetTransform();tex.refresh();scene.add.image(x,y,key).setOrigin(0).setDepth(.5);
         scene.events.once(`shutdown`,()=>{if(scene.textures.exists(key))scene.textures.remove(key);});
     }
-    const shadow=scene.add.graphics().setDepth(2);
+    // Дерева: колізія — лише стовбур (s.r), крона (s.vr) — малюнок над землею.
+    const shadow=scene.add.graphics().setDepth(2),weights=L.treeSets.reduce((n,t)=>n+t.w,0);
     for(const s of arena.solids){
-        if(s.kind===`rect`){
-            if((s.type??`ruin`)===`ruin`){
-                shadow.fillStyle(0x10190f,.5).fillRect(s.x+4,s.y+7,s.w,s.h);
-                shadow.fillStyle(0x342d22,1).fillRect(s.x,s.y,s.w,s.h);
-                shadow.fillStyle(0x55493a,1).fillRect(s.x,s.y,s.w,Math.max(3,s.h*.30));
-                shadow.fillStyle(0x201a13,1).fillRect(s.x,s.y+s.h-3,s.w,3);
-            }else{
-                shadow.fillStyle(0x10190f,.5).fillRect(s.x+4,s.y+7,s.w,s.h);
-                shadow.fillStyle(0x2c1f13,1).fillRect(s.x,s.y,s.w,s.h);
-                shadow.fillStyle(0x4a3423,1).fillRect(s.x,s.y,s.w,Math.max(3,s.h*.42));
-                shadow.fillStyle(0x1d150d,1).fillRect(s.x,s.y+s.h-3,s.w,3);
-            }
-            continue;
-        }
-        const type=s.type??(rng.next()<.81?`tree`:`bush`);
-        if(type===`pond`){
-            shadow.fillStyle(0x0b1712,.55).fillEllipse(s.x+4,s.y+6,s.r*2.05,s.r*1.35);
-            shadow.fillStyle(0x143238,.9).fillEllipse(s.x,s.y,s.r*2,s.r*1.34);
-            shadow.lineStyle(2,0x2f6160,.85).strokeEllipse(s.x,s.y,s.r*2,s.r*1.34);
-            shadow.fillStyle(0x2b5a63,.32).fillEllipse(s.x-s.r*.22,s.y-s.r*.16,s.r*1.15,s.r*.72);
-            continue;
-        }
-        const key=type===`rock`?`stone`:type===`bush`?`bush${Math.floor(rng.next()*3)}`:`tree${Math.floor(rng.next()*3)}`;
-        const im=scene.add.image(s.x,s.y,`forest_${key}`).setOrigin(.5,type===`bush`?.56:type===`rock`?.72:.76).setDepth(type===`rock`?3:5);
-        const scale=s.r*(type===`bush`?2.0:type===`rock`?1.7:2.4)/im.width;im.setScale(scale);
-        shadow.fillStyle(0x10190f,.48).fillEllipse(s.x+5,s.y+7,s.r*1.95,s.r*1.15);
+        if(s.type!==`tree`)continue;
+        let r=rng.next()*weights,set=L.treeSets[0];for(const t of L.treeSets){if(r<t.w){set=t;break;}r-=t.w;}
+        const key=s.vr<29&&rng.next()<.35?pick(`pine`,4):`tree_${set.set}${Math.floor(rng.next()*set.n)}`;
+        shadow.fillStyle(0x050608,.5).fillEllipse(s.x+3,s.y+2,s.vr*1.6,s.vr*.55);
+        if(!has(key)){shadow.fillStyle(0x1d2a22,1).fillCircle(s.x,s.y-s.vr,s.vr);continue;}
+        const im=scene.add.image(s.x,s.y,`terrain_${key}`).setOrigin(.5,.94).setDepth(5);
+        im.setScale(s.vr*2.3/im.width);if(rng.next()<.5)im.setFlipX(true);
     }
-    // Small decorative vegetation and debris are intentionally nonblocking.
-    for(let i=0;i<1250;i++){
-        const x=Math.round(rng.range(30,arena.width-30)),y=Math.round(rng.range(30,arena.height-30));
-        if(arena.zones.some(z=>Math.hypot(z.x-x,z.y-y)<z.r*.8)||arena.roads.some(r=>r.points.slice(1).some((b,k)=>forestSegmentDistance(x,y,r.points[k],b)<r.halfWidth*.83)))continue;
-        if(rng.next()<.82)scene.add.image(x,y,`forest_tuft`).setDepth(1).setAlpha(.7).setScale(rng.range(.7,1.2));
-        else scene.add.image(x,y,`forest_rubble`).setDepth(1).setAlpha(.8).setScale(.6);
-    }
-    // Scattered leaf litter and stones soften the path edges without adding collision.
-    const litter=scene.add.graphics().setDepth(1);
-    for(const road of arena.roads)for(let k=1;k<road.points.length;k++){
-        const a=road.points[k-1],b=road.points[k],len=Math.hypot(b.x-a.x,b.y-a.y);
-        for(let d=12;d<len;d+=13){const t=d/len, side=rng.next()<.5?-1:1, offset=side*road.halfWidth*rng.range(.48,.92),x=a.x+(b.x-a.x)*t-(b.y-a.y)/len*offset,y=a.y+(b.y-a.y)*t+(b.x-a.x)/len*offset;
-            if(rng.next()<.22)scene.add.image(x,y,`forest_tuft`).setDepth(1).setScale(.7).setAlpha(.75);
-            else litter.fillStyle(rng.next()<.5?0x65533a:0x4b4830,.65).fillRect(Math.round(x),Math.round(y),Math.round(rng.range(2,6)),Math.round(rng.range(1,3)));
-        }
-    }
+    drawGladeWalls(scene,arena);
     for(const z of arena.zones){
         drawZoneStructure(scene,z,rng);
         scene.add.text(z.x,z.y-z.r-18,z.name,{fontFamily:`monospace`,fontSize:`16px`,color:`#d4c9ac`,stroke:`#171a13`,strokeThickness:3}).setOrigin(.5).setDepth(6).setResolution(2);
     }
     drawForestAtmosphere(scene,arena);
+}
+// Стіни зон: камінь (аркова стіна з паку; бокові — кам'яний парапет), руїна (те саме, місцями нижче й з уламками), частокіл.
+function drawGladeWalls(scene,arena){
+    const P=GLADE_LOOK.palisade,g=scene.add.graphics().setDepth(3);
+    for(const s of arena.solids){
+        if(s.type!==`wall`)continue;
+        const horiz=s.side===`n`||s.side===`s`;
+        g.fillStyle(0x050608,.45).fillRect(s.x+3,s.y+4,s.w,s.h);
+        if(s.style===`wood`){
+            if(horiz)for(let x=s.x;x<s.x+s.w;x+=5){const top=s.y+s.h-24-((x*7)%3);
+                g.fillStyle(P.stake,1).fillRect(x,top,5,s.y+s.h-top);g.fillStyle(P.light,1).fillRect(x,top,1,s.y+s.h-top);g.fillStyle(P.dark,1).fillRect(x+4,top,1,s.y+s.h-top);
+                g.fillStyle(P.tip,1).fillTriangle(x,top,x+5,top,x+2.5,top-4);}
+            else for(let y=s.y;y<s.y+s.h;y+=5){const top=y-16;
+                g.fillStyle(P.dark,1).fillRect(s.x+1,top,s.w-2,21);g.fillStyle(P.stake,1).fillRect(s.x+2,top,s.w-4,20);g.fillStyle(P.light,1).fillRect(s.x+2,top,s.w-4,1);
+                g.fillStyle(P.tip,1).fillTriangle(s.x+2,top,s.x+s.w-2,top,s.x+s.w/2,top-4);}
+            continue;
+        }
+        const low=s.style===`ruin`?.6:1;
+        if(horiz&&scene.textures.exists(`terrain_wall_arch`)){
+            const hgt=Math.round(32*low);
+            scene.add.tileSprite(s.x,s.y+s.h-hgt,s.w,hgt,`terrain_wall_arch`).setOrigin(0).setTileScale(.5).setDepth(3);
+        }else if(scene.textures.exists(`terrain_wall_cap`)){
+            scene.add.tileSprite(s.x+s.w/2,s.y+s.h/2,s.h,s.w,`terrain_wall_cap`).setTileScale(.5,.5*s.w/16).setAngle(90).setDepth(3).setAlpha(low<1?.85:1);
+        }else g.fillStyle(0x3a3840,1).fillRect(s.x,s.y,s.w,s.h);
+        // Стовпчики на кінцях і уламки біля проломів руїни.
+        for(const [px,py] of horiz?[[s.x,s.y+s.h],[s.x+s.w,s.y+s.h]]:[[s.x+s.w/2,s.y+4],[s.x+s.w/2,s.y+s.h+4]])
+            if(scene.textures.exists(`terrain_pillar_broken`))scene.add.image(px,py,`terrain_pillar_broken`).setOrigin(.5,.9).setScale(.42*low).setDepth(3.1);
+    }
 }
 
 function drawArena(scene, arena) {

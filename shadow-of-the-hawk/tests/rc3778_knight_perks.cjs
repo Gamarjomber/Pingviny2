@@ -63,10 +63,10 @@ test('bulwark: every 15 s every cat gets a shield of 12% of its own HP for 7 s',
     const {k,kn,units:[,mg,pr]}=setup();give(kn,'knight.bulwark');for(let i=0;i<Math.round(15.05*120);i++)k.update(1/120);
     assert(Math.abs(mg.fieldShield-mg.maxHp*.12)<1e-6);assert(Math.abs(pr.fieldShield-pr.maxHp*.12)<1e-6);assert(mg.fieldShieldTime>6.9);
 });
-test('aura of protection: on damage a wave to r 250 keeps enemies out and kills enemy projectiles for 3 s, CD 40',()=>{
+test('aura of protection: on damage a wave to r 83 (RC37.72: a third of 250) keeps enemies out and kills enemy projectiles for 3 s, CD 40',()=>{
     const {s,q,k,kn}=setup();give(kn,'knight.aura');const e=spawn(s,kn.x+40,kn.y);s.enemies.missiles.push({x:kn.x+30,y:kn.y,vx:-60,vy:0,life:1,damage:5,id:e.id});
     q.damageUnit(kn,5,'direct');assert.equal(k.auras.length,1);for(let i=0;i<60;i++)k.update(1/120);
-    assert(Math.hypot(e.x-kn.x,e.y-kn.y)>=250-1,'pushed out: '+Math.hypot(e.x-kn.x,e.y-kn.y));assert.equal(s.enemies.missiles[0].life,0,'projectile blocked');
+    assert(Math.hypot(e.x-kn.x,e.y-kn.y)>=83-1,'pushed out: '+Math.hypot(e.x-kn.x,e.y-kn.y));assert.equal(s.enemies.missiles[0].life,0,'projectile blocked');
     kn.hurtGrace=0;q.damageUnit(kn,5,'direct');assert.equal(k.auras.length,1,'cooldown');k.update(3);assert.equal(k.auras.length,0,'3 s');
 });
 test('hope: when a cat falls, all paladin cooldowns reset (F too), CD 40',()=>{

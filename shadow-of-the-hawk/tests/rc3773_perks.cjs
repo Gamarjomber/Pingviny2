@@ -26,7 +26,7 @@ test('ring: cooldown — second touch bites like before; non-knight leader never
     assert(q.ringCooldownLeft>70);const before=q.chain.length;closeRing(s,q);assert(!q.groups.find(g=>g.ring));
     const w=setup('warrior',['knight','mage','priest']);closeRing(w.s,w.q);assert(!w.q.groups.find(g=>g.ring));
 });
-test('level-up: full XP bar → pending; choose a cat → 3 cards (mage/knight), 1 card for other classes',()=>{const {m,units:[kn,mg,pr]}=setup();m.enabled=true;m.earn(m.cap);assert(m.pending);assert(m.select(mg));assert.equal(mg.perk.offer.length,3);assert(mg.perk.offer.every(id=>id.startsWith('mage.')));assert(m.select(pr));assert.deepEqual(pr.perk.offer,['generic.damage']);const xp=m.xp;assert(m.choose(pr,'generic.damage'));assert.equal(pr.perk.level,2);assert.equal(m.xp,xp-30);assert(m.pending,'menu stays open');assert(m.close());});
+test('level-up: full XP bar → pending; choose a cat → 3 cards (mage/knight), 1 card for other classes',()=>{const {m,units:[kn,mg,pr]}=setup('knight',['knight','mage','archer']);m.enabled=true;m.earn(m.cap);assert(m.pending);assert(m.select(mg));assert.equal(mg.perk.offer.length,3);assert(mg.perk.offer.every(id=>id.startsWith('mage.')));assert(m.select(pr));assert.deepEqual(pr.perk.offer,['generic.damage']);const xp=m.xp;assert(m.choose(pr,'generic.damage'));assert.equal(pr.perk.level,2);assert.equal(m.xp,xp-30);assert(m.pending,'menu stays open');assert(m.close());});
 test('no class has key cards now: levels 4 and 8 offer regular cards',()=>{const {m,units:[kn]}=setup();m.enabled=true;m.xp=1e6;assert(m.open());m.select(kn);for(let lv=1;lv<9;lv++){assert.equal(kn.perk.offer.filter(id=>id.includes('.key.')).length,0,'level '+(lv+1));if(!kn.perk.offer.length)break;assert(m.choose(kn,kn.perk.offer[0]));}});
 test('style lifecycle: picking a style removes other styles; the same style card ranks it up to 5',()=>{
     const {m,units:[,mg]}=setup();perkState(mg);
@@ -57,4 +57,12 @@ test('generic +5% damage',()=>{
 });
 test('manual open without enough EXP shows the price, nothing can be bought',()=>{const {m,units:[,mg]}=setup();m.enabled=true;m.earn(10);assert(m.open());m.select(mg);assert(!m.affordable(mg));assert(!m.choose(mg,mg.perk.offer[0]));assert.equal(mg.perk.level,1);});
 test('detached cat returns after the timer: teleport or running back',()=>{for(const walk of [0,1]){const {s,q}=setup('knight',['knight','mage','priest','archer']);q.cfg.holdDuration=5;q.cfg.holdReturnWalk=walk;run(s,.5);assert(q.splitAt(2));const n=q.chain.length;run(s,5.2);run(s,6);assert.equal(q.chain.length+q.groups.reduce((a,g)=>a+g.units.length,0),4);assert(q.chain.length>n,'walk='+walk);}});
+test('dev lab: free levels skip EXP, reset level keeps cards, reset perks clears them',()=>{const {m,units:[,mg]}=setup();m.enabled=true;assert.equal(m.xp,0);
+    assert(m.grantFreeLevels([mg],3));assert(m.open());m.select(mg);assert(m.affordable(mg),'free');
+    for(let i=0;i<3;i++){const id=mg.perk.offer[0];assert(m.choose(mg,id),'pick '+i);}
+    assert.equal(mg.perk.level,4);assert.equal(mg.perk.free,0);assert.equal(m.xp,0);assert(!m.affordable(mg),'no more free');
+    const cards=Object.keys(mg.perk.ranks).length;assert(cards>0);
+    m.resetLevels([mg]);assert.equal(mg.perk.level,1);assert.equal(Object.keys(mg.perk.ranks).length,cards,'cards kept');assert.equal(m.spent,0);
+    mg.mf={phoenix:true};m.resetPerks([mg]);assert.equal(Object.keys(mg.perk.ranks).length,0);assert.equal(mg.perk.style,null);assert.equal(mg.mf,undefined);
+});
 fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));console.log(rows.filter(r=>!r.pass));if(rows.some(r=>!r.pass))process.exitCode=1;

@@ -124,7 +124,8 @@ var CombatSystem = class {
                 const contactX=targets[0].x, contactY=targets[0].y, pm=this.perks?.basicMult(unit,targets[0])??{m:1,kick:1};
                 let damageDealt=0;
                 for (let t of targets) {
-                    damageDealt+=this.enemies.hurt(t, rollDamage(attack.damage * stats.damage * pm.m, this.squad, this.rng, unit), unit.x, unit.y, 140 * pm.kick, `melee`, attackOrigin(unit))??0;
+                    const meleeDamage=rollDamage(attack.damage * stats.damage * pm.m, this.squad, this.rng, unit);
+                    damageDealt+=this.enemies.hurt(t, meleeDamage, unit.x, unit.y, 140 * pm.kick, `melee`, attackOrigin(unit), LAST_DAMAGE_ROLL_CRIT)??0;
                     this.skills.innate(unit,t);
                     this.perks?.onBasicHit(unit,t);
                 }

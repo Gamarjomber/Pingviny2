@@ -1,10 +1,19 @@
 var COMMAND_SEND_COOLDOWN = .3;
+// Tactical Command: перезарядка Deployment лідера (ЛКМ, коли котів у ланцюзі нема), с — від моменту висадки.
+var LEADER_DEPLOY_COOLDOWN = 15;
+// Перезарядка Deployment кота, с: відлік — коли кіт після підбору закінчив повертатися у стрій.
+var CAT_DEPLOY_COOLDOWN = 6;
+// Кота, відправленого в Deployment, не можна підібрати перші N секунд від відправки.
+var COMMAND_PICKUP_LOCK = 3;
+// Підібраний після падіння кіт N секунд безсмертний (ХП не падає нижче 1).
+var REVIVE_GUARD = 2;
 var DEFAULT_SQUAD_CONFIG = {
     leaderSpeed: 63, turnRateDeg: 220, leaderRadius: 7, leaderMaxHp: LEADER_BASE_HP, turnSpeedLoss: .8, speedAcceleration: 220, speedDeceleration: 350, speedResponseTime: .12, veloMinSpeed: 12, veloCounterTurn: 3.2, veloCounterRadius: .32, veloGuardShare: 0, unitRadius: 6, unitSpacing: 19.5, lazyBaseRadius: 4, lazyPerUnitRadius: .35, lazyMaxTurnFraction: .6, lazySmoothing: 22, trailResampleStep: 2, minTurnRadiusBase: 8, minTurnRadiusPerUnit: 0, spiralGrowth: 0, spiralDecay: 1.5, dashDuration: .4, dashCooldown: 3, dashSpeedMult: 2.3, brakeSpeedMult: .45, bounceMinAngleDeg: 45, bounceSpeedMult: 1.25, naturalMode: 0, naturalSway: 2.2, naturalBob: 1.2, splitFirstDetachableIndex: 2, splitLinkHitRadius: 3, splitThrowDistance: 60, biteCooldown: .3, holdDuration: 30, holdReturnWalk: 0, holdMoveSpeed: 90, holdSpacingMult: 1.5, rejoinPad: 2, catchUpSpeedMult: 2, reviveHpFraction: .15, warriorWaveRange: 90, warriorWaveLength: 58, warriorWaveWidth: 16, warriorSlashTravel: 42, warriorWaveSpeed: 240, warriorWaveDamage: 16, warriorWaveInterval: 1.5, warriorWaveKnockback: 140, warriorAbilityDuration: 5, warriorAbilityCooldown: 18, warriorSlowMult: .5, warriorSlowRadius: 110, warriorShieldHalfArcDeg: 75, warriorTeamDamageMult: 1.12, warriorTeamCritMult: 1.5
 };
 var DOWN_TIMERS = [10, 7, 5, 3];
+// hidden — повзунок не показується в дев-панелі (Откус і мертві ключі), але межі лишаються для завантаження збережених значень.
 var movementControls = [
-    { group: debugText("229"), key: `biteCooldown`, label: debugText("230"), min: .3, max: 1.2, step: .05 },
+    { group: debugText("229"), key: `biteCooldown`, label: debugText("230"), hidden: true, min: .3, max: 1.2, step: .05 },
     {
         group: debugText("231"), key: `leaderSpeed`, label: debugText("200"), min: 40, max: 300, step: 1
     },
@@ -96,10 +105,10 @@ var movementControls = [
         group: debugText("262"), key: `naturalBob`, label: debugText("265"), min: 0, max: 4, step: .1
     },
     {
-        group: debugText("229"), key: `splitFirstDetachableIndex`, label: debugText("266"), min: 2, max: 12, step: 1
+        group: debugText("229"), key: `splitFirstDetachableIndex`, label: debugText("266"), hidden: true, min: 2, max: 12, step: 1
     },
     {
-        group: debugText("229"), key: `splitLinkHitRadius`, label: debugText("267"), min: .5, max: 8, step: .5
+        group: debugText("229"), key: `splitLinkHitRadius`, label: debugText("267"), hidden: true, min: .5, max: 8, step: .5
     },
     {
         group: debugText("268"), key: `holdDuration`, label: debugText("269"), min: 5, max: 60, step: 1
@@ -110,7 +119,7 @@ var movementControls = [
     {
         group: debugText("268"), key: `splitThrowDistance`, label: debugText("271"), min: 0, max: 120, step: 2
     }, {
-        group: debugText("268"), key: `holdSpacingMult`, label: debugText("272"), min: .8, max: 3, step: .1
+        group: debugText("268"), key: `holdSpacingMult`, label: debugText("272"), hidden: true, min: .8, max: 3, step: .1
     },
     {
         group: debugText("268"), key: `catchUpSpeedMult`, label: debugText("273"), min: 1, max: 4, step: .1
@@ -122,10 +131,10 @@ var movementControls = [
         group: debugText("274"), key: `warriorWaveLength`, label: debugText("276"), min: 8, max: 100, step: 1
     },
     {
-        group: debugText("274"), key: `warriorSlashTravel`, label: debugText("277"), min: 10, max: 150, step: 1
+        group: debugText("274"), key: `warriorSlashTravel`, label: debugText("277"), hidden: true, min: 10, max: 150, step: 1
     },
     {
-        group: debugText("274"), key: `warriorWaveWidth`, label: debugText("278"), min: 4, max: 60, step: 1
+        group: debugText("274"), key: `warriorWaveWidth`, label: debugText("278"), hidden: true, min: 4, max: 60, step: 1
     },
     {
         group: debugText("274"), key: `warriorWaveSpeed`, label: debugText("279"), min: 60, max: 600, step: 10
