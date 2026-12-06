@@ -48,6 +48,7 @@ function perkPool(u,forKey=false){
         if(d.disabled)return false;                                  // картка поки без ефекту в грі (напр. «Зачарування»: артефактів ще нема)
         if(p.banished.includes(d.id)||perkRank(u,d.id)>=d.max)return false;
         if(d.notLeader&&u.isSquadLeader)return false;              // картка не для лідера (напр. «Я їх затримаю»)
+        if(d.leaderOnly&&!u.isSquadLeader)return false;            // картка лише для лідера (напр. «Злива стріл» мисливця)
         if(d.requires&&!perkHas(u,d.requires))return false;          // відкривається іншою карткою («Вибуховий арсенал» після «Бомби»)
         if(d.requiresGroup&&!Object.keys(p.ranks).some(id=>PERK_BY_ID[id]?.group===d.requiresGroup))return false;   // відкривається будь-якою карткою групи
         if(d.followOnly)return false;                                // лише в обов'язковому виборі одразу після батьківської картки (Аугменти «Військового арсеналу»)

@@ -111,4 +111,30 @@ test('dossier: rage line shows the raised cap',()=>{
     const {q,wr}=setup();give(wr,'warrior.relentless');wr.warriorStacks=4;wr.warriorHurtAt=0;const st=core.effectiveStats?.(q,wr);
     if(st)assert(JSON.stringify(st).includes('4/12'));
 });
+// ─────────── арт pixelfx (hawk_*): лише малювання, розмір збігається з ігровим ───────────
+const arts=w=>w.waves.filter(v=>v.kind==='art');
+test('warrior perk art: slam, war cry, leap and vanguard spawn pixelfx effects sized to their gameplay radius',()=>{
+    const A=core.WARRIOR_ART;assert(A,'WARRIOR_ART exported');
+    {const {s,w,wr}=setup();give(wr,'warrior.slam');spawn(s,wr.x+30,wr.y);tick(s,w,15.05);const v=arts(w).find(v=>v.key==='hawk_slam');assert(v,'slam art');assert(near(v.scale*A.slam,WARRIOR_PERKS.slam.radius));}
+    {const {s,w,wr}=setup();give(wr,'warrior.warcry');spawn(s,wr.x+30,wr.y);tick(s,w,1/120);const v=arts(w).find(v=>v.key==='hawk_warcry');assert(v,'warcry art');assert(near(v.scale*A.warcry,WARRIOR_PERKS.warcry.radius));assert.equal(v.unit,wr.id);}
+    {const {s,w,wr}=setup();give(wr,'warrior.guardian');spawn(s,wr.x+30,wr.y);tick(s,w,1/120);const v=arts(w).find(v=>v.key==='hawk_taunt');assert(v,'taunt art');assert(near(v.scale*A.taunt,WARRIOR_PERKS.guardian.radius));}
+});
+test('warrior AA style art: whirl ring = hit radius, rupture crack = crack length and faces the target; the plain swing is skipped',()=>{
+    {const {s,w,wr}=setup();give(wr,'warrior.style.whirl');const ev=[];s.bus.on('attack',e=>ev.push(e));spawn(s,wr.x+20,wr.y);aa(s,wr);const v=arts(w).find(v=>v.key==='hawk_whirl');assert(v);assert(near(v.scale*core.WARRIOR_ART.whirl,v.r));assert.equal(ev.at(-1).style,'whirl');}
+    {const {s,w,wr}=setup();give(wr,'warrior.style.rupture');const ev=[];s.bus.on('attack',e=>ev.push(e));spawn(s,wr.x,wr.y+20);aa(s,wr);const v=arts(w).find(v=>v.key==='hawk_rupture');assert(v);assert(near(v.scale*core.WARRIOR_ART.rupture,WARRIOR_PERKS.rupture.length));assert(near(v.angle,Math.PI/2,1e-6));assert.equal(ev.at(-1).style,'rupture');}
+    {const {s,wr}=setup();give(wr,'warrior.style.frenzy');const ev=[];s.bus.on('attack',e=>ev.push(e));spawn(s,wr.x+15,wr.y);aa(s,wr);assert.equal(ev.at(-1).style,'frenzy');}
+});
+test('warrior art waves live exactly as long as their clip and then disappear',()=>{
+    const {s,w,wr}=setup();give(wr,'warrior.slam');spawn(s,wr.x+30,wr.y);tick(s,w,15.05);const v=arts(w).find(v=>v.key==='hawk_slam');
+    const ms=(typeof core.VFX_CLIPS!=='undefined'?core.VFX_CLIPS:null)?.hawk_slam?.ms;if(ms)assert(near(v.max,ms/1000));
+    tick(s,w,v.max+.05);assert(!arts(w).includes(v));
+});
+test('warrior pixelfx clips are imported: every hawk_* key has frames, a layout and a pivot',()=>{
+    const boot=fs.readFileSync(require('node:path').join(__dirname,'../src/engine/bootstrap-assets.js'),'utf8');
+    const clips=JSON.parse(boot.match(/var VFX_CLIPS = (.*);/)[1]),lay=JSON.parse(boot.match(/var VFX_LAYOUT = (.*);/)[1]);
+    for(const n of ['cleave','frenzy','whirl','bladestorm','rupture','warcry','rage','leap','slam','axe','undying','taunt','excalibur','excal_scar','excal_call','excal_aura','wave','wave_holy']){
+        const k='hawk_'+n;assert(clips[k]&&clips[k].ends.length>=7,k+' clip');assert(lay[k]&&lay[k].w>0,k+' layout');assert(boot.includes(k+'_0: "__SHADOW_ASSET_vfx/rc3757/'+k+'_0.png__"'),k+' frames');
+    }
+    assert(clips.hawk_bladestorm.loop&&clips.hawk_undying.loop&&clips.hawk_axe.loop&&clips.hawk_excal_aura.loop&&clips.hawk_wave.loop&&clips.hawk_wave_holy.loop&&!clips.hawk_excalibur.loop,'loops');
+});
 fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));console.log(JSON.stringify(rows.map(r=>r.pass?r.name:{fail:r.name,error:r.error.split('\n').slice(0,3).join(' | ')}),null,1));if(rows.some(x=>!x.pass))process.exitCode=1;

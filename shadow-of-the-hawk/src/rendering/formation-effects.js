@@ -108,7 +108,7 @@ function vfxPresentationPhase(key,p){
     if(p<.58)return peak+(after-peak)*(p-.18)/.40;
     return after+(1-after)*(p-.58)/.42;
 }
-var FORMATION_EFFECT_TEXTURE = Object.freeze({bossStomp:"landing",bossWall:"landing",guardArc:"knight_bash",shield:"knight_bash",cleave:"cleave",impact:"hit",duel:"samurai_arc",cross:"cross",shadow:"rogue_flurry",warriorSpin:"warrior_spin",samuraiF:"samurai_arc",volley:"hunter_volley",inferno:"mage_tornado",flameJet:"mage_breath",holyPillar:"holy_pillar",bardBurst:"bard_burst",rifleHit:"bullet_impact",snare:"snare",fire:"fire",holy:"holy",shot:"shot",pierce:"shot",arrow:"arrow",song:"field_song",meteor:"meteor",smoke:"smoke",aegis:"aegis",quickdraw:"quickdraw",perkLevel:"levelup",perkArc:"electric",perkExposed:"exposed",perkStun:"stun",perkFracture:"fracture",perkRage:"heat",perkWave:"landing"});
+var FORMATION_EFFECT_TEXTURE = Object.freeze({hawkCleave:"hawk_cleave",hawkWhirl:"hawk_whirl",hawkExcalCall:"hawk_excal_call",bossStomp:"landing",bossWall:"landing",guardArc:"knight_bash",shield:"knight_bash",cleave:"cleave",impact:"hit",duel:"samurai_arc",cross:"cross",shadow:"rogue_flurry",warriorSpin:"warrior_spin",samuraiF:"samurai_arc",volley:"hunter_volley",inferno:"mage_tornado",flameJet:"mage_breath",holyPillar:"holy_pillar",bardBurst:"bard_burst",rifleHit:"bullet_impact",snare:"snare",fire:"fire",holy:"holy",shot:"shot",pierce:"shot",arrow:"arrow",song:"field_song",meteor:"meteor",smoke:"smoke",aegis:"aegis",quickdraw:"quickdraw",perkLevel:"levelup",perkArc:"electric",perkExposed:"exposed",perkStun:"stun",perkFracture:"fracture",perkRage:"heat",perkWave:"landing"});
 var CombatArtPool = class {
     constructor(scene, limit=48, depth=13){this.scene=scene;this.images=[];this.used=0;this.limit=limit;this.depth=depth;}
     begin(){this.used=0;}
@@ -137,9 +137,9 @@ var CombatArtPool = class {
         const dir=length>1e-6?Math.atan2(f.ty-f.y,f.tx-f.x):(f.angle??0);
         let x=f.x,y=f.y,angle=0,width=Math.max(10,f.r*2),height=width;
         const hs=vfxHeroScale();
-        if(['shield','guardArc','cleave'].includes(f.kind)){
+        if(['shield','guardArc','cleave','hawkCleave'].includes(f.kind)){
             angle=dir;width=Math.max(32,Math.min(f.r*2,88));height=Math.max(28,Math.min(f.r*2,82));
-            const reach=f.kind==='cleave'?Math.max(16,f.r*.55):Math.max(24,f.r*.65);x+=Math.cos(dir)*reach;y+=Math.sin(dir)*reach-3*hs;
+            const reach=f.kind==='cleave'||f.kind==='hawkCleave'?Math.max(16,f.r*.55):Math.max(24,f.r*.65);x+=Math.cos(dir)*reach;y+=Math.sin(dir)*reach-3*hs;
         }
         if(['cross','duel','shadow','quickdraw'].includes(f.kind)){
             // Wide samurai cast hits around caster; isolated duels and rogue stabs hit the target.
@@ -161,6 +161,10 @@ var CombatArtPool = class {
         if(['holy','fire','song'].includes(f.kind)){width=f.r*2.1;height=f.r*1.5;y=vfxGroundY(y);}
         // The sword travels around the body at weapon height, never around the feet.
         if(f.kind==='warriorSpin'){width=f.r*2.2;height=f.r*1.65;y-=5*hs;}
+        // Воїн (pixelfx hawk_whirl): кільце радіусом WARRIOR_ART.whirl пікселів кадру = радіус удару.
+        if(f.kind==='hawkWhirl'){const m=VFX_LAYOUT.hawk_whirl,sc=f.r/WARRIOR_ART.whirl;width=(m?.w??112)*sc;height=(m?.h??64)*sc;y-=5*hs;}
+        // Виклик «Екскалібура»: меч світла (62 px у кадрі) у ~0.8 зросту героя-масштабу, вістря — у землю біля ніг.
+        if(f.kind==='hawkExcalCall'){const m=VFX_LAYOUT.hawk_excal_call;width=(m?.w??104)*.8*hs;height=(m?.h??187)*.8*hs;y=vfxGroundY(f.y);}
         if(f.kind==='snare'){width=Math.max(34,f.r*2.2);height=Math.max(20,f.r*1.2);y+=5*hs;}
         if(f.kind==='volley'||f.kind==='flameJet'){angle=dir;width=Math.max(60,length);height=f.kind==='volley'?32:55;x+=Math.cos(dir)*10;y+=Math.sin(dir)*10-3*hs;
             if(f.kind==='volley'&&p<.72){const d=Math.max(12,Math.min(length,length*(.7+p)));this.stamp('arrow',f.x+Math.cos(dir)*d,f.y+Math.sin(dir)*d-2,dir,Math.min(62,Math.max(30,length*.7)),20,visibility*Math.min(1,(.72-p)*4),VFX_CLIPS.arrow.peak);}

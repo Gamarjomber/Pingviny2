@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "leap 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 1",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 2",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 3",
+   "frame": {
+    "x": 360,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 4",
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 5",
+   "frame": {
+    "x": 0,
+    "y": 92,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 6",
+   "frame": {
+    "x": 120,
+    "y": 92,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 7",
+   "frame": {
+    "x": 240,
+    "y": 92,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 8",
+   "frame": {
+    "x": 360,
+    "y": 92,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 9",
+   "frame": {
+    "x": 480,
+    "y": 92,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 10",
+   "frame": {
+    "x": 0,
+    "y": 184,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 11",
+   "frame": {
+    "x": 120,
+    "y": 184,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 12",
+   "frame": {
+    "x": 240,
+    "y": 184,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 13",
+   "frame": {
+    "x": 360,
+    "y": 184,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 14",
+   "frame": {
+    "x": 480,
+    "y": 184,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 15",
+   "frame": {
+    "x": 0,
+    "y": 276,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 16",
+   "frame": {
+    "x": 120,
+    "y": 276,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 17",
+   "frame": {
+    "x": 240,
+    "y": 276,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 18",
+   "frame": {
+    "x": 360,
+    "y": 276,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 19",
+   "frame": {
+    "x": 480,
+    "y": 276,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 20",
+   "frame": {
+    "x": 0,
+    "y": 368,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 21",
+   "frame": {
+    "x": 120,
+    "y": 368,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 22",
+   "frame": {
+    "x": 240,
+    "y": 368,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  },
+  {
+   "filename": "leap 23",
+   "frame": {
+    "x": 360,
+    "y": 368,
+    "w": 120,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 92
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "leap.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 600,
+   "h": 460
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "leap",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "hawk/leap",
+   "name": "Hawk leap landing",
+   "fps": 30,
+   "loop": false,
+   "frames": 24,
+   "frameSize": [
+    120,
+    92
+   ],
+   "pivot": [
+    60,
+    52
+   ],
+   "columns": 5
+  }
+ }
+}

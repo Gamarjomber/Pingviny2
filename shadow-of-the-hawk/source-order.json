@@ -62,6 +62,7 @@
   "gameplay/priest-perks.js",
   "gameplay/gunner-perks.js",
   "gameplay/warrior-perks.js",
+  "gameplay/hunter-perks.js",
   "gameplay/deploy-skills.js",
   "gameplay/effective-stats.js",
   "gameplay/event-boons.js",

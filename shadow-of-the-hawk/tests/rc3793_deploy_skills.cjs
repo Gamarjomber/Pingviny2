@@ -50,4 +50,11 @@ test('musketeer aim: +8% damage and +10 range per stack; at max marks the strong
     assert(near(gp.range(g),r0+50),'range');assert.equal(g.ds.focus,strong);assert(near(d.enemyDamageMult(strong,{id:m.id}),1.2),'mark for a deployed cat');
     assert(near(d.enemyDamageMult(weak,{id:m.id}),1));s.perks.stun(weak,1);assert(near(d.enemyDamageMult(weak,{id:g.id}),1.4),'controlled target');
 });
+test('rogue: a shadow double appears next to the Deploy point and lasts exactly while she stays deployed',()=>{
+    const {s,d}=setup(['rogue','mage']);const r=s.squad.chain.find(u=>u.classId==='rogue');r.heading=0;place(r,2000,2000);const rp=s.perks.rogue;
+    for(let i=0;i<120;i++){s.enemies.clock+=1/120;rp.updateDoubles(1/120);d.update(1/120);}
+    assert.equal(rp.doubles.length,1,'double spawned');const dbl=rp.doubles[0];assert(!dbl.follow,'stays at the point');
+    assert(near(Math.hypot(dbl.x-2000,dbl.y-2000),DEPLOY_SKILLS.rogue.offset,1e-3),'beside the point');assert(dbl.age>.9&&Number.isFinite(dbl.age),'finite age for the fade-in');
+    r.mode='chain';d.update(1/120);rp.updateDoubles(1/120);assert.equal(rp.doubles.length,0,'gone on return');
+});
 fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));console.log(JSON.stringify(rows.map(r=>r.pass?r.name:{fail:r.name,error:r.error.split('\n').slice(0,3).join(' | ')}),null,1));if(rows.some(x=>!x.pass))process.exitCode=1;

@@ -33,7 +33,8 @@ function drawPerkEffects(g, perks, fieldsArt, fxArt = fieldsArt) {
     if (perks.rogue) drawRoguePerks(g, perks.rogue, clock, fieldsArt, fxArt);
     if (perks.priest) drawPriestPerks(g, perks.priest, clock, fieldsArt, fxArt);
     if (perks.gunner) drawGunnerPerks(g, perks.gunner, clock, fxArt);
-    if (perks.warrior) drawWarriorPerks(g, perks.warrior, perks.combat.projectiles, clock);
+    if (perks.warrior) drawWarriorPerks(g, perks.warrior, perks.combat.projectiles, clock, fxArt);
+    if (perks.hunter) drawHunterPerks(g, perks.hunter, clock, fieldsArt, fxArt);
     if (perks.deploy) drawDeploySkills(g, perks.deploy, perks.units, clock, fieldsArt);
 }
 // Deploy-скіли (gameplay/deploy-skills.js), процедурно: вогнище мага, коло самурая, світлова мережа жриці,
@@ -171,29 +172,128 @@ function drawKnightPerks(g, k, projectiles, clock, art) {
         g.fillStyle(w.color, .18 * f).fillCircle(w.x, w.y, w.r * (1 - .5 * f));
     }
 }
+// Мисливець: арт pixelfx (hunt_*, assets/vfx/pixelfx_hawk; код ефектів — ../pixelfx/src/fx/hunt/*).
+// HUNTER_ART: ключ ефекту HunterPerks.fxList → кліп; px — розмір у пікселях кліпу, що відповідає f.size (радіус вибуху,
+// кільця); інакше scale — світових одиниць на піксель × vfxHeroScale(). ground — прив'язка до землі під точкою.
+var HUNTER_ART = Object.freeze({
+    bleed:{clip:'hunt_bleed', scale:.6}, notch:{clip:'hunt_claws', scale:.4},
+    dynamite:{clip:'hunt_dynamite', px:30, ground:true}, tar:{clip:'hunt_tar', px:30, ground:true},
+    prepared:{clip:'hunt_glint', scale:.7}, gift:{clip:'hunt_glint', scale:.7}, gift_hit:{clip:'hunt_intercept', scale:.4},
+    blood:{clip:'hunt_blood', scale:.7}, herbs:{clip:'hunt_herbs', scale:.8, ground:true}, horn:{clip:'hunt_horn', px:60, ground:true},
+    trap_set:{clip:'hunt_rustle', scale:.45, ground:true}, trap_snap:{clip:'hunt_trap_snap', px:30, ground:true},
+    claws:{clip:'hunt_claws', scale:.7, dir:true}, intercept:{clip:'hunt_intercept', scale:.6}, hide_in:{clip:'hunt_rustle', scale:.8, ground:true}
+});
+// Постійні: мітка Сигнальної стріли, капкан, сітка (радіус 36 px у кліпі), яструб, схованка Засідки.
+var HUNTER_LOOP_ART = Object.freeze({mark:.75, trap:.75, netPx:36, hawk:.6, perch:.42, hide:.85});
+function hunterClipSec(key) { return (VFX_CLIPS[key]?.ms ?? 500) / 1000; }
+function drawHunterPerks(g, hp, clock, art, fxArt = art) {
+    const hs = vfxHeroScale(), L = HUNTER_LOOP_ART, now = hp.clock;
+    const unitOf = id => hp.perks.units.find(a => (a.id ?? 'leader') === id);
+    // мітка Сигнальної стріли під ворогом
+    for (const e of hp.enemies.list) {
+        if (e.dead || (e.signalUntil ?? 0) <= now) continue;
+        const fade = Math.min(1, (e.signalUntil - now) / .3);
+        if (!stampVfxScaled(art, 'hunt_mark', e.x, vfxGroundY(e.y), 0, L.mark * hs, fade, vfxLoopPhase('hunt_mark', clock + (e.id ?? 0) * 97)))
+            g.lineStyle(1, 0xff9a3a, .8 * fade).strokeEllipse(e.x, e.y + 4, 22, 12);
+    }
+    // капкани
+    for (const t of hp.traps) {
+        const fade = Math.min(1, t.life / .6, (t.max - t.life) / .15 + .3);
+        if (!stampVfxScaled(art, 'hunt_trap', t.x, vfxGroundY(t.y), 0, L.trap * hs, fade, vfxLoopPhase('hunt_trap', clock + t.x * 7)))
+            g.lineStyle(2, 0x848c9c, fade).strokeEllipse(t.x, t.y, 16, 9);
+    }
+    // ловча сітка: летить від мисливця дугою, потім лежить на групі
+    for (const n of hp.nets) {
+        const el = n.max - n.life;
+        if (el < n.fly) {
+            const k = el / n.fly, x = n.fromX + (n.x - n.fromX) * k, y = n.fromY + (n.y - n.fromY) * k - Math.sin(Math.PI * k) * 26, sc = n.r / L.netPx * (.35 + .65 * k);
+            if (!stampVfxScaled(fxArt, 'hunt_net', x, y, 0, sc, .9, vfxLoopPhase('hunt_net', clock))) g.lineStyle(1, 0xc9a05a, .9).strokeCircle(x, y, n.r * k);
+            continue;
+        }
+        const fade = Math.min(1, n.life / .3);
+        if (!stampVfxScaled(art, 'hunt_net', n.x, vfxGroundY(n.y), 0, n.r / L.netPx, fade, vfxLoopPhase('hunt_net', clock)))
+            g.lineStyle(1, 0xc9a05a, .8 * fade).strokeEllipse(n.x, n.y, n.r * 2, n.r * 1.16);
+    }
+    // схованка Засідки під мисливцем у Deployment і запас Заготовлених стріл над головою
+    for (const u of hp.hunters) {
+        if (u.dead) continue;
+        if (deployArrived(u) && u.ds?.on) stampVfxScaled(fxArt, 'hunt_hide', u.x, vfxGroundY(u.y), 0, L.hide * hs, .95, vfxLoopPhase('hunt_hide', clock + (u.id ?? 0) * 131));
+        const stock = u.hf?.stock ?? 0;
+        if (stock > 0) {
+            const y = u.y - 30 * hs, w = 3;
+            for (let i = 0; i < stock; i++) {
+                const x = u.x + (i - (stock - 1) / 2) * w;
+                g.lineStyle(1, 0xefd59a, .9).lineBetween(x, y, x, y - 5);
+                g.fillStyle(0xffd88a, 1).fillTriangle(x - 1.2, y - 5, x + 1.2, y - 5, x, y - 7);
+            }
+        }
+    }
+    // яструби: сидить над мисливцем (менший), пікірує, кружляє вартовим
+    for (const h of hp.hawks.values()) {
+        const u = hp.byId(h.owner); if (!u || u.dead) continue;
+        const perch = h.state === 'perch', a = perch ? (Math.cos(u.heading ?? 0) < 0 ? Math.PI : 0) : h.angle;
+        const flip = Math.cos(a) < 0, sc = (perch ? L.perch : L.hawk) * hs;
+        const y = perch ? u.y - 24 * hs : h.y - (h.state === 'circle' ? 10 : 0);
+        if (!stampVfxScaled(fxArt, 'hunt_hawk', h.x, y, a, sc, 1, vfxLoopPhase('hunt_hawk', clock * (perch ? .5 : 1)), flip)) {
+            g.fillStyle(0x86582c, 1).fillTriangle(h.x + Math.cos(a) * 6, y + Math.sin(a) * 6, h.x - Math.sin(a) * 8, y + Math.cos(a) * 8, h.x + Math.sin(a) * 8, y - Math.cos(a) * 8);
+        }
+    }
+    // разові спалахи
+    for (const f of hp.fxList) {
+        const v = HUNTER_ART[f.key]; if (!v) continue;
+        const el = f.max - f.life, phase = el / hunterClipSec(v.clip); if (phase >= 1) continue;
+        const u = f.unit !== undefined ? unitOf(f.unit) : null;
+        let x = f.x, y = f.y;
+        if (u) { x = u.x; y = f.key === 'herbs' || f.key === 'hide_in' ? u.y : u.y - (f.y < u.y ? 18 : 0); }
+        if (v.ground) y = vfxGroundY(y);
+        const sc = v.px ? f.size / v.px : v.scale * hs, ang = v.dir ? f.angle ?? 0 : 0;
+        if (!stampVfxScaled(v.ground ? art : fxArt, v.clip, x, y, ang, sc, 1, Math.min(.999, phase), v.dir && Math.cos(ang) < 0)) {
+            const k = 1 - phase; g.lineStyle(2, 0xffb547, .7 * k).strokeCircle(x, y, (f.size ?? 12) * (1.2 - .6 * k));
+        }
+    }
+}
 // Воїн: метальна сокира в польоті, тріщина Розлому, ударні хвилі (клич, стрибок, удар об землю), Буря клинків, Невмирущий.
-function drawWarriorPerks(g, w, projectiles, clock) {
+// Воїн: арт pixelfx (hawk_*, assets/vfx/pixelfx_hawk) — хвилі-ефекти (gameplay/warrior-perks.js, kind 'art'), сокира
+// в польоті, петлі Бурі клинків і Невмирущого поверх кота. Процедурна графіка — якщо текстур нема.
+function warriorArtY(v, y) {
+    const hs = vfxHeroScale();
+    return v.anchor === 'head' ? y - 20 * hs : v.anchor === 'weapon' ? y - 5 * hs : vfxGroundY(y);
+}
+function drawWarriorPerks(g, w, projectiles, clock, art) {
     for (const p of projectiles) {
         if (p.visual !== 'axe' || p.dead) continue;
+        if (stampVfxScaled(art, 'hawk_axe', p.x, p.y - 6, 0, WARRIOR_ART.axe, 1, vfxLoopPhase('hawk_axe', clock))) continue;
         const a = clock / 60, c = Math.cos(a), s = Math.sin(a), x = p.x, y = p.y - 6;
         g.lineStyle(2, 0x6a4a2a, 1).lineBetween(x - c * 6, y - s * 6, x + c * 5, y + s * 5);
         g.fillStyle(0xd0d4dc, 1).fillTriangle(x + c * 5, y + s * 5, x + c * 2 - s * 4, y + s * 2 + c * 4, x + c * 8 - s * 3, y + s * 8 + c * 3);
     }
     for (const v of w.waves) {
         const f = v.life / v.max;
-        if (v.kind === 'line') {
+        if (v.kind === 'art') {
+            const u = v.unit !== undefined ? w.byId?.(v.unit) : null, x = u ? u.x : v.x, y = warriorArtY(v, u ? u.y : v.y);
+            if (stampVfxScaled(art, v.key, x, y, v.angle ?? 0, v.scale, 1, Math.min(.999, 1 - f))) continue;
+        }
+        if (v.len) {
             const ex = v.x + v.dx * v.len, ey = v.y + v.dy * v.len;
             g.lineStyle(v.width * f, v.color, .45 * f).lineBetween(v.x, v.y, ex, ey);
             g.lineStyle(2, 0xffe0c0, .8 * f).lineBetween(v.x, v.y, ex, ey);
             continue;
         }
+        if (!v.r) continue;
         g.lineStyle(3, v.color, .8 * f).strokeCircle(v.x, v.y, v.r * (1.1 - .4 * f));
         g.fillStyle(v.color, .18 * f).fillCircle(v.x, v.y, v.r * (1 - .5 * f));
     }
     for (const u of w.perks?.units ?? []) {
         if (u.dead) continue;
-        if ((u.wf?.storm ?? 0) > 0) { const r = WARRIOR_PERKS.bladestorm.radius, a = clock / 50; g.lineStyle(2, 0xff6a50, .55).strokeCircle(u.x, u.y, r); for (let i = 0; i < 3; i++) { const t = a + i * 2.094; g.lineStyle(3, 0xe8e8f0, .8).lineBetween(u.x, u.y, u.x + Math.cos(t) * r, u.y + Math.sin(t) * r * .7); } }
-        if ((u.undyingLeft ?? 0) > 0) g.lineStyle(2, 0xff4030, .5 + .3 * Math.sin(clock / 90)).strokeCircle(u.x, u.y - 4, 13);
+        if ((u.wf?.storm ?? 0) > 0) {
+            const r = WARRIOR_PERKS.bladestorm.radius;
+            if (!stampVfxScaled(art, 'hawk_bladestorm', u.x, u.y - 5 * vfxHeroScale(), 0, r / WARRIOR_ART.bladestorm, 1, vfxLoopPhase('hawk_bladestorm', clock))) {
+                const a = clock / 50; g.lineStyle(2, 0xff6a50, .55).strokeCircle(u.x, u.y, r);
+                for (let i = 0; i < 3; i++) { const t = a + i * 2.094; g.lineStyle(3, 0xe8e8f0, .8).lineBetween(u.x, u.y, u.x + Math.cos(t) * r, u.y + Math.sin(t) * r * .7); }
+            }
+        }
+        if ((u.undyingLeft ?? 0) > 0 && !stampVfxScaled(art, 'hawk_undying', u.x, vfxGroundY(u.y), 0, WARRIOR_ART.undying, 1, vfxLoopPhase('hawk_undying', clock)))
+            g.lineStyle(2, 0xff4030, .5 + .3 * Math.sin(clock / 90)).strokeCircle(u.x, u.y - 4, 13);
     }
 }
 function drawMagePerks(g, m, clock, art, fxArt = art) {

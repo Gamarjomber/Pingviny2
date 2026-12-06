@@ -311,7 +311,8 @@ var SquadView = class {
     }
     // Тінь розбійниці (баф «Двійник»): її спрайт чорним силуетом, без смужки ХП.
     drawShadowDouble(c) {
-        const fade = clamp(c.left / .4, 0, 1) * clamp((c.max - c.left + .05) / .25, 0, 1);
+        // Поява — за віком (у двійника Deploy час Infinity: max − left дав би NaN і невидиму тінь).
+        const fade = clamp(c.left / .4, 0, 1) * clamp(((c.age ?? 0) + .05) / .25, 0, 1);
         this.shadowAt(c.x, c.y, .5 * fade);
         this.placeSprite(c.id, HERO_CLASSES.rogue.sprite, c.x, c.y, c.heading, {attack: heroAttackPose(c, (c.speed ?? 0) > 5), hairColorId: c.hairColorId, alpha: .9 * fade, depth: this.heroDepth(c.y, 600 - c.id), walkX: c.x, walkY: c.y, tint: 0x000000});
     }

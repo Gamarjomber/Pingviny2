@@ -1,5 +1,7 @@
 // Лідерські здібності (F) для всіх класів, крім лицаря (щит і бафи лицаря — у WarriorSystem).
 // Числа — тут; ефекти в бою — LeaderArts (sim.warrior.arts, squad.leaderArts); малювання — rendering/leader-arts-view.js.
+// Удар «Екскалібур» на екрані: клинок падає 0.11 с, далі шрам на землі (~0.89 с).
+var EXCALIBUR_SLAM_LIFE = 1.0, EXCALIBUR_FALL = .11;
 var LEADER_ARTS = Object.freeze({
     // Копії мага: лише АА, ті самі бафи, 40% шкоди, 20% ХП, 8 с.
     mage:      {time:8, count:2, damage:.4, hp:.2, spread:26},
@@ -83,8 +85,8 @@ var LeaderArts = class {
             this.spawnClones(h, d, a.left);
         } else if (cls === 'warrior') {
             a.left = d.time;
-            k.fx(h, 'perkRage', h.x, h.y - 14, 12, h.x, h.y, a.left);
-            k.fx(h, 'warriorSpin', h.x, h.y, 34);
+            // Виклик «Екскалібура»: меч світла падає й встромляється біля воїна (pixelfx hawk_excal_call).
+            k.fx(h, 'hawkExcalCall', h.x, h.y, 34);
         } else if (cls === 'rogue') {
             a.left = d.time + masteryValue(h, 'commandTime');
             a.lastSeen = {x:h.x, y:h.y, concealed:true};
@@ -97,7 +99,8 @@ var LeaderArts = class {
         } else if (cls === 'gunner') {
             a.left = d.charge + .35; a.charge = 0; a.fired = false; a.aim = h.heading;
         } else if (cls === 'archer') {
-            a.count = d.base + Math.floor(this.bonusRate(h) / d.perRate + 1e-7);
+            // + «Злива стріл» (картка мисливця-лідера).
+            a.count = d.base + Math.floor(this.bonusRate(h) / d.perRate + 1e-7) + (this.combat.perks?.hunter?.rainBonus(h) ?? 0);
             a.launched = 0; a.next = d.flare; a.side = this.rng.next() < .5 ? -1 : 1;
             // Сигнальна стріла летить вгору з точки запуску й не рухається за лідером.
             a.flareX = h.x; a.flareY = h.y;
@@ -181,8 +184,8 @@ var LeaderArts = class {
         }
         contactAim(h, ang); playHeroAttackArt(h, ang);
         this.skills.meleeSustain(h, dealt);
-        this.slams.push({x:h.x, y:h.y, angle:ang, len, w:half * 2, life:.55, max:.55});
-        for (const k of [.35, .7, 1]) this.skills.fx(h, 'perkWave', h.x + nx * len * k, h.y + ny * len * k, 14, h.x + nx * len * k, h.y + ny * len * k, .45);
+        // Клинок світла (падіння, удар, розсипання) і шрам на землі живуть EXCALIBUR_SLAM_LIFE с — лише малювання.
+        this.slams.push({x:h.x, y:h.y, angle:ang, len, w:half * 2, life:EXCALIBUR_SLAM_LIFE, max:EXCALIBUR_SLAM_LIFE});
         this.bus.emit('sweepHit', {count:hits, x:h.x, y:h.y, classId:'warrior', unitId:h.id, angle:ang});
         this.bus.emit('screenShake', {ms:d.shakeMs, power:d.shakePower});
         if (hits && this.cur) this.credit(this.cur, hits);
@@ -313,6 +316,7 @@ var LeaderArts = class {
             for (const e of this.skills.targets(f.tx, f.ty, f.r, 8)) {
                 if ((this.enemies.hurt(e, rollDamage(f.dmg, this.squad, this.rng, h), f.tx, f.ty, 40, 'leaderArt', attackOrigin(h), LAST_DAMAGE_ROLL_CRIT) ?? 0) > 0) hits++;
                 if (!e.dead) { this.skills.innate(h, e); this.combat.perks?.onBasicHit(h, e); }
+                this.combat.perks?.hunter?.onRainHit(h, e);   // Злива стріл: сповільнення й Сагайдак
             }
             this.skills.fx(h, 'impact', f.tx, f.ty, f.r, f.tx, f.ty, .4);
             this.skills.fx(h, 'perkWave', f.tx, f.ty, f.r * .9, f.tx, f.ty, .45);

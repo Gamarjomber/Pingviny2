@@ -10,6 +10,9 @@ var IMPACT_PROFILES = {
 };
 // Множник усього відкидання мушкетерки.
 var GUNNER_KNOCKBACK_MULT = .5;
+// Множник усього відкидання мілі-класів (АА, бафи, навички, F) — власник: удвічі слабше.
+var MELEE_KNOCKBACK_MULT = .5;
+var MELEE_KNOCKBACK_CLASSES = new Set([`knight`, `warrior`, `swordsman`, `rogue`]);
 // Bosses commit to one readable attack and expose a punish window afterwards.
 var BOSS_PATTERNS = {
     direWolf:{sequence:['charge'],windup:.53,recover:1.05},
@@ -119,6 +122,8 @@ var EnemySystem = class {
         if(profile && knockback>0 && source===`sweep`)knockback=Math.max(knockback,profile.kick*1.25);
         // Мушкетерка: усе її відкидання (АА, бафи, навичка, F) — удвічі слабше.
         if(attacker?.classId===`gunner`)knockback*=GUNNER_KNOCKBACK_MULT;
+        // Мілі (паладин, воїн, самурай, розбійниця): усе відкидання удвічі слабше.
+        if(MELEE_KNOCKBACK_CLASSES.has(attacker?.classId))knockback*=MELEE_KNOCKBACK_MULT;
         knockback*=def.knockResist??1;
         damage = Math.min(enemy.hp, damage);
         enemy.hp -= damage;

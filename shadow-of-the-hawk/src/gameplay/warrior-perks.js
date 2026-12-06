@@ -3,6 +3,10 @@
 // Бафи воїна або качають лють, або витрачають її, або б'ють сильніше, коли воїну погано.
 // Дані й тексти — gameplay/perks-data.js (PERK_DEFS), числа без карток — WARRIOR_PERKS. Викликається з PerkSystem (gameplay/perks.js).
 // Стилі АА діють на воїна поза роллю лідера: лідер-воїн б'є власним широким замахом (gameplay/warrior-system.js).
+// Арт бафів воїна (pixelfx, assets/vfx/pixelfx_hawk): розмір у пікселях кадру того, що має збігтися з ігровим
+// розміром — радіус кільця (whirl, warcry, leap, slam, taunt, bladestorm), довжина тріщини (rupture); інші — масштаб
+// (світових одиниць на піксель): rage над головою, undying навколо тіла, axe у польоті.
+var WARRIOR_ART = Object.freeze({whirl:56, rupture:132, warcry:78, leap:50, slam:74, taunt:60, bladestorm:48, rage:.7, undying:.95, axe:.6});
 var WARRIOR_PERKS = Object.freeze({
     whirl:{reach:1.25, kick:90},                                     // радіус = дальність АА × reach
     rupture:{length:60, width:10, rate:.2, kick:60},                 // rate — швидкість атаки −20%
@@ -44,6 +48,13 @@ var WarriorPerks = class {
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
     fx(u, kind, x, y, r, tx = x, ty = y, life = .5) { this.perks.fx(u, kind, x, y, r, tx, ty, life); }
     clear() { this.waves.length = 0; this.storms.length = 0; }
+    // Арт-ефект воїна (pixelfx, ключі hawk_*; лише малювання): кадри за фазою 1 − life/max, тривалість — довжина кліпу.
+    // scale — світових одиниць на піксель кадру; anchor — ground (ноги), weapon (висота зброї), head (над головою);
+    // unit — id кота, за яким іде ефект. r/len/dx/dy — для процедурної заміни, якщо текстури не завантажились.
+    art(key, x, y, scale, extra = {}) {
+        const ms = (typeof VFX_CLIPS !== 'undefined' && VFX_CLIPS[key]?.ms) || 600, life = ms / 1000;
+        this.waves.push({kind:'art', key, x, y, scale, angle:0, anchor:'ground', life, max:life, color:0xff5040, ...extra});
+    }
     byId(id) { return this.warriors.find(u => (u.id ?? 'leader') === id); }
     // Лють: додати стаки (до межі) і відкласти згоряння.
     addRage(u, n) {
@@ -66,8 +77,8 @@ var WarriorPerks = class {
         const dmg = this.aa(u) * perkN(u, 'warrior.style.whirl') / 100; let dealt = 0;
         for (const e of list) dealt += this.perks.hit(u, e, dmg, c.kick, 'melee');
         this.combat.skills.meleeSustain(u, dealt);
-        this.fx(u, 'warriorSpin', u.x, u.y, r, u.x + Math.cos(a), u.y + Math.sin(a), .45);
-        this.bus.emit('attack', {kind:'melee', classId:'warrior', x:u.x, y:u.y, tx:list[0].x, ty:list[0].y, unitId:u.id, color:0xffffff});
+        this.art('hawk_whirl', u.x, u.y, r / WARRIOR_ART.whirl, {anchor:'weapon', unit:u.id ?? 'leader', r});
+        this.bus.emit('attack', {kind:'melee', classId:'warrior', style:'whirl', x:u.x, y:u.y, tx:list[0].x, ty:list[0].y, unitId:u.id, color:0xffffff});
         u.atkCd = attack.interval / stats.rate; u.perkSwing = true; return true;
     }
     // Розлом: удар у землю, тріщина вперед — б'є всіх на лінії.
@@ -82,8 +93,8 @@ var WarriorPerks = class {
             dealt += this.perks.hit(u, e, dmg, c.kick, 'melee');
         }
         this.combat.skills.meleeSustain(u, dealt);
-        this.waves.push({kind:'line', x:u.x, y:u.y, dx, dy, len:c.length, width:c.width, life:.45, max:.45, color:0xc94d55});
-        this.bus.emit('attack', {kind:'melee', classId:'warrior', x:u.x, y:u.y, tx:t.x, ty:t.y, unitId:u.id, color:0xffffff});
+        this.art('hawk_rupture', u.x, u.y, c.length / WARRIOR_ART.rupture, {angle:a, dx, dy, len:c.length, width:c.width, color:0xc94d55});
+        this.bus.emit('attack', {kind:'melee', classId:'warrior', style:'rupture', x:u.x, y:u.y, tx:t.x, ty:t.y, unitId:u.id, color:0xffffff});
         u.atkCd = attack.interval / stats.rate; u.perkSwing = true; return true;
     }
     // Шаленство: 80% удару, кожне влучання підряд — +швидкість атаки (стаки згорають без влучань).
@@ -94,7 +105,7 @@ var WarriorPerks = class {
         const dealt = this.perks.hit(u, t, this.aa(u) * c.damage, 140, 'melee');
         this.combat.skills.meleeSustain(u, dealt);
         const s = this.st(u); s.frenzy = Math.min(c.maxStacks, (this.clock - s.frenzyAt <= c.window ? s.frenzy : 0) + 1); s.frenzyAt = this.clock;
-        this.bus.emit('attack', {kind:'melee', classId:'warrior', x:u.x, y:u.y, tx:t.x, ty:t.y, unitId:u.id, color:0xffffff});
+        this.bus.emit('attack', {kind:'melee', classId:'warrior', style:'frenzy', x:u.x, y:u.y, tx:t.x, ty:t.y, unitId:u.id, color:0xffffff});
         u.atkCd = attack.interval / formationStats(this.squad, u).rate; u.perkSwing = true; return true;
     }
     // ─────────── шкода по ворогах ───────────
@@ -111,7 +122,7 @@ var WarriorPerks = class {
         // Кровожерливість: АА лікує воїна.
         if (WARRIOR_AA_SOURCES.has(ev.source) && perkHas(u, 'warrior.bloodthirst')) this.squad.healUnit(u, ev.amount * perkN(u, 'warrior.bloodthirst') / 100);
         // Різанина: вбивство — шанс +1 стак люті.
-        if (ev.lethal && perkHas(u, 'warrior.carnage') && this.sim.rng.next() < perkN(u, 'warrior.carnage') / 100) { this.addRage(u, 1); this.fx(u, 'perkRage', u.x, u.y - 8, 10, u.x, u.y, .5); }
+        if (ev.lethal && perkHas(u, 'warrior.carnage') && this.sim.rng.next() < perkN(u, 'warrior.carnage') / 100) { this.addRage(u, 1); this.rageArt(u); }
     }
     onProjectileHit(p, e) {
         if (p.visual !== 'axe' || e.dead) return;
@@ -127,7 +138,7 @@ var WarriorPerks = class {
             const s = this.st(u);
             if ((u.undyingLeft ?? 0) <= 0 && d >= u.hp && this.clock >= s.undyingReady) {
                 s.undyingReady = this.clock + WARRIOR_PERKS.undying.cooldown; u.undyingLeft = WARRIOR_PERKS.undying.time;
-                this.fx(u, 'perkRage', u.x, u.y - 8, 16, u.x, u.y, 1); this.waves.push({x:u.x, y:u.y, r:28, life:.6, max:.6, color:0xff5040});
+                this.rageArt(u); this.art('hawk_warcry', u.x, u.y, 28 / WARRIOR_ART.warcry, {unit:u.id ?? 'leader', r:28, color:0xff5040});
             }
             if ((u.undyingLeft ?? 0) > 0) d = Math.min(d, Math.max(0, u.hp - 1));
         }
@@ -141,9 +152,11 @@ var WarriorPerks = class {
         for (const u of this.warriors) {
             if (!perkHas(u, 'warrior.banner')) continue;
             this.addRage(u, c.rage); u.bannerLeft = c.time; u.bannerDamage = perkN(u, 'warrior.banner') / 100;
-            this.fx(u, 'perkRage', u.x, u.y - 8, 14, u.x, u.y, .7);
+            this.rageArt(u);
         }
     }
+    // Стак люті: полум'я над головою з двома шевронами (hawk_rage), іде за котом.
+    rageArt(u) { this.art('hawk_rage', u.x, u.y, WARRIOR_ART.rage, {anchor:'head', unit:u.id ?? 'leader'}); }
     // ─────────── щокадрове оновлення ───────────
     update(dt) {
         const now = this.clock, c = WARRIOR_PERKS;
@@ -167,7 +180,6 @@ var WarriorPerks = class {
                     s.stormTick = c.bladestorm.tick; s.stormHits--;
                     const dmg = this.aa(u) * perkN(u, 'warrior.bladestorm') / 100;
                     for (const e of this.near(u.x, u.y, c.bladestorm.radius, 16)) this.perks.hit(u, e, dmg, c.bladestorm.kick, 'perk');
-                    this.fx(u, 'warriorSpin', u.x, u.y, c.bladestorm.radius, u.x + 1, u.y, .3);
                 }
             }
         }
@@ -179,8 +191,7 @@ var WarriorPerks = class {
         const c = WARRIOR_PERKS.warcry; s.warcry = perkN(u, 'warrior.warcry');
         for (const e of this.near(u.x, u.y, c.radius, 24)) { this.enemies.slow(e, c.slow, c.slowTime); e.warcryUntil = this.clock + c.exposedTime; }
         this.addRage(u, c.rage);
-        this.waves.push({x:u.x, y:u.y, r:c.radius, life:.6, max:.6, color:0xff6a50});
-        this.fx(u, 'perkRage', u.x, u.y - 8, 16, u.x, u.y, .7);
+        this.art('hawk_warcry', u.x, u.y, c.radius / WARRIOR_ART.warcry, {unit:u.id ?? 'leader', r:c.radius, color:0xff6a50});
     }
     // Стрибок (лише в Deployment): до найдальшого ворога в радіусі, удар по площі з оглушенням; воїн лишається там.
     leap(u, s) {
@@ -194,8 +205,7 @@ var WarriorPerks = class {
         u.x = x; u.y = y; if (g) { g.cx = x; g.cy = y; }
         const dmg = this.aa(u) * perkN(u, 'warrior.leap', undefined, 'k') / 100;
         for (const e of this.near(x, y, c.radius, 16)) { this.perks.hit(u, e, dmg, c.kick, 'perk'); this.perks.stun(e, c.stun); }
-        this.fx(u, 'perkWave', x, y, c.radius, x, y, .5);
-        this.waves.push({x, y, r:c.radius, life:.45, max:.45, color:0xffb070});
+        this.art('hawk_leap', x, y, c.radius / WARRIOR_ART.leap, {r:c.radius, color:0xffb070});
     }
     // Метальна сокира: у найдальшого ворога в радіусі 150, оглушення при влучанні.
     throwAxe(u, s) {
@@ -212,14 +222,13 @@ var WarriorPerks = class {
         const c = WARRIOR_PERKS.slam; s.slam = c.every;
         const dmg = this.aa(u) * perkN(u, 'warrior.slam') / 100;
         for (const e of this.near(u.x, u.y, c.radius, 24)) this.perks.hit(u, e, dmg, c.kick, 'perk');
-        this.fx(u, 'perkFracture', u.x, u.y, c.radius, u.x, u.y, .6);
-        this.waves.push({x:u.x, y:u.y, r:c.radius, life:.5, max:.5, color:0xd08050});
+        this.art('hawk_slam', u.x, u.y, c.radius / WARRIOR_ART.slam, {r:c.radius, color:0xd08050});
     }
     // Заступник: провокує ворогів поруч і отримує щит.
     guard(u, s) {
         const c = WARRIOR_PERKS.guardian; s.guardian = c.every;
         this.perks.taunt(u, c.radius, 1);
         u.fieldShield = (u.fieldShield ?? 0) + u.maxHp * perkN(u, 'warrior.guardian') / 100; u.fieldShieldTime = Math.max(u.fieldShieldTime ?? 0, c.time);
-        this.fx(u, 'aegis', u.x, u.y, 16, u.x, u.y, .6);
+        this.art('hawk_taunt', u.x, u.y, c.radius / WARRIOR_ART.taunt, {unit:u.id ?? 'leader', r:16, color:0xe0b040});
     }
 };

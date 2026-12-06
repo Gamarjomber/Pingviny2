@@ -12,7 +12,12 @@ function drawLeaderArts(g, warrior, pool, fxArt = pool) {
     if (!arts) return;
     const a = arts.cur;
     // Воїн: удари «Екскалібур» — світлий клинок падає зверху й лишає на землі сяючий слід.
-    for (const s of arts.slams) drawSlam(g, s);
+    for (const s of arts.slams) if (!drawExcalibur(s, fxArt)) drawSlam(g, s);
+    // Поки діє «Екскалібур» — золоте кільце й іскри світла довкола воїна.
+    if (a?.cls === 'warrior' && !h.dead) {
+        const fade = clamp(a.left / .3, 0, 1) * clamp(a.age / .5, 0, 1);
+        stampVfxScaled(fxArt, 'hawk_excal_aura', h.x, vfxGroundY(h.y), 0, vfxHeroScale(), .9 * fade, vfxLoopPhase('hawk_excal_aura', now));
+    }
     if (a?.cls === 'priest') {
         const fade = a.burst ? clamp(a.left / .35, 0, 1) : 1, warn = a.tick >= LEADER_ARTS.priest.ticks ? .5 + .5 * Math.sin(now / 60) : 0;
         // Купол світла: основа під ногами, ширина = діаметр зони; лопається разом зі сплеском.
@@ -113,6 +118,26 @@ function drawPaladinWall(g, warrior, h, now, pool, fxArt = pool) {
 }
 
 // Клинок-«Екскалібур»: перші 20% часу — падає згори (смуга світла над лінією), далі — сяючий розріз на землі.
+// «Екскалібур» з pixelfx: hawk_excalibur — клинок уздовж лінії удару (руків'я біля воїна, 140 px до вістря),
+// падає згори EXCALIBUR_FALL с (підйом по екрану, а не в кадрі), далі hawk_excal_scar — розлом світла на землі.
+// false — текстур нема, тоді стара графіка drawSlam.
+var EXCALIBUR_BLADE_PX = 140;
+function drawExcalibur(s, pool) {
+    if (!VFX_LAYOUT.hawk_excalibur || !VFX_LAYOUT.hawk_excal_scar || !pool) return false;
+    const t = s.max - s.life, scale = Math.max(.25, s.len / EXCALIBUR_BLADE_PX), left = Math.cos(s.angle) < 0;
+    const bladeMs = (VFX_CLIPS.hawk_excalibur?.ms ?? 760) / 1000, scarMs = (VFX_CLIPS.hawk_excal_scar?.ms ?? 890) / 1000;
+    if (t >= EXCALIBUR_FALL) {
+        const ph = (t - EXCALIBUR_FALL) / scarMs;
+        if (ph < 1) stampVfxScaled(pool, 'hawk_excal_scar', s.x, s.y, s.angle, scale, 1, Math.min(.999, ph), left);
+    }
+    const ph = t / bladeMs;
+    if (ph >= 1) return true;
+    const k = clamp(t / EXCALIBUR_FALL, 0, 1), lift = 40 * vfxHeroScale() * (1 - k) * (1 - k);
+    // відбиток падіння: тьмяна копія трохи вище
+    if (k < 1) stampVfxScaled(pool, 'hawk_excalibur', s.x, s.y - lift - 9 * vfxHeroScale() * (1 - k), s.angle, scale, .35, Math.min(.999, ph), left);
+    stampVfxScaled(pool, 'hawk_excalibur', s.x, s.y - lift, s.angle, scale, 1, Math.min(.999, ph), left);
+    return true;
+}
 function drawSlam(g, s) {
     const p = 1 - s.life / s.max, nx = Math.cos(s.angle), ny = Math.sin(s.angle);
     const rect = (len, w, lift, color, alpha) => {

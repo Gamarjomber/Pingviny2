@@ -356,7 +356,7 @@ var RoguePerks = class {
     spawnDouble(u, x, y, time, share, follow) {
         const c = ROGUE_PERKS.double;
         const d = {id:-(950 + (this.shadowSerial++ % 40)), classId:'rogue', rogueShadow:true, owner:u, hairColorId:u.hairColorId, x, y, speed:0,
-            left:time, max:time, share, follow, dest:null, sickle:0, thread:c.threadEvery * .5, side:1, heading:u.heading ?? 0};
+            left:time, max:time, age:0, share, follow, dest:null, sickle:0, thread:c.threadEvery * .5, side:1, heading:u.heading ?? 0};
         this.doubles.push(d); this.fx('smoke', x, y, 0, 22, .45);
         return d;
     }
@@ -389,7 +389,7 @@ var RoguePerks = class {
     updateDoubles(dt) {
         const c = ROGUE_PERKS.double, q = this.squad; let followIndex = 0;
         for (const d of this.doubles) {
-            d.left -= dt;
+            d.left -= dt; d.age += dt;
             const u = d.owner;
             const pose = heroAttackArt.get(d);
             if (pose) { pose.remaining -= dt; if (pose.remaining <= 0) heroAttackArt.delete(d); }

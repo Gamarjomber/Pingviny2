@@ -1,0 +1,765 @@
+{
+ "frames": [
+  {
+   "filename": "warcry 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 1",
+   "frame": {
+    "x": 204,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 2",
+   "frame": {
+    "x": 408,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 3",
+   "frame": {
+    "x": 612,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 4",
+   "frame": {
+    "x": 816,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 5",
+   "frame": {
+    "x": 1020,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 6",
+   "frame": {
+    "x": 0,
+    "y": 166,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 7",
+   "frame": {
+    "x": 204,
+    "y": 166,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 8",
+   "frame": {
+    "x": 408,
+    "y": 166,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 9",
+   "frame": {
+    "x": 612,
+    "y": 166,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 10",
+   "frame": {
+    "x": 816,
+    "y": 166,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 11",
+   "frame": {
+    "x": 1020,
+    "y": 166,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 12",
+   "frame": {
+    "x": 0,
+    "y": 332,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 13",
+   "frame": {
+    "x": 204,
+    "y": 332,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 14",
+   "frame": {
+    "x": 408,
+    "y": 332,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 15",
+   "frame": {
+    "x": 612,
+    "y": 332,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 16",
+   "frame": {
+    "x": 816,
+    "y": 332,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 17",
+   "frame": {
+    "x": 1020,
+    "y": 332,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 18",
+   "frame": {
+    "x": 0,
+    "y": 498,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 19",
+   "frame": {
+    "x": 204,
+    "y": 498,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 20",
+   "frame": {
+    "x": 408,
+    "y": 498,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 21",
+   "frame": {
+    "x": 612,
+    "y": 498,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 22",
+   "frame": {
+    "x": 816,
+    "y": 498,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 23",
+   "frame": {
+    "x": 1020,
+    "y": 498,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 24",
+   "frame": {
+    "x": 0,
+    "y": 664,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 25",
+   "frame": {
+    "x": 204,
+    "y": 664,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 26",
+   "frame": {
+    "x": 408,
+    "y": 664,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 27",
+   "frame": {
+    "x": 612,
+    "y": 664,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 28",
+   "frame": {
+    "x": 816,
+    "y": 664,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 29",
+   "frame": {
+    "x": 1020,
+    "y": 664,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 30",
+   "frame": {
+    "x": 0,
+    "y": 830,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 31",
+   "frame": {
+    "x": 204,
+    "y": 830,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  },
+  {
+   "filename": "warcry 32",
+   "frame": {
+    "x": 408,
+    "y": 830,
+    "w": 204,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 166
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "warcry.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1224,
+   "h": 996
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "warcry",
+    "from": 0,
+    "to": 32,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "hawk/warcry",
+   "name": "Hawk war cry",
+   "fps": 30,
+   "loop": false,
+   "frames": 33,
+   "frameSize": [
+    204,
+    166
+   ],
+   "pivot": [
+    102,
+    114
+   ],
+   "columns": 6
+  }
+ }
+}

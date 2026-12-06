@@ -12,8 +12,8 @@ var DEPLOY_SKILLS = Object.freeze({
     // Самурай «Коло іайдо»: радіус 45; ворог, що вперше перетинає коло, — удар з піхв 120% з +20% шансу криту.
     // Поки в колі нема ворогів, Концентрація накопичується вдвічі швидше.
     swordsman:{radius:45, damage:1.2, crit:.2, focusMult:2},
-    // Розбійниця: телепортується на точку Deploy (не йде); на її місці в загоні — двійник із 30% Атаки, поки вона в Deploy.
-    rogue:{blink:.12, share:30},
+    // Розбійниця: телепортується на точку Deploy (не йде); поруч із нею (offset од.) з'являється двійник із 30% Атаки й стоїть, поки вона в Deploy.
+    rogue:{blink:.12, share:30, offset:20},
     // Жриця «Світлова мережа»: промінь до кожного кота в Deploy у радіусі 220; лікує на 2% макс. HP/с;
     // ворог, що перетинає промінь, — 40% Атаки й мітка Злодія (не частіше раз на 3 с).
     priest:{range:220, tick:.5, heal:.02, damage:.4, width:8, markEvery:3},
@@ -66,9 +66,13 @@ var DeploySkills = class {
         else if (u.classId === 'swordsman') ds.cut = new Set;
         else if (u.classId === 'priest') ds.tick = 0;
         else if (u.classId === 'rogue') {
-            // Двійник стоїть на її місці в загоні, поки вона в Deploy. «Двійник» (картка) — сильніший і лишається ще n с після повернення.
-            const share = perkHas(u, 'rogue.double') ? perkN(u, 'rogue.double', undefined, 'k') : DEPLOY_SKILLS.rogue.share;
-            ds.double = this.perks.rogue.spawnDouble(u, u.x, u.y, Infinity, share, true);
+            // Двійник з'являється поруч із точкою Deploy (збоку від неї) і стоїть, поки вона в Deploy. «Двійник» (картка) — сильніший і лишається ще n с після повернення.
+            const c = DEPLOY_SKILLS.rogue, share = perkHas(u, 'rogue.double') ? perkN(u, 'rogue.double', undefined, 'k') : c.share;
+            const a = (u.heading ?? 0) + Math.PI / 2;
+            let x = u.x + Math.cos(a) * c.offset, y = u.y + Math.sin(a) * c.offset;
+            if (!this.enemies.lineClear(u.x, u.y, x, y)) { x = u.x - Math.cos(a) * c.offset; y = u.y - Math.sin(a) * c.offset; }
+            if (!this.enemies.lineClear(u.x, u.y, x, y)) { x = u.x; y = u.y; }
+            ds.double = this.perks.rogue.spawnDouble(u, x, y, Infinity, share, false);
         }
     }
     leave(u, ds) {

@@ -1,7 +1,7 @@
 'use strict';
 // Бафи розбійниці (gameplay/rogue-perks.js): стилі АА, Отрута й Надріз, посилення, автокасти, Двійник, бомби.
 const fs=require('node:fs'),assert=require('node:assert/strict'),core=require(process.argv[2]);
-const {Fn,en,perkState,perkApply,perkPool,formationStats,critMultOf,PERK_BY_ID,ROGUE_PERKS}=core;const rows=[];
+const {Fn,en,perkState,perkApply,perkPool,formationStats,critMultOf,PERK_BY_ID,ROGUE_PERKS,DEPLOY_SKILLS}=core;const rows=[];
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function setup(cls='mage',roster=['knight','rogue']){
     const s=new Fn({...en,tacticalCommand:false},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;
@@ -86,33 +86,29 @@ test('night hunt: in Deployment every 10 s — 5 s in the Shadow, jumps perform 
     tick(rp,.9);assert(near(d.by[e.id],atk*.6*2*(1.5+1.5*.6)),'same target −40%');
     tick(rp,3.6);assert.equal(ro.rf.hunt,null,'5 s');assert(near(d.by[e.id],atk*.6*2*(1.5+1.5*.6*2)),'3 jumps at rank 1');
 });
-test('double: deploying the Rogue leaves a shadow in her place; it is deployed first, cuts with the sickle and the thread',()=>{
+test('double: deploying the Rogue spawns a shadow beside her Deploy point; it cuts with the sickle and the thread',()=>{
     const {s,q,rp,ro}=setup();give(ro,'rogue.double');q.tactical=true;q.sendCd=0;tick(rp,1/120);
     assert(q.sendTail(ro.x+300,ro.y));assert.equal(ro.mode,'travel');tick(rp,1/120);assert.equal(rp.doubles.length,0,'no shadow before arrival');
-    arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&dbl.follow,'shadow in the squad');assert.equal(dbl.left,Infinity,'lives while she is deployed');assert.equal(dbl.share,40,'card: 40% Attack');
-    q.sendCd=0;const chain=q.chain.length;assert(q.sendTail(ro.x-200,ro.y+200));assert.equal(q.chain.length,chain,'the double went, not a cat');assert(!dbl.follow&&dbl.dest);
+    arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&!dbl.follow,'shadow at the Deploy point');assert(Math.hypot(dbl.x-ro.x,dbl.y-ro.y)<=DEPLOY_SKILLS.rogue.offset+.01,'beside her');assert.equal(dbl.left,Infinity,'lives while she is deployed');assert.equal(dbl.share,40,'card: 40% Attack');
     const e=spawn(s,dbl.x+30,dbl.y),d=dealtBy(s,ro);dbl.dest=null;tick(rp,.5);assert(near(d.by[e.id],rp.attack(ro)*.4),'sickle 40%: '+(d.by[e.id]/rp.attack(ro)));
     ro.x=dbl.x+80;ro.y=dbl.y;const mid=spawn(s,dbl.x+50,dbl.y-1),d2=dealtBy(s,ro);dbl.thread=0;dbl.sickle=9;rp.update(1/120);assert(near(d2.by[mid.id],rp.attack(ro)*.4),'thread');
     leave(s,ro);assert(near(dbl.left,6,.02),'card: stays 6 s after she returns');tick(rp,6.05);assert.equal(rp.doubles.length,0,'gone after 6 s');
 });
-test('double in Classic: a bite that cuts the Rogue off leaves a shadow; the leader can bite the shadow to deploy it',()=>{
+test('double in Classic: a bite that cuts the Rogue off spawns a shadow beside her Deploy point',()=>{
     const {s,q,rp,ro}=setup();give(ro,'rogue.double');tick(rp,1/120);
     assert(q.splitAt(q.chain.indexOf(ro)));assert.equal(ro.mode,'hold');tick(rp,1/120);arrive(s,ro);
-    const dbl=rp.doubles[0];assert(dbl&&dbl.follow,'shadow in the squad after a classic split');assert.equal(dbl.left,Infinity);
-    const h=q.leader;h.x=dbl.x;h.y=dbl.y;tick(rp,1/120);assert(dbl.follow,'spawned under the leader: needs an exit first');
-    h.x=dbl.x+60;tick(rp,1/120);h.x=dbl.x;h.y=dbl.y;q.biteCooldownLeft=0;q.biteNeedsExit=false;tick(rp,1/120);
-    assert(!dbl.follow&&!dbl.dest,'bitten → deployed in place');assert(q.biteCooldownLeft>0,'shares the bite cooldown');
-    const x=dbl.x,y=dbl.y;h.x+=200;tick(rp,1);assert(near(dbl.x,x)&&near(dbl.y,y),'stays where it was deployed');
+    const dbl=rp.doubles[0];assert(dbl&&!dbl.follow,'shadow at the Deploy point after a classic split');assert.equal(dbl.left,Infinity);
+    assert(Math.hypot(dbl.x-ro.x,dbl.y-ro.y)<=DEPLOY_SKILLS.rogue.offset+.01,'beside her');
+    const x=dbl.x,y=dbl.y,h=q.leader;h.x+=200;tick(rp,1);assert(near(dbl.x,x)&&near(dbl.y,y),'stays at the point, does not follow the squad');
 });
 test('double in Classic: cutting the chain also deploys shadows that trail the tail',()=>{
     const {s,q,rp,ro}=setup('mage',['knight','warrior','rogue']);give(ro,'rogue.double');const d=rp.spawnDouble(ro,ro.x,ro.y,6,40,true);
     s.bus.emit('split',{placement:'scatter'});assert(!d.follow,'released');
     const e=rp.spawnDouble(ro,ro.x,ro.y,6,40,true);s.bus.emit('split',{placement:'command'});assert(e.follow,'tactical deploy keeps it in the squad');
 });
-test('double in Tactical Command: the shadow can be sent even when no cat is left in the chain',()=>{
+test('double in Tactical Command: the shadow appears at the point even when no cat is left in the chain',()=>{
     const {s,q,rp,ro}=setup('mage',['rogue']);give(ro,'rogue.double');q.tactical=true;q.sendCd=0;tick(rp,1/120);
-    assert(q.sendTail(ro.x+300,ro.y));tick(rp,1/120);arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&dbl.follow);assert.equal(q.chain.length,0,'no cats left');
-    q.sendCd=0;assert(q.sendTail(ro.x-200,ro.y+200),'the shadow goes');assert(!dbl.follow&&dbl.dest);
+    assert(q.sendTail(ro.x+300,ro.y));tick(rp,1/120);arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&!dbl.follow);assert.equal(q.chain.length,0,'no cats left');
 });
 test('the shadow is a unit like the mage illusion: rogue sprite, black silhouette, no HP; enemies cannot hurt it',()=>{
     const {s,rp,ro}=setup();give(ro,'rogue.double');const d=rp.spawnDouble(ro,ro.x+40,ro.y,6,40,false);
@@ -176,7 +172,7 @@ test('deploy skill: the Rogue teleports to her Deploy point; without the card he
     assert(q.sendTail(ro.x+300,ro.y));const g=q.groups.find(g=>g.units.includes(ro)),dest={...g.destination};
     q.updateTravel(g,.06);assert(near(ro.x,x0,1),'blinks after a short vanish');q.updateTravel(g,.07);
     assert(near(ro.x,dest.x)&&near(ro.y,dest.y),'at the Deploy point at once');assert.equal(ro.mode,'hold');
-    arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&dbl.follow&&dbl.share===30,'base double 30%');
+    arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&!dbl.follow&&dbl.share===30,'base double 30%');
     leave(s,ro);assert.equal(dbl.left,0,'vanishes with her return');tick(rp,1/120);assert.equal(rp.doubles.length,0);
 });
 fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));console.log(JSON.stringify(rows.map(r=>r.pass?r.name:{fail:r.name,error:r.error.split('\n').slice(0,3).join(' | ')}),null,1));if(rows.some(x=>!x.pass))process.exitCode=1;

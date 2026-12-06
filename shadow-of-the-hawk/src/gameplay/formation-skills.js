@@ -204,7 +204,7 @@ var FormationSkills = class {
     fx(u,kind,x,y,r,tx=x,ty=y,life=.48) {
         if (this.effects.length >= 96) this.effects.shift();
         // These entries are presentation-only except meteor, whose damage clock remains untouched.
-        const visualLife=({warriorSpin:.75,samuraiF:.65,volley:.55,inferno:1.2,flameJet:.75,holyPillar:1.1,bardBurst:.85,rifleHit:.55,cleave:.65,cross:.7,duel:.6,shadow:.65,shield:.55,guardArc:.55,impact:.7,fire:1.35,holy:1.2,song:.85,snare:.9,aegis:.8,quickdraw:.65})[kind]??0;
+        const visualLife=({hawkCleave:.45,hawkWhirl:.5,hawkExcalCall:1.32,warriorSpin:.75,samuraiF:.65,volley:.55,inferno:1.2,flameJet:.75,holyPillar:1.1,bardBurst:.85,rifleHit:.55,cleave:.65,cross:.7,duel:.6,shadow:.65,shield:.55,guardArc:.55,impact:.7,fire:1.35,holy:1.2,song:.85,snare:.9,aegis:.8,quickdraw:.65})[kind]??0;
         life=Math.max(life,visualLife);
         const angle=Math.hypot(tx-x,ty-y)>1e-6?Math.atan2(ty-y,tx-x):(u.heading??0);
         this.effects.push({kind,cls:u.classId,x,y,r,tx,ty,angle,life,duration:life,color:HERO_CLASSES[u.classId].color});
@@ -294,7 +294,7 @@ var FormationSkills = class {
             case 'lineShock': if(first){const dx=first.x-center.x,dy=first.y-center.y,d=Math.hypot(dx,dy)||1;apply(nearby.filter(e=>{const x=e.x-center.x,y=e.y-center.y;return x*dx+y*dy>=0&&Math.abs(x*dy-y*dx)/d<=9;}).slice(0,6),.5,.9,false,28);fx='shot';}break;
             case 'tempo': case 'chorus': if(nearby.length){for(const a of allies.filter(a=>a!==u&&a.classId!=='bard').slice(0,art==='tempo'?2:4)){if((a.songCharge??0)<=0){a.songCharge=3;a.songOwner=u.id;a.songPower=masteryValue(u,'song');ok=true;}}fx='song';}break;
         }
-        if(ok){if(fx==='guardArc'&&u.classId==='warrior')fx='cleave';const atTarget=art==='embers'||art==='pinWave';this.fx(u,fx,atTarget?end.x:center.x,atTarget?end.y:center.y,atTarget?20:24,end.x,end.y,.26);this.squad.bus.emit('roleArt',{unitId:u.id,classId:u.classId,role,art});}
+        if(ok){if(fx==='guardArc'&&u.classId==='warrior')fx='hawkCleave';const atTarget=art==='embers'||art==='pinWave';this.fx(u,fx,atTarget?end.x:center.x,atTarget?end.y:center.y,atTarget?20:24,end.x,end.y,.26);this.squad.bus.emit('roleArt',{unitId:u.id,classId:u.classId,role,art});}
         return ok;
     }
     pickupArt(u) {
@@ -387,7 +387,7 @@ var FormationSkills = class {
                 if(!pressure&&!near&&hits.length<3)return false;
                 for(const e of hits.slice(0,8+masteryExtra(u,'targets'))){this.hit(u,e,26,pressure?250:120);this.control(e,.55,pressure?1.1:.85,pressure);}
                 if(pressure)this.shield(u,12);
-                this.fx(u,'cleave',u.x,u.y,radius,target.x,target.y,.45);return true;
+                this.fx(u,'hawkCleave',u.x,u.y,radius,target.x,target.y,.45);return true;
             }
             case 'swordsman': {
                 const e=(pressure?local.find(e=>e.state==='windup'||e.state==='lunge')??target:null)??enemies.find(e=>e.state==='windup'||e.state==='lunge'||e.slowTime>0&&e.slowMult<=.5)??(target&&Math.hypot(target.x-u.x,target.y-u.y)<=38?target:null);if(!e)return false;
@@ -511,7 +511,7 @@ var FormationSkills = class {
             case 'warrior':
                 for (const e of enemies.slice(0,Math.max(max,6+masteryExtra(u,'targets')))) {this.hit(u,e,23,205);postControl.push([e,.65,.65]);}
                 this.rally(u.x,u.y,58,3);
-                this.fx(u,'warriorSpin',u.x,u.y,radius,target.x,target.y,.7); break;
+                this.fx(u,'hawkWhirl',u.x,u.y,radius,target.x,target.y,.7); break;
             case 'swordsman':
                 for (const e of enemies.slice(0,5+masteryExtra(u,'targets'))) { this.hit(u,e,11,12); if(!e.dead){this.hit(u,e,11,95);postControl.push([e,.55,.6]);} }
                 this.fx(u,'cross',u.x,u.y,radius,target.x,target.y,.55); break;

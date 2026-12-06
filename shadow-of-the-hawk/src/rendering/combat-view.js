@@ -333,9 +333,10 @@ function spawnHitParticles(e, t, n) {
         });
     }, a = (x,y,color,count) => {
         if(bucket(recentFlash,x,y,90))flash('death',x,y,count>5?24:18,280,0,.7);
-    }, o = (x,y,tx,ty,cls=null) => {
+    }, o = (x,y,tx,ty,cls=null,style=null) => {
         const angle=Math.atan2(ty-y,tx-x);
-        const key=({knight:'mace_smash',rogue:'rogue_slash',swordsman:'quickdraw',warrior:'cleave'})[cls]??'cleave';
+        // Воїн — pixelfx: важкий півмісяць hawk_cleave, у стилі Шаленство — подвійний червоний розріз hawk_frenzy.
+        const key=cls==='warrior'?(style==='frenzy'?'hawk_frenzy':'hawk_cleave'):({knight:'mace_smash',rogue:'rogue_slash',swordsman:'quickdraw'})[cls]??'cleave';
         const distance=Math.hypot(tx-x,ty-y),reach=Math.min(distance*.65,14*vfxHeroScale());
         // Паладин: удар булавою об землю в точці цілі (mace_smash не крутиться — земля лишається пласкою, лише дзеркало вліво).
         if(cls==='knight'){
@@ -343,8 +344,8 @@ function spawnHitParticles(e, t, n) {
             return;
         }
         // Воїн — важкий півмісяць (cleave), самурай — довгий розріз іайдо (quickdraw), розбійниця — кинджал.
-        const size=(cls==='rogue'?43:cls==='swordsman'?39:cls==='warrior'?50:39)*vfxHeroScale();
-        if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),size,cls==='rogue'?150:230,angle,.95);
+        const size=(cls==='rogue'?43:cls==='swordsman'?39:cls==='warrior'?(style==='frenzy'?44:54):39)*vfxHeroScale();
+        if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),size,cls==='rogue'?150:cls==='warrior'?(style==='frenzy'?220:300):230,angle,cls==='warrior'?1:.95);
     };
     t.on(`abilityStart`, e => {
         // Skill-specific effects are emitted by the actual cast, not a generic activation overlay.
@@ -372,7 +373,8 @@ function spawnHitParticles(e, t, n) {
     const pendingHeal=new Map();
     t.on(`heal`, e => {const key=e.unitId??'?',p=pendingHeal.get(key)??{amount:0,at:-Infinity};p.amount+=e.amount;pendingHeal.set(key,p);const now=eScene.time.now;if(p.amount>=1&&(e.amount>=1||now-p.at>=HEAL_TEXT_FLUSH_MS)){const shown=Math.floor(p.amount);p.amount-=shown;p.at=now;i(e.x,e.y,`+${shown}`,`#cde9a1`);}const q=eScene.sim?.squad;const healer=q&&[q.leader,...q.aliveUnits()].find(u=>u.id===e.healerId);if(healer?.classId==='priest'&&bucket(recentFlash,e.x,e.y,700,'heal'))flash('heal_rise',e.x,vfxGroundY(e.y),46,700,0,.9);});
     t.on(`attack`, e => {
-        if(e.kind==='melee')o(e.x,e.y,e.tx,e.ty,e.classId);
+        // Вихор і Розлом воїна малюють власний арт (perk-effects.js) — без звичайного замаху поверх.
+        if(e.kind==='melee'&&e.style!=='whirl'&&e.style!=='rupture')o(e.x,e.y,e.tx,e.ty,e.classId,e.style);
         else if(e.kind==='heal'){} // actual HP restoration owns the healing visual
         else if(e.kind==='projectile'&&e.classId==='gunner'&&!e.moving){const dir=Math.atan2(e.ty-e.y,e.tx-e.x),m=vfxContactAnchor('gunner',e.x,e.y,dir);flash('shot',m.x,m.y,24*vfxHeroScale(),140,dir,.86);}
     });

@@ -112,7 +112,9 @@ var SamuraiPerks = class {
             const b = e.bleed;
             if (!b || e.dead || this.clock >= b.until) { e.bleed = null; this.bleeding.delete(e); continue; }
             b.tick -= dt; if (b.tick > 0) continue; b.tick += c.tick;
-            this.enemies.hurt(e, this.attack(b.owner) * c.perStack * b.stacks * c.tick, e.x, e.y, 0, 'bleed', attackOrigin(b.owner));
+            // Кровотеча від мисливця (його стріли, Яструб) рахується від його Атаки.
+            const atk = b.owner?.classId === 'archer' ? this.perks.hunter.attack(b.owner) : this.attack(b.owner);
+            this.enemies.hurt(e, atk * c.perStack * b.stacks * c.tick, e.x, e.y, 0, 'bleed', attackOrigin(b.owner));
         }
     }
     // ─────────── стилі АА ───────────

@@ -7,9 +7,12 @@ var PRIEST_BEAM_HEIGHT = 110;
 function drawClassPassives(g, p, pool) {
     if (!p) return;
     const now = pool?.scene.time.now ?? 0, clock = p.clock;
-    // Хвиля воїна: півмісяць, що летить крізь ворогів.
+    // Хвиля воїна: півмісяць, що летить крізь ворогів. pixelfx hawk_wave (вогонь клинка), під «Екскалібуром» — hawk_wave_holy
+    // (золоте світло). Передній край спрайта = w.x, w.y; радіус дуги в кадрі 34 px = w.length.
     for (const w of p.waves) {
-        const pts = wavePoints(w, 10), fade = clamp(1 - w.traveled / w.range, 0, 1) * clamp(w.life / .06, 0, 1);
+        const fade = clamp(1 - w.traveled / w.range, 0, 1) * clamp(w.life / .06, 0, 1), key = w.big > 1 ? 'hawk_wave_holy' : 'hawk_wave';
+        if (stampVfxScaled(pool, key, w.x, w.y, w.dir, w.length / 34, Math.min(1, fade * 1.6), vfxLoopPhase(key, w.life * 1000), Math.cos(w.dir) < 0)) continue;
+        const pts = wavePoints(w, 10);
         g.lineStyle(w.halfWidth * 1.4, 0xffb46a, .22 * fade).strokePoints(pts, false);
         g.lineStyle(w.halfWidth * .7, 0xffe2b0, .55 * fade).strokePoints(pts, false);
         g.lineStyle(2, 0xffffff, .9 * fade).strokePoints(pts, false);

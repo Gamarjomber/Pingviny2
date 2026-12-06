@@ -1,6 +1,8 @@
-// Ельф (Elf Wish): кадр sprites/elf_wish_idle у світі — як idle героїв (44), окреме дерево sprites/elf_wish_tree позаду — більше.
-var ELF_WISH_ART_SIZE = 44;
-var ELF_WISH_TREE_SIZE = 96;
+// Ельф (Elf Wish): кадр sprites/elf_wish_idle у світі — у масштабі героїв (кліпи pl_: 128 px × 56/3/360 × 1.4 × 3 ≈ 28); позаду — звичайне лісове дерево (terrain_tree_d1), лише більше:
+// ширина ELF_WISH_TREE_WIDTH (найбільші дерева лісу ~97), пропорції й опорна точка (.5, .94) — як у castle.js.
+var ELF_WISH_ART_SIZE = 28;
+var ELF_WISH_TREE_KEY = 'terrain_tree_d1';
+var ELF_WISH_TREE_WIDTH = 150;
 // RC37.90 — малювання луту у світі: скрині (закриті/відкриті, кадри відкриття з EFB), скриня у скрині,
 // запечатані скрині з охороною, золото, предмети на землі, аура еліти, коваль і торговець, руїни храму.
 // Лише читає стан LootSystem — нічого не змінює.
@@ -183,13 +185,17 @@ var LootView = class {
             gr.fillStyle(0x9fe3a0, (n.used ? .05 : .12) * glow).fillCircle(n.x, n.y - 10, 22);
             const own = countSpriteFrames(this.scene, 'elf_wish_idle'), key = own ? 'elf_wish_idle' : 'pl_idle_bard', count = own || countSpriteFrames(this.scene, key);
             // Дерево — окремий спрайт позаду (трохи вище по Y, нижча глибина); ельфійка сидить біля стовбура в масштабі героїв (низ кадру ~0.97).
-            if (countSpriteFrames(this.scene, 'elf_wish_tree')) this.sprites.put(spriteTextureKey('elf_wish_tree', 0), n.x, n.y - 4, ELF_WISH_TREE_SIZE, ELF_WISH_TREE_SIZE, 1, 8 + (n.y - 6) / 1e5, .98);
+            if (this.scene.textures.exists(ELF_WISH_TREE_KEY)) {
+                const src = this.scene.textures.get(ELF_WISH_TREE_KEY).getSourceImage(), th = ELF_WISH_TREE_WIDTH * src.height / src.width;
+                gr.fillStyle(0x050608, .5).fillEllipse(n.x - ELF_WISH_TREE_WIDTH * .09 + 3, n.y - 4, ELF_WISH_TREE_WIDTH * .7, ELF_WISH_TREE_WIDTH * .24);
+                this.sprites.put(ELF_WISH_TREE_KEY, n.x - ELF_WISH_TREE_WIDTH * .09, n.y - 4, ELF_WISH_TREE_WIDTH, th, 1, 8 + (n.y - 6) / 1e5, .94);
+            }
             if (own) this.sprites.put(spriteTextureKey(key, Math.floor(clock * 6) % count), n.x, n.y + 4, ELF_WISH_ART_SIZE, ELF_WISH_ART_SIZE, 1, 8 + n.y / 1e5, .97);
             else if (count) this.sprites.put(spriteTextureKey(key, Math.floor(clock * 7) % count), n.x, n.y + 4, 44, 44, 1, 8 + n.y / 1e5, .86);
             if (!n.used) for (let i = 0; i < 3; i++) { const t = (clock * .5 + i / 3) % 1; g.fillStyle(0xf6e7a0, .8 * (1 - t)).fillCircle(n.x + 10 + Math.sin(t * 6 + i) * 4, n.y - 18 - t * 16, 1.2); }
         }
         const name = LT(witch ? 'boonWitch' : 'boonElf');
-        this.label('npc' + n.kind, n.used ? name : (near ? '[E] ' : '') + (witch ? '☾ ' : '✿ ') + name, n.x, n.y - (witch ? 22 : countSpriteFrames(this.scene, 'elf_wish_idle') ? 44 : 32), near ? '#ffe6a6' : n.used ? '#8f8a7a' : witch ? '#d9b8ff' : '#c9f0b0', near ? 13 : 12);
+        this.label('npc' + n.kind, n.used ? name : (near ? '[E] ' : '') + (witch ? '☾ ' : '✿ ') + name, n.x, n.y - (witch ? 22 : countSpriteFrames(this.scene, 'elf_wish_idle') ? ELF_WISH_ART_SIZE + 6 : 32), near ? '#ffe6a6' : n.used ? '#8f8a7a' : witch ? '#d9b8ff' : '#c9f0b0', near ? 13 : 12);
         if (near) gr.lineStyle(1.5, 0xffe6a6, .5 + .3 * Math.sin(clock * 6)).strokeEllipse(n.x, n.y + 6, 44, 14);
     }
     drawRuins(r, clock) {

@@ -1,0 +1,589 @@
+{
+ "frames": [
+  {
+   "filename": "trap-snap 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 1",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 2",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 3",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 4",
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 5",
+   "frame": {
+    "x": 0,
+    "y": 56,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 6",
+   "frame": {
+    "x": 80,
+    "y": 56,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 7",
+   "frame": {
+    "x": 160,
+    "y": 56,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 8",
+   "frame": {
+    "x": 240,
+    "y": 56,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 9",
+   "frame": {
+    "x": 320,
+    "y": 56,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 10",
+   "frame": {
+    "x": 0,
+    "y": 112,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 11",
+   "frame": {
+    "x": 80,
+    "y": 112,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 12",
+   "frame": {
+    "x": 160,
+    "y": 112,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 13",
+   "frame": {
+    "x": 240,
+    "y": 112,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 14",
+   "frame": {
+    "x": 320,
+    "y": 112,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 15",
+   "frame": {
+    "x": 0,
+    "y": 168,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 16",
+   "frame": {
+    "x": 80,
+    "y": 168,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 17",
+   "frame": {
+    "x": 160,
+    "y": 168,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 18",
+   "frame": {
+    "x": 240,
+    "y": 168,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 19",
+   "frame": {
+    "x": 320,
+    "y": 168,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 20",
+   "frame": {
+    "x": 0,
+    "y": 224,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 21",
+   "frame": {
+    "x": 80,
+    "y": 224,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 22",
+   "frame": {
+    "x": 160,
+    "y": 224,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 23",
+   "frame": {
+    "x": 240,
+    "y": 224,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  },
+  {
+   "filename": "trap-snap 24",
+   "frame": {
+    "x": 320,
+    "y": 224,
+    "w": 80,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 56
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "trap-snap.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 400,
+   "h": 280
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "trap-snap",
+    "from": 0,
+    "to": 24,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "hunt/trap-snap",
+   "name": "Hunt trap snap",
+   "fps": 30,
+   "loop": false,
+   "frames": 25,
+   "frameSize": [
+    80,
+    56
+   ],
+   "pivot": [
+    40,
+    34
+   ],
+   "columns": 5
+  }
+ }
+}

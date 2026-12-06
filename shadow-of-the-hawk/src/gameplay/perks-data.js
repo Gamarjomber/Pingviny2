@@ -36,7 +36,11 @@ var PERK_ICONS = Object.freeze({
     'gunner.jackpot':54, 'gunner.oiuchi':40, 'gunner.bomb':50, 'gunner.haste':20,
     'warrior.style.whirl':51, 'warrior.style.rupture':32, 'warrior.style.frenzy':40, 'warrior.harden':47, 'warrior.relentless':23, 'warrior.bloodthirst':44,
     'warrior.finisher':17, 'warrior.berserk':13, 'warrior.warcry':49, 'warrior.leap':35, 'warrior.bladestorm':45, 'warrior.axe':2, 'warrior.slam':10,
-    'warrior.wrathwave':21, 'warrior.banner':16, 'warrior.carnage':42, 'warrior.guardian':22, 'warrior.undying':53
+    'warrior.wrathwave':21, 'warrior.banner':16, 'warrior.carnage':42, 'warrior.guardian':22, 'warrior.undying':53,
+    'archer.style.jagged':14, 'archer.style.fan':37, 'archer.style.signal':18, 'archer.quiver':33, 'archer.tip.jagged':44, 'archer.tip.dynamite':50, 'archer.tip.blade':6,
+    'archer.rend':17, 'archer.tar':43, 'archer.thrill':30, 'archer.freshblood':42, 'archer.prepared':35, 'archer.share':24, 'archer.weakspot':6, 'archer.herbs':46,
+    'archer.net':27, 'archer.trap':9, 'archer.hawk':20, 'archer.training':25, 'archer.training.claws':45, 'archer.training.sentinel':22, 'archer.training.scout':34,
+    'archer.claws':40, 'archer.claw.jagged':44, 'archer.claw.tar':43, 'archer.claw.blade':6, 'archer.horn':49, 'archer.rain':28, 'archer.tower':26
 });
 // Каркас: рівні, ваги видачі, вартість рівня, сейф-зони.
 var PERK_RULES = ({
@@ -437,15 +441,95 @@ var PERK_DEFS = [
      name:{en:'Vanguard',uk:'Заступник',ru:'Заступник'},desc:{en:'Every 8 s (when enemies are within 50): taunts them onto himself and gets a shield of {n}% of his HP for 4 s.',uk:'Раз на 8 с (коли вороги ближче 50): провокує їх на себе й отримує щит {n}% свого ХП на 4 с.',ru:'Раз в 8 с (когда враги ближе 50): провоцирует их на себя и получает щит {n}% своего ОЗ на 4 с.'}},
     {id:'warrior.undying',cls:'warrior',kind:'perk',tags:['rage','shield'],max:5,n:[10,15,20,25,30],
      name:{en:'Undying',uk:'Невмирущий',ru:'Неумирающий'},desc:{en:'A lethal hit leaves 1 HP; for 3 s HP cannot drop lower, then the warrior heals {n}% of max HP. Cooldown 90 s.',uk:'Смертельний удар лишає 1 ХП; 3 с ХП не падає нижче, потім воїн лікується на {n}% макс. ХП. Перезарядка 90 с.',ru:'Смертельный удар оставляет 1 ОЗ; 3 с ОЗ не падает ниже, затем воин лечится на {n}% макс. ОЗ. Перезарядка 90 с.'}},
+    // ───────────── МИСЛИВЕЦЬ (archer): стилі АА ─────────────
+    // Стандарт — «Мисливська стріла»: одна стріла 100% (не картка). Дебафи чужі: Кровотеча (самурай), Горіння (маг), Надріз (розбійниця).
+    {id:'archer.style.jagged',cls:'archer',kind:'style',style:'jagged',tags:['bleed'],max:5,n:[90,95,100,105,110],k:[20,25,30,35,40],
+     name:{en:'Jagged Arrows',uk:'Зазубрені стріли',ru:'Зазубренные стрелы'},
+     desc:{en:'The arrow tears flesh: {n}% damage and a {k}% chance to apply 1 Bleed stack.',
+           uk:'Стріла рве плоть: {n}% шкоди і шанс {k}% накласти 1 стак Кровотечі.',
+           ru:'Стрела рвёт плоть: {n}% урона и шанс {k}% наложить 1 стак Кровотечения.'}},
+    {id:'archer.style.fan',cls:'archer',kind:'style',style:'fan',tags:['control','bomb'],max:5,n:[45,50,55,60,65],
+     name:{en:'Fan',uk:'Віяло',ru:'Веер'},
+     desc:{en:'AoE. Three arrows in a 30° fan: {n}% each. AA range −20%.',
+           uk:'АОЕ. Три стріли віялом (30°): {n}% кожна. Дальність АА −20%.',
+           ru:'АОЕ. Три стрелы веером (30°): {n}% каждая. Дальность АА −20%.'}},
+    {id:'archer.style.signal',cls:'archer',kind:'style',style:'signal',tags:['pos','crit'],max:5,n:[8,10,12,14,16],
+     name:{en:'Signal Arrow',uk:'Сигнальна стріла',ru:'Сигнальная стрела'},
+     desc:{en:'A weak shot (70%) that marks the target: for 3 s it takes +{n}% damage from the whole squad (one marked enemy per hunter at a time).',
+           uk:'Слабкий постріл (70%), що позначає ціль: 3 с вона отримує від усього загону +{n}% шкоди (від кожного мисливця — одна ціль одночасно).',
+           ru:'Слабый выстрел (70%), отмечающий цель: 3 с она получает от всего отряда +{n}% урона (от каждого охотника — одна цель одновременно).'}},
+    // ───────────── МИСЛИВЕЦЬ: наконечники (ядро класу) ─────────────
+    {id:'archer.quiver',cls:'archer',kind:'perk',tags:['bleed','burn','bomb'],max:5,n:[40,55,70,85,100],followUp:'hunterTip',
+     name:{en:'Quiver',uk:'Сагайдак',ru:'Колчан'},
+     desc:{en:'With a {n}% chance an AA or any arrow ability (Rain, Fan — each arrow, Signal Arrow) puts a tip on the target. The tip type is chosen once, when first taken.',
+           uk:'З шансом {n}% АА або будь-яка здібність зі стрілами (Злива, Віяло — кожна стріла окремо, Сигнальна стріла) накладає наконечник. Тип обирається один раз при першому взятті.',
+           ru:'С шансом {n}% АА или любая способность со стрелами (Ливень, Веер — каждая стрела отдельно, Сигнальная стрела) накладывает наконечник. Тип выбирается один раз при первом взятии.'}},
+    {id:'archer.tip.jagged',cls:'archer',kind:'perk',tags:['bleed'],max:1,requires:'archer.quiver',group:'hunterTip',followOnly:true,
+     name:{en:'Jagged Tip',uk:'Зазубрений наконечник',ru:'Зазубренный наконечник'},
+     desc:{en:'Quiver tip: 1 Bleed stack.',uk:'Наконечник Сагайдака: 1 стак Кровотечі.',ru:'Наконечник Колчана: 1 стак Кровотечения.'}},
+    {id:'archer.tip.dynamite',cls:'archer',kind:'perk',tags:['bomb','burn'],max:1,requires:'archer.quiver',group:'hunterTip',followOnly:true,
+     name:{en:'Dynamite Tip',uk:'Динаміт',ru:'Динамит'},
+     desc:{en:'Quiver tip: an explosion for 40% Attack within 20; with a 50% chance it sets enemies Burning.',uk:'Наконечник Сагайдака: вибух 40% Атаки в радіусі 20, з шансом 50% накладає Горіння.',ru:'Наконечник Колчана: взрыв 40% Атаки в радиусе 20, с шансом 50% накладывает Горение.'}},
+    {id:'archer.tip.blade',cls:'archer',kind:'perk',tags:['crit'],max:1,requires:'archer.quiver',group:'hunterTip',followOnly:true,
+     name:{en:'Blade Tip',uk:'Лезо',ru:'Лезвие'},
+     desc:{en:'Quiver tip: Notch.',uk:'Наконечник Сагайдака: Надріз.',ru:'Наконечник Колчана: Надрез.'}},
+    // ───────────── МИСЛИВЕЦЬ: чистий DD ─────────────
+    {id:'archer.rend',cls:'archer',kind:'perk',tags:['bleed'],max:5,n:[5,6,7,8,10],
+     name:{en:'Rend',uk:'Розрив',ru:'Разрыв'},desc:{en:'AA against a Bleeding target deals +{n}% damage per stack (anyone’s, the samurai’s too).',uk:'АА по цілі з Кровотечею завдає +{n}% шкоди за кожен стак (чий завгодно: самурая теж).',ru:'АА по цели с Кровотечением наносит +{n}% урона за каждый стак (чей угодно: самурая тоже).'}},
+    {id:'archer.tar',cls:'archer',kind:'perk',tags:['burn','bomb'],max:5,n:[60,80,100,120,150],
+     name:{en:'Tar Blast',uk:'Вибух смоли',ru:'Взрыв смолы'},desc:{en:'A hunter’s arrow hitting a Burning enemy detonates the burn: {n}% within 20, the burn is removed. Cooldown 3 s per target.',uk:'Стріла мисливця, що влучила в палаючого ворога, підриває його горіння: {n}% у радіусі 20, горіння знімається. КД на ціль 3 с.',ru:'Стрела охотника, попавшая в горящего врага, подрывает его горение: {n}% в радиусе 20, горение снимается. КД на цель 3 с.'}},
+    {id:'archer.thrill',cls:'archer',kind:'perk',tags:['speed'],max:5,n:[3,4,5,6,7],
+     name:{en:'Thrill of the Hunt',uk:'Мисливський азарт',ru:'Охотничий азарт'},desc:{en:'+{n}% attack speed for each enemy within 60 (up to 8).',uk:'+{n}% швидкості атаки за кожного ворога в радіусі 60 (максимум 8).',ru:'+{n}% скорости атаки за каждого врага в радиусе 60 (максимум 8).'}},
+    {id:'archer.freshblood',cls:'archer',kind:'perk',tags:['streak'],max:5,n:[4,5,6,7,8],
+     name:{en:'Fresh Blood',uk:'Свіжа кров',ru:'Свежая кровь'},desc:{en:'A kill of an enemy under any of the hunter’s debuffs gives a stack: +{n}% damage for 5 s (up to 5).',uk:'Вбивство ворога під будь-яким дебафом мисливця — стак: +{n}% шкоди на 5 с (максимум 5).',ru:'Убийство врага под любым дебаффом охотника — стак: +{n}% урона на 5 с (максимум 5).'}},
+    {id:'archer.prepared',cls:'archer',kind:'perk',tags:['pos','bomb'],max:5,n:[4,5,6,7,8],k:[40,50,60,70,80],
+     name:{en:'Prepared Arrows',uk:'Заготовлені стріли',ru:'Заготовленные стрелы'},desc:{en:'While in the squad the hunter prepares arrows: 1 per 2 s, up to {n}. When deployed, each prepared arrow makes the next AA carry a guaranteed Quiver tip and +{k}% damage (no Quiver — just the damage).',uk:'Поки мисливець у загоні, він готує стріли: 1 за 2 с, максимум {n}. Коли його деплоять, кожна заготовлена стріла — наступна АА з гарантованим наконечником Сагайдака і +{k}% шкоди. Без Сагайдака — просто +шкода.',ru:'Пока охотник в отряде, он готовит стрелы: 1 за 2 с, максимум {n}. Когда его деплоят, каждая заготовленная стрела — следующая АА с гарантированным наконечником Колчана и +{k}% урона. Без Колчана — просто +урон.'}},
+    // ───────────── МИСЛИВЕЦЬ: підтримка ─────────────
+    {id:'archer.share',cls:'archer',kind:'perk',tags:['cast','bomb'],max:5,n:[10,9,8,7,6],
+     name:{en:'Hand Out Arrows',uk:'Роздача стріл',ru:'Раздача стрел'},desc:{en:'Every {n} s the next AA of every ally is guaranteed to apply the Quiver tip (Dynamite explodes in an ally’s hands too). Without Quiver — Notch.',uk:'Раз на {n} с наступна АА кожного союзника гарантовано накладає наконечник Сагайдака (Динаміт вибухає і в руках союзника). Якщо Сагайдака немає — Надріз.',ru:'Раз в {n} с следующая АА каждого союзника гарантированно накладывает наконечник Колчана (Динамит взрывается и в руках союзника). Без Колчана — Надрез.'}},
+    {id:'archer.weakspot',cls:'archer',kind:'perk',tags:['crit'],max:5,n:[6,8,10,12,15],
+     name:{en:'Weak Spot',uk:'Слабке місце',ru:'Слабое место'},desc:{en:'Enemies with 2 or more debuff types take +{n}% damage from the whole squad.',uk:'Вороги з ≥2 типами дебафів отримують від усього загону +{n}% шкоди.',ru:'Враги с ≥2 типами дебаффов получают от всего отряда +{n}% урона.'}},
+    {id:'archer.herbs',cls:'archer',kind:'perk',tags:['cast','shield'],max:5,n:[12,11,10,9,8],k:[8,10,12,14,16],
+     name:{en:'Field Herbs',uk:'Польові трави',ru:'Полевые травы'},desc:{en:'Every {n} s the ally with the lowest HP heals {k}% of max HP and gains +15% attack speed for 3 s.',uk:'Раз на {n} с союзник з найменшим ХП лікується на {k}% макс. ХП і отримує +15% швидкості атаки на 3 с.',ru:'Раз в {n} с союзник с наименьшим ОЗ лечится на {k}% макс. ОЗ и получает +15% скорости атаки на 3 с.'}},
+    {id:'archer.net',cls:'archer',kind:'perk',tags:['control','cast'],max:5,n:[14,13,12,11,10],k:[1,1.2,1.4,1.6,2],
+     name:{en:'Snare Net',uk:'Ловча сітка',ru:'Ловчая сеть'},desc:{en:'Every {n} s a net flies into the largest group of enemies: everyone within 30 is rooted for {k} s.',uk:'Раз на {n} с сітка в найбільшу групу ворогів: усі в радіусі 30 знерухомлені на {k} с.',ru:'Раз в {n} с сеть в самую большую группу врагов: все в радиусе 30 обездвижены на {k} с.'}},
+    {id:'archer.trap',cls:'archer',kind:'perk',tags:['control','cast'],max:5,n:[12,11,10,9,8],k:[150,175,200,225,275],
+     name:{en:'Bear Trap',uk:'Капкан',ru:'Капкан'},desc:{en:'Every {n} s sets a trap where enemies are thickest (up to 120): {k}% and a 1.5 s stun; enemies nearby (r 25) are slowed by 40% for 2 s. The trap lies for 10 s.',uk:'Раз на {n} с капкан там, де найбільше ворогів (до 120): {k}% і оглушення 1.5 с; вороги поруч (r 25) сповільнені на 40% на 2 с. Капкан лежить 10 с.',ru:'Раз в {n} с капкан там, где больше всего врагов (до 120): {k}% и оглушение 1.5 с; враги рядом (r 25) замедлены на 40% на 2 с. Капкан лежит 10 с.'}},
+    // ───────────── МИСЛИВЕЦЬ: Яструб ─────────────
+    {id:'archer.hawk',cls:'archer',kind:'perk',tags:['cast','control'],max:5,n:[10,9,8,7,6],k:[120,140,160,180,220],
+     name:{en:'Hawk',uk:'Яструб',ru:'Ястреб'},desc:{en:'Every {n} s the hawk dives at an enemy winding up a blow at an ally (otherwise the nearest one): {k}%, the windup is interrupted. Unlocks Hawk Training and Shod Claws.',uk:'Раз на {n} с яструб пікірує на ворога, що замахується на союзника; якщо такого немає — на найближчого. Шкода {k}%, замах переривається. Відкриває «Вишкіл яструба» і «Окуті кігті».',ru:'Раз в {n} с ястреб пикирует на врага, замахивающегося на союзника; если такого нет — на ближайшего. Урон {k}%, замах прерывается. Открывает «Выучку ястреба» и «Окованные когти».'}},
+    {id:'archer.training',cls:'archer',kind:'perk',tags:['cast'],max:1,requires:'archer.hawk',followUp:'hawkTraining',
+     name:{en:'Hawk Training',uk:'Вишкіл яструба',ru:'Выучка ястреба'},desc:{en:'One training of your choice: Claws, Sentinel or Scout. After the choice the card leaves the pool.',uk:'Один вишкіл на вибір: Кігті, Вартовий або Розвідник. Після вибору картка зникає з пулу.',ru:'Одна выучка на выбор: Когти, Страж или Разведчик. После выбора карта исчезает из пула.'}},
+    {id:'archer.training.claws',cls:'archer',kind:'perk',tags:['cast'],max:1,requires:'archer.training',group:'hawkTraining',followOnly:true,
+     name:{en:'Claws',uk:'Кігті',ru:'Когти'},desc:{en:'The hawk strikes 3 times in a row for 60% each instead of once.',uk:'Яструб б’є 3 рази поспіль по 60% замість одного удару.',ru:'Ястреб бьёт 3 раза подряд по 60% вместо одного удара.'}},
+    {id:'archer.training.sentinel',cls:'archer',kind:'perk',tags:['shield'],max:1,requires:'archer.training',group:'hawkTraining',followOnly:true,
+     name:{en:'Sentinel',uk:'Вартовий',ru:'Страж'},desc:{en:'Between dives the hawk circles over the squad and intercepts an enemy projectile once every 4 s.',uk:'Між атаками кружляє над загоном і раз на 4 с перехоплює ворожий снаряд.',ru:'Между атаками кружит над отрядом и раз в 4 с перехватывает вражеский снаряд.'}},
+    {id:'archer.training.scout',cls:'archer',kind:'perk',tags:['crit'],max:1,requires:'archer.training',group:'hawkTraining',followOnly:true,
+     name:{en:'Scout',uk:'Розвідник',ru:'Разведчик'},desc:{en:'The dive target takes +15% damage from the squad for 3 s.',uk:'Ціль пікірування 3 с отримує від загону +15% шкоди.',ru:'Цель пикирования 3 с получает от отряда +15% урона.'}},
+    {id:'archer.claws',cls:'archer',kind:'perk',tags:['cast','bleed'],max:5,requires:'archer.hawk',n:[50,60,70,85,100],followUp:'hawkClaw',
+     name:{en:'Shod Claws',uk:'Окуті кігті',ru:'Окованные когти'},desc:{en:'Hawk damage +{n}%. Every hawk strike applies a debuff; the type is chosen once, when first taken.',uk:'Шкода яструба +{n}%. Кожен удар яструба накладає дебаф. Тип обирається один раз при першому взятті.',ru:'Урон ястреба +{n}%. Каждый удар ястреба накладывает дебафф. Тип выбирается один раз при первом взятии.'}},
+    {id:'archer.claw.jagged',cls:'archer',kind:'perk',tags:['bleed'],max:1,requires:'archer.claws',group:'hawkClaw',followOnly:true,
+     name:{en:'Jagged Claws',uk:'Зазубрені кігті',ru:'Зазубренные когти'},desc:{en:'Hawk strikes: 1 Bleed stack.',uk:'Удари яструба: 1 стак Кровотечі.',ru:'Удары ястреба: 1 стак Кровотечения.'}},
+    {id:'archer.claw.tar',cls:'archer',kind:'perk',tags:['burn'],max:1,requires:'archer.claws',group:'hawkClaw',followOnly:true,
+     name:{en:'Tarred Claws',uk:'Смоляні кігті',ru:'Смоляные когти'},desc:{en:'Hawk strikes: Burning.',uk:'Удари яструба: Горіння.',ru:'Удары ястреба: Горение.'}},
+    {id:'archer.claw.blade',cls:'archer',kind:'perk',tags:['crit'],max:1,requires:'archer.claws',group:'hawkClaw',followOnly:true,
+     name:{en:'Blade Claws',uk:'Кігті-леза',ru:'Когти-лезвия'},desc:{en:'Hawk strikes: Notch.',uk:'Удари яструба: Надріз.',ru:'Удары ястреба: Надрез.'}},
+    // ───────────── МИСЛИВЕЦЬ: здібність лідера (F) ─────────────
+    {id:'archer.horn',cls:'archer',kind:'perk',tags:['speed','cast'],max:5,n:[10,12,15,17,20],
+     name:{en:'Hunting Horn',uk:'Мисливський ріг',ru:'Охотничий рог'},desc:{en:'When the squad leader uses F (anyone, the hunter too): current cooldowns of the squad −{n}% and +15% attack speed for 4 s.',uk:'Коли лідер загону використовує F (будь-хто, мисливець теж): загону −{n}% поточних перезарядок і +15% швидкості атаки на 4 с.',ru:'Когда лидер отряда использует F (любой, охотник тоже): отряду −{n}% текущих перезарядок и +15% скорости атаки на 4 с.'}},
+    {id:'archer.rain',cls:'archer',kind:'perk',tags:['cast','control'],max:5,leaderOnly:true,n:[3,4,5,6,8],
+     name:{en:'Arrow Rain',uk:'Злива стріл',ru:'Ливень стрел'},desc:{en:'Rain gets +{n} arrows; every arrow slows by 30% for 2 s. Rain arrows count for Quiver.',uk:'Злива отримує +{n} стріл; кожна стріла сповільнює на 30% на 2 с. Стріли Зливи рахуються для Сагайдака.',ru:'Ливень получает +{n} стрел; каждая стрела замедляет на 30% на 2 с. Стрелы Ливня считаются для Колчана.'}},
+    {id:'archer.tower',cls:'archer',kind:'perk',tags:['pos','control'],max:5,notLeader:true,n:[2,2,3,3,4],
+     name:{en:'Hunting Tower',uk:'Мисливська вишка',ru:'Охотничья вышка'},desc:{en:'In Deployment the Quiver chance is +30%. Ambush sets {n} traps around the hide.',uk:'У Deployment шанс Сагайдака +30%. «Засідка» ставить {n} капкани навколо схованки.',ru:'В Deployment шанс Колчана +30%. «Засада» ставит {n} капкана вокруг укрытия.'}},
     // ───────────── Інші класи: поки одна картка ─────────────
     {id:'generic.damage',cls:'*',kind:'perk',tags:[],max:5,n:[5,10,15,20,25],
      name:{en:'Sharpened Claws',uk:'Нагострені кігті',ru:'Заточенные когти'},desc:{en:'Damage +{n}%.',uk:'Шкода +{n}%.',ru:'Урон +{n}%.'}}
 ];
 var PERK_BY_ID = Object.freeze(Object.fromEntries(PERK_DEFS.map(d=>[d.id,d])));
 // Класи з повним пулом карток. Решта отримує лише generic.*.
-var PERK_FULL_CLASSES = new Set(['mage','knight','swordsman','rogue','priest','gunner','warrior']);
+var PERK_FULL_CLASSES = new Set(['mage','knight','swordsman','rogue','priest','gunner','warrior','archer']);
 // Стандартна АА класу (не картка): маг — вогняна куля, лицар — булава («Армійська звичка»).
-var PERK_DEFAULT_STYLE = Object.freeze({mage:'fireball',knight:'mace',swordsman:'clan',rogue:'pair',priest:'touch',gunner:'musket',warrior:'blade'});
+var PERK_DEFAULT_STYLE = Object.freeze({mage:'fireball',knight:'mace',swordsman:'clan',rogue:'pair',priest:'touch',gunner:'musket',warrior:'blade',archer:'hunting'});
 // Ранг обраного стилю (стилі з рангами — маг).
 function perkStyleRank(u){const s=u?.perk?.style;if(!s)return 0;const d=PERK_DEFS.find(d=>d.kind==='style'&&d.cls===u.classId&&d.style===s);return d?perkRank(u,d.id):0;}
 function perkLang(){return GAME_LANGUAGE==='uk'?'uk':GAME_LANGUAGE==='ru'||GAME_LANGUAGE==='be'?'ru':'en';}
