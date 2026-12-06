@@ -1,0 +1,62 @@
+[
+  {
+    "name": "dance maximum 85 on standard preset",
+    "pass": true
+  },
+  {
+    "name": "F reaches 100 and releases cap on expiry",
+    "pass": true,
+    "speed": 99.96433289814783
+  },
+  {
+    "name": "F steering still slows for hard turns",
+    "pass": true,
+    "speed": 20.055457312475077
+  },
+  {
+    "name": "wall angle 15",
+    "pass": true,
+    "heading": 90,
+    "speed": 63
+  },
+  {
+    "name": "wall angle 44",
+    "pass": true,
+    "heading": 90,
+    "speed": 63
+  },
+  {
+    "name": "wall angle 45",
+    "pass": true,
+    "heading": 135,
+    "speed": 78.75
+  },
+  {
+    "name": "wall angle 60",
+    "pass": true,
+    "heading": 150.00000000000003,
+    "speed": 78.75
+  },
+  {
+    "name": "wall angle 90",
+    "pass": true,
+    "heading": -180,
+    "speed": 78.75
+  },
+  {
+    "name": "second contact inside bounce window does not stack speed",
+    "pass": true
+  },
+  {
+    "name": "leader slash reaches distant target, follower does not create arc",
+    "pass": true
+  },
+  {
+    "name": "ability slash reaches 92.8",
+    "pass": true
+  },
+  {
+    "name": "migrates old defaults",
+    "pass": true
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "class": "warrior",
+  "type": "basic_attack",
+  "size": [
+    128,
+    128
+  ],
+  "frames": 8,
+  "fps": 10,
+  "contactFrame": 3,
+  "durationsMs": [
+    100,
+    120,
+    140,
+    60,
+    80,
+    110,
+    110,
+    80
+  ],
+  "pivot": [
+    64,
+    125
+  ],
+  "source": "generated sheet, nearest-neighbor, original palette, binary alpha"
+}

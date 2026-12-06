@@ -1,0 +1,17 @@
+'use strict';const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);const rows=[];
+// Старі механіки бою в грі вимкнено (LEGACY_COMBAT); цей набір перевіряє їхній код, тож вмикає.
+Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
+
+function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
+function setup(cls,guard=false){const s=new Fn({...en},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123),q=s.squad,k=s.combat.skills;s.autoSpawn=false;q.leader.classId='warrior';const g=q.addUnit(guard?cls:'knight'),u=guard?g:q.addUnit(cls);for(const a of [q.leader,...q.chain])Object.assign(a,{x:500,y:500,hp:a.maxHp*.5,unsettled:false,skillCd:0});return {s,q,k,u};}
+function spawn(s,x,y){const e=s.enemies.spawn('wolf',x,y);e.hp=500;e.maxHp=1000;e.state='windup';e.stateTime=1;s.enemies.rebuildGrid();return e;}
+const classes=['knight','warrior','swordsman','rogue','archer','mage','priest','gunner','bard'];
+for(const id of classes)test(id+' innate with real applicable target',()=>{const {s,q,k,u}=setup(id);const e=spawn(s,515,500);assert(k.innate(u,id==='priest'?q.leader:e));assert(!k.innate(u,id==='priest'?q.leader:e));assert.equal(u.innateReady,s.enemies.clock+3);});
+for(const id of classes)for(const role of ['leader','guard','front','middle','rear','pickup'])test(id+' '+role+' role works',()=>{const {s,q,k,u:cat}=setup(id,role==='guard');let u=cat;if(role==='leader'){u=q.leader;u.classId=id;}const a=q.addUnit('archer'),b=q.addUnit('gunner');for(const x of [a,b])Object.assign(x,{x:500,y:505,hp:x.maxHp*.5,unsettled:false});spawn(s,480,500);const e=spawn(s,515,500);spawn(s,518,503);assert(k.roleArt(u,role,e));assert(k.effects.length>0);});
+test('new control has shared immunity even from two different classes',()=>{const {s,k,u}=setup('warrior'),e=spawn(s,515,500);assert(k.control(e,.45,.8,true,30,u));assert.equal(e.state,'chase');const before=e.kx;assert(!k.control(e,.1,9,true,90,u));assert.equal(e.kx,before);s.enemies.clock+=1.5;assert(k.control(e,.5,.7));});
+test('role CC does not cross a wall',()=>{const {s,k,u}=setup('warrior'),e=spawn(s,515,500);s.enemies.lineClear=()=>false;assert(!k.roleArt(u,'front',e));assert.equal(e.slowTime,0);});
+test('guard cannot trigger when far from leader',()=>{const {s,k,u}=setup('warrior',true);spawn(s,515,500);u.x=800;assert(!k.roleArt(u,'guard'));});
+test('actual eligible collection calls role once, repeated collection cannot',()=>{const {s,q,k,u}=setup('warrior');let calls=0;const original=k.pickupArt.bind(k);k.pickupArt=a=>{calls++;return original(a);};assert(q.splitAt(1));q.groups[0].pendingJoin=true;q.checkRejoin(false);assert.equal(calls,1);assert(q.splitAt(1));q.groups[0].pendingJoin=true;q.checkRejoin(false);assert.equal(calls,1);});
+test('real mobile cast invokes only current role',()=>{const {s,q,k,u}=setup('warrior');spawn(s,480,500);let roles=[];q.bus.on('roleArt',e=>roles.push(e.role));assert(k.cast(u));assert.equal(roles.length,1);assert.equal(roles[0],'rear');});
+test('ordinary healing does not accidentally ward enemies',()=>{const {s,k,u}=setup('priest'),e=spawn(s,515,500);assert(!k.innate(u,e));assert.equal(e.fieldShield,undefined);});
+fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));console.log(rows.filter(x=>!x.pass));if(rows.some(r=>!r.pass))process.exitCode=1;

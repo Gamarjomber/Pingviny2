@@ -1,0 +1,114 @@
+{
+ "frames": [
+  {
+   "filename": "shield_bash 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 1.png",
+   "frame": {
+    "x": 63,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 2.png",
+   "frame": {
+    "x": 126,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 3.png",
+   "frame": {
+    "x": 189,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 4.png",
+   "frame": {
+    "x": 252,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 5.png",
+   "frame": {
+    "x": 315,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 6.png",
+   "frame": {
+    "x": 378,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 7.png",
+   "frame": {
+    "x": 441,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 8.png",
+   "frame": {
+    "x": 504,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 9.png",
+   "frame": {
+    "x": 567,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  },
+  {
+   "filename": "shield_bash 10.png",
+   "frame": {
+    "x": 630,
+    "y": 0,
+    "w": 63,
+    "h": 82
+   },
+   "duration": 42
+  }
+ ]
+}

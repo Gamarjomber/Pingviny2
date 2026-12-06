@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "frenzy 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 1",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 2",
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 3",
+   "frame": {
+    "x": 312,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 4",
+   "frame": {
+    "x": 0,
+    "y": 112,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 5",
+   "frame": {
+    "x": 104,
+    "y": 112,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 6",
+   "frame": {
+    "x": 208,
+    "y": 112,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 7",
+   "frame": {
+    "x": 312,
+    "y": 112,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 8",
+   "frame": {
+    "x": 0,
+    "y": 224,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 9",
+   "frame": {
+    "x": 104,
+    "y": 224,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 10",
+   "frame": {
+    "x": 208,
+    "y": 224,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  },
+  {
+   "filename": "frenzy 11",
+   "frame": {
+    "x": 312,
+    "y": 224,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "frenzy.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 416,
+   "h": 336
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "frenzy",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "hawk/frenzy",
+   "name": "Hawk frenzy",
+   "fps": 30,
+   "loop": false,
+   "frames": 12,
+   "frameSize": [
+    104,
+    112
+   ],
+   "pivot": [
+    56,
+    56
+   ],
+   "columns": 4
+  }
+ }
+}

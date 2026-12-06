@@ -1,0 +1,633 @@
+{
+ "frames": [
+  {
+   "filename": "taunt 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 1",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 2",
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 3",
+   "frame": {
+    "x": 432,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 4",
+   "frame": {
+    "x": 576,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 5",
+   "frame": {
+    "x": 0,
+    "y": 122,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 6",
+   "frame": {
+    "x": 144,
+    "y": 122,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 7",
+   "frame": {
+    "x": 288,
+    "y": 122,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 8",
+   "frame": {
+    "x": 432,
+    "y": 122,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 9",
+   "frame": {
+    "x": 576,
+    "y": 122,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 10",
+   "frame": {
+    "x": 0,
+    "y": 244,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 11",
+   "frame": {
+    "x": 144,
+    "y": 244,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 12",
+   "frame": {
+    "x": 288,
+    "y": 244,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 13",
+   "frame": {
+    "x": 432,
+    "y": 244,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 14",
+   "frame": {
+    "x": 576,
+    "y": 244,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 15",
+   "frame": {
+    "x": 0,
+    "y": 366,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 16",
+   "frame": {
+    "x": 144,
+    "y": 366,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 17",
+   "frame": {
+    "x": 288,
+    "y": 366,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 18",
+   "frame": {
+    "x": 432,
+    "y": 366,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 19",
+   "frame": {
+    "x": 576,
+    "y": 366,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 20",
+   "frame": {
+    "x": 0,
+    "y": 488,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 21",
+   "frame": {
+    "x": 144,
+    "y": 488,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 22",
+   "frame": {
+    "x": 288,
+    "y": 488,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 23",
+   "frame": {
+    "x": 432,
+    "y": 488,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 24",
+   "frame": {
+    "x": 576,
+    "y": 488,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 25",
+   "frame": {
+    "x": 0,
+    "y": 610,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  },
+  {
+   "filename": "taunt 26",
+   "frame": {
+    "x": 144,
+    "y": 610,
+    "w": 144,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 122
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "taunt.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 720,
+   "h": 732
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "taunt",
+    "from": 0,
+    "to": 26,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "hawk/taunt",
+   "name": "Hawk taunt",
+   "fps": 30,
+   "loop": false,
+   "frames": 27,
+   "frameSize": [
+    144,
+    122
+   ],
+   "pivot": [
+    72,
+    80
+   ],
+   "columns": 5
+  }
+ }
+}

@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "fire-absorb-shield 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 1.png",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 2.png",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 3.png",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 4.png",
+   "frame": {
+    "x": 0,
+    "y": 98,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 5.png",
+   "frame": {
+    "x": 80,
+    "y": 98,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 6.png",
+   "frame": {
+    "x": 160,
+    "y": 98,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 7.png",
+   "frame": {
+    "x": 240,
+    "y": 98,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 8.png",
+   "frame": {
+    "x": 0,
+    "y": 196,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 9.png",
+   "frame": {
+    "x": 80,
+    "y": 196,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 10.png",
+   "frame": {
+    "x": 160,
+    "y": 196,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  },
+  {
+   "filename": "fire-absorb-shield 11.png",
+   "frame": {
+    "x": 240,
+    "y": 196,
+    "w": 80,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 98
+   },
+   "pivot": {
+    "x": 0.5625,
+    "y": 0.5612244897959183
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "fire-absorb-shield.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 320,
+   "h": 294
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 45,
+   "y": 55
+  },
+  "frameTags": [
+   {
+    "name": "fire-absorb-shield",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

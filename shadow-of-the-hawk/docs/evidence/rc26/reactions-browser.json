@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "checks": [
+    "unique names",
+    "leader right",
+    "low HP portrait, speech & glow & shake",
+    "queued downed",
+    "new recruit name and tail left",
+    "scatter cohort shake and speech",
+    "real regroup speaker"
+  ],
+  "pageErrors": []
+}

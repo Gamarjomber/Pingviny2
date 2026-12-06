@@ -1,0 +1,394 @@
+var EnemyView = class {
+    sim;
+    g;
+    /** @type {any[]} слід великої кулі */
+    shotTrail = [];
+    art;
+    missileArt;
+    fieldsArt;
+    xpArt;
+    xpSprites;
+    ambientArt;
+    /** @type {any} */
+    scene;
+    xpClock = 0;
+    constructor(scene, sim) {
+        this.sim = sim;
+        this.scene = scene;
+        this.g = scene.add.graphics().setDepth(12);
+        // Легка тряска камери лише за явним запитом (удар воїна-лідера); бойові події її не викликають.
+        sim.bus.on('screenShake', e => scene.cameras?.main?.shake(e.ms, e.power));
+        this.xpArt = scene.add.graphics().setDepth(8.0);
+        this.xpSprites = new CombatArtPool(scene,512,8.05);
+        this.ambientArt = new CombatArtPool(scene,16,8.1);
+        this.art = new CombatArtPool(scene, 192);
+        this.fieldsArt = new CombatArtPool(scene, 96, 8.7);
+        this.missileArt = new CombatArtPool(scene, 512, 14);
+    }
+    draw() {
+        let e = this.g;
+        e.clear();
+        this.art.begin();
+        this.fieldsArt.begin();
+        drawFormationSkills(e, this.sim.combat.skills,this.art,this.fieldsArt);
+        drawPerkEffects(e, this.sim.perks, this.fieldsArt, this.art);
+        drawLeaderArts(e, this.sim.warrior, this.fieldsArt, this.art);
+        drawClassPassives(e, this.sim.passives, this.fieldsArt);
+        this.drawCommand();
+        this.drawPath();
+        this.fieldsArt.end();
+        this.drawWarriorStrikes();
+        this.art.end();
+        this.drawProjectiles();
+        this.drawExperience();
+        this.drawAmbient();
+    }
+    drawExperience() {
+        const g=this.xpArt;g.clear();this.xpSprites.begin();this.xpClock=this.scene.time.now/1000;
+        for(const o of this.sim.mastery.orbs){
+            if(!this.art.inView(o.x,o.y,8))continue;
+            // RC37.90: кульки в стилі Minecraft (номінал = розмір), переливаються й підстрибують.
+            const orb=xpOrbTexture(o.value,this.xpClock,o.phase??((o.x*.013+o.y*.007)%1)),size=XP_ORB_DISPLAY[orb.tier],bob=Math.sin(this.xpClock*4+(o.phase??0)*6)*1.2;
+            if(this.scene.textures.exists(orb.key)){if(!this.xpSprites.stampTexture(orb.key,o.x,o.y-2+bob,0,size,size,1))continue;}
+            else if(!this.xpSprites.stamp('xp',o.x,o.y,0,8,8,.95))g.fillStyle(0x50cbe5,1).fillCircle(o.x,o.y,2.4);
+        }
+        this.xpSprites.end();
+    }
+    drawAmbient() {
+        this.ambientArt.begin();
+        const zones=this.sim.arena?.zones??[];
+        for(const z of zones)if(!z.pack&&(z.id==='village'||z.id==='abandonedPost')){
+            this.ambientArt.stamp('campfire',z.x+32,z.y-24,0,20,24,.9);
+            this.ambientArt.stamp('embers',z.x+32,z.y-39,0,14,16,.5);
+        }
+        this.ambientArt.end();
+    }
+    drawCommand() {
+        const e = this.g;
+        const command=this.sim.warrior.commandArt,h=this.sim.squad.leader;
+        if(command?.cls==='rogue'){
+            this.art.stampTexture(hairTexture(this.art.scene,'spr_rogue_0',command.owner?.hairColorId??this.sim.squad.leader.hairColorId),command.x,command.y,0,20,20,.42);
+            this.art.stamp('shadow',command.x,command.y+4,0,25,17,.32);
+        }else if(command?.cls==='gunner'){
+            // Exact line-of-sight aiming aid, not decorative VFX.
+            const nx=Math.cos(command.angle),ny=Math.sin(command.angle);let range=190;
+            for(let d=4;d<=190;d+=4)if(!this.sim.enemies.lineClear(h.x,h.y,h.x+nx*d,h.y+ny*d)){range=d-4;break;}
+            const origin=vfxContactAnchor('gunner',h.x,h.y,command.angle);this.art.stamp('bullet_impact',origin.x,origin.y,command.angle,24,20,.85,Math.min(.22,command.charge*.35));
+        }else if(command?.cls==='priest'){
+            this.fieldsArt.stamp('field_holy',h.x,vfxGroundY(h.y),0,180,108,.85);
+        }else if(command?.cls==='bard'){
+            const living = this.sim.squad.aliveUnits();
+            for (const unit of command.eligible) {
+                if (!command.used.has(unit) && unit.hp > 0 && unit.mode !== 'down' && living.includes(unit)) {
+                    this.art.stamp('song_buff', unit.x, unit.y - 10, 0, 12, 7, .75);
+                }
+            }
+        }
+    }
+    drawPath() {
+        const e = this.g;
+        const art=this.sim.warrior.pathArt;
+        // Samurai's path is invisible until the actual double cut; no debug rope.
+        for(const p of this.sim.warrior.pathEffects){
+            const fade=Math.min(1,p.life*2);
+            if(p.art.cls==='archer')this.fieldsArt.stamp('field_trap',p.x,vfxGroundY(p.y),0,38,28,fade*.95);
+            else this.fieldsArt.stamp('field_fire',p.x,vfxGroundY(p.y),0,p.art.def.r*2.1,p.art.def.r*1.45,fade*.95);
+        }
+    }
+    drawWarriorStrikes() {
+        for(const fx of this.sim.warrior.sweeps){
+            const progress=clamp(1-fx.life/.24,0,1);
+            this.art.stamp('cleave',fx.x+Math.cos(fx.dir)*fx.range*.48,fx.y+Math.sin(fx.dir)*fx.range*.48-3,fx.dir,Math.min(52,fx.range*1.05),Math.min(64,fx.range*1.6),.94,vfxPresentationPhase('cleave',progress));
+        }
+        for(const w of this.sim.warrior.waves){
+            const progress=clamp(w.traveled/w.range,0,.99),width=w.length*(1-Math.cos(WAVE_ARC))+w.halfWidth*2,height=2*(w.length*Math.sin(WAVE_ARC)+w.halfWidth);
+            const offset=(width/2-w.halfWidth);
+            this.art.stamp('cleave',w.x-Math.cos(w.dir)*offset,w.y-Math.sin(w.dir)*offset,w.dir,width,height,.85,progress);
+        }
+    }
+    drawProjectiles() {
+        this.missileArt.begin();
+        // Слід великої кулі (ЗЛ мушкетерки): швидко розсіюється.
+        const now=this.missileArt.scene.time.now;this.shotTrail=(this.shotTrail??[]).filter(p=>now-p.born<220);
+        for(let i=1;i<this.shotTrail.length;i++){const a=this.shotTrail[i-1],b=this.shotTrail[i];if(Math.hypot(b.x-a.x,b.y-a.y)>60)continue;const k=1-(now-a.born)/220;this.g.lineStyle(a.w*k*1.8,0xffc87a,.18*k).lineBetween(a.x,a.y,b.x,b.y);this.g.lineStyle(Math.max(.5,a.w*k*.6),0xfff4dc,.6*k).lineBetween(a.x,a.y,b.x,b.y);}
+        for (const projectile of this.sim.combat.projectiles) {
+            const magnitude = Math.hypot(projectile.vx, projectile.vy) || 1;
+            const dx = projectile.vx / magnitude, dy = projectile.vy / magnitude;
+            let {x, y, visual} = projectile;
+            // Молот паладина малює rendering/perk-effects.js (обертовий силует).
+            if (visual === 'hammer' || visual === 'axe') continue;   // малюють perk-effects.js
+            // Do not render flight inside the firing character. The simulation still owns collisions.
+            if(projectile.origin&&projectile.sourceClass){
+                const traveled=Math.hypot(x-projectile.origin.x,y-projectile.origin.y);
+                const muzzle=vfxContactAnchor(projectile.sourceClass,projectile.origin.x,projectile.origin.y,Math.atan2(dy,dx));
+                const launch=Math.hypot(muzzle.x-projectile.origin.x,muzzle.y-projectile.origin.y);
+                // Converge from the visible weapon to the authoritative flight path.
+                const blend=clamp(1-traveled/Math.max(1,launch*1.5),0,1);
+                if(traveled<launch*.45)continue;
+                x+=(muzzle.x-projectile.origin.x-dx*launch)*blend;
+                y+=(muzzle.y-projectile.origin.y-dy*launch)*blend;
+            }
+            let key = 'orb';
+            if (visual === 'arrow') key = projectile.infused ? 'fire_arrow' : 'arrow';
+            else if (visual === 'bullet') key = 'fire_bullet';   // постріл мушкетерки — вогняна куля
+            else if (visual === 'note') key = 'sound';
+            else if (visual === 'holy') key = 'holy_bolt';
+            const textures = this.missileArt.scene.textures;
+            if (!this.missileArt.inView(x, y, 32) || !textures.exists('vfx_' + key)) continue;
+            const size = visual === 'arrow' ? 27 : visual === 'bullet' ? 30 : visual==='fire'?34:visual==='note'?32:22;
+            const height=visual==='fire'?19:visual==='bullet'?8:visual==='arrow'?10:visual==='note'?20:14;
+            // The projectile's leading pivot follows its actual collision coordinate.
+            const sc=projectile.scale??1;
+            this.missileArt.stamp(key,x,y,Math.atan2(dy,dx),size*sc,height*sc,.95);
+            if(projectile.trail)this.shotTrail.push({x,y,born:this.missileArt.scene.time.now,w:height*sc*.7});
+        }
+        this.missileArt.end();
+    }
+};
+var CombatView = class {
+    scene;
+    sim;
+    images = new Map;
+    tele;
+    shadow;
+    bossTele;
+    statusArt;
+    constructor(e, t) {
+        this.scene = e;
+        this.sim = t;
+        this.tele = e.add.graphics().setDepth(9);
+        this.bossTele=e.add.graphics().setDepth(7.72);
+        this.shadow = e.add.graphics().setDepth(7.7);
+        this.statusArt = new CombatArtPool(e,640,11.5);
+    }
+    draw() {
+        let e = new Set;
+        this.tele.clear();
+        this.bossTele.clear();
+        this.shadow.clear();
+        this.statusArt.begin();
+        const view = this.scene.cameras.main.worldView;
+        // Поля чаклунів: коло-попередження наповнюється до удару, потім короткий спалах.
+        for (const f of this.sim.enemies.fields ?? []) {
+            const k = Math.min(1, f.t / f.delay), pulse = .5 + .5 * Math.sin(f.t * 18);
+            if (f.t < f.delay) {
+                this.tele.fillStyle(0x4b1f7a, .16 + .14 * k).fillCircle(f.x, f.y, f.r);
+                this.tele.fillStyle(0x8a4dff, .18 + .22 * k).fillCircle(f.x, f.y, f.r * k);
+                this.tele.lineStyle(1.2, 0xb98cff, .55 + .35 * pulse * k).strokeCircle(f.x, f.y, f.r);
+            } else {
+                const a = Math.max(0, 1 - (f.t - f.delay) / .3);
+                this.tele.fillStyle(0xd8c2ff, .55 * a).fillCircle(f.x, f.y, f.r * (1 + .15 * (1 - a)));
+                this.tele.lineStyle(2, 0x6be4ff, .9 * a).strokeCircle(f.x, f.y, f.r * (1 + .25 * (1 - a)));
+            }
+        }
+        for (let t of [...this.sim.enemies.list.filter(m=>!m.dead),...this.sim.enemies.corpses]) {
+            const corpse=t.age!==undefined;
+            const pose=corpse?{angle:0,sx:1,sy:1,freeze:false}:impactPresentation(t,this.sim.enemies.clock);
+            const frameState=pose.freeze?t.impact:t;
+            const deathProgress=corpse?Math.min(1,t.age/t.duration):0;
+            const fade=corpse?Math.min(1,(1-deathProgress)/.24):1;
+            e.add(t.id);
+            let n = this.images.get(t.id);
+            const def = ENEMY_DEFS[t.defId];
+            const visual = forestEnemyVisuals[t.defId];
+            const margin = Math.max(48, (visual?.height ?? 0)*1.5, t.state === `windup` && def.lunge ? def.speed * def.lunge.speedMult * def.lunge.duration + 20 : 48);
+            if (t.x < view.x-margin || t.x > view.right+margin || t.y < view.y-margin || t.y > view.bottom+margin) {
+                if (n?.visible) n.setVisible(false);
+                continue;
+            }
+            const flying=def.sprite==='eagle';
+            drawGroundShadow(this.shadow,t.x,t.y+(flying?11:Math.max(3,def.radius*.6)),def.radius*(flying?2.5:2.15),def.radius*.72,(flying?.78:1)*fade);
+            if (!n) {
+                let e = ENEMY_DEFS[t.defId]?.sprite;
+                n = e && countSpriteFrames(this.scene, e) > 0 ? this.scene.add.image(0, 0, spriteTextureKey(e, 0)) : this.scene.add.image(0, 0, `enemy_${t.defId}`, 0);
+                n.setData(`sprite`, e ?? null);
+                this.images.set(t.id, n);
+            }
+            if (!n.visible) n.setVisible(true);
+            let r = n.getData(`sprite`);
+            if (r && n.texture.key.startsWith(`spr_`)) {
+                let e = countSpriteFrames(this.scene, r);
+                const clip=r+`_attack`, attacking=countSpriteFrames(this.scene,clip)>0 && [`windup`,`lunge`,`recover`,`recoil`].includes(frameState.state);
+                const af=frameState.state===`windup`?(frameState.stateTime<(t.bossAttack?.windup??def.lunge?.windup??.3)*.5?0:1):frameState.state===`lunge`?2:3;
+                let key = attacking?spriteTextureKey(clip,af):spriteTextureKey(r, Math.floor(frameState.anim * 7) % e);
+                // Чаклун: каст — кадри за прогресом касту; стоїть — idle; іде — хода.
+                if(def.edgeCaster){
+                    const cast=countSpriteFrames(this.scene,r+`_cast`),idle=countSpriteFrames(this.scene,r+`_idle`);
+                    if(frameState.state===`cast`&&cast>0)key=spriteTextureKey(r+`_cast`,Math.min(cast-1,Math.floor(frameState.stateTime/def.edgeCaster.castTime*cast)));
+                    else if(!frameState.moving&&idle>0)key=spriteTextureKey(r+`_idle`,Math.floor(frameState.anim*8)%idle);
+                    else key=spriteTextureKey(r,Math.floor(frameState.anim*10)%e);
+                }
+                if (n.texture.key !== key) n.setTexture(key);
+            }
+            else {
+                const frame = Math.floor(frameState.anim * 7) % 2;
+                if (n.frame.name !== frame) n.setFrame(frame);
+            }
+            const x = Math.round(t.x), y = Math.round(t.y-(t.dropLeft??0)*70), flip = t.faceX < 0, depth = this.sim.arena.pack ? arenaSortDepth(this.sim.arena, t.y) : 8 + t.y / 1e5;
+            const scale=visual?visual.scale * rosterVisual.scale/1.4:1;
+            if (visual) n.setOrigin(flip?1-visual.ox:visual.ox,visual.oy);
+            const fall=corpse?Math.min(1,deathProgress*2.5):0;
+            n.setScale(scale*(t.visualScale??1));
+            // Preserve the original pixels and proportions. Only the terminal fallen pose is rotated.
+            const fallen=corpse&&fall>=.7&&!def.bossTier&&!flying;
+            n.setAngle(fallen?t.fallDir*90:0);
+            n.setAlpha(fade);
+            if(corpse){if(fallen)n.setOrigin(.5,.5);n.setPosition(x,y);n.setFlipX(flip);n.setDepth(7.85+t.y/1e5);n.clearTint();n.__enemyTint=0;continue;}
+            if (n.x !== x || n.y !== y) n.setPosition(x,y);
+            if (n.flipX !== flip) n.setFlipX(flip);
+            if(t.dropLeft>0){this.tele.lineStyle(.7,0xa8a39b,.8).lineBetween(t.x,t.y-90,x,y-4);this.tele.lineStyle(1,0x918d75,.65).strokeCircle(t.x,t.y,def.radius+3);}
+            if (n.depth !== depth) n.setDepth(depth);
+            // Telegraphs and contact VFX carry information; don't paint the sprite white/red.
+            // Мітка самурая — червоний фільтр; інакше спрайт не фарбуємо.
+            if((t.samuraiMarkUntil??0)>this.sim.enemies.clock){if(n.__enemyTint!==1){n.tintMode=PhaserEngine.TintModes.MULTIPLY;n.setTint(0xff5050);n.__enemyTint=1;}}
+            else if(n.__enemyTint!==0){n.clearTint();n.__enemyTint=0;}
+            // One catalyst icon, plus an optional separate mark or active slow.
+            const clock=this.sim.enemies.clock, iconY=t.y-Math.max(12,(visual?.height??24)*.5);
+            const key=Object.keys(t.catalysts??{}).find(k=>t.catalysts[k].until>clock);
+            if(key){
+                const stagger=key==='stagger';
+                this.statusArt.stamp(stagger?'stun':key,t.x+4,iconY,0,9,8,.9,stagger?(clock*2+t.id*.13)%1:null);
+            }
+            if((t.markUntil??0)>clock)this.statusArt.stamp('exposed',t.x-5,iconY-1,0,8,8,.9);
+            if((t.leaderVulnUntil??0)>clock)this.statusArt.stamp('fracture',t.x+6,iconY-1,0,8,8,.9);
+            // Мітка мушкетерки: червоний приціл.
+            if(t.gunMark){const r=def.radius+4,p=.5+.5*Math.sin(clock*6+t.id);this.tele.lineStyle(1.2,0xff3b3b,.65+.3*p).strokeCircle(t.x,t.y,r).lineBetween(t.x-r-3,t.y,t.x-r+3,t.y).lineBetween(t.x+r-3,t.y,t.x+r+3,t.y).lineBetween(t.x,t.y-r-3,t.x,t.y-r+3).lineBetween(t.x,t.y+r-3,t.x,t.y+r+3);}
+            if((t.burnUntil??0)>clock && key!=='heat')this.statusArt.stamp('heat',t.x,iconY+5,0,8,8,.85);
+            if(t.slowTime>0 && key!=='pin')this.statusArt.stamp('pin',t.x,t.y+4,0,10,6,.65);
+            if (t.state === `windup`) {
+                let e = ENEMY_DEFS[t.defId], n = e.lunge, r = e.ranged?n.triggerRange:e.speed * n.speedMult * n.duration, i = t.stateTime / n.windup;
+                const a=t.bossAttack;
+                if(a){
+                    const progress=Math.min(1,t.stateTime/a.windup), angle=Math.atan2(t.diry,t.dirx),g=this.bossTele;
+                    g.fillStyle(0xc55f37,.14+.21*progress);
+                    const reachRadius=a.range+Math.max(this.sim.squad.cfg.unitRadius,this.sim.squad.cfg.leaderRadius);
+                    if(a.kind==='charge'){
+                        const reach=a.speed*a.duration, w=def.radius+this.sim.squad.cfg.unitRadius, dx=t.dirx,dy=t.diry;
+                        g.beginPath();g.moveTo(t.x-dy*w,t.y+dx*w);g.lineTo(t.x+dx*reach-dy*w,t.y+dy*reach+dx*w);g.lineTo(t.x+dx*reach+dy*w,t.y+dy*reach-dx*w);g.lineTo(t.x+dy*w,t.y-dx*w);g.closePath();g.fillPath();
+                    }else if(a.kind==='stomp')g.fillCircle(t.x,t.y,reachRadius);
+                    else{g.beginPath();g.moveTo(t.x,t.y);g.arc(t.x,t.y,reachRadius,angle-a.arc,angle+a.arc,false);g.closePath();g.fillPath();}
+                }
+                // Звичайний ворог перед ривком: без червоної лінії — лише маленький знак «!» над головою, що яснішає до ривка.
+                const mx=Math.round(t.x), my=Math.round(iconY)-8, alpha=.55+.45*Math.min(1,i);
+                this.tele.fillStyle(0x1a1012, .55*alpha).fillRect(mx-2, my-1, 4, 9);
+                this.tele.fillStyle(0xffd24a, alpha).fillRect(mx-1, my, 2, 5).fillRect(mx-1, my+6, 2, 2);
+            }
+        }
+        for(const m of this.sim.enemies.missiles){if(m.spear){const a=Math.atan2(m.vy,m.vx);this.statusArt.stamp('spear',m.x,m.y,a,17,6,.95);}else{this.statusArt.stamp('bullet',m.x,m.y,Math.atan2(m.vy,m.vx),9,4,.9);}}
+        this.statusArt.end();
+        for (let [t, n] of this.images)
+            e.has(t) || (n.destroy(), this.images.delete(t));
+    }
+    clear() {
+        this.statusArt.begin();this.statusArt.end();
+        this.shadow.clear();this.tele.clear();this.bossTele.clear();
+        for (let e of this.images.values())
+            e.destroy();
+        this.images.clear();
+    }
+};
+// Цифри шкоди від крита — червоні.
+// Прямі удари: цифри ділять канал обмеження «hit»; решта джерел — проки, їхні цифри вище на PROC_TEXT_RISE.
+var DIRECT_HIT_SOURCES = new Set([`melee`,`ranged`,`sweep`,`classSkill`,`leaderArt`,`other`]);
+var PROC_TEXT_RISE = 9;
+var HEAL_TEXT_FLUSH_MS = 450;
+var CRIT_DAMAGE_TEXT_COLOR = `#ff2a2a`;
+var COMBAT_TEXT_STYLE = {
+    fontFamily: `monospace`, fontSize: `9px`, stroke: `#120d1a`, strokeThickness: 2
+};
+function spawnHitParticles(e, t, n) {
+    const eScene=e;
+    let active = 0;
+    const reserve = () => { if (active >= 120)
+        return false; active++; return true; };
+    const release = obj => { active = Math.max(0, active - 1); obj.destroy(); };
+    if (LEGACY_COMBAT.trance) createTranceHud(e);
+    let hitActive=0;
+    const recentEnemyText=new Map(),recentFlash=new Map();
+    const bucket=(map,x,y,ms,channel='generic')=>{
+        const now=e.time.now,key=channel+':'+Math.floor(x/18)+':'+Math.floor(y/18);
+        if((map.get(key)??-Infinity)>now-ms)return false;
+        if(map.size>=256)map.clear();map.set(key,now);return true;
+    };
+    const flash=(key,x,y,size,ms,angle=0,alpha=.85,flipX=false)=>{
+        if(hitActive>=48 || !e.textures.exists('vfx_'+key+'_0') || !reserve())return;
+        hitActive++;
+        const clip=VFX_CLIPS[key],start=clip?.smooth?0:(['hit','control','cleave','holy','blood','crit','dagger','quickdraw','shield'].includes(key)?.14:0);
+        if(clip?.smooth){ms=Math.min(1100,Math.max(ms,clip.ms*.60));alpha=1;}
+        const v=e.cameras?.main?.worldView;if(v?.width>0&&(x<v.x-size||x>v.right+size||y<v.y-size||y>v.bottom+size)){hitActive--;active--;return;}
+        const img=applyVfxSprite(e.add.image(x,y,vfxFrame(key,clip?.smooth?vfxPresentationPhase(key,0):start)).setDepth(13).setRotation(angle).setAlpha(alpha),key,size,size);
+        if(flipX)img.setFlipX?.(true);
+        img.setData('transientVfx',true);
+        const phase={p:0};
+        e.tweens.add({targets:phase,p:1,duration:ms,onUpdate:()=>{img.setTexture(vfxFrame(key,clip?.smooth?vfxPresentationPhase(key,phase.p):start+phase.p*(1-start)));img.setAlpha(alpha*(clip?.smooth?1:(phase.p>.85?(1-phase.p)/.15:1)));if(clip?.smooth&&!img.texture._vfxLinear){img.texture.setFilter(0);img.texture._vfxLinear=true;}},onComplete:()=>{hitActive--;release(img);}});
+    };
+    let r = (x, y, color, startRadius, radius, ms) => {
+        flash([6737151,9425407,16733559].includes(color)?'control':color===8257456?'holy':'hit',x,y,Math.min(84,radius*2),ms);
+    }, i = (t, n, r, i) => {
+        if (!reserve())
+            return;
+        let a = e.add.text(t, n - 8, r, { ...COMBAT_TEXT_STYLE, color: i }).setOrigin(.5).setDepth(40);
+        e.tweens.add({
+            targets: a, y: n - 24, alpha: 0, duration: 650, ease: `Quad.easeOut`, onComplete: () => release(a)
+        });
+    }, a = (x,y,color,count) => {
+        if(bucket(recentFlash,x,y,90))flash('death',x,y,count>5?24:18,280,0,.7);
+    }, o = (x,y,tx,ty,cls=null,style=null) => {
+        const angle=Math.atan2(ty-y,tx-x);
+        // Воїн — pixelfx: важкий півмісяць hawk_cleave, у стилі Шаленство — подвійний червоний розріз hawk_frenzy.
+        const key=cls==='warrior'?(style==='frenzy'?'hawk_frenzy':'hawk_cleave'):({knight:'mace_smash',rogue:'rogue_slash',swordsman:'quickdraw'})[cls]??'cleave';
+        const distance=Math.hypot(tx-x,ty-y),reach=Math.min(distance*.65,14*vfxHeroScale());
+        // Паладин: удар булавою об землю в точці цілі (mace_smash не крутиться — земля лишається пласкою, лише дзеркало вліво).
+        if(cls==='knight'){
+            flash('mace_smash',tx,ty+2*vfxHeroScale(),55*vfxHeroScale(),300,0,1,Math.cos(angle)<0);
+            return;
+        }
+        // Воїн — важкий півмісяць (cleave), самурай — довгий розріз іайдо (quickdraw), розбійниця — кинджал.
+        const size=(cls==='rogue'?43:cls==='swordsman'?39:cls==='warrior'?(style==='frenzy'?44:54):39)*vfxHeroScale();
+        if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),size,cls==='rogue'?150:cls==='warrior'?(style==='frenzy'?220:300):230,angle,cls==='warrior'?1:.95);
+    };
+    t.on(`abilityStart`, e => {
+        // Skill-specific effects are emitted by the actual cast, not a generic activation overlay.
+        if(e.classId==='rogue')flash('cast_rogue',e.x,e.y+4,36,420,0,.75);
+    });
+    // No generic dust / rejoin effect at ability expiry.
+    t.on(`blocked`, e => {
+        e.kind === `front` ? (i(e.x, e.y, tr("227"), `#66ccff`), flash('parry',e.x,e.y-3,16,160)) : Math.round(e.amount) >= 1 && i(e.x, e.y, `-${Math.round(e.amount)}`, `#8fd1ff`);
+    });
+    t.on(`bounce`, e => {
+        flash('landing',e.x-e.nx*6,e.y-e.ny*6+5,19,190,0,.6);
+    });
+    // Deployment and rejoin feedback is local to the unit; no camera displacement.
+    t.on(`holdExpired`, e => r(e.x, e.y, 7829367, 10, 40, 500));
+    t.on(`dash`, e => flash("dash",e.x,e.y+4,27,230,e.heading??0,.7));
+    t.on(`damage`, e => {
+        let t = String(Math.round(e.amount));
+        // Цифри проків (Надріз, Кат, ефекти бафів) мають свій канал обмеження і зсув угору, щоб не ховатися за цифрою удару, який їх викликав.
+        const proc = e.kind === `enemy` && !DIRECT_HIT_SOURCES.has(e.source), textY = proc ? e.y - PROC_TEXT_RISE : e.y;
+        // Нульові цифри (дрібні тіки) не показуємо.
+        if (Math.round(e.amount) < 1) return;
+        e.kind === `enemy` ? ((e.crit || e.crossfire || bucket(recentEnemyText,e.x,textY,100,proc?'proc:'+e.source:'hit')) && i(e.x, textY, e.crossfire?`✦ ${t}`:t, e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?`#ffcf77`:`#ffffff`), e.crit ? (bucket(recentFlash,e.x,e.y,65,'crit') && flash('crit',e.x,e.y-3,28,420)) : ((e.crossfire||e.source==='melee'||e.source==='sweep') && bucket(recentFlash,e.x,e.y,65,'impact') && flash(e.crossfire?'crit':'hit',e.x,e.y-3,e.crossfire?26:19,200))) : e.kind === `unit` ? (i(e.x, e.y, t, `#ff6b6b`), flash('blood',e.x,e.y-2,11,170,0,.65)) : (i(e.x, e.y, t, `#ffb347`),flash('blood',e.x,e.y-2,14,170,0,.65));
+    });
+    // Лікування за тік (медитація, регенерація) дає дробові «+0»: накопичуємо на кота й показуємо, коли набереться хоча б 1, не частіше HEAL_TEXT_FLUSH_MS.
+    const pendingHeal=new Map();
+    t.on(`heal`, e => {const key=e.unitId??'?',p=pendingHeal.get(key)??{amount:0,at:-Infinity};p.amount+=e.amount;pendingHeal.set(key,p);const now=eScene.time.now;if(p.amount>=1&&(e.amount>=1||now-p.at>=HEAL_TEXT_FLUSH_MS)){const shown=Math.floor(p.amount);p.amount-=shown;p.at=now;i(e.x,e.y,`+${shown}`,`#cde9a1`);}const q=eScene.sim?.squad;const healer=q&&[q.leader,...q.aliveUnits()].find(u=>u.id===e.healerId);if(healer?.classId==='priest'&&bucket(recentFlash,e.x,e.y,700,'heal'))flash('heal_rise',e.x,vfxGroundY(e.y),46,700,0,.9);});
+    t.on(`attack`, e => {
+        // Вихор і Розлом воїна малюють власний арт (perk-effects.js) — без звичайного замаху поверх.
+        if(e.kind==='melee'&&e.style!=='whirl'&&e.style!=='rupture')o(e.x,e.y,e.tx,e.ty,e.classId,e.style);
+        else if(e.kind==='heal'){} // actual HP restoration owns the healing visual
+        else if(e.kind==='projectile'&&e.classId==='gunner'&&!e.moving){const dir=Math.atan2(e.ty-e.y,e.tx-e.x),m=vfxContactAnchor('gunner',e.x,e.y,dir);flash('shot',m.x,m.y,24*vfxHeroScale(),140,dir,.86);}
+    });
+    t.on('projectileImpact', e=>{
+        if(!bucket(recentFlash,e.x,e.y,65,'projectile'))return;
+        const key=e.infused?'fire_impact':({fire:'fire_impact',arrow:'arrow_impact',bullet:'bullet_impact',holy:'holy_impact',note:'song_impact'})[e.visual]??'hit';
+        flash(key,e.x,e.y,e.visual==='fire'?34:22,e.visual==='fire'?420:260,e.angle,.82);
+    });
+    t.on('xpCollected',e=>{if(bucket(recentFlash,e.x,e.y,110))flash('xp_pickup',e.x,e.y,10,180,0,.65);});
+    t.on('masteryUp',e=>{const q=eScene.sim?.squad;if(!q)return;const u=[q.leader,...q.aliveUnits()].find(u=>u.id===e.unitId);if(u)flash('levelup',u.x,u.y+6,30,450,0,.8);});
+    // The corpse is the death cue; don't cover its silhouette with a generic flash.
+    t.on(`unitDown`, e => {
+        flash('blood',e.x,e.y,19,290,0,.7);
+    });
+    t.on(`unitRevived`, e => {if(Number.isFinite(e.x)&&Number.isFinite(e.y))flash("revive",e.x,e.y+6,30,480,0,.8);});
+    t.on(`unitDied`, e => a(e.x, e.y, 7829367, 8));
+}

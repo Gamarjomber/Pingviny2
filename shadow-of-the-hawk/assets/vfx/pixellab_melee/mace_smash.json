@@ -1,0 +1,124 @@
+{
+ "frames": [
+  {
+   "filename": "mace_smash 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 1.png",
+   "frame": {
+    "x": 81,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 2.png",
+   "frame": {
+    "x": 162,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 3.png",
+   "frame": {
+    "x": 243,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 4.png",
+   "frame": {
+    "x": 324,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 5.png",
+   "frame": {
+    "x": 405,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 6.png",
+   "frame": {
+    "x": 486,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 7.png",
+   "frame": {
+    "x": 567,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 8.png",
+   "frame": {
+    "x": 648,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 9.png",
+   "frame": {
+    "x": 729,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 10.png",
+   "frame": {
+    "x": 810,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  },
+  {
+   "filename": "mace_smash 11.png",
+   "frame": {
+    "x": 891,
+    "y": 0,
+    "w": 81,
+    "h": 74
+   },
+   "duration": 42
+  }
+ ]
+}

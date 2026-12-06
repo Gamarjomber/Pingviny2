@@ -1,0 +1,181 @@
+[
+  {
+    "name": "scatter 1 cats independently",
+    "pass": true,
+    "distance": [
+      60
+    ],
+    "minSeparation": null
+  },
+  {
+    "name": "scatter 2 cats independently",
+    "pass": true,
+    "distance": [
+      74.10268000066371,
+      77
+    ],
+    "minSeparation": 50.5596989310449
+  },
+  {
+    "name": "scatter 3 cats independently",
+    "pass": true,
+    "distance": [
+      88.20536000132745,
+      85.79153515291124,
+      87.84307637880202
+    ],
+    "minSeparation": 50.513322161707215
+  },
+  {
+    "name": "scatter 4 cats independently",
+    "pass": true,
+    "distance": [
+      103.35973122982843,
+      100.16247200078605,
+      102.87986432630792,
+      97
+    ],
+    "minSeparation": 50.05571704429531
+  },
+  {
+    "name": "scatter 5 cats independently",
+    "pass": true,
+    "distance": [
+      118.5141024583295,
+      114.5334088486607,
+      117.91665227381382,
+      109.6493153558961,
+      121.9914004254849
+    ],
+    "minSeparation": 52.469565069172994
+  },
+  {
+    "name": "scatter 6 cats independently",
+    "pass": true,
+    "distance": [
+      133.66847368683042,
+      128.90434569653547,
+      132.95344022131977,
+      123.05902103764166,
+      137.8301334879474,
+      112.35956422716336
+    ],
+    "minSeparation": 55.94080768669363
+  },
+  {
+    "name": "scatter 7 cats independently",
+    "pass": true,
+    "distance": [
+      148.82284491533144,
+      143.27528254441015,
+      147.99022816882564,
+      136.46872671938712,
+      153.6688665504099,
+      124.0098036778524,
+      131.70383916987944
+    ],
+    "minSeparation": 58.271457936332155
+  },
+  {
+    "name": "scatter 8 cats independently",
+    "pass": true,
+    "distance": [
+      163.9772161438325,
+      157.64621939228485,
+      163.02701611633162,
+      149.87843240113276,
+      169.5075996128723,
+      135.6600431285416,
+      144.4406408847097,
+      170.3901373566979
+    ],
+    "minSeparation": 67.6958525802279
+  },
+  {
+    "name": "compact mode 1",
+    "pass": true,
+    "normal": 60,
+    "compact": 47
+  },
+  {
+    "name": "compact mode 3",
+    "pass": true,
+    "normal": 87.27999051101358,
+    "compact": 66.62602499854268
+  },
+  {
+    "name": "compact mode 8",
+    "pass": true,
+    "normal": 156.81591312955038,
+    "compact": 98.56464185661454
+  },
+  {
+    "name": "mass cut spreads farther than single cut",
+    "pass": true,
+    "single": [
+      60
+    ],
+    "mass": [
+      163.9772161438325,
+      157.64621939228485,
+      163.02701611633162,
+      149.87843240113276,
+      169.5075996128723,
+      135.6600431285416,
+      144.4406408847097,
+      170.3901373566979
+    ]
+  },
+  {
+    "name": "deterministic placement",
+    "pass": true
+  },
+  {
+    "name": "wall placement stays on accessible side",
+    "pass": true
+  },
+  {
+    "name": "no partial cut if no safe destination",
+    "pass": true
+  },
+  {
+    "name": "one pickup does not recall siblings, order is actual pickup order",
+    "pass": true
+  },
+  {
+    "name": "newly scattered cat is collectable at age zero",
+    "pass": true
+  },
+  {
+    "name": "blocked pickup stays pending, other cat can join",
+    "pass": true
+  },
+  {
+    "name": "individual expiry does not kill siblings",
+    "pass": true
+  },
+  {
+    "name": "enemy arrival pulse on each transfer without damage",
+    "pass": true
+  },
+  {
+    "name": "instant dash 40",
+    "pass": true
+  },
+  {
+    "name": "instant dash 63",
+    "pass": true
+  },
+  {
+    "name": "instant dash 150",
+    "pass": true
+  },
+  {
+    "name": "instant dash 300",
+    "pass": true
+  },
+  {
+    "name": "swept boundary on a high speed pass",
+    "pass": true
+  }
+]

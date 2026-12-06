@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "plasma-barrier 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 1.png",
+   "frame": {
+    "x": 99,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 2.png",
+   "frame": {
+    "x": 198,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 3.png",
+   "frame": {
+    "x": 297,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 4.png",
+   "frame": {
+    "x": 0,
+    "y": 101,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 5.png",
+   "frame": {
+    "x": 99,
+    "y": 101,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 6.png",
+   "frame": {
+    "x": 198,
+    "y": 101,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 7.png",
+   "frame": {
+    "x": 297,
+    "y": 101,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 8.png",
+   "frame": {
+    "x": 0,
+    "y": 202,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 9.png",
+   "frame": {
+    "x": 99,
+    "y": 202,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 10.png",
+   "frame": {
+    "x": 198,
+    "y": 202,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  },
+  {
+   "filename": "plasma-barrier 11.png",
+   "frame": {
+    "x": 297,
+    "y": 202,
+    "w": 99,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 99,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 99,
+    "h": 101
+   },
+   "pivot": {
+    "x": -0.050505050505050504,
+    "y": 0.5148514851485149
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "plasma-barrier.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 396,
+   "h": 303
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": -5,
+   "y": 52
+  },
+  "frameTags": [
+   {
+    "name": "plasma-barrier",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

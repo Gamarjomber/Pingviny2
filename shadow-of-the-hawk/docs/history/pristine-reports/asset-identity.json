@@ -1,0 +1,20 @@
+{
+  "vendorIdentical": true,
+  "profiles": {
+    "balanced": {
+      "gameTexturesIdentical": 93,
+      "vendorEmbeddedImagesIdentical": 4,
+      "sha256": "9795ab61b3215c69345cac7e9ff5f67ede1088465948269d5993e9d43f73c991"
+    },
+    "horde": {
+      "gameTexturesIdentical": 93,
+      "vendorEmbeddedImagesIdentical": 4,
+      "sha256": "0b8f76e9b3f0c3bae3aa12794ff9f1af9a2a6f28d53165d73a2cf5bf0d10c8a3"
+    },
+    "tactical": {
+      "gameTexturesIdentical": 93,
+      "vendorEmbeddedImagesIdentical": 4,
+      "sha256": "d491919bd79af67b1c030a6359f10e849bb83ce94853b7b0e3990b91aed78ffd"
+    }
+  }
+}

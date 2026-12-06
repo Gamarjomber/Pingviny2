@@ -1,3 +1,18 @@
-dist/
-*.zip
+# Local dependencies and generated files
 node_modules/
+.venv/
+__pycache__/
+*.pyc
+/dist/
+/verification/
+/SHA256SUMS.txt
+# Local configuration, editor files and secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

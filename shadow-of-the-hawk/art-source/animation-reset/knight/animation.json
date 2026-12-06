@@ -1,0 +1,22 @@
+{
+  "attack_move_knight": {
+    "frames": 9,
+    "source": "attack_move_knight-source.png"
+  },
+  "attack_knight": {
+    "frames": 9,
+    "source": "attack_knight-source.png"
+  },
+  "deployed_knight": {
+    "frames": 9,
+    "source": "deployed_knight-source.png"
+  },
+  "leader_knight": {
+    "frames": 9,
+    "source": "leader_knight-source.png"
+  },
+  "idle_knight": {
+    "frames": 8,
+    "source": "idle_knight-source.png"
+  }
+}

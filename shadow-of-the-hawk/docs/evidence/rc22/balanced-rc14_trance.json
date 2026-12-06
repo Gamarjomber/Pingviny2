@@ -1,0 +1,40 @@
+[
+  {
+    "name": "rank thresholds and points multiplier",
+    "pass": true,
+    "score": 1525
+  },
+  {
+    "name": "empty maneuvers earn nothing",
+    "pass": true
+  },
+  {
+    "name": "automatic fighting capped below A",
+    "pass": true
+  },
+  {
+    "name": "variety beats repeated action; cooldown blocks spam",
+    "pass": true
+  },
+  {
+    "name": "inactivity and damage lower trance but not earned score",
+    "pass": true
+  },
+  {
+    "name": "F aura frequency bounded at 10 Hz and enemies slowed",
+    "pass": true,
+    "lineChecks": 10
+  },
+  {
+    "name": "F does not slow enemies through wall",
+    "pass": true
+  },
+  {
+    "name": "sweep hits several targets in arc, not behind or behind wall",
+    "pass": true
+  },
+  {
+    "name": "warrior follower attacks one target without slash",
+    "pass": true
+  }
+]

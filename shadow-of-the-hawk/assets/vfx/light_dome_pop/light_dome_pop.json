@@ -1,0 +1,443 @@
+{
+ "frames": [
+  {
+   "filename": "light-dome-pop 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 1.png",
+   "frame": {
+    "x": 100,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 2.png",
+   "frame": {
+    "x": 200,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 3.png",
+   "frame": {
+    "x": 300,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 4.png",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 5.png",
+   "frame": {
+    "x": 100,
+    "y": 80,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 6.png",
+   "frame": {
+    "x": 200,
+    "y": 80,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 7.png",
+   "frame": {
+    "x": 300,
+    "y": 80,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 8.png",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 9.png",
+   "frame": {
+    "x": 100,
+    "y": 160,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 10.png",
+   "frame": {
+    "x": 200,
+    "y": 160,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 11.png",
+   "frame": {
+    "x": 300,
+    "y": 160,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 12.png",
+   "frame": {
+    "x": 0,
+    "y": 240,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 13.png",
+   "frame": {
+    "x": 100,
+    "y": 240,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 14.png",
+   "frame": {
+    "x": 200,
+    "y": 240,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  },
+  {
+   "filename": "light-dome-pop 15.png",
+   "frame": {
+    "x": 300,
+    "y": 240,
+    "w": 100,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 80
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.825
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "light-dome-pop.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 400,
+   "h": 320
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 50,
+   "y": 66
+  },
+  "frameTags": [
+   {
+    "name": "light-dome-pop",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ }
+}

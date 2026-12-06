@@ -1,0 +1,128 @@
+[
+  {
+    "profile": "balanced",
+    "pass": true,
+    "errors": [],
+    "casts": {
+      "cast": [
+        "knight",
+        "rogue",
+        "archer",
+        "mage",
+        "priest",
+        "swordsman",
+        "bard",
+        "warrior",
+        "gunner"
+      ],
+      "effects": [
+        "shield",
+        "shadow",
+        "link",
+        "shadow",
+        "shadow",
+        "shadow",
+        "arrow",
+        "arrow",
+        "arrow",
+        "fire",
+        "link",
+        "fire",
+        "holy",
+        "link",
+        "cross",
+        "song",
+        "link",
+        "impact",
+        "shot"
+      ],
+      "ready": 9
+    },
+    "effectsDrawn": true,
+    "dossier": true
+  },
+  {
+    "profile": "tactical",
+    "pass": true,
+    "errors": [],
+    "casts": {
+      "cast": [
+        "knight",
+        "rogue",
+        "archer",
+        "mage",
+        "priest",
+        "swordsman",
+        "bard",
+        "warrior",
+        "gunner"
+      ],
+      "effects": [
+        "shield",
+        "shadow",
+        "link",
+        "shadow",
+        "shadow",
+        "shadow",
+        "arrow",
+        "arrow",
+        "arrow",
+        "fire",
+        "link",
+        "fire",
+        "holy",
+        "link",
+        "cross",
+        "song",
+        "link",
+        "impact",
+        "shot"
+      ],
+      "ready": 9
+    },
+    "effectsDrawn": true,
+    "dossier": true
+  },
+  {
+    "profile": "horde",
+    "pass": true,
+    "errors": [],
+    "casts": {
+      "cast": [
+        "knight",
+        "rogue",
+        "archer",
+        "mage",
+        "priest",
+        "swordsman",
+        "bard",
+        "warrior",
+        "gunner"
+      ],
+      "effects": [
+        "shield",
+        "shadow",
+        "link",
+        "shadow",
+        "shadow",
+        "shadow",
+        "arrow",
+        "arrow",
+        "arrow",
+        "fire",
+        "link",
+        "fire",
+        "holy",
+        "link",
+        "cross",
+        "song",
+        "link",
+        "impact",
+        "shot"
+      ],
+      "ready": 9
+    },
+    "effectsDrawn": true,
+    "dossier": true
+  }
+]

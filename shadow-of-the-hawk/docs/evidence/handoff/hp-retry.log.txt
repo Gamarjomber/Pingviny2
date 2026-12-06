@@ -1,0 +1,5 @@
+scene Endless
+cohorts verified
+join {'id': 15, 'joined': True}
+post join {'detached': 2, 'last': '15'}
+damage and HUD update returned

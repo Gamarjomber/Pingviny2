@@ -1,0 +1,443 @@
+{
+ "frames": [
+  {
+   "filename": "priest-light-barrier 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 1.png",
+   "frame": {
+    "x": 28,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 2.png",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 3.png",
+   "frame": {
+    "x": 84,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 4.png",
+   "frame": {
+    "x": 0,
+    "y": 86,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 5.png",
+   "frame": {
+    "x": 28,
+    "y": 86,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 6.png",
+   "frame": {
+    "x": 56,
+    "y": 86,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 7.png",
+   "frame": {
+    "x": 84,
+    "y": 86,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 8.png",
+   "frame": {
+    "x": 0,
+    "y": 172,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 9.png",
+   "frame": {
+    "x": 28,
+    "y": 172,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 10.png",
+   "frame": {
+    "x": 56,
+    "y": 172,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 11.png",
+   "frame": {
+    "x": 84,
+    "y": 172,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 12.png",
+   "frame": {
+    "x": 0,
+    "y": 258,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 13.png",
+   "frame": {
+    "x": 28,
+    "y": 258,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 14.png",
+   "frame": {
+    "x": 56,
+    "y": 258,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "priest-light-barrier 15.png",
+   "frame": {
+    "x": 84,
+    "y": 258,
+    "w": 28,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 86
+   },
+   "pivot": {
+    "x": -1.6071428571428572,
+    "y": 0.5
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "priest-light-barrier.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 112,
+   "h": 344
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": -45,
+   "y": 43
+  },
+  "frameTags": [
+   {
+    "name": "priest-light-barrier",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ }
+}

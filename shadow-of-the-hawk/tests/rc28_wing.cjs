@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);
+// Старі механіки бою в грі вимкнено (LEGACY_COMBAT); цей набір перевіряє їхній код, тож вмикає.
+Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
+
+const rows=[];
+function test(name,fn){try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}console.log(JSON.stringify(rows.at(-1)));}
+function setup(n=0){const s=new Fn({...en},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;s.squad.addUnit('knight');for(let i=0;i<n;i++)s.squad.addUnit('gunner');if(n)assert(s.squad.splitAt(1));s.enemies.update(0);return s;}
+// Агро: ворог біжить на найближчого — лідера, кота в ланцюгу чи в Deployment, ілюзію мага або тінь розбійниці.
+test('aggro: the nearest cat (leader, chain, deployed), mage illusion or rogue shadow',()=>{const s=setup(2),e=s.enemies,q=s.squad,h=q.leader,k=q.chain[0],u=e.detached[0];Object.assign(h,{x:500,y:500});Object.assign(k,{x:300,y:500});Object.assign(u,{x:800,y:500});
+    const at=x=>{const m=e.spawn('rat',x,500);e.pickTarget(m);return m;};assert.equal(at(510).targetUnitId,null,'leader');assert.equal(at(310).targetUnitId,k.id,'chain cat');assert.equal(at(790).targetUnitId,u.id,'deployed cat');
+    const sh=s.perks.rogue.spawnDouble(k,1200,500,6,40,false),cl={id:-901,artClone:true,x:1500,y:500,hp:10,dead:false};s.warrior.arts.clones.push(cl);
+    const a=at(1190),b=at(1490);assert.equal(a.targetDecoy,sh);assert.equal(e.targetPos(a),sh,'chases the shadow');assert.equal(b.targetDecoy,cl);sh.left=0;assert.equal(e.targetPos(a),cl,'shadow gone → next nearest');return{};});
+test('collection and fall retarget without waiting',()=>{const s=setup(2),e=s.enemies,q=s.squad,u=e.detached[0],m=e.spawn('rat',u.x+4,u.y);e.pickTarget(m);assert.equal(m.targetUnitId,u.id);const g=q.groups.find(g=>g.units[0]===u);g.pendingJoin=true;q.checkRejoin(false);e.update(0);assert(!e.detached.includes(u));const v=e.detached[0];m.x=v.x+4;m.y=v.y;e.pickTarget(m);assert.equal(m.targetUnitId,v.id);v.hp=0;e.update(0);assert.notEqual(m.targetUnitId,v.id);});
+function target(s){const e=s.enemies.spawn('wolf',500,500);e.hp=e.maxHp=1000;return e;}
+function hit(s,e,id,x,y,detached=false){const hp=e.hp;s.enemies.hurt(e,10,x,y,0,'ranged',{id,x,y,detached});return hp-e.hp;}
+test('opposite angles with detached cat, 20% bonus and cooldown',()=>{const s=setup(),e=target(s);assert.equal(hit(s,e,1,450,500,true),10);assert.equal(hit(s,e,2,550,500),12);assert.equal(hit(s,e,1,450,500,true),10);s.enemies.clock=.66;assert.equal(hit(s,e,2,550,500),12);});
+test('same side, same cat, no detached, compact separation, expired mark: no bonus',()=>{for(const [a,b,delay] of [[[1,450,500,true],[2,430,500],0],[[1,450,500,true],[1,550,500],0],[[1,450,500],[2,550,500],0],[[1,480,500,true],[2,520,500],0],[[1,450,500,true],[2,550,500],1.41]]){const s=setup(),e=target(s);assert.equal(hit(s,e,...a),10);s.enemies.clock=delay;assert.equal(hit(s,e,...b),10);}});
+test('projectile preserves original source for crossfire',()=>{const s=setup(),e=target(s),q=s.squad,u=q.chain[0];u.classId='gunner';u.x=450;u.y=500;u.atkCd=0;s.enemies.rebuildGrid();s.combat.updateUnit(u,.01);const p=s.combat.projectiles[0];assert(p);assert.equal(p.origin.x,450);assert.equal(p.origin.id,u.id);u.x=600;assert.equal(p.origin.x,450);});
+test('leader class attacks and does not receive warrior sweep unless warrior',()=>{const s=setup(),q=s.squad,h=q.leader,e=target(s);Object.assign(h,{classId:'gunner',id:'leader',atkCd:0,skillCd:10});e.x=530;s.enemies.rebuildGrid();s.combat.update(.01);assert(!s.combat.projectiles.some(p=>p.origin.id==='leader'),'windup must precede the shot');for(let i=0;i<120&&!s.combat.projectiles.some(p=>p.origin.id==='leader');i++)s.combat.update(1/120);assert(s.combat.projectiles.some(p=>p.origin.id==='leader'));s.warrior.updateSlash(.01);assert.equal(s.warrior.sweeps.length,0);h.classId='warrior';s.warrior.updateSlash(.01);assert.equal(s.warrior.sweeps.length,1);});
+test('guard bounce no longer reduces cooldown',()=>{const s=setup(),q=s.squad,u=q.chain[0];u.skillCd=6;s.enemies.spawn('rat',u.x+20,u.y);for(let i=0;i<5;i++){s.time=i*6;s.bus.emit('bounce',{fresh:true,x:q.leader.x,y:q.leader.y});}assert.equal(u.skillCd,6);});
+fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));if(rows.some(r=>!r.pass))process.exitCode=1;

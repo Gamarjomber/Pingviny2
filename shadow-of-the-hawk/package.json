@@ -1,0 +1,46 @@
+{
+  "name": "shadow-of-the-hawk-alpha",
+  "version": "0.82.2-alpha",
+  "private": true,
+  "description": "Offline Phaser prototype with six locales, silhouette HUD and live reactions.",
+  "scripts": {
+    "build": "node build.cjs",
+    "check": "node tests/static-check.cjs",
+    "verify": "node verify.cjs",
+    "verify:quick": "node verify.cjs",
+    "verify:baseline": "node tools/compare-baseline.cjs",
+    "verify:browser": "python tests/browser-smoke.py",
+    "test": "node verify.cjs",
+    "verify:repro": "node tools/verify-repro.cjs",
+    "verify:release": "node tools/verify-release.cjs",
+    "index": "node tools/source-index.cjs",
+    "verify:dossier": "python tests/browser-dossier.py",
+    "verify:hp": "python tests/browser-hp.py",
+    "verify:reactions": "python tests/browser-reactions.py",
+    "locale:sync": "node tools/localization.cjs",
+    "verify:localization": "python tests/browser-localization.py",
+    "verify:momentum": "python tests/browser-momentum.py",
+    "verify:formation": "python tests/browser-formation.py",
+    "verify:walk": "python tests/browser-walk.py",
+    "verify:reaction-pack": "node tests/reactions-pack.cjs",
+    "verify:reaction-events": "python tests/browser-reaction-events.py",
+    "verify:deployment": "python tests/browser-deployment.py",
+    "verify:wing": "python tests/browser-wing.py",
+    "verify:rc30": "python tests/browser-rc30.py",
+    "verify:rc31": "python tests/browser-rc31.py",
+    "verify:rc32": "python tests/browser-rc32.py",
+    "verify:rc34": "python tests/browser-rc34.py",
+    "verify:rc35": "python tests/browser-rc35.py",
+    "verify:rc36": "python tests/browser-rc36.py",
+    "verify:rc37": "python tests/browser-rc37.py",
+    "verify:intro": "python tests/browser-intro.py",
+    "verify:xp-pause": "python tests/browser-xp-pause.py",
+    "verify:tactical-command": "python tests/browser-rc3734-command.py"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

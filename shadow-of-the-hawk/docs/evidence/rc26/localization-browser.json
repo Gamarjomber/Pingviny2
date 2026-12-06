@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "locale": "en",
+      "pass": true,
+      "heading": "Settings",
+      "encyclopedia": "Encyclopedia"
+    },
+    {
+      "locale": "ja",
+      "pass": true,
+      "heading": "設定",
+      "encyclopedia": "図鑑"
+    },
+    {
+      "locale": "be",
+      "pass": true,
+      "heading": "Налады",
+      "encyclopedia": "Энцыклапедыя"
+    },
+    {
+      "locale": "ru",
+      "pass": true,
+      "heading": "Настройки",
+      "encyclopedia": "Энциклопедия"
+    },
+    {
+      "locale": "uk",
+      "pass": true,
+      "heading": "Налаштування",
+      "encyclopedia": "Енциклопедія"
+    },
+    {
+      "locale": "pl",
+      "pass": true,
+      "heading": "Ustawienia",
+      "encyclopedia": "Encyklopedia"
+    },
+    {
+      "name": "Polish low HP reaction",
+      "pass": true,
+      "text": "Dobra, to akurat naprawdę bolało."
+    }
+  ],
+  "pageErrors": []
+}

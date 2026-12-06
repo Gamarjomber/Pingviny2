@@ -1,0 +1,6 @@
+{
+  "vendor/phaser.bundle.js": "224193f41a5f017826a3ef4f7649dce105bc7d65aa2b0a98698f799258ca5e12",
+  "tests/baseline/core-balanced.cjs": "cc6941d3bd8de0b8a0cb46f7a630c7fd7b05b38d483d6fedaf55033c5e77b892",
+  "tests/baseline/core-horde.cjs": "e64e82a6bc7cfb735c47365686817f29ca19802e119760d3a6cebf81c45c17fe",
+  "tests/baseline/core-tactical.cjs": "9a9a360025cd20e6a3c6447b2a0402d98de748733d134c92af78a3f950f18ab7"
+}

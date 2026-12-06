@@ -1,0 +1,191 @@
+[
+  {
+    "profile": "balanced",
+    "pass": true,
+    "errors": [],
+    "shift": true,
+    "deployment": {
+      "normalExtent": 141.25004584178058,
+      "compactExtent": 112.791720148744,
+      "result": [
+        {
+          "cls": "knight",
+          "x": 396.08135673530796,
+          "y": 543.850743621269,
+          "distance": 112.791720148744
+        },
+        {
+          "cls": "warrior",
+          "x": 436.1049572351278,
+          "y": 576.1471467639972,
+          "distance": 99.40304044757671
+        },
+        {
+          "cls": "priest",
+          "x": 423.21411631154706,
+          "y": 500,
+          "distance": 76.78588368845294
+        },
+        {
+          "cls": "bard",
+          "x": 445.29424249201486,
+          "y": 454.09641905177597,
+          "distance": 71.41329461936782
+        },
+        {
+          "cls": "mage",
+          "x": 494.46704817192995,
+          "y": 436.7580712165005,
+          "distance": 63.483502677380386
+        },
+        {
+          "cls": "gunner",
+          "x": 468.0530702727293,
+          "y": 522.3694810176908,
+          "distance": 38.999999999999986
+        }
+      ],
+      "min": 50.10913562748662,
+      "bonus": 30,
+      "left": 1.2,
+      "transfers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "version": "0.01-rc27-deployment"
+    }
+  },
+  {
+    "profile": "horde",
+    "pass": true,
+    "errors": [],
+    "shift": true,
+    "deployment": {
+      "normalExtent": 141.25004584178058,
+      "compactExtent": 112.791720148744,
+      "result": [
+        {
+          "cls": "knight",
+          "x": 396.08135673530796,
+          "y": 543.850743621269,
+          "distance": 112.791720148744
+        },
+        {
+          "cls": "warrior",
+          "x": 436.1049572351278,
+          "y": 576.1471467639972,
+          "distance": 99.40304044757671
+        },
+        {
+          "cls": "priest",
+          "x": 423.21411631154706,
+          "y": 500,
+          "distance": 76.78588368845294
+        },
+        {
+          "cls": "bard",
+          "x": 445.29424249201486,
+          "y": 454.09641905177597,
+          "distance": 71.41329461936782
+        },
+        {
+          "cls": "mage",
+          "x": 494.46704817192995,
+          "y": 436.7580712165005,
+          "distance": 63.483502677380386
+        },
+        {
+          "cls": "gunner",
+          "x": 468.0530702727293,
+          "y": 522.3694810176908,
+          "distance": 38.999999999999986
+        }
+      ],
+      "min": 50.10913562748662,
+      "bonus": 30,
+      "left": 1.2,
+      "transfers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "version": "0.01-rc27-deployment"
+    }
+  },
+  {
+    "profile": "tactical",
+    "pass": true,
+    "errors": [],
+    "shift": true,
+    "deployment": {
+      "normalExtent": 141.25004584178058,
+      "compactExtent": 112.791720148744,
+      "result": [
+        {
+          "cls": "knight",
+          "x": 396.08135673530796,
+          "y": 543.850743621269,
+          "distance": 112.791720148744
+        },
+        {
+          "cls": "warrior",
+          "x": 436.1049572351278,
+          "y": 576.1471467639972,
+          "distance": 99.40304044757671
+        },
+        {
+          "cls": "priest",
+          "x": 423.21411631154706,
+          "y": 500,
+          "distance": 76.78588368845294
+        },
+        {
+          "cls": "bard",
+          "x": 445.29424249201486,
+          "y": 454.09641905177597,
+          "distance": 71.41329461936782
+        },
+        {
+          "cls": "mage",
+          "x": 494.46704817192995,
+          "y": 436.7580712165005,
+          "distance": 63.483502677380386
+        },
+        {
+          "cls": "gunner",
+          "x": 468.0530702727293,
+          "y": 522.3694810176908,
+          "distance": 38.999999999999986
+        }
+      ],
+      "min": 50.10913562748662,
+      "bonus": 30,
+      "left": 1.2,
+      "transfers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "version": "0.01-rc27-deployment"
+    }
+  }
+]

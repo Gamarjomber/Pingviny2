@@ -1,0 +1,370 @@
+[
+  {
+    "index": 0,
+    "source": "animations/fire_mage_green/pixellab-At-the-post--raise-staff-and-f-1795723658284.png",
+    "clip": "pl_skill_hold_mage",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 1,
+    "source": "animations/fire_mage_green/pixellab-Lose-balance-from-the-moving-s-1795718338028.png",
+    "clip": "pl_down_mage",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 2,
+    "source": "animations/fire_mage_green/pixellab-Plant-feet--draw-staff-back-an-1795723552649.png",
+    "clip": "pl_basic_hold_mage",
+    "frames": 9,
+    "contact": 6
+  },
+  {
+    "index": 3,
+    "source": "animations/fire_mage_green/pixellab-Stand-with-staff-in-ready-posi-1795723047894.png",
+    "clip": "pl_idle_mage",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 4,
+    "source": "animations/fire_mage_green/pixellab-While-marching-gather-energy-w-1795719057458.png",
+    "clip": "pl_skill_move_mage",
+    "frames": 9,
+    "contact": 7
+  },
+  {
+    "index": 5,
+    "source": "animations/fire_mage_green/pixellab-While-walking-gather-with-free-1795719281696.png",
+    "clip": "pl_basic_move_mage",
+    "frames": 9,
+    "contact": 6
+  },
+  {
+    "index": 6,
+    "source": "animations/hunter_green/pixellab-Continue-stepping--nock-one-ar-1795719794332.png",
+    "clip": "pl_basic_move_archer",
+    "frames": 9,
+    "contact": 7
+  },
+  {
+    "index": 7,
+    "source": "animations/hunter_green/pixellab-Lose-balance-from-the-moving-s-1795720299473.png",
+    "clip": "pl_down_archer",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 8,
+    "source": "animations/hunter_green/pixellab-While-marching--keep-bow-secur-1795719929523.png",
+    "clip": "pl_f_trap_archer",
+    "frames": 9,
+    "contact": 5
+  },
+  {
+    "index": 9,
+    "source": "animations/marksman_green/pixellab-Advance-with-short-alternating-1795710449241.png",
+    "clip": "pl_f_aim_gunner",
+    "frames": 3,
+    "contact": 2
+  },
+  {
+    "index": 10,
+    "source": "animations/marksman_green/pixellab-Continue-stepping-while-loweri-1795710356934.png",
+    "clip": "pl_f_exit_gunner",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 11,
+    "source": "animations/marksman_green/pixellab-Continue-stepping-while-loweri-1795710725808.png",
+    "status": "alternate / not assigned"
+  },
+  {
+    "index": 12,
+    "source": "animations/marksman_green/pixellab-From-moving-aimed-posture-fire-1795710402339.png",
+    "clip": "pl_f_fire_gunner",
+    "frames": 9,
+    "contact": 3
+  },
+  {
+    "index": 13,
+    "source": "animations/marksman_green/pixellab-Lose-balance-from-the-moving-s-1795710305942.png",
+    "clip": "pl_down_gunner",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 14,
+    "source": "animations/marksman_green/pixellab-Plant-feet--shoulder-and-aim-m-1795710517521.png",
+    "clip": "pl_basic_hold_gunner",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 15,
+    "source": "animations/marksman_green/pixellab-Stand-alert-with-musket-lowere-1795710614432.png",
+    "clip": "pl_idle_gunner",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 16,
+    "source": "animations/marksman_green/pixellab-While-stepping-shoulder-the-mu-1795710568991.png",
+    "clip": "pl_basic_move_gunner",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 17,
+    "source": "animations/paladin_green/pixellab-Alternate-walking-steps-while--1795709980955.png",
+    "clip": "pl_f_enter_knight",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 18,
+    "source": "animations/paladin_green/pixellab-Breathe-subtly-with-a-slight-c-1795709704264.png",
+    "clip": "pl_idle_knight",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 19,
+    "source": "animations/paladin_green/pixellab-Coil-the-torso-and-lift-the-sp-1795709869038.png",
+    "clip": "pl_basic_move_knight",
+    "frames": 9,
+    "contact": 5
+  },
+  {
+    "index": 20,
+    "source": "animations/paladin_green/pixellab-Continue-striding--shifting-we-1795710135988.png",
+    "status": "alternate / not assigned"
+  },
+  {
+    "index": 21,
+    "source": "animations/paladin_green/pixellab-Continue-walking-forward-attac-1795717215870.png",
+    "status": "alternate / not assigned"
+  },
+  {
+    "index": 22,
+    "source": "animations/paladin_green/pixellab-Draw-the-shield-slightly-back--1795709916945.png",
+    "clip": "pl_skill_move_knight",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 23,
+    "source": "animations/paladin_green/pixellab-Lose-balance-from-the-moving-s-1795710081784.png",
+    "clip": "pl_down_knight",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 24,
+    "source": "animations/paladin_green/pixellab-Plant-both-feet-wide--drive-th-1795709820701.png",
+    "clip": "pl_skill_hold_knight",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 25,
+    "source": "animations/paladin_green/pixellab-Plant-the-feet-and-pull-the-ma-1795709765129.png",
+    "clip": "pl_basic_hold_knight",
+    "frames": 9,
+    "contact": 5
+  },
+  {
+    "index": 26,
+    "source": "animations/paladin_green/pixellab-Swing-the-mace-upward-in-a-wid-1795710200935.png",
+    "status": "alternate / not assigned"
+  },
+  {
+    "index": 27,
+    "source": "animations/rogue_green/pixellab-Continue-quick-steps--make-one-1795716758901.png",
+    "clip": "pl_basic_move_rogue",
+    "frames": 9,
+    "contact": 3
+  },
+  {
+    "index": 28,
+    "source": "animations/rogue_green/pixellab-Crouch-lightly-in-a-planted-lo-1795724135944.png",
+    "clip": "pl_idle_rogue",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 29,
+    "source": "animations/rogue_green/pixellab-From-planted-low-guard-make-on-1795723937846.png",
+    "clip": "pl_basic_hold_rogue",
+    "frames": 9,
+    "contact": 2
+  },
+  {
+    "index": 30,
+    "source": "animations/rogue_green/pixellab-Keep-alternating-steps--dip-sh-1795718210425.png",
+    "clip": "pl_f_feint_rogue",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 31,
+    "source": "animations/rogue_green/pixellab-Lose-balance-from-the-moving-s-1795718068542.png",
+    "clip": "pl_down_rogue",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 32,
+    "source": "animations/rogue_green/pixellab-While-stepping--execute-rapid--1795717760299.png",
+    "clip": "pl_skill_move_rogue",
+    "frames": 9,
+    "contact": 3
+  },
+  {
+    "index": 33,
+    "source": "animations/rogue_green/pixellab-While-stepping--execute-two-ra-1795717948761.png",
+    "status": "alternate / not assigned"
+  },
+  {
+    "index": 34,
+    "source": "animations/samuiai_green/pixellab-Advance-with-two-precise-cuts--1795720921515.png",
+    "clip": "pl_skill_move_swordsman",
+    "frames": 9,
+    "contact": 3
+  },
+  {
+    "index": 35,
+    "source": "animations/samuiai_green/pixellab-Balanced-planted-guard--one-cr-1795724472927.png",
+    "clip": "pl_basic_hold_swordsman",
+    "frames": 9,
+    "contact": 2
+  },
+  {
+    "index": 36,
+    "source": "animations/samuiai_green/pixellab-From-moving-draw-ready-posture-1795724403839.png",
+    "clip": "pl_f_finish_swordsman",
+    "frames": 9,
+    "contact": 3
+  },
+  {
+    "index": 37,
+    "source": "animations/samuiai_green/pixellab-From-planted-guard-shift-weigh-1795724532924.png",
+    "clip": "pl_skill_hold_swordsman",
+    "frames": 9,
+    "contact": 2
+  },
+  {
+    "index": 38,
+    "source": "animations/samuiai_green/pixellab-Keep-alternating-steps--make-o-1795720500795.png",
+    "clip": "pl_basic_move_swordsman",
+    "frames": 9,
+    "contact": 5
+  },
+  {
+    "index": 39,
+    "source": "animations/samuiai_green/pixellab-Keep-stepping--lower-the-cente-1795721089368.png",
+    "clip": "pl_f_enter_swordsman",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 40,
+    "source": "animations/samuiai_green/pixellab-Lose-balance-from-the-moving-s-1795721149005.png",
+    "clip": "pl_down_swordsman",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 41,
+    "source": "animations/samuiai_green/pixellab-Stand-balanced-in-katana-guard-1795724597920.png",
+    "clip": "pl_idle_swordsman",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 42,
+    "source": "animations/samuiai_green/pixellab-Walk-continuously-in-low-focus-1795721330069.png",
+    "clip": "pl_f_walk_swordsman",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 43,
+    "source": "animations/skald_green/pixellab-Lose-balance-from-the-moving-s-1795710223614.png",
+    "clip": "pl_down_bard",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 44,
+    "source": "animations/skald_green/pixellab-Plant-feet--strum-one-expressi-1795710106196.png",
+    "clip": "pl_basic_hold_bard",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 45,
+    "source": "animations/skald_green/pixellab-Stand-with-lute-held-naturally-1795710038747 (1).png",
+    "clip": "pl_idle_bard",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 46,
+    "source": "animations/skald_green/pixellab-While-stepping-lift-the-strumm-1795710170937.png",
+    "clip": "pl_basic_move_bard",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 47,
+    "source": "animations/warrior_green/pixellab-Advance-in-energetic-alternati-1795716450981.png",
+    "clip": "pl_f_run_warrior",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 48,
+    "source": "animations/warrior_green/pixellab-Brace-both-feet--deep-overhead-1795728259091.png",
+    "clip": "pl_basic_hold_warrior",
+    "frames": 9,
+    "contact": 5
+  },
+  {
+    "index": 49,
+    "source": "animations/warrior_green/pixellab-Continue-striding--shift-weigh-1795716112666.png",
+    "clip": "pl_basic_move_warrior",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 50,
+    "source": "animations/warrior_green/pixellab-Lose-balance-from-the-moving-s-1795716616707.png",
+    "clip": "pl_down_warrior",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 51,
+    "source": "animations/warrior_green/pixellab-Plant-both-feet--coil-hips-and-1795728318182.png",
+    "clip": "pl_skill_hold_warrior",
+    "frames": 9,
+    "contact": 4
+  },
+  {
+    "index": 52,
+    "source": "animations/warrior_green/pixellab-Stand-in-a-grounded-two-handed-1795728204413.png",
+    "clip": "pl_idle_warrior",
+    "frames": 9,
+    "contact": 0
+  },
+  {
+    "index": 53,
+    "source": "animations/warrior_green/pixellab-While-advancing-make-one-wide--1795716247737.png",
+    "clip": "pl_skill_move_warrior",
+    "frames": 9,
+    "contact": 3
+  }
+]

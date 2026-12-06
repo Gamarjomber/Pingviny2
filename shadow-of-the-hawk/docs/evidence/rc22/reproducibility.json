@@ -1,0 +1,73 @@
+{
+  "pass": true,
+  "builds": {
+    "balanced": {
+      "filename": "Shadow-alpha-0.01-RC22-performance-balanced.html",
+      "sha256": "c60f82796031eb0c1b277e680ceb6c51228a61c45af4bef781718393753af86e"
+    },
+    "horde": {
+      "filename": "Shadow-alpha-0.01-RC22-performance-horde.html",
+      "sha256": "830be03d5ff7ef67397267bf2ee6cbffcce15e2ada5e1ce47ac63e265bd1780a"
+    },
+    "tactical": {
+      "filename": "Shadow-alpha-0.01-RC22-performance-tactical.html",
+      "sha256": "593f293e687b061ff7f836f91b9b7b4c604fb6d3c1222083a5a101940e85a20c"
+    }
+  },
+  "frozenInputs": {
+    "vendor/phaser.bundle.js": "224193f41a5f017826a3ef4f7649dce105bc7d65aa2b0a98698f799258ca5e12",
+    "tests/baseline/core-balanced.cjs": "cc6941d3bd8de0b8a0cb46f7a630c7fd7b05b38d483d6fedaf55033c5e77b892",
+    "tests/baseline/core-horde.cjs": "e64e82a6bc7cfb735c47365686817f29ca19802e119760d3a6cebf81c45c17fe",
+    "tests/baseline/core-tactical.cjs": "9a9a360025cd20e6a3c6447b2a0402d98de748733d134c92af78a3f950f18ab7"
+  },
+  "sourceInputs": {
+    "build.cjs": "4997251b75ca98badb1129522abfb671de03ecc6e0630d4257fd1f88ea6faa4c",
+    "shell.html": "d02e20de37db8f74fee55c5eab832c34a91fc4c24e5f741afbfc5d4fb96ff935",
+    "ui/game.css": "c28a2116626efcafffa34573aa785ea0a7e50414550080428c4b4d222194fc09",
+    "source-order.json": "7fd2bda6a3a3433bdb47c07422e6a515516533cf029f9da48c85a47bc3ef443f",
+    "tools/project.cjs": "bfad60eed41b56f0b9fcfdbaaf1b6171aaff97dd203e12db47944e22eaa9e4f3",
+    "package-lock.json": "9a8db70ae44338aab7dac8157235beba32a5bb1af23d56d33bd197d94ce03f66",
+    "assets/manifest.json": "0e5063e4f57b1c37c2aae1a33d6c9f7e88596aa84961d1219c017b74c4569856",
+    "src/data/localization-catalog.js": "6b90f566f13984ad66a6f87bfe6ca058cae860d4ad4c5e3f7fdfad6dd9063a83",
+    "src/data/localization.js": "db836c4326a2f00fbb0aebf5be5e9267a832a847e456d69b0cda4db8286770db",
+    "src/engine/bootstrap-assets.js": "7cfb24afe524ed619d34fcfd8ce5fc023c9dec84dd0bd259eacccdf47252d832",
+    "src/data/reactions.js": "7a81da2c4204e5023e26c848be4775b34118fbb337355fa5166f4d47334d3ec0",
+    "src/data/reaction-portraits.js": "3bf6fa1eb25d6ad6dfe00f19310fa2ca422137edae330d6a1c0680b61596841a",
+    "src/campaign/progression.js": "cdc5e66b07362b48b4e6de56af7cb30169940cb427fb259e1bc706dda3de1c11",
+    "src/campaign/save-store.js": "f6c62bb5aebdad27e7985900c571837f7afd9815feef258eefecfe305b0ca769",
+    "src/data/hero-classes.js": "38a80f301f6ff4dff2161383d96e83c9e07a476ecb5de1e6adecbcdc0719308f",
+    "src/data/hero-dossiers.js": "c3b37235989bdc28bfa6b19ac2de8298005a8d4bdaba2885601389423e57b079",
+    "src/ui/campaign-components.js": "5803689da877e411deb9416d623c8019426bdcd443c717c27f73fb3e55b1e33d",
+    "src/scenes/campaign-entry.js": "cb335f35c12d334dc5c8cfbde734cd4ad7242b7d41371ac2e8428943acb78d54",
+    "src/scenes/location-complete.js": "123673031581110fcefd6333941c5b310cb507f4138aff67c052ad1222170e60",
+    "src/engine/fixed-stepper.js": "d7075ba266807abd1e35b24c45a6daa818b6b93bfdeb8d24c586f7fd4e91cc82",
+    "src/data/enemy-config.js": "5bed83013b4814d331795ebf9285a6f4612e112399957bc21e5cdb073155a02e",
+    "src/engine/input-and-geometry.js": "cd4d882752dfab66730d72900bd1855b819d31d3505a0d66cb03c41a37c8e004",
+    "src/gameplay/enemy-system.js": "7ff9a4725a2d1672062f31500fb2a4e674a1d75ac9f34b50b1fa9a67c85bdf70",
+    "src/gameplay/warrior-system.js": "e309c8755f8dcee0413ddc5e422578ccc1bcff0de79a4a2a4d58c4862b7ca91c",
+    "src/rendering/combat-view.js": "6d2f04345267860816e0566ca2a197f091b7dd16c3a254099b95fe88592bdc4d",
+    "src/data/squad-config.js": "ce568fbe27fd2ce5b3316f36cbb28b78c4955afbcd10180adacc51c4899da91b",
+    "src/rendering/squad-view.js": "7879aed1e49462628fbb091a6bc52e84f233826389afc11a99279f44a03b8103",
+    "src/world/castle.js": "02b307db324b4edf58aa1595c8a75d5829acda2c3724e63843f94dc7224c3ad3",
+    "src/engine/event-bus.js": "2f3a86b7f91fdd46ed0710cf4add39c90d4c715bb017cd7809c53b72ec2b0675",
+    "src/gameplay/combat-system.js": "b231369502734d3a31e92dced003cbba0385386a401a93fa9c5fdfda2e4551f7",
+    "src/gameplay/modifiers-and-ring.js": "a2f8fb3ed0926c78362d204150838ba188e7ec5c9ef330bda7def18f5a62623a",
+    "src/gameplay/trail.js": "8f98634dd24db40150a0e18e36b75d24871b9a4a3f77574259c6747d1232e69a",
+    "src/gameplay/drive-model.js": "aa39750c139348a955929f12a2c988de497fa8b9759366c03233da90758ceaf9",
+    "src/gameplay/squad.js": "9930ace8bc6e5fdbab910cd6c3665dcbe609de200468ef10c9561858b6ade72c",
+    "src/gameplay/battle-trance.js": "7299cb2362036f09d4071ea2f15c63eb5efbab52280de0cc7800da1509b72f2b",
+    "src/ui/trance-hud.js": "d0268f1e33dcd0c20a42cec19b6bae70f7d94bf7495bd0ff74e0342069c41ac2",
+    "src/gameplay/simulation.js": "e69e3292b6c915beee1058a274fa28ef4fac9afb53355547c5dd7d12d2754a73",
+    "src/world/location-generator.js": "05e7de2d2351e5e5b7fadc5e9d7077588d8705d5ef1826f9c8ff079f90c8ae40",
+    "src/ui/chain-bar.js": "b99c5a0221361b63f4cdbc557dad07964e379a6806f5901f0b9c19a272ad9acf",
+    "src/ui/live-reactions.js": "4edc0dc61b95a043b787b1f658bb2b10066565f46287dcceb3517cf767659707",
+    "src/data/movement-presets.js": "8807be0136c17edf9decbf057d2cccf77b481fe3b3ccc3589f26d037deb367d3",
+    "src/ui/settings-panel.js": "d5e68f58379ebf5674c80b68fe540cfbd4152d758b75d07b6b9df3229e819cd9",
+    "src/ui/hero-dossier.js": "0d2e0d73a8924e15fbde13e57d24b5b77623651c29eba0b6bb6136fcec9d46a9",
+    "src/scenes/location.js": "2d33ab933e9234e2a449ce4584e476284966261644973c94933aeea7162d9f94",
+    "src/scenes/menu-and-campaign.js": "c01c57958080df13d24b26a6fcfc79754e152a879774dfe9450b7f585f849a73",
+    "src/scenes/sandbox.js": "8ca411df28447271e1ec8ec2f9dcfcfa413025b4f119fd1c3d4bb126dcfe1fab",
+    "src/scenes/endless.js": "027836545fefd29cd0777f9c317551a794b8f5c41198e88c8b17a76032a96e6f",
+    "src/engine/launch.js": "987b567c86fcc43abaea687ed42f1ef6fd0af13bcb84f5a1d39e8916b8e72dfd"
+  }
+}

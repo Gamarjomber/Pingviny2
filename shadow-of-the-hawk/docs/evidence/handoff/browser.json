@@ -1,0 +1,81 @@
+[
+  {
+    "profile": "balanced",
+    "pass": true,
+    "errors": [],
+    "textures": 109,
+    "clicks": [
+      {
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "removed": 1,
+        "added": 1
+      }
+    ],
+    "bounce": {
+      "score": 50,
+      "trance": 8,
+      "action": "bounce"
+    },
+    "ability": true,
+    "diagnosticDownload": "shadow-alpha-debug.json"
+  },
+  {
+    "profile": "horde",
+    "pass": true,
+    "errors": [],
+    "textures": 109,
+    "clicks": [
+      {
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "removed": 1,
+        "added": 1
+      }
+    ],
+    "bounce": {
+      "score": 50,
+      "trance": 8,
+      "action": "bounce"
+    },
+    "ability": true
+  },
+  {
+    "profile": "tactical",
+    "pass": true,
+    "errors": [],
+    "textures": 109,
+    "clicks": [
+      {
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "removed": 1,
+        "added": 1
+      }
+    ],
+    "bounce": {
+      "score": 50,
+      "trance": 8,
+      "action": "bounce"
+    },
+    "ability": true
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "name": "all enemy types locked: no crash, no spawn",
+    "pass": true
+  },
+  {
+    "name": "zero weights disable every enemy type",
+    "pass": true
+  },
+  {
+    "name": "only positive eligible weight is chosen",
+    "pass": true
+  },
+  {
+    "name": "infinite viewport rejected",
+    "pass": true
+  },
+  {
+    "name": "invalid time does not poison simulation",
+    "pass": true
+  },
+  {
+    "name": "invalid frame times ignored, later valid step works",
+    "pass": true
+  },
+  {
+    "name": "invalid JSON falls back to natural formation",
+    "pass": true
+  },
+  {
+    "name": "unsafe finite settings clamped, strings rejected",
+    "pass": true
+  },
+  {
+    "name": "cut-contact locks cleaned when units leave formation",
+    "pass": true
+  },
+  {
+    "name": "rejoin clears outdated pass and contact states",
+    "pass": true
+  },
+  {
+    "name": "RC8 spacing migrates once; custom spacing survives",
+    "pass": true
+  }
+]

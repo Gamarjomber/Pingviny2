@@ -1,0 +1,974 @@
+{
+  "shield": {
+    "source": "matched original JSON+PNG: blunt-hit",
+    "frames": 28,
+    "native_ms": 933,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      128,
+      88
+    ]
+  },
+  "cleave": {
+    "source": "matched original JSON+PNG: sword-slash",
+    "frames": 24,
+    "native_ms": 800,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      136,
+      104
+    ]
+  },
+  "cross": {
+    "source": "matched original JSON+PNG: double-slash",
+    "frames": 25,
+    "native_ms": 833,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      164,
+      108
+    ]
+  },
+  "shadow": {
+    "source": "matched original JSON+PNG: dagger-flurry",
+    "frames": 30,
+    "native_ms": 1000,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      148,
+      104
+    ]
+  },
+  "snare": {
+    "source": "matched original JSON+PNG: thorns",
+    "frames": 37,
+    "native_ms": 2433,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      232,
+      92
+    ]
+  },
+  "fire": {
+    "source": "matched original JSON+PNG: fire-ring",
+    "frames": 59,
+    "native_ms": 3933,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      224,
+      128
+    ]
+  },
+  "holy": {
+    "source": "matched original JSON+PNG: heal-aoe",
+    "frames": 88,
+    "native_ms": 2933,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      256,
+      136
+    ]
+  },
+  "shot": {
+    "source": "scifi/muzzle-flash",
+    "frames": 9,
+    "native_ms": 540,
+    "loop": false,
+    "crop": [
+      0,
+      -4,
+      31,
+      27
+    ]
+  },
+  "song": {
+    "source": "matched original JSON+PNG: sunburst",
+    "frames": 120,
+    "native_ms": 4000,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      128,
+      128
+    ]
+  },
+  "hit": {
+    "source": "matched original JSON+PNG: hit-spark",
+    "frames": 16,
+    "native_ms": 533,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      136,
+      80
+    ]
+  },
+  "control": {
+    "source": "matched original JSON+PNG: heavy-landing",
+    "frames": 49,
+    "native_ms": 1633,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      176,
+      80
+    ]
+  },
+  "stun": {
+    "source": "status/stun-stars",
+    "frames": 16,
+    "native_ms": 1200,
+    "loop": true,
+    "crop": [
+      1,
+      -3,
+      45,
+      41
+    ]
+  },
+  "dash": {
+    "source": "k:dash_dust",
+    "frames": 8,
+    "native_ms": 333,
+    "loop": false,
+    "crop": [
+      11,
+      27,
+      43,
+      59
+    ]
+  },
+  "split": {
+    "source": "k:landing_dust",
+    "frames": 8,
+    "native_ms": 333,
+    "loop": false,
+    "crop": [
+      7,
+      20,
+      57,
+      70
+    ]
+  },
+  "rejoin": {
+    "source": "wind/air-burst",
+    "frames": 15,
+    "native_ms": 900,
+    "loop": false,
+    "crop": [
+      8,
+      -5,
+      107,
+      94
+    ]
+  },
+  "revive": {
+    "source": "matched original JSON+PNG: resurrection",
+    "frames": 73,
+    "native_ms": 4833,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      192,
+      160
+    ]
+  },
+  "field_fire": {
+    "source": "matched original JSON+PNG: fire-ring",
+    "frames": 59,
+    "native_ms": 3933,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      224,
+      128
+    ]
+  },
+  "field_holy": {
+    "source": "matched original JSON+PNG: heal-aoe",
+    "frames": 88,
+    "native_ms": 2933,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      256,
+      136
+    ]
+  },
+  "field_song": {
+    "source": "matched original JSON+PNG: heal-aoe",
+    "frames": 88,
+    "native_ms": 2933,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      256,
+      136
+    ]
+  },
+  "field_bastion": {
+    "source": "holy/barrier-block",
+    "frames": 13,
+    "native_ms": 715,
+    "loop": true,
+    "crop": [
+      -4,
+      4,
+      46,
+      54
+    ]
+  },
+  "field_trap": {
+    "source": "arcane/rune-trap",
+    "frames": 14,
+    "native_ms": 910,
+    "loop": true,
+    "crop": [
+      9,
+      0,
+      55,
+      46
+    ]
+  },
+  "barrier": {
+    "source": "matched original JSON+PNG: divine-shield",
+    "frames": 36,
+    "native_ms": 2400,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      88,
+      84
+    ]
+  },
+  "heat": {
+    "source": "status/burning-aura",
+    "frames": 12,
+    "native_ms": 900,
+    "loop": true,
+    "crop": [
+      -6,
+      1,
+      56,
+      63
+    ]
+  },
+  "stagger": {
+    "source": "status/stun-stars",
+    "frames": 16,
+    "native_ms": 1200,
+    "loop": true,
+    "crop": [
+      1,
+      -3,
+      45,
+      41
+    ]
+  },
+  "fracture": {
+    "source": "impacts/rock-shatter",
+    "frames": 13,
+    "native_ms": 780,
+    "loop": true,
+    "crop": [
+      1,
+      0,
+      63,
+      62
+    ]
+  },
+  "wound": {
+    "source": "status/bleeding",
+    "frames": 20,
+    "native_ms": 1600,
+    "loop": true,
+    "crop": [
+      2,
+      11,
+      45,
+      54
+    ]
+  },
+  "exposed": {
+    "source": "status/target-mark",
+    "frames": 16,
+    "native_ms": 960,
+    "loop": true,
+    "crop": [
+      4,
+      4,
+      64,
+      64
+    ]
+  },
+  "pin": {
+    "source": "status/slowed",
+    "frames": 16,
+    "native_ms": 1280,
+    "loop": true,
+    "crop": [
+      0,
+      12,
+      48,
+      60
+    ]
+  },
+  "arrow": {
+    "source": "matched original JSON+PNG: arrow",
+    "frames": 18,
+    "native_ms": 600,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      112,
+      32
+    ]
+  },
+  "fire_arrow": {
+    "source": "matched original JSON+PNG: arrow",
+    "frames": 18,
+    "native_ms": 600,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      112,
+      32
+    ]
+  },
+  "bullet": {
+    "source": "matched original JSON+PNG: bullet-tracer",
+    "frames": 18,
+    "native_ms": 600,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      200,
+      40
+    ]
+  },
+  "fire_bullet": {
+    "source": "matched original JSON+PNG: bullet-tracer",
+    "frames": 18,
+    "native_ms": 600,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      200,
+      40
+    ]
+  },
+  "orb": {
+    "source": "matched original JSON+PNG: fireball",
+    "frames": 36,
+    "native_ms": 1200,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      136,
+      56
+    ]
+  },
+  "holy_bolt": {
+    "source": "projectiles/holy-lance-flight",
+    "frames": 8,
+    "native_ms": 560,
+    "loop": true,
+    "crop": [
+      2,
+      5,
+      70,
+      25
+    ]
+  },
+  "sound": {
+    "source": "matched original JSON+PNG: arcane-missiles",
+    "frames": 54,
+    "native_ms": 1800,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      240,
+      116
+    ]
+  },
+  "tracer": {
+    "source": "matched original JSON+PNG: bullet-tracer",
+    "frames": 18,
+    "native_ms": 600,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      200,
+      40
+    ]
+  },
+  "meteor": {
+    "source": "fire/meteor-strike",
+    "frames": 25,
+    "native_ms": 1500,
+    "loop": false,
+    "crop": [
+      3,
+      0,
+      97,
+      94
+    ]
+  },
+  "smoke": {
+    "source": "smoke/smoke-bomb",
+    "frames": 20,
+    "native_ms": 1400,
+    "loop": false,
+    "crop": [
+      1,
+      0,
+      63,
+      62
+    ]
+  },
+  "aegis": {
+    "source": "matched original JSON+PNG: divine-shield",
+    "frames": 36,
+    "native_ms": 2400,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      88,
+      84
+    ]
+  },
+  "quickdraw": {
+    "source": "matched original JSON+PNG: sword-slash",
+    "frames": 24,
+    "native_ms": 800,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      136,
+      104
+    ]
+  },
+  "dagger": {
+    "source": "matched original JSON+PNG: dagger-flurry",
+    "frames": 30,
+    "native_ms": 1000,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      148,
+      104
+    ]
+  },
+  "parry": {
+    "source": "matched original JSON+PNG: parry",
+    "frames": 31,
+    "native_ms": 1033,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      200,
+      112
+    ]
+  },
+  "blood": {
+    "source": "impacts/blood-splat",
+    "frames": 15,
+    "native_ms": 1050,
+    "loop": false,
+    "crop": [
+      0,
+      -4,
+      128,
+      124
+    ]
+  },
+  "death": {
+    "source": "impacts/death-poof",
+    "frames": 12,
+    "native_ms": 840,
+    "loop": false,
+    "crop": [
+      2,
+      -2,
+      48,
+      44
+    ]
+  },
+  "crit": {
+    "source": "matched original JSON+PNG: crit-hit",
+    "frames": 28,
+    "native_ms": 933,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      216,
+      136
+    ]
+  },
+  "fire_impact": {
+    "source": "Foundry lit: projectiles/fireball-impact",
+    "frames": 8,
+    "native_ms": 560,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      64,
+      56
+    ]
+  },
+  "bullet_impact": {
+    "source": "matched original JSON+PNG: bullet-impact",
+    "frames": 43,
+    "native_ms": 1433,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      152,
+      100
+    ]
+  },
+  "arrow_impact": {
+    "source": "projectiles/arrow-impact",
+    "frames": 16,
+    "native_ms": 960,
+    "loop": false,
+    "crop": [
+      0,
+      -9,
+      53,
+      44
+    ]
+  },
+  "holy_impact": {
+    "source": "matched original JSON+PNG: smite",
+    "frames": 43,
+    "native_ms": 2833,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      224,
+      176
+    ]
+  },
+  "song_impact": {
+    "source": "matched original JSON+PNG: hit-spark",
+    "frames": 16,
+    "native_ms": 533,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      136,
+      80
+    ]
+  },
+  "xp": {
+    "source": "ui/gem-pickup",
+    "frames": 11,
+    "native_ms": 660,
+    "loop": true,
+    "crop": [
+      7,
+      9,
+      36,
+      38
+    ]
+  },
+  "xp_pickup": {
+    "source": "ui/mana-pickup",
+    "frames": 12,
+    "native_ms": 720,
+    "loop": false,
+    "crop": [
+      6,
+      6,
+      39,
+      39
+    ]
+  },
+  "levelup": {
+    "source": "ui/level-up",
+    "frames": 19,
+    "native_ms": 1330,
+    "loop": false,
+    "crop": [
+      -14,
+      1,
+      79,
+      94
+    ]
+  },
+  "cast_fire": {
+    "source": "matched original JSON+PNG: spell-charge",
+    "frames": 48,
+    "native_ms": 1600,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      120,
+      86
+    ]
+  },
+  "cast_holy": {
+    "source": "matched original JSON+PNG: blessing",
+    "frames": 90,
+    "native_ms": 3000,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      80,
+      128
+    ]
+  },
+  "cast_song": {
+    "source": "matched original JSON+PNG: spell-charge",
+    "frames": 48,
+    "native_ms": 1600,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      120,
+      86
+    ]
+  },
+  "cast_rogue": {
+    "source": "shadow/shadow-step",
+    "frames": 20,
+    "native_ms": 1400,
+    "loop": false,
+    "crop": [
+      4,
+      -11,
+      91,
+      76
+    ]
+  },
+  "cast_archer": {
+    "source": "status/target-mark",
+    "frames": 16,
+    "native_ms": 960,
+    "loop": false,
+    "crop": [
+      4,
+      4,
+      64,
+      64
+    ]
+  },
+  "cast_gunner": {
+    "source": "scifi/muzzle-flash",
+    "frames": 9,
+    "native_ms": 540,
+    "loop": false,
+    "crop": [
+      0,
+      -4,
+      31,
+      27
+    ]
+  },
+  "cast_knight": {
+    "source": "holy/barrier-block",
+    "frames": 15,
+    "native_ms": 825,
+    "loop": false,
+    "crop": [
+      -4,
+      4,
+      46,
+      54
+    ]
+  },
+  "cast_warrior": {
+    "source": "matched original JSON+PNG: spin-slash",
+    "frames": 25,
+    "native_ms": 833,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      208,
+      104
+    ]
+  },
+  "cast_swordsman": {
+    "source": "matched original JSON+PNG: double-slash",
+    "frames": 25,
+    "native_ms": 833,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      164,
+      108
+    ]
+  },
+  "landing": {
+    "source": "matched original JSON+PNG: heavy-landing",
+    "frames": 49,
+    "native_ms": 1633,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      176,
+      80
+    ]
+  },
+  "electric": {
+    "source": "k:electric_impact",
+    "frames": 9,
+    "native_ms": 375,
+    "loop": false,
+    "crop": [
+      7,
+      6,
+      60,
+      59
+    ]
+  },
+  "arcane": {
+    "source": "k:arcane_burst",
+    "frames": 9,
+    "native_ms": 375,
+    "loop": false,
+    "crop": [
+      6,
+      6,
+      58,
+      58
+    ]
+  },
+  "heal_plus": {
+    "source": "ui/heal-plus",
+    "frames": 12,
+    "native_ms": 840,
+    "loop": false,
+    "crop": [
+      1,
+      6,
+      45,
+      50
+    ]
+  },
+  "spear": {
+    "source": "melee/spear-thrust",
+    "frames": 9,
+    "native_ms": 540,
+    "loop": false,
+    "crop": [
+      0,
+      7,
+      72,
+      29
+    ]
+  },
+  "campfire": {
+    "source": "fire/campfire",
+    "frames": 12,
+    "native_ms": 900,
+    "loop": true,
+    "crop": [
+      -8,
+      0,
+      48,
+      56
+    ]
+  },
+  "embers": {
+    "source": "ambient/rising-embers",
+    "frames": 30,
+    "native_ms": 2400,
+    "loop": true,
+    "crop": [
+      -18,
+      1,
+      77,
+      96
+    ]
+  },
+  "song_buff": {
+    "source": "matched original JSON+PNG: halo",
+    "frames": 60,
+    "native_ms": 2000,
+    "loop": true,
+    "crop": [
+      0,
+      0,
+      56,
+      80
+    ]
+  },
+  "warrior_spin": {
+    "source": "matched original JSON+PNG: spin-slash",
+    "frames": 25,
+    "native_ms": 833,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      208,
+      104
+    ]
+  },
+  "knight_bash": {
+    "source": "Foundry lit: melee/shield-bash",
+    "frames": 16,
+    "native_ms": 960,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      72,
+      52
+    ]
+  },
+  "samurai_arc": {
+    "source": "matched original JSON+PNG: sword-slash",
+    "frames": 24,
+    "native_ms": 800,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      136,
+      104
+    ]
+  },
+  "hunter_volley": {
+    "source": "matched original JSON+PNG: arrow-shot",
+    "frames": 29,
+    "native_ms": 1933,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      300,
+      74
+    ]
+  },
+  "mage_tornado": {
+    "source": "matched original JSON+PNG: fire-tornado",
+    "frames": 30,
+    "native_ms": 2000,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      120,
+      152
+    ]
+  },
+  "mage_breath": {
+    "source": "matched original JSON+PNG: fire-breath",
+    "frames": 45,
+    "native_ms": 1500,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      160,
+      116
+    ]
+  },
+  "holy_pillar": {
+    "source": "Foundry lit: holy/holy-heal",
+    "frames": 21,
+    "native_ms": 1680,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      64,
+      96
+    ]
+  },
+  "rifle_skill": {
+    "source": "matched original JSON+PNG: pistol-shots",
+    "frames": 40,
+    "native_ms": 2633,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      378,
+      76
+    ]
+  },
+  "bard_burst": {
+    "source": "matched original JSON+PNG: sunburst",
+    "frames": 60,
+    "native_ms": 4000,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      128,
+      128
+    ]
+  },
+  "rogue_flurry": {
+    "source": "matched original JSON+PNG: dagger-flurry",
+    "frames": 30,
+    "native_ms": 1000,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      148,
+      104
+    ]
+  },
+  "heal_rise": {
+    "source": "matched original JSON+PNG: blessing",
+    "frames": 90,
+    "native_ms": 3000,
+    "loop": false,
+    "crop": [
+      0,
+      0,
+      80,
+      128
+    ]
+  }
+}

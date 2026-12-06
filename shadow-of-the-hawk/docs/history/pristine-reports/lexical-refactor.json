@@ -1,0 +1,431 @@
+{
+  "changed": 273,
+  "skipped": [],
+  "changes": {
+    "preloadSprites": [
+      "e → scene"
+    ],
+    "countSpriteFrames": [
+      "e → scene",
+      "t → classId"
+    ],
+    "resolveSpriteVariant": [
+      "e → classId",
+      "t → direction"
+    ],
+    "InputController.constructor": [
+      "e → scene",
+      "t → getLeaderPos",
+      "n → deadzone"
+    ],
+    "wrapAngle": [
+      "e → angle",
+      "t → wrapped"
+    ],
+    "CameraRig.constructor": [
+      "e → camera",
+      "t → config",
+      "n → origin"
+    ],
+    "CameraRig.update": [
+      "e → dt",
+      "t → leader",
+      "n → cursor",
+      "r → unitCount"
+    ],
+    "CameraRig.shake": [
+      "e → duration",
+      "t → intensity"
+    ],
+    "SpatialGrid.constructor": [
+      "e → cellSize"
+    ],
+    "SpatialGrid.key": [
+      "e → cellX",
+      "t → cellY"
+    ],
+    "SpatialGrid.insert": [
+      "e → entityIndex",
+      "t → x",
+      "n → y"
+    ],
+    "SpatialGrid.query": [
+      "e → x",
+      "t → y",
+      "n → radius",
+      "r → visit"
+    ],
+    "circleRectContact": [
+      "e → rect",
+      "t → x",
+      "n → y",
+      "r → radius",
+      "i → closestX",
+      "a → closestY",
+      "o → offsetX",
+      "s → offsetY",
+      "c → distanceSquared",
+      "l → left",
+      "u → right",
+      "d → top",
+      "f → bottom",
+      "p → minDepth"
+    ],
+    "circleCircleContact": [
+      "e → circle",
+      "t → x",
+      "n → y",
+      "r → radius",
+      "i → offsetX",
+      "a → offsetY",
+      "o → distance",
+      "s → combinedRadius"
+    ],
+    "solidContact": [
+      "e → solids",
+      "t → x",
+      "n → y",
+      "r → radius",
+      "i → deepestContact"
+    ],
+    "EnemySystem.constructor": [
+      "e → squad",
+      "t → world",
+      "n → eventBus",
+      "r → random"
+    ],
+    "EnemySystem.spawn": [
+      "e → defId",
+      "t → x",
+      "n → y",
+      "r → definition",
+      "i → enemy"
+    ],
+    "EnemySystem.slow": [
+      "e → enemy",
+      "t → multiplier",
+      "n → duration"
+    ],
+    "EnemySystem.hurt": [
+      "e → enemy",
+      "t → damage",
+      "n → sourceX",
+      "r → sourceY",
+      "i → knockback",
+      "a → offsetX",
+      "o → offsetY",
+      "s → distance"
+    ],
+    "EnemySystem.pickTarget": [
+      "e → enemy",
+      "t → closestUnit",
+      "n → bestDistanceSquared"
+    ],
+    "EnemySystem.targetPos": [
+      "e → enemy"
+    ],
+    "EnemySystem.step": [
+      "e → enemyIndex",
+      "t → dt",
+      "n → enemy",
+      "r → definition",
+      "i → slowMultiplier",
+      "a → target",
+      "o → directionX",
+      "s → directionY",
+      "c → distance",
+      "l → velocityX",
+      "u → velocityY"
+    ],
+    "rollDamage": [
+      "e → baseDamage",
+      "t → squad",
+      "n → random"
+    ],
+    "wavePoints": [
+      "e → wave",
+      "t → segments"
+    ],
+    "waveHitsCircle": [
+      "e → wave",
+      "t → x",
+      "n → y",
+      "r → radius"
+    ],
+    "WarriorSystem.constructor": [
+      "e → squad",
+      "t → enemies",
+      "n → eventBus",
+      "r → random"
+    ],
+    "WarriorSystem.setEnabled": [
+      "e → enabled"
+    ],
+    "WarriorSystem.update": [
+      "e → dt",
+      "t → input"
+    ],
+    "WarriorSystem.updateAbility": [
+      "e → dt",
+      "t → input",
+      "r → config",
+      "i → leader",
+      "a → enemyList",
+      "o → radius"
+    ],
+    "WarriorSystem.updateSlash": [
+      "e → dt"
+    ],
+    "WarriorSystem.moveWaves": [
+      "e → dt"
+    ],
+    "WarriorSystem.updateRing": [
+      "e → dt"
+    ],
+    "EventBus.on": [
+      "e → event",
+      "t → handler"
+    ],
+    "EventBus.emit": [
+      "e → event",
+      "t → payload"
+    ],
+    "CombatSystem.constructor": [
+      "e → squad",
+      "t → enemies",
+      "n → world",
+      "r → eventBus",
+      "i → random"
+    ],
+    "CombatSystem.update": [
+      "e → dt"
+    ],
+    "CombatSystem.updateUnit": [
+      "e → unit",
+      "t → dt",
+      "n → definition",
+      "r → attack",
+      "i → targets"
+    ],
+    "CombatSystem.nearestEnemies": [
+      "e → x",
+      "t → y",
+      "n → range",
+      "r → maxTargets",
+      "i → candidates",
+      "a → enemyList"
+    ],
+    "CombatSystem.tryHeal": [
+      "e → healer",
+      "t → range",
+      "n → amount",
+      "r → target",
+      "i → lowestHealthRatio",
+      "a → leader",
+      "o → leaderHealthRatio"
+    ],
+    "Modifiers.set": [
+      "e → source",
+      "t → modifier",
+      "n → multiplier",
+      "r → sourceModifiers"
+    ],
+    "Modifiers.clear": [
+      "e → source"
+    ],
+    "Modifiers.get": [
+      "e → modifier",
+      "t → product"
+    ],
+    "formationSlots": [
+      "e → count",
+      "t → spacing",
+      "n → radius",
+      "r → slots"
+    ],
+    "assignSlots": [
+      "e → units",
+      "t → slots",
+      "n → centerX",
+      "r → centerY",
+      "i → count",
+      "a → bestCost",
+      "o → assignment"
+    ],
+    "Trail.seedStraight": [
+      "e → x",
+      "t → y",
+      "n → heading",
+      "r → length",
+      "i → step"
+    ],
+    "Trail.setPen": [
+      "e → x",
+      "t → y",
+      "n → step"
+    ],
+    "Trail.place": [
+      "e → headX",
+      "t → headY",
+      "n → count",
+      "r → spacing",
+      "i → outX",
+      "a → outY",
+      "o → outHeading"
+    ],
+    "Trail.trimTo": [
+      "e → length"
+    ],
+    "Trail.extendBack": [
+      "e → count"
+    ],
+    "DriveModel.cap": [
+      "e → config"
+    ],
+    "DriveModel.loseRhythm": [
+      "e → reason"
+    ],
+    "DriveModel.begin": [
+      "e → dt",
+      "t → input",
+      "n → state",
+      "r → config",
+      "i → headingError",
+      "a → turnSign",
+      "o → braking",
+      "s → dashing",
+      "c → bouncing",
+      "l → counterSteering"
+    ],
+    "DriveModel.end": [
+      "e → dt",
+      "t → state",
+      "n → config",
+      "r → dashing",
+      "i → bouncing",
+      "a → speed",
+      "s → turnedAngle"
+    ],
+    "segmentIntersection": [
+      "e → from",
+      "t → to",
+      "n → segmentStart",
+      "r → segmentEnd"
+    ],
+    "Squad.constructor": [
+      "e → config",
+      "t → world",
+      "n → eventBus",
+      "r → random",
+      "i → spawn"
+    ],
+    "Squad.addUnit": [
+      "e → classId",
+      "t → maxHealth",
+      "n → initialHealth",
+      "r → unit",
+      "i → chainIndex"
+    ],
+    "Squad.damageUnit": [
+      "e → unit",
+      "t → damage"
+    ],
+    "Squad.damageLeader": [
+      "e → damage",
+      "t → attackerX",
+      "n → attackerY",
+      "r → leader",
+      "i → bodyguard"
+    ],
+    "Squad.healUnit": [
+      "e → unit",
+      "t → amount",
+      "n → previousHealth"
+    ],
+    "Squad.healLeader": [
+      "e → amount",
+      "t → leader",
+      "n → previousHealth"
+    ],
+    "Squad.knockDown": [
+      "e → unit",
+      "t → chainIndex",
+      "n → downDuration"
+    ],
+    "Squad.updateFallen": [
+      "e → dt",
+      "t → leader",
+      "n → pickupRadius"
+    ],
+    "Squad.update": [
+      "e → dt",
+      "t → input",
+      "n → leaderRing"
+    ],
+    "Squad.updateAbilities": [
+      "e → dt",
+      "t → input",
+      "n → leader"
+    ],
+    "Squad.minTurnRadius": [
+      "e → config",
+      "t → nearbyCount",
+      "n → spiralTurns"
+    ],
+    "Squad.holdLeaderInRing": [
+      "e → group",
+      "t → dt",
+      "n → input",
+      "r → leader",
+      "i → config",
+      "a → maxTurn",
+      "o → slot"
+    ],
+    "Squad.moveLeader": [
+      "e → dt",
+      "t → input",
+      "n → leader",
+      "r → config",
+      "i → leaderRing",
+      "a → isDashing",
+      "o → driveStep",
+      "s → travelDistance",
+      "c → substeps"
+    ],
+    "Squad.accumulateSpiral": [
+      "e → turnDelta",
+      "t → maxTurn",
+      "n → dt"
+    ],
+    "Squad.updatePen": [
+      "e → dt"
+    ],
+    "Squad.segmentClear": [
+      "e → fromX",
+      "t → fromY",
+      "n → toX",
+      "r → toY"
+    ],
+    "Squad.startRingGroup": [
+      "e → center",
+      "t → spacing"
+    ],
+    "Squad.markRejoined": [
+      "e → units"
+    ],
+    "Squad.returnToChain": [
+      "e → group"
+    ],
+    "Squad.updateGroups": [
+      "e → dt"
+    ],
+    "Simulation.constructor": [
+      "e → config",
+      "t → arena",
+      "n → seed"
+    ],
+    "Simulation.setViewport": [
+      "v → viewport"
+    ]
+  }
+}

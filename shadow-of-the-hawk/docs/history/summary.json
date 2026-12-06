@@ -1,0 +1,2409 @@
+{
+  "passed": 351,
+  "failed": 0,
+  "skipped": 6,
+  "suites": {
+    "balanced/edge-cases": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "all enemy types locked: no crash, no spawn",
+          "pass": true
+        },
+        {
+          "name": "zero weights disable every enemy type",
+          "pass": true
+        },
+        {
+          "name": "only positive eligible weight is chosen",
+          "pass": true
+        },
+        {
+          "name": "infinite viewport rejected",
+          "pass": true
+        },
+        {
+          "name": "invalid time does not poison simulation",
+          "pass": true
+        },
+        {
+          "name": "invalid frame times ignored, later valid step works",
+          "pass": true
+        },
+        {
+          "name": "invalid JSON falls back to natural formation",
+          "pass": true
+        },
+        {
+          "name": "unsafe finite settings clamped, strings rejected",
+          "pass": true
+        },
+        {
+          "name": "cut-contact locks cleaned when units leave formation",
+          "pass": true
+        },
+        {
+          "name": "rejoin clears outdated pass and contact states",
+          "pass": true
+        },
+        {
+          "name": "RC8 spacing migrates once; custom spacing survives",
+          "pass": true
+        }
+      ]
+    },
+    "balanced/rc13_scatter": {
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "scatter 1 cats independently",
+          "pass": true,
+          "distance": [
+            60
+          ],
+          "minSeparation": null
+        },
+        {
+          "name": "scatter 2 cats independently",
+          "pass": true,
+          "distance": [
+            74.10268000066371,
+            77
+          ],
+          "minSeparation": 50.5596989310449
+        },
+        {
+          "name": "scatter 3 cats independently",
+          "pass": true,
+          "distance": [
+            88.20536000132745,
+            85.79153515291124,
+            87.84307637880202
+          ],
+          "minSeparation": 50.513322161707215
+        },
+        {
+          "name": "scatter 4 cats independently",
+          "pass": true,
+          "distance": [
+            103.35973122982843,
+            100.16247200078605,
+            102.87986432630792,
+            97
+          ],
+          "minSeparation": 50.05571704429531
+        },
+        {
+          "name": "scatter 5 cats independently",
+          "pass": true,
+          "distance": [
+            118.5141024583295,
+            114.5334088486607,
+            117.91665227381382,
+            109.6493153558961,
+            121.9914004254849
+          ],
+          "minSeparation": 52.469565069172994
+        },
+        {
+          "name": "scatter 6 cats independently",
+          "pass": true,
+          "distance": [
+            133.66847368683042,
+            128.90434569653547,
+            132.95344022131977,
+            123.05902103764166,
+            137.8301334879474,
+            112.35956422716336
+          ],
+          "minSeparation": 55.94080768669363
+        },
+        {
+          "name": "scatter 7 cats independently",
+          "pass": true,
+          "distance": [
+            148.82284491533144,
+            143.27528254441015,
+            147.99022816882564,
+            136.46872671938712,
+            153.6688665504099,
+            124.0098036778524,
+            131.70383916987944
+          ],
+          "minSeparation": 58.271457936332155
+        },
+        {
+          "name": "scatter 8 cats independently",
+          "pass": true,
+          "distance": [
+            163.9772161438325,
+            157.64621939228485,
+            163.02701611633162,
+            149.87843240113276,
+            169.5075996128723,
+            135.6600431285416,
+            144.4406408847097,
+            170.3901373566979
+          ],
+          "minSeparation": 67.6958525802279
+        },
+        {
+          "name": "compact mode 1",
+          "pass": true,
+          "normal": 60,
+          "compact": 47
+        },
+        {
+          "name": "compact mode 3",
+          "pass": true,
+          "normal": 87.27999051101358,
+          "compact": 66.62602499854268
+        },
+        {
+          "name": "compact mode 8",
+          "pass": true,
+          "normal": 156.81591312955038,
+          "compact": 98.56464185661454
+        },
+        {
+          "name": "mass cut spreads farther than single cut",
+          "pass": true,
+          "single": [
+            60
+          ],
+          "mass": [
+            163.9772161438325,
+            157.64621939228485,
+            163.02701611633162,
+            149.87843240113276,
+            169.5075996128723,
+            135.6600431285416,
+            144.4406408847097,
+            170.3901373566979
+          ]
+        },
+        {
+          "name": "deterministic placement",
+          "pass": true
+        },
+        {
+          "name": "wall placement stays on accessible side",
+          "pass": true
+        },
+        {
+          "name": "no partial cut if no safe destination",
+          "pass": true
+        },
+        {
+          "name": "one pickup does not recall siblings, order is actual pickup order",
+          "pass": true
+        },
+        {
+          "name": "newly scattered cat is collectable at age zero",
+          "pass": true
+        },
+        {
+          "name": "blocked pickup stays pending, other cat can join",
+          "pass": true
+        },
+        {
+          "name": "individual expiry does not kill siblings",
+          "pass": true
+        },
+        {
+          "name": "enemy arrival pulse on each transfer without damage",
+          "pass": true
+        },
+        {
+          "name": "instant dash 40",
+          "pass": true
+        },
+        {
+          "name": "instant dash 63",
+          "pass": true
+        },
+        {
+          "name": "instant dash 150",
+          "pass": true
+        },
+        {
+          "name": "instant dash 300",
+          "pass": true
+        },
+        {
+          "name": "swept boundary on a high speed pass",
+          "pass": true
+        }
+      ]
+    },
+    "balanced/rc13_enemy_pace": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "rat cannot catch cruising party at 40+0",
+          "pass": true,
+          "max": 23.199999999999363,
+          "finalGap": 264.0000000000239
+        },
+        {
+          "name": "rat cannot catch cruising party at 40+17",
+          "pass": true,
+          "max": 23.199999999999363,
+          "finalGap": 349.0000000000168
+        },
+        {
+          "name": "wolf cannot catch cruising party at 40+0",
+          "pass": true,
+          "max": 27.200000000002547,
+          "finalGap": 244.00000000000796
+        },
+        {
+          "name": "wolf cannot catch cruising party at 40+17",
+          "pass": true,
+          "max": 27.200000000002547,
+          "finalGap": 329.0000000000009
+        },
+        {
+          "name": "rat cannot catch cruising party at 63+0",
+          "pass": true,
+          "max": 30,
+          "finalGap": 344.99999999998636
+        },
+        {
+          "name": "rat cannot catch cruising party at 63+17",
+          "pass": true,
+          "max": 30,
+          "finalGap": 429.9999999999783
+        },
+        {
+          "name": "wolf cannot catch cruising party at 63+0",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 304.99999999998863
+        },
+        {
+          "name": "wolf cannot catch cruising party at 63+17",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 389.99999999998056
+        },
+        {
+          "name": "rat cannot catch cruising party at 150+0",
+          "pass": true,
+          "max": 30,
+          "finalGap": 780
+        },
+        {
+          "name": "rat cannot catch cruising party at 150+17",
+          "pass": true,
+          "max": 30,
+          "finalGap": 864.9999999999909
+        },
+        {
+          "name": "wolf cannot catch cruising party at 150+0",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 740.0000000000023
+        },
+        {
+          "name": "wolf cannot catch cruising party at 150+17",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 824.9999999999932
+        },
+        {
+          "name": "wolf begins telegraph at 105, not at melee range",
+          "pass": true,
+          "distance": 100
+        },
+        {
+          "name": "unobstructed missed lunge travels over 110 units and does not track",
+          "pass": true,
+          "distance": 117.35666666666549
+        },
+        {
+          "name": "crowd steering is bounded before physical separation",
+          "pass": true,
+          "speed": 23.199999999998482
+        }
+      ]
+    },
+    "balanced/rc14_trance": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "rank thresholds and points multiplier",
+          "pass": true,
+          "score": 1525
+        },
+        {
+          "name": "empty maneuvers earn nothing",
+          "pass": true
+        },
+        {
+          "name": "automatic fighting capped below A",
+          "pass": true
+        },
+        {
+          "name": "variety beats repeated action; cooldown blocks spam",
+          "pass": true
+        },
+        {
+          "name": "inactivity and damage lower trance but not earned score",
+          "pass": true
+        },
+        {
+          "name": "F aura frequency bounded at 10 Hz and enemies slowed",
+          "pass": true,
+          "lineChecks": 10
+        },
+        {
+          "name": "F does not slow enemies through wall",
+          "pass": true
+        },
+        {
+          "name": "sweep hits several targets in arc, not behind or behind wall",
+          "pass": true
+        },
+        {
+          "name": "warrior follower attacks one target without slash",
+          "pass": true
+        }
+      ]
+    },
+    "balanced/rc15_pinball": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "dance maximum 85 on standard preset",
+          "pass": true
+        },
+        {
+          "name": "F reaches 100 and releases cap on expiry",
+          "pass": true,
+          "speed": 99.96433289814783
+        },
+        {
+          "name": "F steering still slows for hard turns",
+          "pass": true,
+          "speed": 20.055457312475077
+        },
+        {
+          "name": "wall angle 15",
+          "pass": true,
+          "heading": 90,
+          "speed": 63
+        },
+        {
+          "name": "wall angle 44",
+          "pass": true,
+          "heading": 90,
+          "speed": 63
+        },
+        {
+          "name": "wall angle 45",
+          "pass": true,
+          "heading": 135,
+          "speed": 78.75
+        },
+        {
+          "name": "wall angle 60",
+          "pass": true,
+          "heading": 150.00000000000003,
+          "speed": 78.75
+        },
+        {
+          "name": "wall angle 90",
+          "pass": true,
+          "heading": -180,
+          "speed": 78.75
+        },
+        {
+          "name": "second contact inside bounce window does not stack speed",
+          "pass": true
+        },
+        {
+          "name": "leader slash reaches distant target, follower does not create arc",
+          "pass": true
+        },
+        {
+          "name": "ability slash reaches 92.8",
+          "pass": true
+        },
+        {
+          "name": "migrates old defaults",
+          "pass": true
+        }
+      ]
+    },
+    "balanced/rc16_style_bounce": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "fresh physical bounce earns +8 trance and 50 base score",
+          "pass": true
+        },
+        {
+          "name": "wall slide earns no style",
+          "pass": true
+        },
+        {
+          "name": "repeat corner contact and cooldown cannot farm",
+          "pass": true
+        },
+        {
+          "name": "fresh repeat after cooldown earns diminished reward",
+          "pass": true
+        },
+        {
+          "name": "SSS still awards multiplied ricochet score",
+          "pass": true
+        },
+        {
+          "name": "one bounce and one different action improve diversity",
+          "pass": true
+        }
+      ]
+    },
+    "balanced/rc7_movement": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "straight acceleration 40",
+          "pass": true,
+          "speed": 40,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.3416666666666667
+        },
+        {
+          "name": "shallow turn retains cruise 40",
+          "pass": true,
+          "min": 40,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 40",
+          "pass": true,
+          "min": 12.013071672732993,
+          "ratio": 0.30032679181832483,
+          "recovery": 0.3250000000000002
+        },
+        {
+          "name": "straight acceleration 63",
+          "pass": true,
+          "speed": 63,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 63",
+          "pass": true,
+          "min": 63,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 63",
+          "pass": true,
+          "min": 12.634938106859298,
+          "ratio": 0.20055457312475078,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "straight acceleration 150",
+          "pass": true,
+          "speed": 150,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 150",
+          "pass": true,
+          "min": 150,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 150",
+          "pass": true,
+          "min": 30.083185968712613,
+          "ratio": 0.20055457312475075,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "straight acceleration 300",
+          "pass": true,
+          "speed": 300,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 300",
+          "pass": true,
+          "min": 300,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 300",
+          "pass": true,
+          "min": 60.166371937425225,
+          "ratio": 0.20055457312475075,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "reverse bite nearest eligible 2 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 1
+        },
+        {
+          "name": "reverse bite nearest eligible 4 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 3
+        },
+        {
+          "name": "reverse bite nearest eligible 8 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 7
+        },
+        {
+          "name": "reverse bite nearest eligible 2 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 1
+        },
+        {
+          "name": "reverse bite nearest eligible 4 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 3
+        },
+        {
+          "name": "reverse bite nearest eligible 8 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 7
+        },
+        {
+          "name": "cooldown blocks next cut; exit and new entry rearm",
+          "pass": true,
+          "groups": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "cooldown counts in simulation time",
+          "pass": true,
+          "remaining": 0
+        }
+      ]
+    },
+    "balanced/rc6_audit": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "ring movement updates route and leader",
+          "pass": true
+        },
+        {
+          "name": "repeat collection cannot reset damage immunity",
+          "pass": true
+        },
+        {
+          "name": "catch-up slider changes bounded reserve and preserves default",
+          "pass": true,
+          "caps": [
+            1.36,
+            1.48,
+            1.72
+          ]
+        },
+        {
+          "name": "warrior slow cannot reach enemy behind a wall",
+          "pass": true
+        },
+        {
+          "name": "game over stops subsequent combat and spawn in same step",
+          "pass": true
+        },
+        {
+          "name": "enemy rat detours rect",
+          "pass": true,
+          "closest": 16.941384390671207,
+          "wallHits": 0
+        },
+        {
+          "name": "enemy wolf detours rect",
+          "pass": true,
+          "closest": 16.878923407441807,
+          "wallHits": 0
+        },
+        {
+          "name": "enemy rat detours circle",
+          "pass": true,
+          "closest": 16.773308562481187,
+          "wallHits": 0
+        }
+      ]
+    },
+    "balanced/rc4_target_multi": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 2,
+      "results": [
+        {
+          "name": "slide 0 wall false",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 0 wall true",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 0.7853981633974483 wall false",
+          "pass": true,
+          "dist": 35.04509890180345,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide 0.7853981633974483 wall true",
+          "pass": true,
+          "skipped": true
+        },
+        {
+          "name": "slide 1.5707963267948966 wall false",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 1.5707963267948966 wall true",
+          "pass": true,
+          "skipped": true
+        },
+        {
+          "name": "slide 3.141592653589793 wall false",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide 3.141592653589793 wall true",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide -1.5707963267948966 wall false",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide -1.5707963267948966 wall true",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "group then singleton: recovery blocks immediate second bite",
+          "pass": true,
+          "first": true,
+          "second": false,
+          "groups": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "overlap at split does not immediately cut adjacent remaining link",
+          "pass": true,
+          "first": true,
+          "second": false,
+          "groups": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "final link after group is cuttable on new entry",
+          "pass": true,
+          "hit": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "horde/edge-cases": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "all enemy types locked: no crash, no spawn",
+          "pass": true
+        },
+        {
+          "name": "zero weights disable every enemy type",
+          "pass": true
+        },
+        {
+          "name": "only positive eligible weight is chosen",
+          "pass": true
+        },
+        {
+          "name": "infinite viewport rejected",
+          "pass": true
+        },
+        {
+          "name": "invalid time does not poison simulation",
+          "pass": true
+        },
+        {
+          "name": "invalid frame times ignored, later valid step works",
+          "pass": true
+        },
+        {
+          "name": "invalid JSON falls back to natural formation",
+          "pass": true
+        },
+        {
+          "name": "unsafe finite settings clamped, strings rejected",
+          "pass": true
+        },
+        {
+          "name": "cut-contact locks cleaned when units leave formation",
+          "pass": true
+        },
+        {
+          "name": "rejoin clears outdated pass and contact states",
+          "pass": true
+        },
+        {
+          "name": "RC8 spacing migrates once; custom spacing survives",
+          "pass": true
+        }
+      ]
+    },
+    "horde/rc13_scatter": {
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "scatter 1 cats independently",
+          "pass": true,
+          "distance": [
+            60
+          ],
+          "minSeparation": null
+        },
+        {
+          "name": "scatter 2 cats independently",
+          "pass": true,
+          "distance": [
+            74.10268000066371,
+            77
+          ],
+          "minSeparation": 50.5596989310449
+        },
+        {
+          "name": "scatter 3 cats independently",
+          "pass": true,
+          "distance": [
+            88.20536000132745,
+            85.79153515291124,
+            87.84307637880202
+          ],
+          "minSeparation": 50.513322161707215
+        },
+        {
+          "name": "scatter 4 cats independently",
+          "pass": true,
+          "distance": [
+            103.35973122982843,
+            100.16247200078605,
+            102.87986432630792,
+            97
+          ],
+          "minSeparation": 50.05571704429531
+        },
+        {
+          "name": "scatter 5 cats independently",
+          "pass": true,
+          "distance": [
+            118.5141024583295,
+            114.5334088486607,
+            117.91665227381382,
+            109.6493153558961,
+            121.9914004254849
+          ],
+          "minSeparation": 52.469565069172994
+        },
+        {
+          "name": "scatter 6 cats independently",
+          "pass": true,
+          "distance": [
+            133.66847368683042,
+            128.90434569653547,
+            132.95344022131977,
+            123.05902103764166,
+            137.8301334879474,
+            112.35956422716336
+          ],
+          "minSeparation": 55.94080768669363
+        },
+        {
+          "name": "scatter 7 cats independently",
+          "pass": true,
+          "distance": [
+            148.82284491533144,
+            143.27528254441015,
+            147.99022816882564,
+            136.46872671938712,
+            153.6688665504099,
+            124.0098036778524,
+            131.70383916987944
+          ],
+          "minSeparation": 58.271457936332155
+        },
+        {
+          "name": "scatter 8 cats independently",
+          "pass": true,
+          "distance": [
+            163.9772161438325,
+            157.64621939228485,
+            163.02701611633162,
+            149.87843240113276,
+            169.5075996128723,
+            135.6600431285416,
+            144.4406408847097,
+            170.3901373566979
+          ],
+          "minSeparation": 67.6958525802279
+        },
+        {
+          "name": "compact mode 1",
+          "pass": true,
+          "normal": 60,
+          "compact": 47
+        },
+        {
+          "name": "compact mode 3",
+          "pass": true,
+          "normal": 87.27999051101358,
+          "compact": 66.62602499854268
+        },
+        {
+          "name": "compact mode 8",
+          "pass": true,
+          "normal": 156.81591312955038,
+          "compact": 98.56464185661454
+        },
+        {
+          "name": "mass cut spreads farther than single cut",
+          "pass": true,
+          "single": [
+            60
+          ],
+          "mass": [
+            163.9772161438325,
+            157.64621939228485,
+            163.02701611633162,
+            149.87843240113276,
+            169.5075996128723,
+            135.6600431285416,
+            144.4406408847097,
+            170.3901373566979
+          ]
+        },
+        {
+          "name": "deterministic placement",
+          "pass": true
+        },
+        {
+          "name": "wall placement stays on accessible side",
+          "pass": true
+        },
+        {
+          "name": "no partial cut if no safe destination",
+          "pass": true
+        },
+        {
+          "name": "one pickup does not recall siblings, order is actual pickup order",
+          "pass": true
+        },
+        {
+          "name": "newly scattered cat is collectable at age zero",
+          "pass": true
+        },
+        {
+          "name": "blocked pickup stays pending, other cat can join",
+          "pass": true
+        },
+        {
+          "name": "individual expiry does not kill siblings",
+          "pass": true
+        },
+        {
+          "name": "enemy arrival pulse on each transfer without damage",
+          "pass": true
+        },
+        {
+          "name": "instant dash 40",
+          "pass": true
+        },
+        {
+          "name": "instant dash 63",
+          "pass": true
+        },
+        {
+          "name": "instant dash 150",
+          "pass": true
+        },
+        {
+          "name": "instant dash 300",
+          "pass": true
+        },
+        {
+          "name": "swept boundary on a high speed pass",
+          "pass": true
+        }
+      ]
+    },
+    "horde/rc13_enemy_pace": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "rat cannot catch cruising party at 40+0",
+          "pass": true,
+          "max": 23.199999999999363,
+          "finalGap": 264.0000000000239
+        },
+        {
+          "name": "rat cannot catch cruising party at 40+17",
+          "pass": true,
+          "max": 23.199999999999363,
+          "finalGap": 349.0000000000168
+        },
+        {
+          "name": "wolf cannot catch cruising party at 40+0",
+          "pass": true,
+          "max": 27.200000000002547,
+          "finalGap": 244.00000000000796
+        },
+        {
+          "name": "wolf cannot catch cruising party at 40+17",
+          "pass": true,
+          "max": 27.200000000002547,
+          "finalGap": 329.0000000000009
+        },
+        {
+          "name": "rat cannot catch cruising party at 63+0",
+          "pass": true,
+          "max": 30,
+          "finalGap": 344.99999999998636
+        },
+        {
+          "name": "rat cannot catch cruising party at 63+17",
+          "pass": true,
+          "max": 30,
+          "finalGap": 429.9999999999783
+        },
+        {
+          "name": "wolf cannot catch cruising party at 63+0",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 304.99999999998863
+        },
+        {
+          "name": "wolf cannot catch cruising party at 63+17",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 389.99999999998056
+        },
+        {
+          "name": "rat cannot catch cruising party at 150+0",
+          "pass": true,
+          "max": 30,
+          "finalGap": 780
+        },
+        {
+          "name": "rat cannot catch cruising party at 150+17",
+          "pass": true,
+          "max": 30,
+          "finalGap": 864.9999999999909
+        },
+        {
+          "name": "wolf cannot catch cruising party at 150+0",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 740.0000000000023
+        },
+        {
+          "name": "wolf cannot catch cruising party at 150+17",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 824.9999999999932
+        },
+        {
+          "name": "wolf begins telegraph at 105, not at melee range",
+          "pass": true,
+          "distance": 100
+        },
+        {
+          "name": "unobstructed missed lunge travels over 110 units and does not track",
+          "pass": true,
+          "distance": 117.35666666666549
+        },
+        {
+          "name": "crowd steering is bounded before physical separation",
+          "pass": true,
+          "speed": 23.199999999998482
+        }
+      ]
+    },
+    "horde/rc14_trance": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "rank thresholds and points multiplier",
+          "pass": true,
+          "score": 1525
+        },
+        {
+          "name": "empty maneuvers earn nothing",
+          "pass": true
+        },
+        {
+          "name": "automatic fighting capped below A",
+          "pass": true
+        },
+        {
+          "name": "variety beats repeated action; cooldown blocks spam",
+          "pass": true
+        },
+        {
+          "name": "inactivity and damage lower trance but not earned score",
+          "pass": true
+        },
+        {
+          "name": "F aura frequency bounded at 10 Hz and enemies slowed",
+          "pass": true,
+          "lineChecks": 10
+        },
+        {
+          "name": "F does not slow enemies through wall",
+          "pass": true
+        },
+        {
+          "name": "sweep hits several targets in arc, not behind or behind wall",
+          "pass": true
+        },
+        {
+          "name": "warrior follower attacks one target without slash",
+          "pass": true
+        }
+      ]
+    },
+    "horde/rc15_pinball": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "dance maximum 85 on standard preset",
+          "pass": true
+        },
+        {
+          "name": "F reaches 100 and releases cap on expiry",
+          "pass": true,
+          "speed": 99.96433289814783
+        },
+        {
+          "name": "F steering still slows for hard turns",
+          "pass": true,
+          "speed": 20.055457312475077
+        },
+        {
+          "name": "wall angle 15",
+          "pass": true,
+          "heading": 90,
+          "speed": 63
+        },
+        {
+          "name": "wall angle 44",
+          "pass": true,
+          "heading": 90,
+          "speed": 63
+        },
+        {
+          "name": "wall angle 45",
+          "pass": true,
+          "heading": 135,
+          "speed": 78.75
+        },
+        {
+          "name": "wall angle 60",
+          "pass": true,
+          "heading": 150.00000000000003,
+          "speed": 78.75
+        },
+        {
+          "name": "wall angle 90",
+          "pass": true,
+          "heading": -180,
+          "speed": 78.75
+        },
+        {
+          "name": "second contact inside bounce window does not stack speed",
+          "pass": true
+        },
+        {
+          "name": "leader slash reaches distant target, follower does not create arc",
+          "pass": true
+        },
+        {
+          "name": "ability slash reaches 92.8",
+          "pass": true
+        },
+        {
+          "name": "migrates old defaults",
+          "pass": true
+        }
+      ]
+    },
+    "horde/rc16_style_bounce": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "fresh physical bounce earns +8 trance and 50 base score",
+          "pass": true
+        },
+        {
+          "name": "wall slide earns no style",
+          "pass": true
+        },
+        {
+          "name": "repeat corner contact and cooldown cannot farm",
+          "pass": true
+        },
+        {
+          "name": "fresh repeat after cooldown earns diminished reward",
+          "pass": true
+        },
+        {
+          "name": "SSS still awards multiplied ricochet score",
+          "pass": true
+        },
+        {
+          "name": "one bounce and one different action improve diversity",
+          "pass": true
+        }
+      ]
+    },
+    "horde/rc7_movement": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "straight acceleration 40",
+          "pass": true,
+          "speed": 40,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.3416666666666667
+        },
+        {
+          "name": "shallow turn retains cruise 40",
+          "pass": true,
+          "min": 40,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 40",
+          "pass": true,
+          "min": 12.013071672732993,
+          "ratio": 0.30032679181832483,
+          "recovery": 0.3250000000000002
+        },
+        {
+          "name": "straight acceleration 63",
+          "pass": true,
+          "speed": 63,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 63",
+          "pass": true,
+          "min": 63,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 63",
+          "pass": true,
+          "min": 12.634938106859298,
+          "ratio": 0.20055457312475078,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "straight acceleration 150",
+          "pass": true,
+          "speed": 150,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 150",
+          "pass": true,
+          "min": 150,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 150",
+          "pass": true,
+          "min": 30.083185968712613,
+          "ratio": 0.20055457312475075,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "straight acceleration 300",
+          "pass": true,
+          "speed": 300,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 300",
+          "pass": true,
+          "min": 300,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 300",
+          "pass": true,
+          "min": 60.166371937425225,
+          "ratio": 0.20055457312475075,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "reverse bite nearest eligible 2 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 1
+        },
+        {
+          "name": "reverse bite nearest eligible 4 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 3
+        },
+        {
+          "name": "reverse bite nearest eligible 8 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 7
+        },
+        {
+          "name": "reverse bite nearest eligible 2 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 1
+        },
+        {
+          "name": "reverse bite nearest eligible 4 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 3
+        },
+        {
+          "name": "reverse bite nearest eligible 8 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 7
+        },
+        {
+          "name": "cooldown blocks next cut; exit and new entry rearm",
+          "pass": true,
+          "groups": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "cooldown counts in simulation time",
+          "pass": true,
+          "remaining": 0
+        }
+      ]
+    },
+    "horde/rc6_audit": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "ring movement updates route and leader",
+          "pass": true
+        },
+        {
+          "name": "repeat collection cannot reset damage immunity",
+          "pass": true
+        },
+        {
+          "name": "catch-up slider changes bounded reserve and preserves default",
+          "pass": true,
+          "caps": [
+            1.36,
+            1.48,
+            1.72
+          ]
+        },
+        {
+          "name": "warrior slow cannot reach enemy behind a wall",
+          "pass": true
+        },
+        {
+          "name": "game over stops subsequent combat and spawn in same step",
+          "pass": true
+        },
+        {
+          "name": "enemy rat detours rect",
+          "pass": true,
+          "closest": 16.941384390671207,
+          "wallHits": 0
+        },
+        {
+          "name": "enemy wolf detours rect",
+          "pass": true,
+          "closest": 16.878923407441807,
+          "wallHits": 0
+        },
+        {
+          "name": "enemy rat detours circle",
+          "pass": true,
+          "closest": 16.773308562481187,
+          "wallHits": 0
+        }
+      ]
+    },
+    "horde/rc4_target_multi": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 2,
+      "results": [
+        {
+          "name": "slide 0 wall false",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 0 wall true",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 0.7853981633974483 wall false",
+          "pass": true,
+          "dist": 35.04509890180345,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide 0.7853981633974483 wall true",
+          "pass": true,
+          "skipped": true
+        },
+        {
+          "name": "slide 1.5707963267948966 wall false",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 1.5707963267948966 wall true",
+          "pass": true,
+          "skipped": true
+        },
+        {
+          "name": "slide 3.141592653589793 wall false",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide 3.141592653589793 wall true",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide -1.5707963267948966 wall false",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide -1.5707963267948966 wall true",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "group then singleton: recovery blocks immediate second bite",
+          "pass": true,
+          "first": true,
+          "second": false,
+          "groups": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "overlap at split does not immediately cut adjacent remaining link",
+          "pass": true,
+          "first": true,
+          "second": false,
+          "groups": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "final link after group is cuttable on new entry",
+          "pass": true,
+          "hit": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "tactical/edge-cases": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "all enemy types locked: no crash, no spawn",
+          "pass": true
+        },
+        {
+          "name": "zero weights disable every enemy type",
+          "pass": true
+        },
+        {
+          "name": "only positive eligible weight is chosen",
+          "pass": true
+        },
+        {
+          "name": "infinite viewport rejected",
+          "pass": true
+        },
+        {
+          "name": "invalid time does not poison simulation",
+          "pass": true
+        },
+        {
+          "name": "invalid frame times ignored, later valid step works",
+          "pass": true
+        },
+        {
+          "name": "invalid JSON falls back to natural formation",
+          "pass": true
+        },
+        {
+          "name": "unsafe finite settings clamped, strings rejected",
+          "pass": true
+        },
+        {
+          "name": "cut-contact locks cleaned when units leave formation",
+          "pass": true
+        },
+        {
+          "name": "rejoin clears outdated pass and contact states",
+          "pass": true
+        },
+        {
+          "name": "RC8 spacing migrates once; custom spacing survives",
+          "pass": true
+        }
+      ]
+    },
+    "tactical/rc13_scatter": {
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "scatter 1 cats independently",
+          "pass": true,
+          "distance": [
+            60
+          ],
+          "minSeparation": null
+        },
+        {
+          "name": "scatter 2 cats independently",
+          "pass": true,
+          "distance": [
+            74.10268000066371,
+            77
+          ],
+          "minSeparation": 50.5596989310449
+        },
+        {
+          "name": "scatter 3 cats independently",
+          "pass": true,
+          "distance": [
+            88.20536000132745,
+            85.79153515291124,
+            87.84307637880202
+          ],
+          "minSeparation": 50.513322161707215
+        },
+        {
+          "name": "scatter 4 cats independently",
+          "pass": true,
+          "distance": [
+            103.35973122982843,
+            100.16247200078605,
+            102.87986432630792,
+            97
+          ],
+          "minSeparation": 50.05571704429531
+        },
+        {
+          "name": "scatter 5 cats independently",
+          "pass": true,
+          "distance": [
+            118.5141024583295,
+            114.5334088486607,
+            117.91665227381382,
+            109.6493153558961,
+            121.9914004254849
+          ],
+          "minSeparation": 52.469565069172994
+        },
+        {
+          "name": "scatter 6 cats independently",
+          "pass": true,
+          "distance": [
+            133.66847368683042,
+            128.90434569653547,
+            132.95344022131977,
+            123.05902103764166,
+            137.8301334879474,
+            112.35956422716336
+          ],
+          "minSeparation": 55.94080768669363
+        },
+        {
+          "name": "scatter 7 cats independently",
+          "pass": true,
+          "distance": [
+            148.82284491533144,
+            143.27528254441015,
+            147.99022816882564,
+            136.46872671938712,
+            153.6688665504099,
+            124.0098036778524,
+            131.70383916987944
+          ],
+          "minSeparation": 58.271457936332155
+        },
+        {
+          "name": "scatter 8 cats independently",
+          "pass": true,
+          "distance": [
+            163.9772161438325,
+            157.64621939228485,
+            163.02701611633162,
+            149.87843240113276,
+            169.5075996128723,
+            135.6600431285416,
+            144.4406408847097,
+            170.3901373566979
+          ],
+          "minSeparation": 67.6958525802279
+        },
+        {
+          "name": "compact mode 1",
+          "pass": true,
+          "normal": 60,
+          "compact": 47
+        },
+        {
+          "name": "compact mode 3",
+          "pass": true,
+          "normal": 87.27999051101358,
+          "compact": 66.62602499854268
+        },
+        {
+          "name": "compact mode 8",
+          "pass": true,
+          "normal": 156.81591312955038,
+          "compact": 98.56464185661454
+        },
+        {
+          "name": "mass cut spreads farther than single cut",
+          "pass": true,
+          "single": [
+            60
+          ],
+          "mass": [
+            163.9772161438325,
+            157.64621939228485,
+            163.02701611633162,
+            149.87843240113276,
+            169.5075996128723,
+            135.6600431285416,
+            144.4406408847097,
+            170.3901373566979
+          ]
+        },
+        {
+          "name": "deterministic placement",
+          "pass": true
+        },
+        {
+          "name": "wall placement stays on accessible side",
+          "pass": true
+        },
+        {
+          "name": "no partial cut if no safe destination",
+          "pass": true
+        },
+        {
+          "name": "one pickup does not recall siblings, order is actual pickup order",
+          "pass": true
+        },
+        {
+          "name": "newly scattered cat is collectable at age zero",
+          "pass": true
+        },
+        {
+          "name": "blocked pickup stays pending, other cat can join",
+          "pass": true
+        },
+        {
+          "name": "individual expiry does not kill siblings",
+          "pass": true
+        },
+        {
+          "name": "enemy arrival pulse on each transfer without damage",
+          "pass": true
+        },
+        {
+          "name": "instant dash 40",
+          "pass": true
+        },
+        {
+          "name": "instant dash 63",
+          "pass": true
+        },
+        {
+          "name": "instant dash 150",
+          "pass": true
+        },
+        {
+          "name": "instant dash 300",
+          "pass": true
+        },
+        {
+          "name": "swept boundary on a high speed pass",
+          "pass": true
+        }
+      ]
+    },
+    "tactical/rc13_enemy_pace": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "rat cannot catch cruising party at 40+0",
+          "pass": true,
+          "max": 23.199999999999363,
+          "finalGap": 264.0000000000239
+        },
+        {
+          "name": "rat cannot catch cruising party at 40+17",
+          "pass": true,
+          "max": 23.199999999999363,
+          "finalGap": 349.0000000000168
+        },
+        {
+          "name": "wolf cannot catch cruising party at 40+0",
+          "pass": true,
+          "max": 27.200000000002547,
+          "finalGap": 244.00000000000796
+        },
+        {
+          "name": "wolf cannot catch cruising party at 40+17",
+          "pass": true,
+          "max": 27.200000000002547,
+          "finalGap": 329.0000000000009
+        },
+        {
+          "name": "rat cannot catch cruising party at 63+0",
+          "pass": true,
+          "max": 30,
+          "finalGap": 344.99999999998636
+        },
+        {
+          "name": "rat cannot catch cruising party at 63+17",
+          "pass": true,
+          "max": 30,
+          "finalGap": 429.9999999999783
+        },
+        {
+          "name": "wolf cannot catch cruising party at 63+0",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 304.99999999998863
+        },
+        {
+          "name": "wolf cannot catch cruising party at 63+17",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 389.99999999998056
+        },
+        {
+          "name": "rat cannot catch cruising party at 150+0",
+          "pass": true,
+          "max": 30,
+          "finalGap": 780
+        },
+        {
+          "name": "rat cannot catch cruising party at 150+17",
+          "pass": true,
+          "max": 30,
+          "finalGap": 864.9999999999909
+        },
+        {
+          "name": "wolf cannot catch cruising party at 150+0",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 740.0000000000023
+        },
+        {
+          "name": "wolf cannot catch cruising party at 150+17",
+          "pass": true,
+          "max": 37.999999999999545,
+          "finalGap": 824.9999999999932
+        },
+        {
+          "name": "wolf begins telegraph at 105, not at melee range",
+          "pass": true,
+          "distance": 100
+        },
+        {
+          "name": "unobstructed missed lunge travels over 110 units and does not track",
+          "pass": true,
+          "distance": 117.35666666666549
+        },
+        {
+          "name": "crowd steering is bounded before physical separation",
+          "pass": true,
+          "speed": 23.199999999998482
+        }
+      ]
+    },
+    "tactical/rc14_trance": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "rank thresholds and points multiplier",
+          "pass": true,
+          "score": 1525
+        },
+        {
+          "name": "empty maneuvers earn nothing",
+          "pass": true
+        },
+        {
+          "name": "automatic fighting capped below A",
+          "pass": true
+        },
+        {
+          "name": "variety beats repeated action; cooldown blocks spam",
+          "pass": true
+        },
+        {
+          "name": "inactivity and damage lower trance but not earned score",
+          "pass": true
+        },
+        {
+          "name": "F aura frequency bounded at 10 Hz and enemies slowed",
+          "pass": true,
+          "lineChecks": 10
+        },
+        {
+          "name": "F does not slow enemies through wall",
+          "pass": true
+        },
+        {
+          "name": "sweep hits several targets in arc, not behind or behind wall",
+          "pass": true
+        },
+        {
+          "name": "warrior follower attacks one target without slash",
+          "pass": true
+        }
+      ]
+    },
+    "tactical/rc15_pinball": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "dance maximum 85 on standard preset",
+          "pass": true
+        },
+        {
+          "name": "F reaches 100 and releases cap on expiry",
+          "pass": true,
+          "speed": 99.96433289814783
+        },
+        {
+          "name": "F steering still slows for hard turns",
+          "pass": true,
+          "speed": 20.055457312475077
+        },
+        {
+          "name": "wall angle 15",
+          "pass": true,
+          "heading": 90,
+          "speed": 63
+        },
+        {
+          "name": "wall angle 44",
+          "pass": true,
+          "heading": 90,
+          "speed": 63
+        },
+        {
+          "name": "wall angle 45",
+          "pass": true,
+          "heading": 135,
+          "speed": 78.75
+        },
+        {
+          "name": "wall angle 60",
+          "pass": true,
+          "heading": 150.00000000000003,
+          "speed": 78.75
+        },
+        {
+          "name": "wall angle 90",
+          "pass": true,
+          "heading": -180,
+          "speed": 78.75
+        },
+        {
+          "name": "second contact inside bounce window does not stack speed",
+          "pass": true
+        },
+        {
+          "name": "leader slash reaches distant target, follower does not create arc",
+          "pass": true
+        },
+        {
+          "name": "ability slash reaches 92.8",
+          "pass": true
+        },
+        {
+          "name": "migrates old defaults",
+          "pass": true
+        }
+      ]
+    },
+    "tactical/rc16_style_bounce": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "fresh physical bounce earns +8 trance and 50 base score",
+          "pass": true
+        },
+        {
+          "name": "wall slide earns no style",
+          "pass": true
+        },
+        {
+          "name": "repeat corner contact and cooldown cannot farm",
+          "pass": true
+        },
+        {
+          "name": "fresh repeat after cooldown earns diminished reward",
+          "pass": true
+        },
+        {
+          "name": "SSS still awards multiplied ricochet score",
+          "pass": true
+        },
+        {
+          "name": "one bounce and one different action improve diversity",
+          "pass": true
+        }
+      ]
+    },
+    "tactical/rc7_movement": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "straight acceleration 40",
+          "pass": true,
+          "speed": 40,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.3416666666666667
+        },
+        {
+          "name": "shallow turn retains cruise 40",
+          "pass": true,
+          "min": 40,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 40",
+          "pass": true,
+          "min": 12.013071672732993,
+          "ratio": 0.30032679181832483,
+          "recovery": 0.3250000000000002
+        },
+        {
+          "name": "straight acceleration 63",
+          "pass": true,
+          "speed": 63,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 63",
+          "pass": true,
+          "min": 63,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 63",
+          "pass": true,
+          "min": 12.634938106859298,
+          "ratio": 0.20055457312475078,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "straight acceleration 150",
+          "pass": true,
+          "speed": 150,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 150",
+          "pass": true,
+          "min": 150,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 150",
+          "pass": true,
+          "min": 30.083185968712613,
+          "ratio": 0.20055457312475075,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "straight acceleration 300",
+          "pass": true,
+          "speed": 300,
+          "firstIncrease": 0.008333333333333333,
+          "seconds": 0.36666666666666664
+        },
+        {
+          "name": "shallow turn retains cruise 300",
+          "pass": true,
+          "min": 300,
+          "ratio": 1
+        },
+        {
+          "name": "sharp turn brakes and releases 300",
+          "pass": true,
+          "min": 60.166371937425225,
+          "ratio": 0.20055457312475075,
+          "recovery": 0.366666666666667
+        },
+        {
+          "name": "reverse bite nearest eligible 2 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 1
+        },
+        {
+          "name": "reverse bite nearest eligible 4 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 3
+        },
+        {
+          "name": "reverse bite nearest eligible 8 natural 0",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 7
+        },
+        {
+          "name": "reverse bite nearest eligible 2 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 1
+        },
+        {
+          "name": "reverse bite nearest eligible 4 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 3
+        },
+        {
+          "name": "reverse bite nearest eligible 8 natural 1",
+          "pass": true,
+          "elapsed": 0.7083333333333333,
+          "recovery": 0.12499999999999999,
+          "remaining": 1,
+          "detached": 7
+        },
+        {
+          "name": "cooldown blocks next cut; exit and new entry rearm",
+          "pass": true,
+          "groups": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "cooldown counts in simulation time",
+          "pass": true,
+          "remaining": 0
+        }
+      ]
+    },
+    "tactical/rc6_audit": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "name": "ring movement updates route and leader",
+          "pass": true
+        },
+        {
+          "name": "repeat collection cannot reset damage immunity",
+          "pass": true
+        },
+        {
+          "name": "catch-up slider changes bounded reserve and preserves default",
+          "pass": true,
+          "caps": [
+            1.36,
+            1.48,
+            1.72
+          ]
+        },
+        {
+          "name": "warrior slow cannot reach enemy behind a wall",
+          "pass": true
+        },
+        {
+          "name": "game over stops subsequent combat and spawn in same step",
+          "pass": true
+        },
+        {
+          "name": "enemy rat detours rect",
+          "pass": true,
+          "closest": 16.941384390671207,
+          "wallHits": 0
+        },
+        {
+          "name": "enemy wolf detours rect",
+          "pass": true,
+          "closest": 16.878923407441807,
+          "wallHits": 0
+        },
+        {
+          "name": "enemy rat detours circle",
+          "pass": true,
+          "closest": 16.773308562481187,
+          "wallHits": 0
+        }
+      ]
+    },
+    "tactical/rc4_target_multi": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 2,
+      "results": [
+        {
+          "name": "slide 0 wall false",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 0 wall true",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 0.7853981633974483 wall false",
+          "pass": true,
+          "dist": 35.04509890180345,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide 0.7853981633974483 wall true",
+          "pass": true,
+          "skipped": true
+        },
+        {
+          "name": "slide 1.5707963267948966 wall false",
+          "pass": true,
+          "dist": 35.04509890180647,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000334
+        },
+        {
+          "name": "slide 1.5707963267948966 wall true",
+          "pass": true,
+          "skipped": true
+        },
+        {
+          "name": "slide 3.141592653589793 wall false",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide 3.141592653589793 wall true",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide -1.5707963267948966 wall false",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "slide -1.5707963267948966 wall true",
+          "pass": true,
+          "dist": 35.045098901806355,
+          "stops": 0,
+          "penetration": 0,
+          "walls": 0,
+          "max": 0.5000000000000153
+        },
+        {
+          "name": "group then singleton: recovery blocks immediate second bite",
+          "pass": true,
+          "first": true,
+          "second": false,
+          "groups": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "overlap at split does not immediately cut adjacent remaining link",
+          "pass": true,
+          "first": true,
+          "second": false,
+          "groups": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "final link after group is cuttable on new entry",
+          "pass": true,
+          "hit": true,
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "passedAll": true
+}

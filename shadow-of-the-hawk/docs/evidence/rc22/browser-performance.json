@@ -1,0 +1,34 @@
+[
+  {
+    "file": "Shadow-alpha-0.01-RC21-momentum-balanced.html",
+    "pass": true,
+    "errors": [],
+    "version": "0.01-rc21-momentum",
+    "total": 320,
+    "entered": true,
+    "exited": false,
+    "speed": 93,
+    "ability": true,
+    "frames": 178,
+    "avgFrameMs": 16.92977528089678,
+    "p95FrameMs": 16.799999999999727,
+    "remainingEnemies": 288,
+    "trackedBefore": 8
+  },
+  {
+    "file": "Shadow-alpha-0.01-RC22-performance-balanced.html",
+    "pass": true,
+    "errors": [],
+    "version": "0.01-rc22-performance",
+    "total": 188,
+    "entered": true,
+    "exited": true,
+    "speed": 93,
+    "ability": true,
+    "frames": 179,
+    "avgFrameMs": 16.85083798882733,
+    "p95FrameMs": 16.800000000000182,
+    "remainingEnemies": 288,
+    "trackedBefore": 8
+  }
+]

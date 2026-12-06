@@ -1,0 +1,62 @@
+[
+  {
+    "profile": "RC15-reproduction",
+    "errors": [],
+    "pass": true,
+    "clicks": [
+      {
+        "start": 8,
+        "removed": 1,
+        "added": 1,
+        "end": 8
+      },
+      {
+        "start": 8,
+        "removed": 2,
+        "added": 2,
+        "end": 8
+      }
+    ]
+  },
+  {
+    "profile": "balanced",
+    "errors": [],
+    "pass": true,
+    "clicks": [
+      {
+        "start": 8,
+        "removed": 1,
+        "added": 1,
+        "end": 8
+      },
+      {
+        "start": 8,
+        "removed": 1,
+        "added": 1,
+        "end": 8
+      },
+      {
+        "start": 8,
+        "removed": 1,
+        "added": 1,
+        "end": 8
+      },
+      {
+        "start": 8,
+        "removed": 1,
+        "added": 1,
+        "end": 8
+      }
+    ],
+    "bounce": {
+      "score": 50,
+      "trance": 8,
+      "action": "bounce"
+    },
+    "hud": "БОЕВОЙ ТРАНС\nD\n×1\n50 очков\nРикошет",
+    "sandbox": {
+      "removed": 1,
+      "added": 1
+    }
+  }
+]

@@ -1,0 +1,495 @@
+{
+ "frames": [
+  {
+   "filename": "meteor-strike 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 1.png",
+   "frame": {
+    "x": 110,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 2.png",
+   "frame": {
+    "x": 220,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 3.png",
+   "frame": {
+    "x": 330,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 4.png",
+   "frame": {
+    "x": 440,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 5.png",
+   "frame": {
+    "x": 0,
+    "y": 156,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 6.png",
+   "frame": {
+    "x": 110,
+    "y": 156,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 7.png",
+   "frame": {
+    "x": 220,
+    "y": 156,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 8.png",
+   "frame": {
+    "x": 330,
+    "y": 156,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 9.png",
+   "frame": {
+    "x": 440,
+    "y": 156,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 10.png",
+   "frame": {
+    "x": 0,
+    "y": 312,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 11.png",
+   "frame": {
+    "x": 110,
+    "y": 312,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 12.png",
+   "frame": {
+    "x": 220,
+    "y": 312,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 13.png",
+   "frame": {
+    "x": 330,
+    "y": 312,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 14.png",
+   "frame": {
+    "x": 440,
+    "y": 312,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 15.png",
+   "frame": {
+    "x": 0,
+    "y": 468,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 16.png",
+   "frame": {
+    "x": 110,
+    "y": 468,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  },
+  {
+   "filename": "meteor-strike 17.png",
+   "frame": {
+    "x": 220,
+    "y": 468,
+    "w": 110,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 156
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8525641025641025
+   },
+   "duration": 56
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "meteor-strike.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 550,
+   "h": 624
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 55,
+   "y": 133
+  },
+  "frameTags": [
+   {
+    "name": "meteor-strike",
+    "from": 0,
+    "to": 17,
+    "direction": "forward"
+   }
+  ]
+ }
+}

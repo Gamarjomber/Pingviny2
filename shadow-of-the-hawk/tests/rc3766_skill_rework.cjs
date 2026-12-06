@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);const rows=[];
+// Старі механіки бою в грі вимкнено (LEGACY_COMBAT); цей набір перевіряє їхній код, тож вмикає.
+Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
+
+function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
+function setup(cls,held=false){const s=new Fn({...en,tacticalCommand:false},{width:3000,height:3000,solids:[],spawn:{x:700,y:700,heading:0}},123),q=s.squad,k=s.combat.skills;s.autoSpawn=false;q.addUnit('knight');const u=q.addUnit(cls);if(held)assert(q.splitAt(1));Object.assign(u,{x:900,y:900,skillCd:0,skillProbe:0,heading:0});const spawn=(x,y)=>{const e=s.enemies.spawn('wolf',x,y);e.hp=e.maxHp=1000;s.enemies.rebuildGrid();return e;};return {s,q,k,u,spawn};}
+test('warrior moving cast emits sword spin not generic smoke',()=>{const {k,u,spawn}=setup('warrior');const e=spawn(920,900);assert(k.cast(u));assert(e.hp<1000);assert(k.effects.some(f=>f.kind==='hawkWhirl'));assert(!k.effects.some(f=>f.kind==='impact'));});
+test('knight moving shield makes a physical impulse and cancels windup',()=>{const {k,u,spawn}=setup('knight');const e=spawn(920,900);e.state='windup';assert(k.cast(u));assert(e.kx>100);assert.notEqual(e.state,'windup');assert(k.effects.some(f=>f.kind==='shield'));});
+test('samurai deployed cast can strike beyond previous near radius and affects nearby enemy',()=>{const {k,u,spawn}=setup('swordsman',true);const e=spawn(934,900),b=spawn(944,905);assert(k.cast(u));assert(e.hp<1000&&b.hp<1000);assert(k.effects.some(f=>f.kind==='cross'&&f.r>=50));});
+test('hunter field deploys away from caster and moving cast creates real crowd control',()=>{const {k,u,spawn}=setup('archer',true);spawn(914,900);assert(k.cast(u));const f=k.fields.find(f=>f.kind==='trap');assert(f.traps.length>=3&&f.traps.every(t=>Math.hypot(t.x-u.x,t.y-u.y)>=39));const v=setup('archer'),a=v.spawn(970,900),b=v.spawn(980,910);assert(v.k.cast(v.u));assert(a.hp<1000&&b.hp<1000);assert(b.slowMult<=.3);assert(v.k.effects.some(f=>f.kind==='volley'));});
+test('mage enlarged held field deals damage beyond previous radius',()=>{const {k,u,spawn,s,q}=setup('mage',true);spawn(914,900);const e=spawn(950,900);assert(k.cast(u));assert(k.fields.find(f=>f.kind==='fire').r>=58);for(const a of q.aliveUnits())a.skillCd=10;k.update(.1,q.aliveUnits());assert(e.hp<1000);});
+test('gunner moving skill impact registered on targets, not caster',()=>{const {k,u,spawn}=setup('gunner');const e=spawn(960,900);assert(k.cast(u));assert(e.hp<1000&&e.kx>0);assert(k.effects.some(f=>f.kind==='rifleHit'&&f.tx===e.x));});
+fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));if(rows.some(r=>!r.pass)){console.error(rows.filter(r=>!r.pass));process.exitCode=1;}

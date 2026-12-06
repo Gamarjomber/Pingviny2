@@ -1,0 +1,545 @@
+{
+ "frames": [
+  {
+   "filename": "excalibur 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 1",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 2",
+   "frame": {
+    "x": 360,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 3",
+   "frame": {
+    "x": 0,
+    "y": 70,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 4",
+   "frame": {
+    "x": 180,
+    "y": 70,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 5",
+   "frame": {
+    "x": 360,
+    "y": 70,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 6",
+   "frame": {
+    "x": 0,
+    "y": 140,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 7",
+   "frame": {
+    "x": 180,
+    "y": 140,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 8",
+   "frame": {
+    "x": 360,
+    "y": 140,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 9",
+   "frame": {
+    "x": 0,
+    "y": 210,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 10",
+   "frame": {
+    "x": 180,
+    "y": 210,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 11",
+   "frame": {
+    "x": 360,
+    "y": 210,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 12",
+   "frame": {
+    "x": 0,
+    "y": 280,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 13",
+   "frame": {
+    "x": 180,
+    "y": 280,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 14",
+   "frame": {
+    "x": 360,
+    "y": 280,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 15",
+   "frame": {
+    "x": 0,
+    "y": 350,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 16",
+   "frame": {
+    "x": 180,
+    "y": 350,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 17",
+   "frame": {
+    "x": 360,
+    "y": 350,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 18",
+   "frame": {
+    "x": 0,
+    "y": 420,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 19",
+   "frame": {
+    "x": 180,
+    "y": 420,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 20",
+   "frame": {
+    "x": 360,
+    "y": 420,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 21",
+   "frame": {
+    "x": 0,
+    "y": 490,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  },
+  {
+   "filename": "excalibur 22",
+   "frame": {
+    "x": 180,
+    "y": 490,
+    "w": 180,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 70
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "excalibur.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 540,
+   "h": 560
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "excalibur",
+    "from": 0,
+    "to": 22,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "hawk/excalibur",
+   "name": "Hawk Excalibur",
+   "fps": 30,
+   "loop": false,
+   "frames": 23,
+   "frameSize": [
+    180,
+    70
+   ],
+   "pivot": [
+    6,
+    34
+   ],
+   "columns": 3
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+  "enemies": 320,
+  "walls": 48,
+  "steps": 360,
+  "repeats": 3,
+  "old": [
+    {
+      "ms": 883.7505250000002,
+      "casts": 0,
+      "enemies": 320
+    },
+    {
+      "ms": 836.8275880000006,
+      "casts": 0,
+      "enemies": 320
+    },
+    {
+      "ms": 918.0575590000008,
+      "casts": 0,
+      "enemies": 320
+    }
+  ],
+  "current": [
+    {
+      "ms": 994.8946129999999,
+      "casts": 7,
+      "enemies": 320
+    },
+    {
+      "ms": 1009.333349,
+      "casts": 7,
+      "enemies": 320
+    },
+    {
+      "ms": 1082.821755,
+      "casts": 7,
+      "enemies": 320
+    }
+  ],
+  "oldMedianMs": 883.7505250000002,
+  "currentMedianMs": 1009.333349,
+  "note": "Same initial load, intentional combat differences; CPU simulation only, not FPS."
+}

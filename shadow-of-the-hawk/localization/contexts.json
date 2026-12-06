@@ -1,0 +1,4184 @@
+[
+  {
+    "key": "1",
+    "file": "campaign/progression.js",
+    "line": 27,
+    "debug": false
+  },
+  {
+    "key": "2",
+    "file": "campaign/progression.js",
+    "line": 27,
+    "debug": false
+  },
+  {
+    "key": "3",
+    "file": "campaign/progression.js",
+    "line": 30,
+    "debug": false
+  },
+  {
+    "key": "4",
+    "file": "campaign/progression.js",
+    "line": 30,
+    "debug": false
+  },
+  {
+    "key": "5",
+    "file": "campaign/progression.js",
+    "line": 33,
+    "debug": false
+  },
+  {
+    "key": "6",
+    "file": "campaign/progression.js",
+    "line": 33,
+    "debug": false
+  },
+  {
+    "key": "7",
+    "file": "campaign/progression.js",
+    "line": 36,
+    "debug": false
+  },
+  {
+    "key": "8",
+    "file": "campaign/progression.js",
+    "line": 36,
+    "debug": false
+  },
+  {
+    "key": "9",
+    "file": "campaign/progression.js",
+    "line": 39,
+    "debug": false
+  },
+  {
+    "key": "10",
+    "file": "campaign/progression.js",
+    "line": 39,
+    "debug": false
+  },
+  {
+    "key": "11",
+    "file": "campaign/progression.js",
+    "line": 42,
+    "debug": false
+  },
+  {
+    "key": "12",
+    "file": "campaign/progression.js",
+    "line": 42,
+    "debug": false
+  },
+  {
+    "key": "13",
+    "file": "campaign/progression.js",
+    "line": 47,
+    "debug": false
+  },
+  {
+    "key": "14",
+    "file": "campaign/progression.js",
+    "line": 47,
+    "debug": false
+  },
+  {
+    "key": "15",
+    "file": "campaign/progression.js",
+    "line": 47,
+    "debug": false
+  },
+  {
+    "key": "16",
+    "file": "campaign/progression.js",
+    "line": 47,
+    "debug": false
+  },
+  {
+    "key": "17",
+    "file": "campaign/progression.js",
+    "line": 50,
+    "debug": false
+  },
+  {
+    "key": "18",
+    "file": "campaign/progression.js",
+    "line": 50,
+    "debug": false
+  },
+  {
+    "key": "19",
+    "file": "campaign/progression.js",
+    "line": 50,
+    "debug": false
+  },
+  {
+    "key": "16",
+    "file": "campaign/progression.js",
+    "line": 50,
+    "debug": false
+  },
+  {
+    "key": "20",
+    "file": "campaign/progression.js",
+    "line": 53,
+    "debug": false
+  },
+  {
+    "key": "21",
+    "file": "campaign/progression.js",
+    "line": 53,
+    "debug": false
+  },
+  {
+    "key": "22",
+    "file": "campaign/progression.js",
+    "line": 53,
+    "debug": false
+  },
+  {
+    "key": "16",
+    "file": "campaign/progression.js",
+    "line": 53,
+    "debug": false
+  },
+  {
+    "key": "23",
+    "file": "campaign/progression.js",
+    "line": 56,
+    "debug": false
+  },
+  {
+    "key": "24",
+    "file": "campaign/progression.js",
+    "line": 56,
+    "debug": false
+  },
+  {
+    "key": "25",
+    "file": "campaign/progression.js",
+    "line": 56,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "campaign/progression.js",
+    "line": 56,
+    "debug": false
+  },
+  {
+    "key": "27",
+    "file": "campaign/progression.js",
+    "line": 59,
+    "debug": false
+  },
+  {
+    "key": "28",
+    "file": "campaign/progression.js",
+    "line": 59,
+    "debug": false
+  },
+  {
+    "key": "29",
+    "file": "campaign/progression.js",
+    "line": 59,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "campaign/progression.js",
+    "line": 59,
+    "debug": false
+  },
+  {
+    "key": "30",
+    "file": "campaign/progression.js",
+    "line": 62,
+    "debug": false
+  },
+  {
+    "key": "31",
+    "file": "campaign/progression.js",
+    "line": 62,
+    "debug": false
+  },
+  {
+    "key": "32",
+    "file": "campaign/progression.js",
+    "line": 62,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "campaign/progression.js",
+    "line": 62,
+    "debug": false
+  },
+  {
+    "key": "33",
+    "file": "campaign/progression.js",
+    "line": 65,
+    "debug": false
+  },
+  {
+    "key": "34",
+    "file": "campaign/progression.js",
+    "line": 65,
+    "debug": false
+  },
+  {
+    "key": "35",
+    "file": "campaign/progression.js",
+    "line": 65,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "campaign/progression.js",
+    "line": 65,
+    "debug": false
+  },
+  {
+    "key": "36",
+    "file": "campaign/progression.js",
+    "line": 68,
+    "debug": false
+  },
+  {
+    "key": "37",
+    "file": "campaign/progression.js",
+    "line": 68,
+    "debug": false
+  },
+  {
+    "key": "38",
+    "file": "campaign/progression.js",
+    "line": 68,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "campaign/progression.js",
+    "line": 68,
+    "debug": false
+  },
+  {
+    "key": "39",
+    "file": "campaign/progression.js",
+    "line": 73,
+    "debug": false
+  },
+  {
+    "key": "40",
+    "file": "campaign/progression.js",
+    "line": 73,
+    "debug": false
+  },
+  {
+    "key": "41",
+    "file": "campaign/progression.js",
+    "line": 73,
+    "debug": false
+  },
+  {
+    "key": "42",
+    "file": "campaign/progression.js",
+    "line": 73,
+    "debug": false
+  },
+  {
+    "key": "43",
+    "file": "campaign/progression.js",
+    "line": 76,
+    "debug": false
+  },
+  {
+    "key": "40",
+    "file": "campaign/progression.js",
+    "line": 76,
+    "debug": false
+  },
+  {
+    "key": "44",
+    "file": "campaign/progression.js",
+    "line": 76,
+    "debug": false
+  },
+  {
+    "key": "45",
+    "file": "campaign/progression.js",
+    "line": 76,
+    "debug": false
+  },
+  {
+    "key": "46",
+    "file": "campaign/progression.js",
+    "line": 79,
+    "debug": false
+  },
+  {
+    "key": "47",
+    "file": "campaign/progression.js",
+    "line": 79,
+    "debug": false
+  },
+  {
+    "key": "40",
+    "file": "campaign/progression.js",
+    "line": 79,
+    "debug": false
+  },
+  {
+    "key": "48",
+    "file": "campaign/progression.js",
+    "line": 79,
+    "debug": false
+  },
+  {
+    "key": "49",
+    "file": "campaign/progression.js",
+    "line": 82,
+    "debug": false
+  },
+  {
+    "key": "50",
+    "file": "campaign/progression.js",
+    "line": 82,
+    "debug": false
+  },
+  {
+    "key": "41",
+    "file": "campaign/progression.js",
+    "line": 82,
+    "debug": false
+  },
+  {
+    "key": "51",
+    "file": "campaign/progression.js",
+    "line": 82,
+    "debug": false
+  },
+  {
+    "key": "52",
+    "file": "campaign/progression.js",
+    "line": 85,
+    "debug": false
+  },
+  {
+    "key": "47",
+    "file": "campaign/progression.js",
+    "line": 85,
+    "debug": false
+  },
+  {
+    "key": "53",
+    "file": "campaign/progression.js",
+    "line": 85,
+    "debug": false
+  },
+  {
+    "key": "54",
+    "file": "campaign/progression.js",
+    "line": 85,
+    "debug": false
+  },
+  {
+    "key": "55",
+    "file": "campaign/progression.js",
+    "line": 88,
+    "debug": false
+  },
+  {
+    "key": "40",
+    "file": "campaign/progression.js",
+    "line": 88,
+    "debug": false
+  },
+  {
+    "key": "56",
+    "file": "campaign/progression.js",
+    "line": 88,
+    "debug": false
+  },
+  {
+    "key": "57",
+    "file": "campaign/progression.js",
+    "line": 88,
+    "debug": false
+  },
+  {
+    "key": "58",
+    "file": "campaign/progression.js",
+    "line": 91,
+    "debug": false
+  },
+  {
+    "key": "59",
+    "file": "campaign/progression.js",
+    "line": 91,
+    "debug": false
+  },
+  {
+    "key": "40",
+    "file": "campaign/progression.js",
+    "line": 91,
+    "debug": false
+  },
+  {
+    "key": "60",
+    "file": "campaign/progression.js",
+    "line": 91,
+    "debug": false
+  },
+  {
+    "key": "61",
+    "file": "campaign/progression.js",
+    "line": 94,
+    "debug": false
+  },
+  {
+    "key": "62",
+    "file": "campaign/progression.js",
+    "line": 94,
+    "debug": false
+  },
+  {
+    "key": "63",
+    "file": "campaign/progression.js",
+    "line": 94,
+    "debug": false
+  },
+  {
+    "key": "64",
+    "file": "campaign/progression.js",
+    "line": 94,
+    "debug": false
+  },
+  {
+    "key": "65",
+    "file": "campaign/progression.js",
+    "line": 98,
+    "debug": false
+  },
+  {
+    "key": "40",
+    "file": "campaign/progression.js",
+    "line": 98,
+    "debug": false
+  },
+  {
+    "key": "51",
+    "file": "campaign/progression.js",
+    "line": 98,
+    "debug": false
+  },
+  {
+    "key": "66",
+    "file": "campaign/progression.js",
+    "line": 122,
+    "debug": false
+  },
+  {
+    "key": "67",
+    "file": "campaign/progression.js",
+    "line": 122,
+    "debug": false
+  },
+  {
+    "key": "68",
+    "file": "campaign/progression.js",
+    "line": 122,
+    "debug": false
+  },
+  {
+    "key": "69",
+    "file": "campaign/progression.js",
+    "line": 135,
+    "debug": false
+  },
+  {
+    "key": "70",
+    "file": "campaign/progression.js",
+    "line": 135,
+    "debug": false
+  },
+  {
+    "key": "70",
+    "file": "campaign/progression.js",
+    "line": 148,
+    "debug": false
+  },
+  {
+    "key": "68",
+    "file": "campaign/progression.js",
+    "line": 150,
+    "debug": false
+  },
+  {
+    "key": "71",
+    "file": "campaign/progression.js",
+    "line": 157,
+    "debug": false
+  },
+  {
+    "key": "68",
+    "file": "campaign/progression.js",
+    "line": 157,
+    "debug": false
+  },
+  {
+    "key": "72",
+    "file": "campaign/progression.js",
+    "line": 160,
+    "debug": false
+  },
+  {
+    "key": "68",
+    "file": "campaign/progression.js",
+    "line": 163,
+    "debug": false
+  },
+  {
+    "key": "73",
+    "file": "data/hero-classes.js",
+    "line": 3,
+    "debug": false
+  },
+  {
+    "key": "74",
+    "file": "data/hero-classes.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "75",
+    "file": "data/hero-classes.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "76",
+    "file": "data/hero-classes.js",
+    "line": 15,
+    "debug": false
+  },
+  {
+    "key": "77",
+    "file": "data/hero-classes.js",
+    "line": 19,
+    "debug": false
+  },
+  {
+    "key": "78",
+    "file": "data/hero-classes.js",
+    "line": 23,
+    "debug": false
+  },
+  {
+    "key": "79",
+    "file": "data/hero-classes.js",
+    "line": 29,
+    "debug": false
+  },
+  {
+    "key": "80",
+    "file": "data/hero-classes.js",
+    "line": 33,
+    "debug": false
+  },
+  {
+    "key": "81",
+    "file": "data/hero-classes.js",
+    "line": 37,
+    "debug": false
+  },
+  {
+    "key": "82",
+    "file": "data/hero-dossiers.js",
+    "line": 3,
+    "debug": false
+  },
+  {
+    "key": "83",
+    "file": "data/hero-dossiers.js",
+    "line": 3,
+    "debug": false
+  },
+  {
+    "key": "84",
+    "file": "data/hero-dossiers.js",
+    "line": 3,
+    "debug": false
+  },
+  {
+    "key": "85",
+    "file": "data/hero-dossiers.js",
+    "line": 3,
+    "debug": false
+  },
+  {
+    "key": "86",
+    "file": "data/hero-dossiers.js",
+    "line": 3,
+    "debug": false
+  },
+  {
+    "key": "87",
+    "file": "data/hero-dossiers.js",
+    "line": 3,
+    "debug": false
+  },
+  {
+    "key": "88",
+    "file": "data/hero-dossiers.js",
+    "line": 4,
+    "debug": false
+  },
+  {
+    "key": "89",
+    "file": "data/hero-dossiers.js",
+    "line": 4,
+    "debug": false
+  },
+  {
+    "key": "90",
+    "file": "data/hero-dossiers.js",
+    "line": 4,
+    "debug": false
+  },
+  {
+    "key": "91",
+    "file": "data/hero-dossiers.js",
+    "line": 4,
+    "debug": false
+  },
+  {
+    "key": "92",
+    "file": "data/hero-dossiers.js",
+    "line": 4,
+    "debug": false
+  },
+  {
+    "key": "93",
+    "file": "data/hero-dossiers.js",
+    "line": 4,
+    "debug": false
+  },
+  {
+    "key": "74",
+    "file": "data/hero-dossiers.js",
+    "line": 5,
+    "debug": false
+  },
+  {
+    "key": "94",
+    "file": "data/hero-dossiers.js",
+    "line": 5,
+    "debug": false
+  },
+  {
+    "key": "95",
+    "file": "data/hero-dossiers.js",
+    "line": 5,
+    "debug": false
+  },
+  {
+    "key": "96",
+    "file": "data/hero-dossiers.js",
+    "line": 5,
+    "debug": false
+  },
+  {
+    "key": "97",
+    "file": "data/hero-dossiers.js",
+    "line": 5,
+    "debug": false
+  },
+  {
+    "key": "98",
+    "file": "data/hero-dossiers.js",
+    "line": 5,
+    "debug": false
+  },
+  {
+    "key": "99",
+    "file": "data/hero-dossiers.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "100",
+    "file": "data/hero-dossiers.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "101",
+    "file": "data/hero-dossiers.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "102",
+    "file": "data/hero-dossiers.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "103",
+    "file": "data/hero-dossiers.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "104",
+    "file": "data/hero-dossiers.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "105",
+    "file": "data/hero-dossiers.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "106",
+    "file": "data/hero-dossiers.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "107",
+    "file": "data/hero-dossiers.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "108",
+    "file": "data/hero-dossiers.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "109",
+    "file": "data/hero-dossiers.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "110",
+    "file": "data/hero-dossiers.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "111",
+    "file": "data/hero-dossiers.js",
+    "line": 8,
+    "debug": false
+  },
+  {
+    "key": "112",
+    "file": "data/hero-dossiers.js",
+    "line": 8,
+    "debug": false
+  },
+  {
+    "key": "113",
+    "file": "data/hero-dossiers.js",
+    "line": 8,
+    "debug": false
+  },
+  {
+    "key": "114",
+    "file": "data/hero-dossiers.js",
+    "line": 8,
+    "debug": false
+  },
+  {
+    "key": "103",
+    "file": "data/hero-dossiers.js",
+    "line": 8,
+    "debug": false
+  },
+  {
+    "key": "115",
+    "file": "data/hero-dossiers.js",
+    "line": 8,
+    "debug": false
+  },
+  {
+    "key": "116",
+    "file": "data/hero-dossiers.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "117",
+    "file": "data/hero-dossiers.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "118",
+    "file": "data/hero-dossiers.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "119",
+    "file": "data/hero-dossiers.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "120",
+    "file": "data/hero-dossiers.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "121",
+    "file": "data/hero-dossiers.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "122",
+    "file": "data/hero-dossiers.js",
+    "line": 10,
+    "debug": false
+  },
+  {
+    "key": "123",
+    "file": "data/hero-dossiers.js",
+    "line": 10,
+    "debug": false
+  },
+  {
+    "key": "124",
+    "file": "data/hero-dossiers.js",
+    "line": 10,
+    "debug": false
+  },
+  {
+    "key": "125",
+    "file": "data/hero-dossiers.js",
+    "line": 10,
+    "debug": false
+  },
+  {
+    "key": "109",
+    "file": "data/hero-dossiers.js",
+    "line": 10,
+    "debug": false
+  },
+  {
+    "key": "126",
+    "file": "data/hero-dossiers.js",
+    "line": 10,
+    "debug": false
+  },
+  {
+    "key": "81",
+    "file": "data/hero-dossiers.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "127",
+    "file": "data/hero-dossiers.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "128",
+    "file": "data/hero-dossiers.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "129",
+    "file": "data/hero-dossiers.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "120",
+    "file": "data/hero-dossiers.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "130",
+    "file": "data/hero-dossiers.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "131",
+    "file": "ui/campaign-components.js",
+    "line": 47,
+    "debug": true
+  },
+  {
+    "key": "132",
+    "file": "ui/campaign-components.js",
+    "line": 96,
+    "debug": false
+  },
+  {
+    "key": "133",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "134",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "135",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "136",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "137",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "138",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "139",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "debug.prep",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "140",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "141",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "142",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "143",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "144",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "145",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "146",
+    "file": "scenes/campaign-entry.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "147",
+    "file": "scenes/campaign-entry.js",
+    "line": 23,
+    "debug": true
+  },
+  {
+    "key": "148",
+    "file": "scenes/campaign-entry.js",
+    "line": 40,
+    "debug": false
+  },
+  {
+    "key": "79",
+    "file": "scenes/campaign-entry.js",
+    "line": 40,
+    "debug": false
+  },
+  {
+    "key": "149",
+    "file": "scenes/campaign-entry.js",
+    "line": 40,
+    "debug": false
+  },
+  {
+    "key": "150",
+    "file": "scenes/campaign-entry.js",
+    "line": 40,
+    "debug": false
+  },
+  {
+    "key": "151",
+    "file": "scenes/campaign-entry.js",
+    "line": 40,
+    "debug": false
+  },
+  {
+    "key": "152",
+    "file": "scenes/campaign-entry.js",
+    "line": 40,
+    "debug": false
+  },
+  {
+    "key": "153",
+    "file": "scenes/campaign-entry.js",
+    "line": 42,
+    "debug": false
+  },
+  {
+    "key": "80",
+    "file": "scenes/campaign-entry.js",
+    "line": 42,
+    "debug": false
+  },
+  {
+    "key": "154",
+    "file": "scenes/campaign-entry.js",
+    "line": 42,
+    "debug": false
+  },
+  {
+    "key": "155",
+    "file": "scenes/campaign-entry.js",
+    "line": 42,
+    "debug": false
+  },
+  {
+    "key": "156",
+    "file": "scenes/campaign-entry.js",
+    "line": 42,
+    "debug": false
+  },
+  {
+    "key": "157",
+    "file": "scenes/campaign-entry.js",
+    "line": 42,
+    "debug": false
+  },
+  {
+    "key": "158",
+    "file": "scenes/campaign-entry.js",
+    "line": 44,
+    "debug": false
+  },
+  {
+    "key": "159",
+    "file": "scenes/campaign-entry.js",
+    "line": 44,
+    "debug": false
+  },
+  {
+    "key": "160",
+    "file": "scenes/campaign-entry.js",
+    "line": 44,
+    "debug": false
+  },
+  {
+    "key": "161",
+    "file": "scenes/campaign-entry.js",
+    "line": 44,
+    "debug": false
+  },
+  {
+    "key": "162",
+    "file": "scenes/campaign-entry.js",
+    "line": 44,
+    "debug": false
+  },
+  {
+    "key": "163",
+    "file": "scenes/campaign-entry.js",
+    "line": 44,
+    "debug": false
+  },
+  {
+    "key": "164",
+    "file": "scenes/campaign-entry.js",
+    "line": 46,
+    "debug": false
+  },
+  {
+    "key": "165",
+    "file": "scenes/campaign-entry.js",
+    "line": 46,
+    "debug": false
+  },
+  {
+    "key": "166",
+    "file": "scenes/campaign-entry.js",
+    "line": 46,
+    "debug": false
+  },
+  {
+    "key": "167",
+    "file": "scenes/campaign-entry.js",
+    "line": 46,
+    "debug": false
+  },
+  {
+    "key": "168",
+    "file": "scenes/campaign-entry.js",
+    "line": 46,
+    "debug": false
+  },
+  {
+    "key": "169",
+    "file": "scenes/campaign-entry.js",
+    "line": 46,
+    "debug": false
+  },
+  {
+    "key": "170",
+    "file": "scenes/campaign-entry.js",
+    "line": 46,
+    "debug": false
+  },
+  {
+    "key": "171",
+    "file": "scenes/campaign-entry.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "78",
+    "file": "scenes/campaign-entry.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "172",
+    "file": "scenes/campaign-entry.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "173",
+    "file": "scenes/campaign-entry.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "174",
+    "file": "scenes/campaign-entry.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "175",
+    "file": "scenes/campaign-entry.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "176",
+    "file": "scenes/campaign-entry.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "177",
+    "file": "scenes/campaign-entry.js",
+    "line": 59,
+    "debug": false
+  },
+  {
+    "key": "178",
+    "file": "scenes/campaign-entry.js",
+    "line": 60,
+    "debug": false
+  },
+  {
+    "key": "179",
+    "file": "scenes/campaign-entry.js",
+    "line": 71,
+    "debug": false
+  },
+  {
+    "key": "180",
+    "file": "scenes/campaign-entry.js",
+    "line": 87,
+    "debug": false
+  },
+  {
+    "key": "181",
+    "file": "scenes/campaign-entry.js",
+    "line": 88,
+    "debug": false
+  },
+  {
+    "key": "182",
+    "file": "scenes/campaign-entry.js",
+    "line": 90,
+    "debug": false
+  },
+  {
+    "key": "183",
+    "file": "scenes/campaign-entry.js",
+    "line": 91,
+    "debug": false
+  },
+  {
+    "key": "184",
+    "file": "scenes/campaign-entry.js",
+    "line": 112,
+    "debug": false
+  },
+  {
+    "key": "185",
+    "file": "scenes/campaign-entry.js",
+    "line": 122,
+    "debug": false
+  },
+  {
+    "key": "186",
+    "file": "scenes/campaign-entry.js",
+    "line": 122,
+    "debug": false
+  },
+  {
+    "key": "187",
+    "file": "scenes/campaign-entry.js",
+    "line": 122,
+    "debug": false
+  },
+  {
+    "key": "188",
+    "file": "scenes/campaign-entry.js",
+    "line": 122,
+    "debug": false
+  },
+  {
+    "key": "189",
+    "file": "scenes/campaign-entry.js",
+    "line": 123,
+    "debug": false
+  },
+  {
+    "key": "190",
+    "file": "scenes/campaign-entry.js",
+    "line": 126,
+    "debug": false
+  },
+  {
+    "key": "191",
+    "file": "scenes/location-complete.js",
+    "line": 10,
+    "debug": false
+  },
+  {
+    "key": "192",
+    "file": "scenes/location-complete.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "193",
+    "file": "scenes/location-complete.js",
+    "line": 12,
+    "debug": false
+  },
+  {
+    "key": "194",
+    "file": "scenes/location-complete.js",
+    "line": 15,
+    "debug": false
+  },
+  {
+    "key": "195",
+    "file": "scenes/location-complete.js",
+    "line": 22,
+    "debug": false
+  },
+  {
+    "key": "196",
+    "file": "scenes/location-complete.js",
+    "line": 22,
+    "debug": false
+  },
+  {
+    "key": "197",
+    "file": "data/enemy-config.js",
+    "line": 5,
+    "debug": false
+  },
+  {
+    "key": "198",
+    "file": "data/enemy-config.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "199",
+    "file": "data/enemy-config.js",
+    "line": 20,
+    "debug": true
+  },
+  {
+    "key": "200",
+    "file": "data/enemy-config.js",
+    "line": 23,
+    "debug": true
+  },
+  {
+    "key": "201",
+    "file": "data/enemy-config.js",
+    "line": 26,
+    "debug": true
+  },
+  {
+    "key": "202",
+    "file": "data/enemy-config.js",
+    "line": 29,
+    "debug": true
+  },
+  {
+    "key": "203",
+    "file": "data/enemy-config.js",
+    "line": 32,
+    "debug": true
+  },
+  {
+    "key": "204",
+    "file": "data/enemy-config.js",
+    "line": 35,
+    "debug": true
+  },
+  {
+    "key": "205",
+    "file": "data/enemy-config.js",
+    "line": 38,
+    "debug": true
+  },
+  {
+    "key": "206",
+    "file": "data/enemy-config.js",
+    "line": 41,
+    "debug": true
+  },
+  {
+    "key": "207",
+    "file": "data/enemy-config.js",
+    "line": 44,
+    "debug": true
+  },
+  {
+    "key": "208",
+    "file": "data/enemy-config.js",
+    "line": 49,
+    "debug": true
+  },
+  {
+    "key": "209",
+    "file": "data/enemy-config.js",
+    "line": 52,
+    "debug": true
+  },
+  {
+    "key": "210",
+    "file": "data/enemy-config.js",
+    "line": 55,
+    "debug": true
+  },
+  {
+    "key": "211",
+    "file": "data/enemy-config.js",
+    "line": 58,
+    "debug": true
+  },
+  {
+    "key": "212",
+    "file": "data/enemy-config.js",
+    "line": 61,
+    "debug": true
+  },
+  {
+    "key": "213",
+    "file": "data/enemy-config.js",
+    "line": 64,
+    "debug": true
+  },
+  {
+    "key": "214",
+    "file": "data/enemy-config.js",
+    "line": 71,
+    "debug": true
+  },
+  {
+    "key": "215",
+    "file": "data/enemy-config.js",
+    "line": 79,
+    "debug": true
+  },
+  {
+    "key": "216",
+    "file": "data/enemy-config.js",
+    "line": 85,
+    "debug": true
+  },
+  {
+    "key": "217",
+    "file": "data/enemy-config.js",
+    "line": 87,
+    "debug": true
+  },
+  {
+    "key": "218",
+    "file": "data/enemy-config.js",
+    "line": 89,
+    "debug": true
+  },
+  {
+    "key": "219",
+    "file": "data/enemy-config.js",
+    "line": 91,
+    "debug": true
+  },
+  {
+    "key": "220",
+    "file": "data/enemy-config.js",
+    "line": 94,
+    "debug": true
+  },
+  {
+    "key": "221",
+    "file": "data/enemy-config.js",
+    "line": 99,
+    "debug": true
+  },
+  {
+    "key": "222",
+    "file": "data/enemy-config.js",
+    "line": 101,
+    "debug": true
+  },
+  {
+    "key": "223",
+    "file": "data/enemy-config.js",
+    "line": 103,
+    "debug": true
+  },
+  {
+    "key": "224",
+    "file": "data/enemy-config.js",
+    "line": 105,
+    "debug": true
+  },
+  {
+    "key": "225",
+    "file": "data/enemy-config.js",
+    "line": 107,
+    "debug": true
+  },
+  {
+    "key": "226",
+    "file": "data/enemy-config.js",
+    "line": 110,
+    "debug": true
+  },
+  {
+    "key": "227",
+    "file": "rendering/combat-view.js",
+    "line": 175,
+    "debug": false
+  },
+  {
+    "key": "229",
+    "file": "data/squad-config.js",
+    "line": 7,
+    "debug": true
+  },
+  {
+    "key": "230",
+    "file": "data/squad-config.js",
+    "line": 7,
+    "debug": true
+  },
+  {
+    "key": "231",
+    "file": "data/squad-config.js",
+    "line": 9,
+    "debug": true
+  },
+  {
+    "key": "200",
+    "file": "data/squad-config.js",
+    "line": 9,
+    "debug": true
+  },
+  {
+    "key": "232",
+    "file": "data/squad-config.js",
+    "line": 12,
+    "debug": true
+  },
+  {
+    "key": "233",
+    "file": "data/squad-config.js",
+    "line": 12,
+    "debug": true
+  },
+  {
+    "key": "232",
+    "file": "data/squad-config.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "234",
+    "file": "data/squad-config.js",
+    "line": 15,
+    "debug": true
+  },
+  {
+    "key": "232",
+    "file": "data/squad-config.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "235",
+    "file": "data/squad-config.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "232",
+    "file": "data/squad-config.js",
+    "line": 21,
+    "debug": true
+  },
+  {
+    "key": "236",
+    "file": "data/squad-config.js",
+    "line": 21,
+    "debug": true
+  },
+  {
+    "key": "232",
+    "file": "data/squad-config.js",
+    "line": 24,
+    "debug": true
+  },
+  {
+    "key": "232",
+    "file": "data/squad-config.js",
+    "line": 27,
+    "debug": true
+  },
+  {
+    "key": "238",
+    "file": "data/squad-config.js",
+    "line": 27,
+    "debug": true
+  },
+  {
+    "key": "232",
+    "file": "data/squad-config.js",
+    "line": 30,
+    "debug": true
+  },
+  {
+    "key": "239",
+    "file": "data/squad-config.js",
+    "line": 30,
+    "debug": true
+  },
+  {
+    "key": "232",
+    "file": "data/squad-config.js",
+    "line": 33,
+    "debug": true
+  },
+  {
+    "key": "240",
+    "file": "data/squad-config.js",
+    "line": 33,
+    "debug": true
+  },
+  {
+    "key": "231",
+    "file": "data/squad-config.js",
+    "line": 36,
+    "debug": true
+  },
+  {
+    "key": "241",
+    "file": "data/squad-config.js",
+    "line": 36,
+    "debug": true
+  },
+  {
+    "key": "231",
+    "file": "data/squad-config.js",
+    "line": 39,
+    "debug": true
+  },
+  {
+    "key": "242",
+    "file": "data/squad-config.js",
+    "line": 39,
+    "debug": true
+  },
+  {
+    "key": "243",
+    "file": "data/squad-config.js",
+    "line": 42,
+    "debug": true
+  },
+  {
+    "key": "244",
+    "file": "data/squad-config.js",
+    "line": 42,
+    "debug": true
+  },
+  {
+    "key": "245",
+    "file": "data/squad-config.js",
+    "line": 45,
+    "debug": true
+  },
+  {
+    "key": "246",
+    "file": "data/squad-config.js",
+    "line": 45,
+    "debug": true
+  },
+  {
+    "key": "245",
+    "file": "data/squad-config.js",
+    "line": 48,
+    "debug": true
+  },
+  {
+    "key": "debug.baseRadius",
+    "file": "data/squad-config.js",
+    "line": 48,
+    "debug": true
+  },
+  {
+    "key": "245",
+    "file": "data/squad-config.js",
+    "line": 51,
+    "debug": true
+  },
+  {
+    "key": "debug.perUnitRadius",
+    "file": "data/squad-config.js",
+    "line": 51,
+    "debug": true
+  },
+  {
+    "key": "245",
+    "file": "data/squad-config.js",
+    "line": 54,
+    "debug": true
+  },
+  {
+    "key": "247",
+    "file": "data/squad-config.js",
+    "line": 54,
+    "debug": true
+  },
+  {
+    "key": "245",
+    "file": "data/squad-config.js",
+    "line": 57,
+    "debug": true
+  },
+  {
+    "key": "248",
+    "file": "data/squad-config.js",
+    "line": 57,
+    "debug": true
+  },
+  {
+    "key": "245",
+    "file": "data/squad-config.js",
+    "line": 60,
+    "debug": true
+  },
+  {
+    "key": "debug.resample",
+    "file": "data/squad-config.js",
+    "line": 60,
+    "debug": true
+  },
+  {
+    "key": "249",
+    "file": "data/squad-config.js",
+    "line": 63,
+    "debug": true
+  },
+  {
+    "key": "250",
+    "file": "data/squad-config.js",
+    "line": 63,
+    "debug": true
+  },
+  {
+    "key": "249",
+    "file": "data/squad-config.js",
+    "line": 66,
+    "debug": true
+  },
+  {
+    "key": "251",
+    "file": "data/squad-config.js",
+    "line": 66,
+    "debug": true
+  },
+  {
+    "key": "249",
+    "file": "data/squad-config.js",
+    "line": 69,
+    "debug": true
+  },
+  {
+    "key": "252",
+    "file": "data/squad-config.js",
+    "line": 69,
+    "debug": true
+  },
+  {
+    "key": "249",
+    "file": "data/squad-config.js",
+    "line": 72,
+    "debug": true
+  },
+  {
+    "key": "253",
+    "file": "data/squad-config.js",
+    "line": 72,
+    "debug": true
+  },
+  {
+    "key": "254",
+    "file": "data/squad-config.js",
+    "line": 75,
+    "debug": true
+  },
+  {
+    "key": "255",
+    "file": "data/squad-config.js",
+    "line": 75,
+    "debug": true
+  },
+  {
+    "key": "254",
+    "file": "data/squad-config.js",
+    "line": 78,
+    "debug": true
+  },
+  {
+    "key": "256",
+    "file": "data/squad-config.js",
+    "line": 78,
+    "debug": true
+  },
+  {
+    "key": "254",
+    "file": "data/squad-config.js",
+    "line": 81,
+    "debug": true
+  },
+  {
+    "key": "257",
+    "file": "data/squad-config.js",
+    "line": 81,
+    "debug": true
+  },
+  {
+    "key": "254",
+    "file": "data/squad-config.js",
+    "line": 84,
+    "debug": true
+  },
+  {
+    "key": "258",
+    "file": "data/squad-config.js",
+    "line": 84,
+    "debug": true
+  },
+  {
+    "key": "259",
+    "file": "data/squad-config.js",
+    "line": 87,
+    "debug": true
+  },
+  {
+    "key": "260",
+    "file": "data/squad-config.js",
+    "line": 87,
+    "debug": true
+  },
+  {
+    "key": "259",
+    "file": "data/squad-config.js",
+    "line": 90,
+    "debug": true
+  },
+  {
+    "key": "261",
+    "file": "data/squad-config.js",
+    "line": 90,
+    "debug": true
+  },
+  {
+    "key": "262",
+    "file": "data/squad-config.js",
+    "line": 93,
+    "debug": true
+  },
+  {
+    "key": "263",
+    "file": "data/squad-config.js",
+    "line": 93,
+    "debug": true
+  },
+  {
+    "key": "262",
+    "file": "data/squad-config.js",
+    "line": 96,
+    "debug": true
+  },
+  {
+    "key": "264",
+    "file": "data/squad-config.js",
+    "line": 96,
+    "debug": true
+  },
+  {
+    "key": "262",
+    "file": "data/squad-config.js",
+    "line": 99,
+    "debug": true
+  },
+  {
+    "key": "265",
+    "file": "data/squad-config.js",
+    "line": 99,
+    "debug": true
+  },
+  {
+    "key": "229",
+    "file": "data/squad-config.js",
+    "line": 102,
+    "debug": true
+  },
+  {
+    "key": "266",
+    "file": "data/squad-config.js",
+    "line": 102,
+    "debug": true
+  },
+  {
+    "key": "229",
+    "file": "data/squad-config.js",
+    "line": 105,
+    "debug": true
+  },
+  {
+    "key": "267",
+    "file": "data/squad-config.js",
+    "line": 105,
+    "debug": true
+  },
+  {
+    "key": "268",
+    "file": "data/squad-config.js",
+    "line": 108,
+    "debug": true
+  },
+  {
+    "key": "269",
+    "file": "data/squad-config.js",
+    "line": 108,
+    "debug": true
+  },
+  {
+    "key": "268",
+    "file": "data/squad-config.js",
+    "line": 111,
+    "debug": true
+  },
+  {
+    "key": "270",
+    "file": "data/squad-config.js",
+    "line": 111,
+    "debug": true
+  },
+  {
+    "key": "268",
+    "file": "data/squad-config.js",
+    "line": 114,
+    "debug": true
+  },
+  {
+    "key": "271",
+    "file": "data/squad-config.js",
+    "line": 114,
+    "debug": true
+  },
+  {
+    "key": "268",
+    "file": "data/squad-config.js",
+    "line": 116,
+    "debug": true
+  },
+  {
+    "key": "272",
+    "file": "data/squad-config.js",
+    "line": 116,
+    "debug": true
+  },
+  {
+    "key": "268",
+    "file": "data/squad-config.js",
+    "line": 119,
+    "debug": true
+  },
+  {
+    "key": "273",
+    "file": "data/squad-config.js",
+    "line": 119,
+    "debug": true
+  },
+  {
+    "key": "274",
+    "file": "data/squad-config.js",
+    "line": 122,
+    "debug": true
+  },
+  {
+    "key": "275",
+    "file": "data/squad-config.js",
+    "line": 122,
+    "debug": true
+  },
+  {
+    "key": "274",
+    "file": "data/squad-config.js",
+    "line": 125,
+    "debug": true
+  },
+  {
+    "key": "276",
+    "file": "data/squad-config.js",
+    "line": 125,
+    "debug": true
+  },
+  {
+    "key": "274",
+    "file": "data/squad-config.js",
+    "line": 128,
+    "debug": true
+  },
+  {
+    "key": "277",
+    "file": "data/squad-config.js",
+    "line": 128,
+    "debug": true
+  },
+  {
+    "key": "274",
+    "file": "data/squad-config.js",
+    "line": 131,
+    "debug": true
+  },
+  {
+    "key": "278",
+    "file": "data/squad-config.js",
+    "line": 131,
+    "debug": true
+  },
+  {
+    "key": "274",
+    "file": "data/squad-config.js",
+    "line": 134,
+    "debug": true
+  },
+  {
+    "key": "279",
+    "file": "data/squad-config.js",
+    "line": 134,
+    "debug": true
+  },
+  {
+    "key": "274",
+    "file": "data/squad-config.js",
+    "line": 137,
+    "debug": true
+  },
+  {
+    "key": "280",
+    "file": "data/squad-config.js",
+    "line": 137,
+    "debug": true
+  },
+  {
+    "key": "274",
+    "file": "data/squad-config.js",
+    "line": 140,
+    "debug": true
+  },
+  {
+    "key": "281",
+    "file": "data/squad-config.js",
+    "line": 140,
+    "debug": true
+  },
+  {
+    "key": "282",
+    "file": "data/squad-config.js",
+    "line": 143,
+    "debug": true
+  },
+  {
+    "key": "283",
+    "file": "data/squad-config.js",
+    "line": 143,
+    "debug": true
+  },
+  {
+    "key": "282",
+    "file": "data/squad-config.js",
+    "line": 146,
+    "debug": true
+  },
+  {
+    "key": "284",
+    "file": "data/squad-config.js",
+    "line": 146,
+    "debug": true
+  },
+  {
+    "key": "282",
+    "file": "data/squad-config.js",
+    "line": 149,
+    "debug": true
+  },
+  {
+    "key": "285",
+    "file": "data/squad-config.js",
+    "line": 149,
+    "debug": true
+  },
+  {
+    "key": "282",
+    "file": "data/squad-config.js",
+    "line": 152,
+    "debug": true
+  },
+  {
+    "key": "286",
+    "file": "data/squad-config.js",
+    "line": 152,
+    "debug": true
+  },
+  {
+    "key": "282",
+    "file": "data/squad-config.js",
+    "line": 155,
+    "debug": true
+  },
+  {
+    "key": "287",
+    "file": "data/squad-config.js",
+    "line": 155,
+    "debug": true
+  },
+  {
+    "key": "282",
+    "file": "data/squad-config.js",
+    "line": 158,
+    "debug": true
+  },
+  {
+    "key": "288",
+    "file": "data/squad-config.js",
+    "line": 158,
+    "debug": true
+  },
+  {
+    "key": "282",
+    "file": "data/squad-config.js",
+    "line": 161,
+    "debug": true
+  },
+  {
+    "key": "289",
+    "file": "data/squad-config.js",
+    "line": 161,
+    "debug": true
+  },
+  {
+    "key": "282",
+    "file": "data/squad-config.js",
+    "line": 164,
+    "debug": true
+  },
+  {
+    "key": "290",
+    "file": "data/squad-config.js",
+    "line": 164,
+    "debug": true
+  },
+  {
+    "key": "284",
+    "file": "data/squad-config.js",
+    "line": 182,
+    "debug": true
+  },
+  {
+    "key": "297",
+    "file": "data/squad-config.js",
+    "line": 185,
+    "debug": true
+  },
+  {
+    "key": "298",
+    "file": "data/squad-config.js",
+    "line": 185,
+    "debug": true
+  },
+  {
+    "key": "299",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "300",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "301",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "302",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "303",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "304",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "305",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "306",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "307",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "308",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "309",
+    "file": "world/castle.js",
+    "line": 152,
+    "debug": false
+  },
+  {
+    "key": "317",
+    "file": "gameplay/drive-model.js",
+    "line": 64,
+    "debug": false
+  },
+  {
+    "key": "318",
+    "file": "gameplay/drive-model.js",
+    "line": 64,
+    "debug": false
+  },
+  {
+    "key": "323",
+    "file": "gameplay/drive-model.js",
+    "line": 136,
+    "debug": false
+  },
+  {
+    "key": "324",
+    "file": "gameplay/drive-model.js",
+    "line": 147,
+    "debug": false
+  },
+  {
+    "key": "325",
+    "file": "gameplay/drive-model.js",
+    "line": 147,
+    "debug": false
+  },
+  {
+    "key": "327",
+    "file": "ui/trance-hud.js",
+    "line": 7,
+    "debug": false
+  },
+  {
+    "key": "328",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "329",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "330",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "331",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "332",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "333",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "334",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "335",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "336",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "337",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "338",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "339",
+    "file": "ui/trance-hud.js",
+    "line": 9,
+    "debug": false
+  },
+  {
+    "key": "341",
+    "file": "ui/trance-hud.js",
+    "line": 22,
+    "debug": false
+  },
+  {
+    "key": "342",
+    "file": "ui/trance-hud.js",
+    "line": 24,
+    "debug": false
+  },
+  {
+    "key": "343",
+    "file": "ui/chain-bar.js",
+    "line": 28,
+    "debug": false
+  },
+  {
+    "key": "344",
+    "file": "ui/chain-bar.js",
+    "line": 123,
+    "debug": false
+  },
+  {
+    "key": "345",
+    "file": "ui/chain-bar.js",
+    "line": 124,
+    "debug": false
+  },
+  {
+    "key": "346",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "347",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "348",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "349",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "350",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "351",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "352",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "353",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "354",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "355",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "356",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "357",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "358",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "359",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "360",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "361",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "362",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "363",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "364",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "365",
+    "file": "data/movement-presets.js",
+    "line": 18,
+    "debug": true
+  },
+  {
+    "key": "366",
+    "file": "data/movement-presets.js",
+    "line": 22,
+    "debug": true
+  },
+  {
+    "key": "367",
+    "file": "data/movement-presets.js",
+    "line": 22,
+    "debug": true
+  },
+  {
+    "key": "368",
+    "file": "data/movement-presets.js",
+    "line": 24,
+    "debug": true
+  },
+  {
+    "key": "369",
+    "file": "data/movement-presets.js",
+    "line": 24,
+    "debug": true
+  },
+  {
+    "key": "370",
+    "file": "data/movement-presets.js",
+    "line": 26,
+    "debug": true
+  },
+  {
+    "key": "371",
+    "file": "data/movement-presets.js",
+    "line": 26,
+    "debug": true
+  },
+  {
+    "key": "372",
+    "file": "data/movement-presets.js",
+    "line": 28,
+    "debug": true
+  },
+  {
+    "key": "373",
+    "file": "data/movement-presets.js",
+    "line": 28,
+    "debug": true
+  },
+  {
+    "key": "374",
+    "file": "data/movement-presets.js",
+    "line": 30,
+    "debug": true
+  },
+  {
+    "key": "375",
+    "file": "data/movement-presets.js",
+    "line": 30,
+    "debug": true
+  },
+  {
+    "key": "376",
+    "file": "data/movement-presets.js",
+    "line": 32,
+    "debug": true
+  },
+  {
+    "key": "377",
+    "file": "data/movement-presets.js",
+    "line": 32,
+    "debug": true
+  },
+  {
+    "key": "378",
+    "file": "data/movement-presets.js",
+    "line": 34,
+    "debug": true
+  },
+  {
+    "key": "379",
+    "file": "data/movement-presets.js",
+    "line": 34,
+    "debug": true
+  },
+  {
+    "key": "380",
+    "file": "data/movement-presets.js",
+    "line": 36,
+    "debug": true
+  },
+  {
+    "key": "381",
+    "file": "data/movement-presets.js",
+    "line": 36,
+    "debug": true
+  },
+  {
+    "key": "382",
+    "file": "data/movement-presets.js",
+    "line": 38,
+    "debug": true
+  },
+  {
+    "key": "383",
+    "file": "data/movement-presets.js",
+    "line": 38,
+    "debug": true
+  },
+  {
+    "key": "384",
+    "file": "ui/settings-panel.js",
+    "line": 2,
+    "debug": true
+  },
+  {
+    "key": "385",
+    "file": "ui/settings-panel.js",
+    "line": 2,
+    "debug": true
+  },
+  {
+    "key": "386",
+    "file": "ui/settings-panel.js",
+    "line": 3,
+    "debug": true
+  },
+  {
+    "key": "387",
+    "file": "ui/settings-panel.js",
+    "line": 3,
+    "debug": true
+  },
+  {
+    "key": "388",
+    "file": "ui/settings-panel.js",
+    "line": 3,
+    "debug": true
+  },
+  {
+    "key": "389",
+    "file": "ui/settings-panel.js",
+    "line": 16,
+    "debug": true
+  },
+  {
+    "key": "390",
+    "file": "ui/settings-panel.js",
+    "line": 61,
+    "debug": true
+  },
+  {
+    "key": "391",
+    "file": "ui/settings-panel.js",
+    "line": 120,
+    "debug": true
+  },
+  {
+    "key": "387",
+    "file": "ui/settings-panel.js",
+    "line": 120,
+    "debug": true
+  },
+  {
+    "key": "388",
+    "file": "ui/settings-panel.js",
+    "line": 120,
+    "debug": true
+  },
+  {
+    "key": "392",
+    "file": "ui/settings-panel.js",
+    "line": 120,
+    "debug": true
+  },
+  {
+    "key": "387",
+    "file": "ui/settings-panel.js",
+    "line": 120,
+    "debug": true
+  },
+  {
+    "key": "388",
+    "file": "ui/settings-panel.js",
+    "line": 120,
+    "debug": true
+  },
+  {
+    "key": "393",
+    "file": "ui/settings-panel.js",
+    "line": 158,
+    "debug": true
+  },
+  {
+    "key": "394",
+    "file": "ui/hero-dossier.js",
+    "line": 4,
+    "debug": false
+  },
+  {
+    "key": "395",
+    "file": "ui/hero-dossier.js",
+    "line": 5,
+    "debug": false
+  },
+  {
+    "key": "396",
+    "file": "ui/hero-dossier.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "397",
+    "file": "ui/hero-dossier.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "398",
+    "file": "ui/hero-dossier.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "399",
+    "file": "ui/hero-dossier.js",
+    "line": 6,
+    "debug": false
+  },
+  {
+    "key": "400",
+    "file": "ui/hero-dossier.js",
+    "line": 8,
+    "debug": false
+  },
+  {
+    "key": "401",
+    "file": "ui/hero-dossier.js",
+    "line": 11,
+    "debug": false
+  },
+  {
+    "key": "402",
+    "file": "ui/hero-dossier.js",
+    "line": 12,
+    "debug": false
+  },
+  {
+    "key": "403",
+    "file": "ui/hero-dossier.js",
+    "line": 12,
+    "debug": false
+  },
+  {
+    "key": "405",
+    "file": "ui/hero-dossier.js",
+    "line": 13,
+    "debug": false
+  },
+  {
+    "key": "406",
+    "file": "ui/hero-dossier.js",
+    "line": 13,
+    "debug": false
+  },
+  {
+    "key": "407",
+    "file": "ui/hero-dossier.js",
+    "line": 14,
+    "debug": false
+  },
+  {
+    "key": "408",
+    "file": "ui/hero-dossier.js",
+    "line": 43,
+    "debug": false
+  },
+  {
+    "key": "409",
+    "file": "ui/hero-dossier.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "410",
+    "file": "ui/hero-dossier.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "411",
+    "file": "ui/hero-dossier.js",
+    "line": 49,
+    "debug": false
+  },
+  {
+    "key": "412",
+    "file": "ui/hero-dossier.js",
+    "line": 50,
+    "debug": false
+  },
+  {
+    "key": "413",
+    "file": "ui/hero-dossier.js",
+    "line": 50,
+    "debug": false
+  },
+  {
+    "key": "414",
+    "file": "ui/hero-dossier.js",
+    "line": 51,
+    "debug": false
+  },
+  {
+    "key": "415",
+    "file": "ui/hero-dossier.js",
+    "line": 51,
+    "debug": false
+  },
+  {
+    "key": "416",
+    "file": "ui/hero-dossier.js",
+    "line": 52,
+    "debug": false
+  },
+  {
+    "key": "417",
+    "file": "ui/hero-dossier.js",
+    "line": 52,
+    "debug": false
+  },
+  {
+    "key": "418",
+    "file": "ui/hero-dossier.js",
+    "line": 52,
+    "debug": false
+  },
+  {
+    "key": "426",
+    "file": "ui/hero-dossier.js",
+    "line": 58,
+    "debug": false
+  },
+  {
+    "key": "427",
+    "file": "ui/hero-dossier.js",
+    "line": 61,
+    "debug": false
+  },
+  {
+    "key": "333",
+    "file": "ui/hero-dossier.js",
+    "line": 61,
+    "debug": false
+  },
+  {
+    "key": "428",
+    "file": "ui/hero-dossier.js",
+    "line": 61,
+    "debug": false
+  },
+  {
+    "key": "429",
+    "file": "ui/hero-dossier.js",
+    "line": 61,
+    "debug": false
+  },
+  {
+    "key": "430",
+    "file": "ui/hero-dossier.js",
+    "line": 63,
+    "debug": false
+  },
+  {
+    "key": "431",
+    "file": "ui/hero-dossier.js",
+    "line": 64,
+    "debug": false
+  },
+  {
+    "key": "432",
+    "file": "ui/hero-dossier.js",
+    "line": 66,
+    "debug": false
+  },
+  {
+    "key": "433",
+    "file": "ui/hero-dossier.js",
+    "line": 68,
+    "debug": false
+  },
+  {
+    "key": "434",
+    "file": "ui/hero-dossier.js",
+    "line": 69,
+    "debug": false
+  },
+  {
+    "key": "435",
+    "file": "ui/hero-dossier.js",
+    "line": 70,
+    "debug": false
+  },
+  {
+    "key": "436",
+    "file": "ui/hero-dossier.js",
+    "line": 72,
+    "debug": false
+  },
+  {
+    "key": "437",
+    "file": "ui/hero-dossier.js",
+    "line": 73,
+    "debug": false
+  },
+  {
+    "key": "438",
+    "file": "ui/hero-dossier.js",
+    "line": 74,
+    "debug": false
+  },
+  {
+    "key": "439",
+    "file": "ui/hero-dossier.js",
+    "line": 76,
+    "debug": false
+  },
+  {
+    "key": "440",
+    "file": "ui/hero-dossier.js",
+    "line": 76,
+    "debug": false
+  },
+  {
+    "key": "441",
+    "file": "ui/hero-dossier.js",
+    "line": 77,
+    "debug": false
+  },
+  {
+    "key": "442",
+    "file": "ui/hero-dossier.js",
+    "line": 80,
+    "debug": false
+  },
+  {
+    "key": "443",
+    "file": "ui/hero-dossier.js",
+    "line": 82,
+    "debug": false
+  },
+  {
+    "key": "444",
+    "file": "ui/hero-dossier.js",
+    "line": 85,
+    "debug": false
+  },
+  {
+    "key": "445",
+    "file": "ui/hero-dossier.js",
+    "line": 93,
+    "debug": false
+  },
+  {
+    "key": "446",
+    "file": "ui/hero-dossier.js",
+    "line": 94,
+    "debug": false
+  },
+  {
+    "key": "447",
+    "file": "ui/hero-dossier.js",
+    "line": 95,
+    "debug": false
+  },
+  {
+    "key": "448",
+    "file": "ui/hero-dossier.js",
+    "line": 96,
+    "debug": false
+  },
+  {
+    "key": "449",
+    "file": "ui/hero-dossier.js",
+    "line": 97,
+    "debug": false
+  },
+  {
+    "key": "450",
+    "file": "ui/hero-dossier.js",
+    "line": 99,
+    "debug": false
+  },
+  {
+    "key": "451",
+    "file": "ui/hero-dossier.js",
+    "line": 106,
+    "debug": false
+  },
+  {
+    "key": "452",
+    "file": "ui/hero-dossier.js",
+    "line": 109,
+    "debug": false
+  },
+  {
+    "key": "453",
+    "file": "ui/hero-dossier.js",
+    "line": 109,
+    "debug": false
+  },
+  {
+    "key": "454",
+    "file": "ui/hero-dossier.js",
+    "line": 110,
+    "debug": false
+  },
+  {
+    "key": "455",
+    "file": "ui/hero-dossier.js",
+    "line": 111,
+    "debug": false
+  },
+  {
+    "key": "456",
+    "file": "ui/hero-dossier.js",
+    "line": 112,
+    "debug": false
+  },
+  {
+    "key": "457",
+    "file": "ui/hero-dossier.js",
+    "line": 112,
+    "debug": false
+  },
+  {
+    "key": "458",
+    "file": "ui/hero-dossier.js",
+    "line": 115,
+    "debug": false
+  },
+  {
+    "key": "459",
+    "file": "ui/hero-dossier.js",
+    "line": 115,
+    "debug": false
+  },
+  {
+    "key": "460",
+    "file": "ui/hero-dossier.js",
+    "line": 116,
+    "debug": false
+  },
+  {
+    "key": "461",
+    "file": "ui/hero-dossier.js",
+    "line": 117,
+    "debug": false
+  },
+  {
+    "key": "462",
+    "file": "ui/hero-dossier.js",
+    "line": 118,
+    "debug": false
+  },
+  {
+    "key": "463",
+    "file": "ui/hero-dossier.js",
+    "line": 118,
+    "debug": false
+  },
+  {
+    "key": "464",
+    "file": "ui/hero-dossier.js",
+    "line": 120,
+    "debug": false
+  },
+  {
+    "key": "465",
+    "file": "ui/hero-dossier.js",
+    "line": 121,
+    "debug": false
+  },
+  {
+    "key": "231",
+    "file": "ui/hero-dossier.js",
+    "line": 121,
+    "debug": true
+  },
+  {
+    "key": "466",
+    "file": "ui/hero-dossier.js",
+    "line": 122,
+    "debug": false
+  },
+  {
+    "key": "467",
+    "file": "ui/hero-dossier.js",
+    "line": 123,
+    "debug": false
+  },
+  {
+    "key": "468",
+    "file": "ui/hero-dossier.js",
+    "line": 134,
+    "debug": false
+  },
+  {
+    "key": "469",
+    "file": "ui/hero-dossier.js",
+    "line": 134,
+    "debug": false
+  },
+  {
+    "key": "470",
+    "file": "ui/hero-dossier.js",
+    "line": 137,
+    "debug": false
+  },
+  {
+    "key": "471",
+    "file": "ui/hero-dossier.js",
+    "line": 137,
+    "debug": false
+  },
+  {
+    "key": "472",
+    "file": "ui/hero-dossier.js",
+    "line": 140,
+    "debug": false
+  },
+  {
+    "key": "473",
+    "file": "ui/hero-dossier.js",
+    "line": 141,
+    "debug": false
+  },
+  {
+    "key": "474",
+    "file": "ui/hero-dossier.js",
+    "line": 144,
+    "debug": false
+  },
+  {
+    "key": "475",
+    "file": "ui/hero-dossier.js",
+    "line": 144,
+    "debug": false
+  },
+  {
+    "key": "476",
+    "file": "ui/hero-dossier.js",
+    "line": 149,
+    "debug": false
+  },
+  {
+    "key": "477",
+    "file": "ui/hero-dossier.js",
+    "line": 150,
+    "debug": false
+  },
+  {
+    "key": "478",
+    "file": "ui/hero-dossier.js",
+    "line": 151,
+    "debug": false
+  },
+  {
+    "key": "401",
+    "file": "ui/hero-dossier.js",
+    "line": 163,
+    "debug": false
+  },
+  {
+    "key": "479",
+    "file": "ui/hero-dossier.js",
+    "line": 197,
+    "debug": false
+  },
+  {
+    "key": "480",
+    "file": "scenes/location.js",
+    "line": 1,
+    "debug": false
+  },
+  {
+    "key": "481",
+    "file": "scenes/location.js",
+    "line": 1,
+    "debug": false
+  },
+  {
+    "key": "482",
+    "file": "scenes/location.js",
+    "line": 1,
+    "debug": false
+  },
+  {
+    "key": "483",
+    "file": "scenes/location.js",
+    "line": 1,
+    "debug": false
+  },
+  {
+    "key": "484",
+    "file": "scenes/location.js",
+    "line": 93,
+    "debug": false
+  },
+  {
+    "key": "485",
+    "file": "scenes/location.js",
+    "line": 114,
+    "debug": false
+  },
+  {
+    "key": "486",
+    "file": "scenes/location.js",
+    "line": 114,
+    "debug": false
+  },
+  {
+    "key": "487",
+    "file": "scenes/location.js",
+    "line": 132,
+    "debug": false
+  },
+  {
+    "key": "488",
+    "file": "scenes/location.js",
+    "line": 132,
+    "debug": false
+  },
+  {
+    "key": "489",
+    "file": "scenes/location.js",
+    "line": 137,
+    "debug": false
+  },
+  {
+    "key": "490",
+    "file": "scenes/location.js",
+    "line": 148,
+    "debug": false
+  },
+  {
+    "key": "491",
+    "file": "scenes/location.js",
+    "line": 148,
+    "debug": false
+  },
+  {
+    "key": "492",
+    "file": "scenes/location.js",
+    "line": 148,
+    "debug": false
+  },
+  {
+    "key": "493",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 12,
+    "debug": false
+  },
+  {
+    "key": "494",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 13,
+    "debug": false
+  },
+  {
+    "key": "495",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 14,
+    "debug": false
+  },
+  {
+    "key": "496",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 16,
+    "debug": false
+  },
+  {
+    "key": "497",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 16,
+    "debug": false
+  },
+  {
+    "key": "498",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 27,
+    "debug": false
+  },
+  {
+    "key": "menu.new",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 44,
+    "debug": false
+  },
+  {
+    "key": "menu.continue",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 44,
+    "debug": false
+  },
+  {
+    "key": "menu.endless",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 46,
+    "debug": false
+  },
+  {
+    "key": "471",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "143",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "144",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "menu.exit",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "499",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 58,
+    "debug": false
+  },
+  {
+    "key": "500",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 63,
+    "debug": false
+  },
+  {
+    "key": "501",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 75,
+    "debug": false
+  },
+  {
+    "key": "502",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 75,
+    "debug": false
+  },
+  {
+    "key": "503",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 75,
+    "debug": false
+  },
+  {
+    "key": "504",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 75,
+    "debug": false
+  },
+  {
+    "key": "505",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 75,
+    "debug": false
+  },
+  {
+    "key": "506",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 75,
+    "debug": false
+  },
+  {
+    "key": "507",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 88,
+    "debug": false
+  },
+  {
+    "key": "508",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 133,
+    "debug": false
+  },
+  {
+    "key": "509",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 134,
+    "debug": false
+  },
+  {
+    "key": "510",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 140,
+    "debug": false
+  },
+  {
+    "key": "511",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 141,
+    "debug": false
+  },
+  {
+    "key": "512",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 142,
+    "debug": false
+  },
+  {
+    "key": "513",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 143,
+    "debug": false
+  },
+  {
+    "key": "514",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 143,
+    "debug": false
+  },
+  {
+    "key": "515",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 146,
+    "debug": false
+  },
+  {
+    "key": "516",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 150,
+    "debug": false
+  },
+  {
+    "key": "517",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 150,
+    "debug": false
+  },
+  {
+    "key": "518",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 154,
+    "debug": false
+  },
+  {
+    "key": "519",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 157,
+    "debug": false
+  },
+  {
+    "key": "520",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 159,
+    "debug": false
+  },
+  {
+    "key": "521",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 160,
+    "debug": false
+  },
+  {
+    "key": "137",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 165,
+    "debug": false
+  },
+  {
+    "key": "522",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 167,
+    "debug": false
+  },
+  {
+    "key": "523",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 169,
+    "debug": false
+  },
+  {
+    "key": "524",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 173,
+    "debug": false
+  },
+  {
+    "key": "525",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 184,
+    "debug": false
+  },
+  {
+    "key": "526",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 184,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 184,
+    "debug": false
+  },
+  {
+    "key": "527",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 186,
+    "debug": false
+  },
+  {
+    "key": "528",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 186,
+    "debug": false
+  },
+  {
+    "key": "16",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 186,
+    "debug": false
+  },
+  {
+    "key": "529",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 188,
+    "debug": false
+  },
+  {
+    "key": "530",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 188,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 188,
+    "debug": false
+  },
+  {
+    "key": "531",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 190,
+    "debug": false
+  },
+  {
+    "key": "532",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 190,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 190,
+    "debug": false
+  },
+  {
+    "key": "533",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 192,
+    "debug": false
+  },
+  {
+    "key": "534",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 192,
+    "debug": false
+  },
+  {
+    "key": "26",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 192,
+    "debug": false
+  },
+  {
+    "key": "535",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 198,
+    "debug": false
+  },
+  {
+    "key": "536",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 198,
+    "debug": false
+  },
+  {
+    "key": "537",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 200,
+    "debug": false
+  },
+  {
+    "key": "538",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 200,
+    "debug": false
+  },
+  {
+    "key": "539",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 202,
+    "debug": false
+  },
+  {
+    "key": "540",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 202,
+    "debug": false
+  },
+  {
+    "key": "541",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 225,
+    "debug": false
+  },
+  {
+    "key": "138",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 229,
+    "debug": false
+  },
+  {
+    "key": "542",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 231,
+    "debug": false
+  },
+  {
+    "key": "543",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 233,
+    "debug": false
+  },
+  {
+    "key": "544",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 251,
+    "debug": false
+  },
+  {
+    "key": "545",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 266,
+    "debug": false
+  },
+  {
+    "key": "546",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 274,
+    "debug": false
+  },
+  {
+    "key": "547",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 274,
+    "debug": false
+  },
+  {
+    "key": "548",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 274,
+    "debug": false
+  },
+  {
+    "key": "549",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 274,
+    "debug": false
+  },
+  {
+    "key": "550",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 274,
+    "debug": false
+  },
+  {
+    "key": "551",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 288,
+    "debug": false
+  },
+  {
+    "key": "552",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 290,
+    "debug": false
+  },
+  {
+    "key": "553",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 290,
+    "debug": false
+  },
+  {
+    "key": "554",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 293,
+    "debug": false
+  },
+  {
+    "key": "529",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 296,
+    "debug": false
+  },
+  {
+    "key": "555",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 296,
+    "debug": false
+  },
+  {
+    "key": "556",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 299,
+    "debug": false
+  },
+  {
+    "key": "548",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 299,
+    "debug": false
+  },
+  {
+    "key": "531",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 302,
+    "debug": false
+  },
+  {
+    "key": "557",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 302,
+    "debug": false
+  },
+  {
+    "key": "558",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 305,
+    "debug": false
+  },
+  {
+    "key": "533",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 308,
+    "debug": false
+  },
+  {
+    "key": "559",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 308,
+    "debug": false
+  },
+  {
+    "key": "560",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 310,
+    "debug": false
+  },
+  {
+    "key": "548",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 312,
+    "debug": false
+  },
+  {
+    "key": "137",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 335,
+    "debug": false
+  },
+  {
+    "key": "561",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 335,
+    "debug": false
+  },
+  {
+    "key": "562",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 336,
+    "debug": false
+  },
+  {
+    "key": "563",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 338,
+    "debug": false
+  },
+  {
+    "key": "564",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 353,
+    "debug": false
+  },
+  {
+    "key": "565",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 354,
+    "debug": false
+  },
+  {
+    "key": "566",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 357,
+    "debug": false
+  },
+  {
+    "key": "567",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 360,
+    "debug": false
+  },
+  {
+    "key": "568",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 363,
+    "debug": false
+  },
+  {
+    "key": "569",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 366,
+    "debug": false
+  },
+  {
+    "key": "570",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 367,
+    "debug": false
+  },
+  {
+    "key": "571",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 369,
+    "debug": false
+  },
+  {
+    "key": "572",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 370,
+    "debug": false
+  },
+  {
+    "key": "573",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 374,
+    "debug": false
+  },
+  {
+    "key": "574",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 379,
+    "debug": false
+  },
+  {
+    "key": "575",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 379,
+    "debug": false
+  },
+  {
+    "key": "576",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 379,
+    "debug": false
+  },
+  {
+    "key": "577",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 388,
+    "debug": false
+  },
+  {
+    "key": "547",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 392,
+    "debug": false
+  },
+  {
+    "key": "578",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 393,
+    "debug": false
+  },
+  {
+    "key": "579",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 394,
+    "debug": false
+  },
+  {
+    "key": "549",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 394,
+    "debug": false
+  },
+  {
+    "key": "550",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 394,
+    "debug": false
+  },
+  {
+    "key": "143",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 408,
+    "debug": false
+  },
+  {
+    "key": "580",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 408,
+    "debug": false
+  },
+  {
+    "key": "581",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 409,
+    "debug": false
+  },
+  {
+    "key": "582",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 409,
+    "debug": false
+  },
+  {
+    "key": "583",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 409,
+    "debug": false
+  },
+  {
+    "key": "584",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 409,
+    "debug": false
+  },
+  {
+    "key": "585",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 415,
+    "debug": false
+  },
+  {
+    "key": "586",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 415,
+    "debug": false
+  },
+  {
+    "key": "587",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 415,
+    "debug": false
+  },
+  {
+    "key": "585",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 418,
+    "debug": false
+  },
+  {
+    "key": "586",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 418,
+    "debug": false
+  },
+  {
+    "key": "587",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 418,
+    "debug": false
+  },
+  {
+    "key": "588",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 420,
+    "debug": false
+  },
+  {
+    "key": "589",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 421,
+    "debug": false
+  },
+  {
+    "key": "590",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 422,
+    "debug": false
+  },
+  {
+    "key": "144",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 433,
+    "debug": false
+  },
+  {
+    "key": "580",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 433,
+    "debug": false
+  },
+  {
+    "key": "591",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 434,
+    "debug": false
+  },
+  {
+    "key": "589",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 444,
+    "debug": false
+  },
+  {
+    "key": "590",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 445,
+    "debug": false
+  },
+  {
+    "key": "592",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 460,
+    "debug": false
+  },
+  {
+    "key": "593",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 461,
+    "debug": false
+  },
+  {
+    "key": "594",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 462,
+    "debug": false
+  },
+  {
+    "key": "595",
+    "file": "scenes/menu-and-campaign.js",
+    "line": 463,
+    "debug": false
+  },
+  {
+    "key": "596",
+    "file": "scenes/sandbox.js",
+    "line": 100,
+    "debug": true
+  },
+  {
+    "key": "597",
+    "file": "scenes/sandbox.js",
+    "line": 155,
+    "debug": true
+  },
+  {
+    "key": "598",
+    "file": "scenes/sandbox.js",
+    "line": 155,
+    "debug": true
+  },
+  {
+    "key": "599",
+    "file": "scenes/sandbox.js",
+    "line": 156,
+    "debug": true
+  },
+  {
+    "key": "344",
+    "file": "scenes/sandbox.js",
+    "line": 156,
+    "debug": false
+  },
+  {
+    "key": "600",
+    "file": "scenes/sandbox.js",
+    "line": 156,
+    "debug": true
+  },
+  {
+    "key": "601",
+    "file": "scenes/sandbox.js",
+    "line": 160,
+    "debug": true
+  },
+  {
+    "key": "605",
+    "file": "scenes/sandbox.js",
+    "line": 162,
+    "debug": true
+  },
+  {
+    "key": "610",
+    "file": "scenes/endless.js",
+    "line": 48,
+    "debug": false
+  },
+  {
+    "key": "611",
+    "file": "scenes/endless.js",
+    "line": 49,
+    "debug": false
+  },
+  {
+    "key": "612",
+    "file": "scenes/endless.js",
+    "line": 50,
+    "debug": false
+  },
+  {
+    "key": "613",
+    "file": "scenes/endless.js",
+    "line": 64,
+    "debug": false
+  },
+  {
+    "key": "614",
+    "file": "scenes/endless.js",
+    "line": 78,
+    "debug": true
+  },
+  {
+    "key": "615",
+    "file": "scenes/endless.js",
+    "line": 102,
+    "debug": false
+  },
+  {
+    "key": "616",
+    "file": "scenes/endless.js",
+    "line": 102,
+    "debug": false
+  },
+  {
+    "key": "617",
+    "file": "scenes/endless.js",
+    "line": 144,
+    "debug": true
+  },
+  {
+    "key": "618",
+    "file": "scenes/endless.js",
+    "line": 148,
+    "debug": false
+  },
+  {
+    "key": "621",
+    "file": "scenes/endless.js",
+    "line": 148,
+    "debug": false
+  },
+  {
+    "key": "622",
+    "file": "scenes/endless.js",
+    "line": 149,
+    "debug": false
+  }
+]
