@@ -161,13 +161,7 @@ var MainMenuScene = class extends PhaserEngine.Scene {
     }
     showMenu() {
         if(this.menuShown)return;this.menuShown=true;
-        const track=o=>{this.menuObjects.push(o);return o;};
-        // A restrained side scrim keeps the final composition visible and buttons legible.
-        const panel=track(this.add.rectangle(0,0,610,UI_HEIGHT,0x08060b,.78).setOrigin(0,0));
-        const title=track(addLabel(this,54,110,'SHADOW OF\nTHE HAWK',58,UI_COLORS.accentCss));
-        const buttons=[{label:tr('menu.new'),ev:'newGame',enabled:true},{label:tr('menu.continue'),ev:'continue',enabled:campaignState.storage.hasSave()},{label:tr('menu.endless'),ev:'endless',enabled:true},{label:tr('471'),ev:'encyclopedia',enabled:true},{label:tr('143'),ev:'settings',enabled:true},{label:tr('144'),ev:'credits',enabled:true},{label:'Animation Lab',ev:'animationLab',enabled:true},{label:tr('menu.exit'),ev:'exit',enabled:true}];
-        buttons.forEach((b,i)=>{const c=track(addHeroCard(this,54,270+i*87,480,72,b.label,()=>this.activate(b.ev),{enabled:b.enabled}).c);c.setAlpha(0);this.tweens.add({targets:c,alpha:1,duration:100});});
-        this.tweens.add({targets:[panel,title],alpha:{from:0,to:1},duration:100});
+        efbShowMenu(this);
     }
     activate(e) {
         if(e==='animationLab'){transitionTo(this,'AnimationLab');return;}
@@ -512,36 +506,7 @@ var SettingsScene = class extends PhaserEngine.Scene {
     }
     create() {
         fadeInScene(this);
-        this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, UI_COLORS.bg).setOrigin(0, 0);
-        drawHeader(this, tr("143"), tr("580"));
-        let e = [tr("581"), tr("582"), tr("583")];
-        e.forEach((e, t) => {
-            addLabel(this, 400, 200 + t * 90, e, 32);
-            const y=218+t*90;
-            this.add.rectangle(900,y,500,10,UI_COLORS.line).setOrigin(0,.5);
-            const knob=this.add.rectangle(t===1?900+500*getCombatEffectsVolume():t===2?900:1150,y,24,34,UI_COLORS.accent);
-            if(t===1){
-                const value=addLabel(this,1430,y-14,Math.round(getCombatEffectsVolume()*100)+'%',24);
-                const change=pointer=>{const v=clamp((pointer.worldX-900)/500,0,1);setCombatEffectsVolume(v);knob.x=900+500*v;value.setText(Math.round(v*100)+'%');};
-                const track=this.add.rectangle(1150,y,524,46,0,0).setInteractive({useHandCursor:true});
-                track.on('pointerdown',change);track.on('pointermove',pointer=>{if(pointer.isDown)change(pointer);});
-            }
-        });
-        addLabel(this, 400, 485, tr("menu.language"), 32);
-        LANGUAGE_ORDER.forEach((language,index) => {
-            const active = language === GAME_LANGUAGE;
-            const button = addHeroCard(this, 400 + (index % 3) * 330, 540 + Math.floor(index/3)*72, 312, 60, (active ? "✓ " : "") + GAME_LANGUAGES[language], () => chooseGameLanguage(language), {size: 26});
-            if(active) button.c.setAlpha(.72);
-        });
-        let t = addHeroCard(this, 400, 710, 620, 70, tr("585", campaignState.meta.hints ? tr("586") : tr("587")), () => {
-            campaignState.meta.hints = !campaignState.meta.hints;
-            campaignState.saveMeta();
-            t.setLabel(tr("585", campaignState.meta.hints ? tr("586") : tr("587")));
-        });
-        addLabel(this, 400, 805, tr("588"), 24, UI_COLORS.dim);
-        addHeroCard(this, 400, 880, 320, 76, tr("589"), () => transitionForAction(this, `Settings`, `back`));
-        drawFooter(this, tr("590"));
-        this.input.keyboard.once(`keydown-ESC`, () => transitionForAction(this, `Settings`, `back`));
+        efbShowSettings(this);
     }
 };
 var CreditsScene = class extends PhaserEngine.Scene {

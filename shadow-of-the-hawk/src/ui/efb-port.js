@@ -1,0 +1,305 @@
+// Layout and component styles from Even Falcons Bleed · UI.zip.
+function efbText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function efbFit(stage) {
+    function fit() {
+        const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+        stage.style.transform = `translate(${(innerWidth - 1920 * scale) / 2}px,${(innerHeight - 1080 * scale) / 2}px) scale(${scale})`;
+    }
+    window.addEventListener('resize', fit);
+    fit();
+    return () => window.removeEventListener('resize', fit);
+}
+function efbMount(scene, id = 'efb-stage') {
+    const stage = document.createElement('div');
+    stage.id = id;
+    document.body.append(stage);
+    const stopFit = efbFit(stage);
+    scene.events.once('shutdown', () => {
+        stopFit();
+        stage.remove();
+    });
+    return stage;
+}
+function efbInstallHud(scene, pauseButton) {
+    const hud = efbMount(scene, 'efb-hud');
+    const chain = document.getElementById('chainbar');
+    const originalParent = chain.parentElement;
+    const originalNext = chain.nextSibling;
+    hud.append(chain);
+    pauseButton.className = 'efb-pause';
+    pauseButton.setAttribute('aria-label', tr('479'));
+    pauseButton.innerHTML = '<img src="@@EFB_UI:ui/p_b_pause.png@@" alt="">';
+    hud.append(pauseButton);
+    const clock = document.createElement('div');
+    clock.className = 'efb-clock';
+    const cooldowns = document.createElement('div');
+    cooldowns.className = 'efb-cooldowns';
+    cooldowns.innerHTML = '<div>⚑<span></span></div><div>✦<span></span></div><div>»<span></span></div>';
+    const command = /** @type {HTMLElement} */ (cooldowns.children[0]);
+    const ability = /** @type {HTMLElement} */ (cooldowns.children[1]);
+    const dash = /** @type {HTMLElement} */ (cooldowns.children[2]);
+    dash.setAttribute('aria-label', tr('414'));
+    const gear = document.createElement('div');
+    gear.className = 'efb-equipped-hud';
+    gear.innerHTML = `<span>${efbText(LT('invTitle'))}</span><div></div>`;
+    hud.append(clock, gear, cooldowns);
+    if (!LEGACY_COMBAT.trance) {
+        const rank = document.createElement('div');
+        rank.className = 'efb-empty-rank';
+        rank.setAttribute('aria-hidden','true');
+        rank.innerHTML = '<div>—</div><span></span>';
+        hud.append(rank);
+    }
+    gear.hidden = true;
+    let lastGear = null;
+    let last = -1;
+    function renderCooldown(slot, seconds, total) {
+        const label = slot.firstElementChild;
+        const text = seconds > 0 ? seconds.toFixed(1) : '';
+        if (label.textContent === text) return;
+        label.textContent = text;
+        label.style.background = text ? `conic-gradient(#000b ${Math.min(1, seconds / Math.max(total, .01))}turn, transparent 0)` : '';
+    }
+    function render() {
+        const time = Math.max(0, Math.floor(scene.sim.time));
+        const { squad, warrior } = scene.sim;
+        command.hidden = !squad.tactical;
+        command.title = 'Tactical';
+        renderCooldown(command, squad.sendCd, COMMAND_SEND_COOLDOWN);
+        ability.hidden = !warrior.enabled;
+        ability.setAttribute('aria-label', tr('rc30.f.' + warrior.leaderClass));
+        renderCooldown(ability, warrior.abilityCooldownLeft, warrior.abilityCooldown);
+        renderCooldown(dash, squad.leader.dashCooldownLeft, squad.cfg.dashCooldown);
+        const loot = scene.sim.loot;
+        const signature = loot.enabled ? String(loot.rev) : '';
+        if (signature !== lastGear) {
+            lastGear = signature;
+            const items = loot.allHeroes().flatMap(hero => Object.values(hero.gear ?? {})).filter(Boolean).slice(0,6);
+            gear.lastElementChild.replaceChildren(...items.map(item => {
+                const icon = document.createElement('span');
+                icon.textContent = lootItemIcon(item);
+                icon.title = lootItemName(item);
+                icon.style.color = LOOT_TIER_COLOR[item.tier];
+                return icon;
+            }));
+            gear.hidden = !items.length;
+        }
+        if (time === last) return;
+        last = time;
+        clock.textContent = `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`;
+    }
+    render();
+    scene.events.on('postupdate', render);
+    scene.events.once('shutdown', () => {
+        scene.events.off('postupdate', render);
+        originalParent.insertBefore(chain, originalNext?.parentNode === originalParent ? originalNext : null);
+    });
+}
+function efbSavedSilhouette(unit) {
+    const id = typeof unit === 'string' ? unit : unit.classId;
+    const portrait = spriteFrames[id]?.[0];
+    if (!portrait) return '';
+    const color = hexColor(HERO_CLASSES[id].color);
+    return `<div class="cat" style="width:34px;height:40px"><div style="background:${color};mask-image:url('${portrait}')"></div></div>`;
+}
+function efbShowMenu(scene) {
+    const run = campaignState.storage.loadRun();
+    const roster = run ? [run.leaderId, ...(run.roster ?? [])].filter(Boolean).slice(0, 4) : [];
+    const stage = efbMount(scene);
+    stage.innerHTML = `<div class="scr"><img src="@@EFB_UI:img/castle.png@@" style="position:absolute;right:0;top:0;height:1080px;width:1500px;object-fit:cover">
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.1)),url(@@EFB_UI:ui/leather.png@@) 0 0/920px 940px;-webkit-mask-image:linear-gradient(90deg,#000 36%,transparent 58%);mask-image:linear-gradient(90deg,#000 36%,transparent 58%)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.5),transparent 30%)"></div>
+<div style="position:absolute;left:120px;top:60px;bottom:50px;width:640px;display:flex;flex-direction:column">
+<img src="@@EFB_UI:img/wordmark.png@@" alt="Even Falcons Bleed" style="width:500px;display:block">
+<div style="height:40px"></div>
+<button class="fx gold hov" data-ui="continue" ${run ? "" : "disabled"} style="--p:10px 18px;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="serif g" style="font-size:36px">▸ ${efbText(tr('menu.continue'))}</div><div style="font-size:17px;color:#b8a070;margin-top:2px">${run ? `${run.locationIndex + 1} / ${run.route.length}` : '&nbsp;'}</div></div><div style="display:flex;gap:6px">${roster.map(efbSavedSilhouette).join('')}</div></div></button>
+<div class="serif" style="margin-top:30px;display:flex;flex-direction:column;gap:18px;font-size:32px">
+<button class="menu-i" data-ui="newGame"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('menu.new'))}</button><button class="menu-i" data-ui="endless"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('menu.endless'))}</button></div>
+<div style="height:1px;background:linear-gradient(90deg,#45423e,transparent);margin:26px 0"></div>
+<div style="display:flex;flex-direction:column;gap:14px;font-size:25px;color:#b9b2a8">
+<button class="menu-i" data-ui="encyclopedia"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('471'))}</button><button class="menu-i" data-ui="settings"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('143'))}</button><button class="menu-i" data-ui="credits"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('144'))}</button><button class="menu-i" data-ui="animationLab"><img src="@@EFB_UI:ui/p_arr_r.png@@" alt="">Animation Lab</button></div>
+<div style="flex:1"></div><div style="display:flex;justify-content:space-between;font-size:18px"><button class="m hov" data-ui="exit">${efbText(tr('menu.exit'))}</button><span class="dim">Alpha 0.82.2</span></div></div></div>`;
+    stage.addEventListener('click', event => {
+        const button = (event.target instanceof Element ? event.target : null)?.closest('button[data-ui]');
+        if (!(button instanceof HTMLButtonElement) || button.disabled || !scene.input.enabled || document.querySelector('.hero-dossier')) return;
+        scene.activate(button.dataset.ui);
+    });
+}
+
+function efbDisplaySlider(label, value) {
+    return `<div style="display:grid;grid-template-columns:280px 1fr 100px;align-items:center;gap:30px;margin-top:24px"><span>${efbText(label)}</span>${value === undefined ? '<div class="bar" aria-disabled="true"></div>' : `<div class="bar"><i style="width:${value}%;--t:#e3c25a"></i><input aria-label="${efbText(label)}" data-ui="effects-volume" type="range" min="0" max="100" value="${value}"></div>`}<span class="g" style="text-align:right">${value === undefined ? '—' : value+'%'}</span></div>`;
+}
+function efbRenderSettings(stage, back, allowLanguageChange) {
+    function render() {
+        stage.innerHTML = `<div class="scr"><div class="top"><span class="ttl">${efbText(tr("143"))}</span><span></span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:40px;padding:10px 140px 0">
+<div class="fx" style="--p:6px 36px 30px"><div class="h">ГУК</div>${efbDisplaySlider(tr("581"))}${efbDisplaySlider(tr("582"), Math.round(getCombatEffectsVolume()*100))}${efbDisplaySlider(tr("583"))}
+<div class="h" style="margin-top:40px">ГУЛЬНЯ</div>
+<div style="display:grid;grid-template-columns:280px 1fr;align-items:center;margin-top:16px"><span>${efbText(tr("585", "").trim())}</span><button data-ui="hints" style="display:flex;align-items:center;gap:18px"><img src="${campaignState.meta.hints?'@@EFB_UI:ui/p_tg_on.png@@':'@@EFB_UI:ui/p_tg_off.png@@'}" style="height:54px"><span class="${campaignState.meta.hints?'g':'m'}">${campaignState.meta.hints?efbText(tr('586')):efbText(tr('587'))}</span></button></div>
+<div class="h" style="margin-top:40px">${efbText(tr('menu.language'))}</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:22px;text-align:center">${LANGUAGE_ORDER.map(language=>`<button class="fx ${language===GAME_LANGUAGE?'gold':'dk'} hov" data-language="${language}" ${allowLanguageChange?'':'disabled'} style="--p:4px;${language===GAME_LANGUAGE?'color:#e3c25a':''}">${language===GAME_LANGUAGE?'✓ ':''}${efbText(GAME_LANGUAGES[language])}</button>`).join('')}</div></div>
+<div class="fx" style="--p:6px 30px 20px;height:fit-content"><div class="h">КІРАВАННЕ</div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center;margin-top:16px">${[['Mouse', 'Move / aim'],['LMB', 'Deploy in Tactical'],['RMB', 'Detach tail'],['F','Leader ability'],['Space','Dash'],['Shift','Slow time'],['Alt','Highlight deployed cats'],['L','Upgrades'],['I','Inventory'],['Esc','Squad']].map(([k,d])=>`<span><span class="kc">${k}</span></span><span style="color:#b9b2a8">${d}</span>`).join('')}</div>
+<div class="dim" style="margin-top:26px;font-size:17px;border-top:1px solid #2b2927;padding-top:16px">Перапрызначэнне клавіш з'явіцца пазней</div></div></div>
+<button class="hov" data-ui="back" style="position:absolute;left:64px;bottom:40px;font-size:22px"><span class="kc">Esc</span> ${efbText(tr("589"))}</button></div>`;
+    }
+    stage.oninput = event => {
+        if (event.target.dataset.ui !== 'effects-volume') return;
+        const control = event.target;
+        setCombatEffectsVolume(Number(control.value)/100);
+        control.previousElementSibling.style.width = control.value + '%';
+        control.parentElement.nextElementSibling.textContent = control.value + '%';
+    };
+    stage.onclick = event => {
+        const button = (event.target instanceof Element ? event.target : null)?.closest('button');
+        if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+        if (button.dataset.language) chooseGameLanguage(button.dataset.language);
+        if (button.dataset.ui === 'back') back();
+        if (button.dataset.ui === 'hints') {
+            campaignState.meta.hints = !campaignState.meta.hints;
+            campaignState.saveMeta();
+            render();
+            (/** @type {HTMLElement} */ (stage.querySelector('[data-ui="hints"]')))?.focus();
+        }
+    };
+    render();
+}
+function efbShowSettings(scene) {
+    const stage = efbMount(scene);
+    const back = () => {
+        if (scene.input.enabled) transitionForAction(scene, 'Settings', 'back');
+    };
+    efbRenderSettings(stage, back, true);
+    scene.input.keyboard.once('keydown-ESC', back);
+}
+
+function efbOpenPause(scene) {
+    if (document.querySelector('#efb-pause-dialog') || dossierDialog || scene.sim.mastery.pending || scene.sim.loot.blocking || devPanelState.open || !scene.scene.isActive()) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'efb-pause-dialog';
+    dialog.setAttribute('aria-label', tr('479'));
+    const stage = document.createElement('div');
+    stage.id = 'efb-stage';
+    dialog.append(stage);
+    document.body.append(dialog);
+    const previousFocus = document.activeElement;
+    const stopFit = efbFit(stage);
+    let settings = false;
+    let armedAt = -Infinity;
+    function remove() {
+        stopFit();
+        scene.events.off('shutdown', remove);
+        dialog.close();
+        dialog.remove();
+    }
+    function resume() {
+        remove();
+        scene.input.keyboard?.resetKeys();
+        scene.scene.resume();
+        if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    }
+    function renderPause() {
+        settings = false;
+        const links = [['resume',tr('474')], ['squad',tr('470')], ['settings',tr('143')], ...(['Endless','SnakeDemo'].includes(scene.scene.key) ? [['menu',tr('472')]] : [])];
+        stage.innerHTML = `<div class="ov"><div class="fx" style="--p:30px 60px;width:560px;text-align:center"><img src="@@EFB_UI:img/logo.png@@" alt="" style="width:130px;opacity:.85;display:block;margin:0 auto 10px"><div class="ttl" style="margin-bottom:20px">${GAME_LANGUAGE==='be'?'Паўза':GAME_LANGUAGE==='ru'?'Пауза':'Pause'}</div><div class="serif" style="display:flex;flex-direction:column;gap:14px;font-size:28px;align-items:center">${links.map(([action,label])=>`<button class="menu-i" data-pause="${action}"><img src="@@EFB_UI:ui/p_arr_r.png@@" alt="">${efbText(label)}</button>`).join('')}</div></div></div>`;
+        stage.onclick = event => {
+            const target = event.target instanceof Element ? event.target.closest('button[data-pause]') : null;
+            const action = target instanceof HTMLButtonElement ? target.dataset.pause : undefined;
+            if (action === 'resume') resume();
+            if (action === 'squad') {
+                remove();
+                openHeroDossier(scene, 'squad');
+            }
+            if (action === 'settings') {
+                settings = true;
+                efbRenderSettings(stage, renderPause, false);
+                if (stage.querySelector('[data-ui=back]') instanceof HTMLElement) /** @type {HTMLElement} */ (stage.querySelector('[data-ui=back]')).focus();
+            }
+            if (action === 'menu') {
+                const now = performance.now();
+                const button = target;
+                if (now - armedAt > 3000) {
+                    armedAt = now;
+                    button.lastChild.textContent = tr('rc3747.menuConfirm');
+                    const armed = armedAt;
+                    setTimeout(() => { if (armedAt === armed && button.isConnected) button.lastChild.textContent = tr('472'); }, 3000);
+                    return;
+                }
+                remove();
+                scene.scene.start('MainMenu');
+            }
+        };
+        (/** @type {HTMLElement} */ (stage.querySelector('[data-pause=resume]')))?.focus();
+    }
+    dialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        if (settings) renderPause();
+        else resume();
+    });
+    for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, event => event.stopPropagation());
+    try { dialog.showModal(); }
+    catch (error) { remove(); throw error; }
+    renderPause();
+    scene.input.keyboard?.resetKeys();
+    scene.events.once('shutdown', remove);
+    scene.scene.pause();
+}
+
+function efbEncyclopediaTabs(roster, detail) {
+    const tabs = dossierElement('nav', 'tabs efb-enc-tabs');
+    const panel = dossierElement('section', 'efb-enc-panel');
+    const names = {
+        classes: ['Classes','Классы','Класы'], runs: ['Runs','Забеги','Забегі'],
+        chron: ['Chronicle','Хроника','Хроніка'], items: ['Items','Предметы','Прадметы'], best: ['Bestiary','Бестиарий','Бестыярый']
+    };
+    const local = words => words[GAME_LANGUAGE === 'ru' ? 1 : GAME_LANGUAGE === 'be' ? 2 : 0];
+    const label = key => local(names[key]);
+    let runFilter = 'all';
+    let opened = false;
+    let selectedItem = Object.keys(LOOT_ITEM_BASES)[0];
+    const runGrid = 'grid-template-columns:80px 150px 170px 1fr 120px 80px 150px';
+    function runs() {
+        const checkpoint = campaignState.storage.loadRun();
+        const filter = [['all',local(['All','Все','Усе'])],['story',local(['Story','Сюжет','Сюжэт'])],['endless',tr('menu.endless')]];
+        const summaries = [filter[1][1],filter[2][1],label('runs'),local(['Favorite class','Любимый класс','Улюбёны клас'])];
+        panel.innerHTML = `<div style="padding:28px 0"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">${summaries.map(name => `<div class="fx dk" style="--p:10px 22px"><div class="m" style="font-size:16px">${efbText(name)}</div><div class="serif" style="font-size:44px">—</div></div>`).join('')}</div><div style="display:flex;gap:10px;margin:24px 0 8px;font-size:19px">${filter.map(([key,name]) => `<button class="fx ${runFilter===key?'gold':'dk'} hov" data-run-filter="${key}" style="--p:2px 14px">${efbText(name)}</button>`).join('')}</div><div class="row m" style="${runGrid};font-size:14px;letter-spacing:2px;padding:10px 22px">${['#',local(['Mode','Режим','Рэжым']),tr('470'),local(['Result','Итог','Вынік']),local(['Time','Время','Час']),local(['Level','Ур.','Ур.']),local(['Style rank','Ранг стиля','Ранг стылю'])].map(value=>`<span>${efbText(value)}</span>`).join('')}</div>${checkpoint && runFilter!=='endless' ? `<button data-checkpoint class="row hov" style="width:100%;text-align:left;${runGrid};padding:14px 22px"><span>—</span><span>${efbText(filter[1][1])}</span><span style="display:flex;gap:4px">${[checkpoint.leaderId,...checkpoint.roster].filter(Boolean).map(efbSavedSilhouette).join('')}</span><span>${efbText(tr('menu.continue'))}</span><span>—</span><span>—</span><span>${opened?'▾':'▸'}</span></button>${opened?`<div class="fx dk" style="--p:14px 22px">${checkpoint.locationIndex+1} / ${checkpoint.route.length}</div>`:''}`:''}</div>`;
+    }
+    function items() {
+        const keys = [...Object.keys(LOOT_ITEM_BASES), ...Object.keys(LOOT_ARTIFACTS)];
+        const cells = [...keys,...Array(Math.max(0,50-keys.length)).fill(null)];
+        panel.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:50px;padding:30px 0"><div><div style="display:flex;justify-content:flex-end;margin-bottom:20px"><div style="width:300px"><div class="m" style="display:flex;justify-content:space-between;font-size:18px"><span>${local(['Collected','Собрано','Сабрана'])}</span><span>—</span></div><div class="bar" style="height:22px;border-width:5px 16px;margin-top:6px"></div></div></div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:10px">${cells.map(key => key ? `<button class="slot hov" data-item="${key}" aria-label="${efbText(LT('item.'+key))}" style="font-size:34px;${key===selectedItem?'outline:3px solid #e3c25a;outline-offset:-3px':''}">${efbText(lootBase(key).icon)}</button>` : '<div class="slot empty" aria-hidden="true">?</div>').join('')}</div></div><div class="fx" style="--p:30px;height:fit-content"><div style="display:flex;flex-direction:column;align-items:center;text-align:center"><div class="slot" style="width:150px;font-size:76px">${efbText(lootBase(selectedItem).icon)}</div><div class="serif" style="font-size:44px;margin-top:20px">${efbText(LT('item.'+selectedItem))}</div></div><div style="margin:28px 0;padding:16px 20px;background:#0006;border-left:4px solid #8fd18f;font-size:24px">${efbText(LT('itemDesc.'+selectedItem))}</div></div></div>`;
+    }
+    const views = {
+        runs, items,
+        chron: () => { panel.innerHTML = '<div style="display:grid;grid-template-columns:600px minmax(0,1fr);gap:50px;padding:34px 0"><div></div><div class="fx" style="--p:26px;height:810px"><img alt="" src="@@EFB_UI:img/castle.png@@" style="width:100%;height:420px;object-fit:cover"></div></div>'; },
+        best: () => { panel.innerHTML = `<div class="serif m" style="display:flex;align-items:center;justify-content:center;height:700px;font-size:40px">${local(['Bestiary coming later','Бестиарий появится позже','Бестыярый з’явіцца пазней'])}</div>`; },
+    };
+    function select(key) {
+        tabs.dataset.active = key;
+        for (const button of tabs.children) {
+            button.classList.toggle('on',button.dataset.enc===key);
+            button.setAttribute('aria-selected',String(button.dataset.enc===key));
+        }
+        roster.hidden = detail.hidden = key !== 'classes';
+        panel.hidden = key === 'classes';
+        if (key !== 'classes') views[key]();
+    }
+    tabs.setAttribute('role','tablist');
+    for (const key of Object.keys(names)) {
+        const button = dossierButton(label(key), () => select(key));
+        button.dataset.enc = key;
+        button.setAttribute('role','tab');
+        tabs.append(button);
+    }
+    panel.onclick = event => {
+        const button = (event.target instanceof Element ? event.target : null)?.closest('button');
+        if (!(button instanceof HTMLButtonElement)) return;
+        if (button.dataset.runFilter) {runFilter = button.dataset.runFilter; runs();}
+        if (button.hasAttribute('data-checkpoint')) {opened = !opened; runs();}
+        if (button.dataset.item) {selectedItem = button.dataset.item; items(); (/** @type {HTMLElement} */ (panel.querySelector(`[data-item="${selectedItem}"]`)))?.focus();}
+    };
+    select('classes');
+    return [tabs,panel];
+}

@@ -112,35 +112,84 @@ function installLoot(scene) {
         }
         return wrap;
     };
+    let inventoryHero = null;
+    let inventoryDrag = null;
     const renderInventory = () => {
-        const box = panel(LT('invTitle'), LT('invHint'));
-        box.append(goldLine());
-        const body = lootEl('div', 'loot-inv-body'), roster = lootEl('section', 'loot-roster');
-        for (const u of loot.allHeroes()) {
-            const row = lootEl('div', 'loot-hero'), color = '#' + HERO_CLASSES[lootClassOf(u)].color.toString(16).padStart(6, '0');
-            const who = lootEl('div', 'loot-hero-name'); who.style.borderColor = color;
-            who.append(lootEl('strong', '', lootCatName(u)), lootEl('small', '', `${HERO_CLASSES[lootClassOf(u)].name}${u === sim.squad.leader ? ' ★' : ''} · ${LT('level', u.perk?.level ?? 1)}`));
-            const slots = lootEl('div', 'loot-slots');
-            for (const slot of LOOT_GEAR_SLOTS) {
-                const item = u.gear?.[slot];
-                slots.append(item ? lootItemCard(item, item.curse ? lootEl('small', 'loot-locked', '🔒 ' + LT('cursedLocked')) : null) : lootEl('div', 'loot-item empty', `＋ ${LT('itemSlot', LOOT_GEAR_SLOTS.indexOf(slot) + 1)} — ${LT('empty')}`));
+        const heroes = loot.allHeroes();
+        if (!heroes.includes(inventoryHero)) inventoryHero = heroes[0];
+        const current = inventoryHero;
+        const box = lootEl('div', 'loot-panel efb-inventory');
+        const heading = lootEl('header', 'efb-inventory-head');
+        heading.append(lootEl('h2','ttl',LT('invTitle')),goldLine(),lootButton('Esc · '+LT('close'),close));
+        box.append(heading);
+        const layout = lootEl('div','efb-inventory-columns');
+        const roster = lootEl('section','efb-inventory-roster');
+        const portrait = lootEl('section','efb-inventory-portrait fx spk');
+        const detail = lootEl('section','efb-inventory-detail');
+        const stopDrag = () => {inventoryDrag=null;};
+        const equip = (hero, slot = null) => {
+            const item = inventoryDrag;
+            if (!item || !lootCompatible(hero,item) || !loot.pickSlot(hero,slot)) return;
+            const owner = loot.ownerOf(item);
+            if (owner === hero || (owner && !loot.unequip(owner,item))) return;
+            if (loot.equip(hero,item,false,slot)) { stopDrag(); inventoryHero=hero; render(true); }
+        };
+        const drop = (element, action) => {
+            element.ondragover = event => { if (inventoryDrag) event.preventDefault(); };
+            element.ondrop = event => { event.preventDefault();event.stopPropagation();action();stopDrag(); };
+        };
+        const rarity = {common:'c',uncommon:'u',rare:'r',legendary:'l',cursed:'x'};
+        const tile = (item, owner = null, slot = null) => {
+            const t = lootEl('button','slot hov'+(item?'':' empty'),item?lootItemIcon(item):'+');
+            t.type='button';
+            t.dataset.slot=slot??'';
+            if (!item) return t;
+            t.dataset.r=rarity[item.tier];
+            t.title=lootItemName(item)+'\n'+lootItemDesc(item);
+            t.draggable=!owner||(!item.curse&&item.tier!=='common');
+            if (t.draggable) {
+                t.ondragstart=event=>{inventoryDrag=item;event.dataTransfer.setData('text/plain',String(item.uid));event.dataTransfer.effectAllowed='move';};
+                t.ondragend=stopDrag;
             }
-            row.append(who, slots); roster.append(row);
+            if (!owner) t.onclick=()=>{if(current&&loot.equip(current,item))render(true);};
+            else {
+                t.onclick=()=>{roster.querySelector('[aria-pressed=true]')?.focus();};
+                t.oncontextmenu=event=>{event.preventDefault();event.stopPropagation();if(loot.unequip(owner,item))render(true);};
+            }
+            return t;
+        };
+        for (const hero of heroes) {
+            const row=lootEl('div','fx '+(hero===current?'gold':'dk')+' efb-inventory-row');
+            const pick=lootButton(lootCatName(hero),()=>{inventoryHero=hero;render(true);});
+            pick.setAttribute('aria-pressed',String(hero===current));
+            const thumb=lootEl('img');thumb.src=HERO_DOSSIERS[lootClassOf(hero)]?.portrait??'';thumb.alt='';thumb.draggable=false;
+            const bar=lootEl('div','bar');const hp=lootEl('i'); hp.style.width=(100*hero.hp/Math.max(1,hero.maxHp))+'%';hp.style.setProperty('--t','#8fd18f');bar.append(hp);
+            const name=lootEl('div','efb-inventory-name');name.append(pick,bar);row.append(thumb,name);
+            for (const slot of LOOT_GEAR_SLOTS) {const t=tile(hero.gear?.[slot],hero,slot);drop(t,()=>equip(hero,slot));row.append(t);}
+            drop(row,()=>equip(hero));roster.append(row);
         }
-        const side = lootEl('section', 'loot-side');
-        side.append(lootEl('h3', '', LT('bag')));
-        const bag = lootEl('div', 'loot-bag');
-        if (!loot.bag.length) bag.append(lootEl('p', 'loot-muted', LT('none')));
-        for (const item of loot.bag) {
-            const actions = lootEl('div', 'loot-actions');
-            for (const u of loot.allHeroes().filter(h => lootCompatible(h, item))) actions.append(lootButton(LT('equipOn', lootCatName(u)), () => { loot.equip(u, item); render(true); }, LOOT_GEAR_SLOTS.every(k => u.gear?.[k]?.curse)));
-            bag.append(lootItemCard(item, actions));
+        const bag=lootEl('div','efb-inventory-bag');
+        for(const item of loot.bag) bag.append(tile(item));
+        for(let i=loot.bag.length;i<12;i++) bag.append(lootEl('span','slot empty','+'));
+        drop(bag,()=>{const owner=inventoryDrag&&loot.ownerOf(inventoryDrag);if(owner&&loot.unequip(owner,inventoryDrag))render(true);});
+        roster.append(lootEl('h3','h',LT('bag')),bag);
+        if (current) {
+            const art=lootEl('img');art.src=HERO_DOSSIERS[lootClassOf(current)]?.portrait??'';art.alt=lootCatName(current);art.draggable=false;
+            portrait.append(art);
+            detail.append(lootEl('h2','',lootCatName(current)));
+            const equipment=lootEl('div','efb-inventory-equipped');
+            for (const slot of LOOT_GEAR_SLOTS) {
+                const item=current.gear?.[slot], card=item?lootItemCard(item):lootEl('div','loot-item empty',LT('none'));
+                card.prepend(tile(item,current,slot));
+                drop(card,()=>equip(current,slot));
+                equipment.append(card);
+            }
+            detail.append(equipment);
         }
-        side.append(bag);
-        body.append(roster, side);
-        box.append(body, lootButton(LT('close') + ' (I / Esc)', close, false, 'primary'));
+        layout.append(roster,portrait,detail);box.append(layout);
         return box;
     };
+
     const renderBlacksmith = () => {
         const box = panel('⚒ ' + LT('blacksmith'), LT('blacksmithHint'));
         box.append(goldLine());

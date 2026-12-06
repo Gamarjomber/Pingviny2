@@ -49,6 +49,7 @@
   "gameplay/paladin-ring.js",
   "gameplay/battle-trance.js",
   "ui/ui-skin.js",
+  "ui/efb-port.js",
   "ui/trance-hud.js",
   "gameplay/perks-data.js",
   "data/perk-names-i18n.js",

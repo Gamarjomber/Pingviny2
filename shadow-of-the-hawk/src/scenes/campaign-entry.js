@@ -4,6 +4,8 @@ var BootScene = class extends PhaserEngine.Scene {
     }
     preload() {
         preloadSprites(this);
+        this.load.image('efb-leather','@@EFB_UI:ui/leather.png@@');
+        this.load.image('efb-button','@@EFB_UI:ui/p_btn_a.png@@');
     }
     create() {
         createEnemyTextures(this);
@@ -26,6 +28,8 @@ var DebugNavScene = class extends PhaserEngine.Scene {
         super(`DebugNav`);
     }
     create() {
+        document.body.classList.add('efb-debug-nav');
+        this.events.once('shutdown', () => document.body.classList.remove('efb-debug-nav'));
         this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, 0, .8).setOrigin(0, 0).setInteractive();
         addLabel(this, UI_WIDTH / 2, 80, debugText("147"), 36, UI_COLORS.accentCss, .5, .5);
         sceneShortcuts.forEach((e, t) => {

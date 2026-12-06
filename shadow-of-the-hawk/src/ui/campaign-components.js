@@ -5,7 +5,7 @@ var UI_WIDTH = SCREEN_WIDTH;
 var UI_HEIGHT = SCREEN_HEIGHT;
 function addLabel(e, t, n, r, i = 28, a = UI_COLORS.text, o = 0, s = 0) {
     return e.add.text(t, n, r, {
-        fontFamily: GAME_LANGUAGE === "ja" ? "Noto Sans CJK JP, Yu Gothic, Meiryo, sans-serif" : `monospace`, fontSize: `${i}px`, color: a, align: o === .5 ? `center` : `left`, wordWrap: void 0
+        fontFamily: GAME_LANGUAGE === "ja" ? "Noto Sans CJK JP, Yu Gothic, Meiryo, sans-serif" : `PT Serif, Georgia, serif`, fontSize: `${i}px`, color: a, align: o === .5 ? `center` : `left`, wordWrap: void 0
     }).setOrigin(o, s);
 }
 function addPanel(e, t, n, r, i, a = UI_COLORS.panel, o = UI_COLORS.line) {
@@ -23,9 +23,11 @@ function addHeroCard(e, t, n, r, i, a, o, s = {}) {
         return u;
     };
     fitLabel(a);
-    c.add([l, u]);
+    const art = e.textures.exists('efb-button') ? e.add.nineslice(0,0,'efb-button',undefined,r,i,45,45,30,30).setOrigin(0,0) : null;
+    c.add(art ? [art,l,u] : [l,u]);
     let d = s.enabled ?? true, f = e => {
-        l.setFillStyle(d ? e ? UI_COLORS.hover : UI_COLORS.panel2 : 1380380).setStrokeStyle(2, e && d ? UI_COLORS.accent : UI_COLORS.line);
+        l.setFillStyle(d ? e ? UI_COLORS.hover : UI_COLORS.panel2 : 1380380, art ? 0 : 1).setStrokeStyle(2, e && d ? UI_COLORS.accent : UI_COLORS.line, art ? 0 : 1);
+        art?.setAlpha(d ? (e ? 1 : .86) : .42);
         u.setColor(d ? UI_COLORS.text : `#5a5068`);
     };
     return l.setInteractive({ useHandCursor: true }), l.on(`pointerover`, () => f(true)), l.on(`pointerout`, () => f(false)), l.on(`pointerdown`, () => d && o()), f(false), { c, setEnabled: e => {
@@ -34,8 +36,9 @@ function addHeroCard(e, t, n, r, i, a, o, s = {}) {
         }, setLabel: fitLabel };
 }
 function drawHeader(e, t, n) {
-    e.add.rectangle(0, 0, UI_WIDTH, 90, UI_COLORS.panel).setOrigin(0, 0);
-    addLabel(e, 32, 22, t, 44, UI_COLORS.accentCss);
+    if (e.textures.exists('efb-leather')) e.add.tileSprite(0,0,UI_WIDTH,UI_HEIGHT,'efb-leather').setOrigin(0,0);
+    else e.add.rectangle(0,0,UI_WIDTH,90,UI_COLORS.panel).setOrigin(0,0);
+    addLabel(e, 64, 18, t, 60, '#e3c25a');
     n && addLabel(e, UI_WIDTH - 32, 34, n, 26, UI_COLORS.dim, 1, 0);
 }
 function drawFooter(e, t) {

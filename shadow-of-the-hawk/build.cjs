@@ -8,7 +8,13 @@ require("./tools/localization.cjs");
 const output = path.resolve(process.argv[2] || path.join(root, 'dist'));
 const vendor = fs.readFileSync(path.join(root, 'vendor/phaser.bundle.js'), 'utf8');
 const shell = fs.readFileSync(path.join(root, 'shell.html'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'ui/game.css'), 'utf8');
+const css = ['ui/game.css','ui/efb-port.css'].map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
+function embedEfb(text) {
+    return text.replace(/@@EFB_UI:([A-Za-z0-9_/.-]+)@@/g, (_, file) => {
+        const mime = file.endsWith('.ttf') ? 'font/ttf' : 'image/png';
+        return `data:${mime};base64,${fs.readFileSync(path.join(root, 'assets/ui/efb-port', file)).toString('base64')}`;
+    });
+}
 const assets = JSON.parse(fs.readFileSync(path.join(root, 'assets/manifest.json'), 'utf8'));
 const textureData = new Map();
 for (const asset of Object.values(assets)) {
@@ -40,7 +46,7 @@ for (const [profile, spawn] of Object.entries(profiles)) {
         return textureData.get(file);
     });
     if (used.size !== textureData.size || code.includes('__SHADOW_ASSET_')) throw new Error('Texture manifest/reference mismatch');
-    const html = replaceOnce(replaceOnce(shell, '<!-- SHADOW_STYLES -->', css), '<!-- SHADOW_SCRIPT -->', `<script type="module" crossorigin>${vendor}\n${gameMarker}\n${code}\n</script>`);
+    const html = replaceOnce(replaceOnce(shell, '<!-- SHADOW_STYLES -->', embedEfb(css)), '<!-- SHADOW_SCRIPT -->', `<script type="module" crossorigin>${vendor}\n${gameMarker}\n${embedEfb(code)}\n</script>`);
     fs.writeFileSync(path.join(output, buildName(profile)), html);
     console.log(profile, Buffer.byteLength(html), 'bytes', used.size, 'textures');
 }

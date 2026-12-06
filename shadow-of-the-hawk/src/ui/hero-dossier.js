@@ -117,6 +117,30 @@ function renderDossierDetail(parent, entry, scene) {
         if (unit.mode === 'down') dossierStat(stats, tr("460"), dossierSeconds(unit.downTimeLeft));
         if (entry.leader) dossierStat(stats, tr("461"), dossierNumber(unit.speed));
     }
+    if (unit && scene.sim?.loot.enabled) {
+        const gear = dossierElement('div','dossier-equipped');
+        for (const slot of LOOT_GEAR_SLOTS) {
+            const item = unit.gear?.[slot];
+            const card = item ? lootItemCard(item) : dossierElement('div','loot-item empty',LT('none'));
+            gear.append(card);
+        }
+        info.insertBefore(gear,stats);
+    }
+    const perks = Object.values(PERK_BY_ID).filter(def => def.cls === entry.classId || (def.cls === '*' && !PERK_FULL_CLASSES.has(entry.classId)));
+    if (perks.length) {
+        const section = dossierSection(info,`${tr('408')} · ${perks.length}`);
+        const grid = dossierElement('div','dossier-perks');
+        for (const perk of perks) {
+            const level = perkRank(unit,perk.id);
+            const card = dossierElement('article','fx dk');
+            const icon = perkIconElement(perk.id,42);
+            if (icon) card.append(icon);
+            const body = dossierElement('div');
+            body.append(dossierElement('strong','',perkText(perk.name)),dossierElement('small','',`${level} / ${perk.max}`),dossierElement('p','',perkDescribe(perk,Math.max(1,level))));
+            card.append(body);grid.append(card);
+        }
+        section.append(grid);
+    }
     dossierAttack(info, entry, scene);
     dossierBuffs(info, scene, entry);
     parent.append(art, info);
@@ -127,10 +151,17 @@ function openHeroDossier(scene, mode) {
     if (!entries.length) return;
     const isPause = mode === 'squad';
     const dialog = dossierElement('dialog', 'hero-dossier');
+    dialog.classList.add(isPause ? 'efb-squad' : 'efb-encyclopedia');
     dialog.setAttribute('aria-label', isPause ? tr("468") : tr("469"));
     const header = dossierElement('header', 'dossier-header');
     const heading = dossierElement('div');
-    heading.append(dossierElement('div', 'dossier-eyebrow', 'SHADOW OF THE HAWK'), dossierElement('h1', '', isPause ? tr("470") : tr("471")));
+    if (!isPause) {
+        const logo = dossierElement('img', 'efb-encyclopedia-logo');
+        logo.src = '@@EFB_UI:img/logo.png@@';
+        logo.alt = '';
+        heading.append(logo);
+    }
+    heading.append(dossierElement('h1', '', isPause ? tr('470') : tr('471')));
     const close = () => closeHeroDossier(true);
     const actions = dossierElement('div', 'dossier-actions');
     // Підтвердження в самій грі: window.confirm() блокується у вбудованих браузерах і мовчки повертає false.
@@ -167,9 +198,27 @@ function openHeroDossier(scene, mode) {
         const button = dossierButton('', () => select(index), 'dossier-tab');
         const thumb = dossierElement('img'); thumb.src = p.portrait; thumb.alt = '';
         const labels = dossierElement('div'); labels.append(dossierElement('strong', '', displayReactionName(entry.unit) || (entry.leader ? tr("401") : p.name)), dossierElement('small', '', entry.state));
-        button.append(thumb, labels); button.dataset.hero = entry.key; roster.append(button);
+        button.append(thumb, labels);
+        if (isPause && entry.unit) {
+            const health = dossierElement('div','bar');
+            const fill = dossierElement('i');
+            fill.style.width = `${100 * entry.unit.hp / Math.max(1,entry.unit.maxHp)}%`;
+            fill.style.setProperty('--t','#8fd18f');
+            health.append(fill);labels.append(health);
+            for (const slot of LOOT_GEAR_SLOTS) {
+                const item = entry.unit.gear?.[slot];
+                const icon = dossierElement('span','slot',item ? lootItemIcon(item) : '+');
+                if (item) icon.title = lootItemName(item);
+                button.append(icon);
+            }
+        }
+        button.dataset.hero = entry.key; roster.append(button);
     });
-    dialog.append(header, summary, roster, detail);
+    if (isPause) dialog.append(header, summary, roster, detail);
+    else {
+        const [tabs, panel] = efbEncyclopediaTabs(roster, detail);
+        dialog.append(header, tabs, roster, detail, panel);
+    }
     // Build the initial detail before pausing: a rendering failure must not strand a run.
     select(0);
     const previousFocus = document.activeElement;
@@ -182,7 +231,7 @@ function openHeroDossier(scene, mode) {
     scene.scene.pause();
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
     dialog.addEventListener('keydown', event => {
-        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        if (!roster.hidden && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
             event.preventDefault(); select((selected + (event.key === 'ArrowRight' ? 1 : entries.length - 1)) % entries.length);
             /** @type {HTMLElement} */ (roster.children[selected]).focus();
         }
@@ -204,12 +253,12 @@ function closeHeroDossier(resume) {
     }
 }
 function installSquadDossier(scene) {
-    const button = dossierButton(tr("479"), () => openHeroDossier(scene, 'squad'), 'squad-pause-button');
-    button.id = 'squad-pause-button'; document.body.append(button);
+    const button = dossierButton(tr("479"), () => efbOpenPause(scene), 'squad-pause-button');
+    efbInstallHud(scene, button);
     scene.events.once('shutdown', () => button.remove());
     // Capture before Phaser: no game shortcuts, including restart or F, leak into the modal.
     const onKey = event => {
-        if (event.key !== 'Escape' || event.repeat || dossierDialog || devPanelState.open || !scene.scene.isActive()) return;
+        if (event.key !== 'Escape' || event.repeat || dossierDialog || document.querySelector('#efb-pause-dialog') || scene.sim.mastery.pending || scene.sim.loot.blocking || devPanelState.open || !scene.scene.isActive()) return;
         event.preventDefault(); event.stopImmediatePropagation(); openHeroDossier(scene, 'squad');
     };
     window.addEventListener('keydown', onKey, true);

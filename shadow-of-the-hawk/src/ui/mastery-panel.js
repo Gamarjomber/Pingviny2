@@ -128,7 +128,10 @@ function installMasteryPanel(scene){
         const head=cx('header','lvl-cards-head');
         head.append(cx('span',m.affordable(u)?'ok':'need',m.affordable(u)?perkUi('next',u.perk?.level??1,(u.perk?.level??1)+1,m.costFor(u)):perkUi('need',m.costFor(u),Math.floor(m.xp))));
         if(u.perk?.free)head.append(cx('span','ok',`free ×${u.perk.free}`));
-        col.append(head);
+        const heading=cx('div','efb-level-heading');
+        const face=cx('img');face.src=HERO_DOSSIERS[unitCls(u)]?.portrait??'';face.alt='';
+        heading.append(face,cx('strong','',catName(u)),cx('span','',`${u.perk?.level??1} →`),cx('span','ok',String((u.perk?.level??1)+1)));
+        col.append(heading,head);
         if(!offer.length)col.append(cx('p','lvl-empty',perkUi('noCards')));
         offer.forEach((id,i)=>col.append(offerCard(u,id,i)));
         const foot=cx('footer','lvl-cards-foot');
@@ -267,7 +270,9 @@ function installMasteryPanel(scene){
     const onKey=e=>{
         if(e.repeat)return;
         if(e.key==='l'||e.key==='L'||e.key==='д'||e.key==='Д'){toggle();return;}
-        const p=m.pending;if(!p?.unit)return;const i=Number(e.key)-1,offer=p.unit.perk?.offer??[];
+        const p=m.pending;if(!p?.unit)return;
+        if(e.key==='Escape'){e.preventDefault();toggle();return;}
+        const i=Number(e.key)-1,offer=p.unit.perk?.offer??[];
         if(i>=0&&i<offer.length){m.choose(p.unit,offer[i]);render(true);}
     };
     window.addEventListener('keydown',onKey);
