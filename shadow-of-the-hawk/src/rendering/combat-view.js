@@ -302,7 +302,6 @@ function spawnHitParticles(e, t, n) {
     const reserve = () => { if (active >= 120)
         return false; active++; return true; };
     const release = obj => { active = Math.max(0, active - 1); obj.destroy(); };
-    if (LEGACY_COMBAT.trance) createTranceHud(e);
     let hitActive=0;
     const recentEnemyText=new Map(),recentFlash=new Map();
     const bucket=(map,x,y,ms,channel='generic')=>{

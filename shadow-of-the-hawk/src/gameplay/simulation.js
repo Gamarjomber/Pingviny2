@@ -106,7 +106,7 @@ var Simulation = class {
         this.perks.update(dt);
         this.passives.update(dt);
         this.warrior.update(dt, this.squad.tactical&&this.squad.stunLeft>0?{...input,ability:false,dash:false}:input);
-        if (LEGACY_COMBAT.trance) this.trance.update(dt);
+        this.trance.update(dt);
         this.mastery.updatePickups(dt);
         this.loot.update(dt);
         this.mastery.refresh();

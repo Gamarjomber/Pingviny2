@@ -74,12 +74,6 @@ body.efb-debug-nav :is(#efb-stage,#efb-hud,#trancehud){visibility:hidden}
 #efb-hud .efb-cooldowns{position:absolute;right:32px;bottom:28px;display:flex;gap:8px}
 #efb-hud .efb-cooldowns>div:not([hidden]){position:relative;display:grid;place-items:center;box-sizing:border-box;width:60px;height:60px;border:7px solid transparent;border-image:url(@@EFB_UI:ui/f_sq.png@@) 34 fill/7px;font-size:28px}
 #efb-hud .efb-cooldowns span{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;text-shadow:0 1px 0 #000}
-body:has(#efb-hud) #trancehud{top:82px;right:32px;width:200px;min-width:0;padding:0;border:0;border-radius:0;background:none;color:#eee6d6;font:18px "PT Serif",Georgia,serif;text-shadow:0 1px 0 #000,0 0 6px #000}
-#trancehud .trance-score{font:22px "PT Serif",Georgia,serif;color:#eee6d6}
-#trancehud .trance-mult,#trancehud .trance-action{font:14px "PT Serif",Georgia,serif;color:#b9b2a8}
-#trancehud .trance-meter{box-sizing:border-box;position:relative;width:200px;height:18px;margin-top:3px;border:solid transparent;border-width:5px 16px;border-image:url(@@EFB_UI:ui/f_bar.png@@) 30 80 fill/5px 16px;background:none}
-#trancehud .trance-meter .trance-fill{position:absolute;left:-4px;top:1px;bottom:1px;height:auto;max-width:calc(100% + 4px);background:linear-gradient(#e3c25a,#e3c25a),url(@@EFB_UI:ui/fill_bar.png@@) center/cover;background-blend-mode:multiply}
-#trancehud .trance-action{text-align:right;margin-top:5px}
 .hero-dossier.efb-encyclopedia,.hero-dossier.efb-squad{width:min(1920px,100vw);height:min(1080px,100dvh);border:0;box-shadow:none;background:radial-gradient(ellipse at 50% 40%,#0001,#0009),url(@@EFB_UI:ui/leather.png@@) 0 0/920px 940px;font:22px "PT Serif",Georgia,serif;color:#eee6d6}
 .hero-dossier.efb-encyclopedia[open],.hero-dossier.efb-squad[open]{display:grid;grid-template-columns:260fr 520fr 940fr;grid-template-rows:110px 48px minmax(0,1fr);column-gap:36px;padding:0 64px 32px}
 .hero-dossier.efb-squad[open]{grid-template-columns:460fr 470fr 830fr;grid-template-rows:96px 40px minmax(0,1fr);gap:0 30px;padding:0 50px 32px}
@@ -114,7 +108,6 @@ body:has(#efb-hud) #trancehud{top:82px;right:32px;width:200px;min-width:0;paddin
 #mastery-xp .xp-track{height:16px;border-image:var(--ui-bar) 30 80 fill/4px 14px}
 #loot-hud{left:auto;right:84px;top:32px;bottom:auto;background:none;border:0;font:20px "PT Serif",Georgia,serif}
 #loot-feed{left:32px;bottom:90px;top:auto}
-body:has(#efb-hud) #trancehud{top:82px}
 .efb-enc-tabs,.efb-enc-panel{grid-column:1/-1}
 .efb-enc-tabs{margin-bottom:13px}
 .efb-enc-panel{overflow:auto;min-height:0}
@@ -164,10 +157,6 @@ body:has(#efb-hud) #trancehud{top:82px}
 #efb-hud .efb-equipped-hud{position:absolute;left:32px;bottom:28px;color:#b9b2a8;font-size:14px}
 #efb-hud .efb-equipped-hud>div{display:flex;gap:6px;margin-top:4px}
 #efb-hud .efb-equipped-hud>div>span{display:grid;place-items:center;width:56px;height:56px;border:7px solid transparent;border-image:var(--ui-slot) 70 fill/7px;font-size:24px}
-body:has(#efb-hud) .trance-row{flex-direction:row-reverse;justify-content:flex-start;gap:12px}
-body:has(#efb-hud) .trance-label{display:none}
-body:has(#efb-hud) .trance-rank{width:112px;height:68px}
-body:has(#efb-hud) .trance-track{height:18px;border-width:5px 16px;border-image-width:5px 16px}
 #mastery-panel.lvl-menu{background:#050308d1}
 #mastery-panel .lvl-cols{background:none;border:0;box-shadow:none;padding:0;min-height:min-content}
 #mastery-panel .lvl-hero,#mastery-panel .lvl-stats{grid-row:2;border:15px solid transparent;border-image:var(--ui-frame) 48 fill/15px;background:none;color:#eee6d6;clip-path:none;box-shadow:none}
@@ -187,11 +176,20 @@ body:has(#efb-hud) .trance-track{height:18px;border-width:5px 16px;border-image-
 #mastery-panel .lvl-stage{min-height:0;height:150px;flex:none}
 #mastery-panel .lvl-stage .lvl-portrait{height:150px}
 
-#efb-hud .efb-empty-rank{position:absolute;top:82px;right:32px;width:200px;text-align:right;color:#b9b2a8}
-#efb-hud .efb-empty-rank div{height:56px;padding-right:24px}
-#efb-hud .efb-empty-rank span{display:block;height:18px;border:solid transparent;border-width:5px 16px;border-image:var(--ui-bar) 30 80 fill/5px 16px}
 .loot-overlay .loot-panel.ui-panel{font:18px "PT Serif",Georgia,serif}
 .loot-overlay .loot-panel.ui-panel h2{color:#e3c25a;font:40px/1.1 "PT Serif",Georgia,serif;margin:0}
 .loot-overlay .loot-panel.ui-panel .loot-btn{border:10px solid transparent;border-image:var(--ui-plate) 30 45 fill/10px 15px;background:none;color:#eee6d6;font:16px "PT Serif",Georgia,serif}
 .loot-overlay .loot-panel.ui-panel .loot-btn:is(.primary,:hover){border-image-source:var(--ui-plate-on)}
 .loot-overlay .loot-panel.ui-panel .loot-item{border:14px solid transparent;border-image:var(--ui-frame) 48 fill/14px;background:none}
+
+#efb-hud #trancehud{position:absolute;top:82px;right:32px;width:200px;padding:0;border:0;background:none;color:#eee6d6;font:18px "PT Serif",Georgia,serif;text-shadow:0 1px 0 #000,0 0 6px #000}
+#efb-hud .efb-style-row{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+#efb-hud .efb-style-values{text-align:right;font-variant-numeric:tabular-nums}
+#efb-hud .trance-score{font-size:22px;color:#eee6d6}
+#efb-hud .trance-mult{font-size:14px;color:#b9b2a8;white-space:nowrap}
+#efb-hud .trance-rank{position:relative;flex:0 0 112px;width:112px;height:auto;filter:none}
+#efb-hud .trance-rank img{width:100%;height:auto;display:block}
+#efb-hud .trance-rank span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#efb-hud .trance-meter{box-sizing:border-box;position:relative;width:200px;height:18px;border:solid transparent;border-width:5px 16px;border-image:var(--ui-bar) 30 80 fill/5px 16px}
+#efb-hud .trance-meter .trance-fill{position:absolute;left:-4px;top:1px;bottom:1px;height:auto;max-width:calc(100% + 4px);background:linear-gradient(#e3c25a,#e3c25a),var(--ui-fill) center/cover;background-blend-mode:multiply;box-shadow:none;transition:width .4s}
+@media (prefers-reduced-motion:reduce){#efb-hud .trance-fill{transition:none}}

@@ -4,7 +4,7 @@
 // і бафи з карток — усе інше тут вимкнено. Код, числа й анімації лишаються (старі тести вмикають прапорці в себе).
 // classSkills — автоматичні навички класів (каст за перезарядкою від місця в загоні, вроджені ефекти, навичка при підбиранні);
 // sustain — самолікування від влучань; catalysts — комбо-каталізатори на ворогах; crossfire — +20% перехресного вогню;
-// trance — Battle Trance (ранг, бонуси темпу, HUD); paladinAura — у F паладина розгін, сповільнення й удар щитом.
+// trance — бонуси темпу Battle Trance; рахунок, ранг і HUD працюють окремо; paladinAura — у F паладина розгін, сповільнення й удар щитом.
 var LEGACY_COMBAT = {classSkills:false, sustain:false, catalysts:false, crossfire:false, trance:false, paladinAura:false};
 var CLASS_SKILLS = Object.freeze({
     knight: { cd: 7, range: 38, zone: 'front' },

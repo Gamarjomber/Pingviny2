@@ -45,13 +45,7 @@ function efbInstallHud(scene, pauseButton) {
     gear.className = 'efb-equipped-hud';
     gear.innerHTML = `<span>${efbText(LT('invTitle'))}</span><div></div>`;
     hud.append(clock, gear, cooldowns);
-    if (!LEGACY_COMBAT.trance) {
-        const rank = document.createElement('div');
-        rank.className = 'efb-empty-rank';
-        rank.setAttribute('aria-hidden','true');
-        rank.innerHTML = '<div>—</div><span></span>';
-        hud.append(rank);
-    }
+    createTranceHud(scene, hud);
     gear.hidden = true;
     let lastGear = null;
     let last = -1;
