@@ -12,7 +12,7 @@ var PERK_TAGS = Object.freeze({
     cast:{icon:'✨',en:'Autocast',uk:'Автокаст',ru:'Автокаст'},
     bleed:{icon:'🩸',en:'Bleed',uk:'Кровотеча',ru:'Кровотечение'}, crit:{icon:'✦',en:'Crit',uk:'Крит',ru:'Крит'},
     poison:{icon:'☠',en:'Poison',uk:'Отрута',ru:'Яд'}, bomb:{icon:'💣',en:'Bomb',uk:'Бомба',ru:'Бомба'},
-    light:{icon:'☀',en:'Light',uk:'Світло',ru:'Свет'}
+    light:{icon:'☀',en:'Light',uk:'Світло',ru:'Свет'}, rage:{icon:'💢',en:'Rage',uk:'Лють',ru:'Ярость'}, augment:{icon:'⚙',en:'Augment',uk:'Аугмент',ru:'Аугмент'}
 });
 // Іконки карток: номер клітинки (1–54, рядками по 9) в атласі assets/ui/skill-icons.png
 // (стоковий набір «skill icons by quintino pixels», 48×48). Одна іконка може стояти на картках різних класів.
@@ -25,20 +25,25 @@ var PERK_ICONS = Object.freeze({
     'knight.aura':49, 'knight.hope':16, 'knight.protect':36, 'knight.heavy':10, 'knight.shieldsword':39, 'knight.quake':32, 'knight.holy':19,
     'swordsman.style.precise':18, 'swordsman.style.wanderer':25, 'swordsman.style.master':51, 'swordsman.suki':27, 'swordsman.rampage':40,
     'swordsman.sharp':14, 'swordsman.mortal':17, 'swordsman.sudden':12, 'swordsman.iai':37, 'swordsman.yokogiri':45, 'swordsman.focus':46,
-    'swordsman.hold':26, 'swordsman.lightning':23, 'swordsman.aftertaste':48, 'swordsman.wind':30, 'swordsman.territory':35, 'swordsman.ready':20,
+    'swordsman.hold':26, 'swordsman.lightning':23, 'swordsman.aftertaste':48, 'swordsman.wind':30, 'swordsman.charge':35, 'swordsman.ready':20,
     'swordsman.laststand':13, 'swordsman.meditate':53, 'rogue.style.wedge':8, 'rogue.style.needles':28, 'rogue.style.venom':12, 'rogue.dope':7,
     'rogue.vial':48, 'rogue.allergy':11, 'rogue.weak':6, 'rogue.execute':42, 'rogue.hunt':20, 'rogue.double':54, 'rogue.fan':37,
     'rogue.pickpocket':31, 'rogue.agility':30, 'rogue.bomb':50, 'rogue.arsenal.poison':12, 'rogue.arsenal.frag':15, 'rogue.arsenal.napalm':43,
     'rogue.surprise':34, 'rogue.swap':24, 'priest.style.censer':29, 'priest.style.sacrifice':44, 'priest.style.blind':19, 'priest.power':16,
     'priest.paths':24, 'priest.back':22, 'priest.rescue':36, 'priest.dire':49, 'priest.retribution':28, 'priest.eradicate':42, 'priest.blessed':47,
-    'priest.charm':5, 'priest.inspire':13, 'priest.relief':46
+    'priest.charm':5, 'priest.inspire':13, 'priest.relief':46, 'gunner.style.buckshot':37, 'gunner.style.ricochet':14, 'gunner.style.roulette':52,
+    'gunner.volley':30, 'gunner.allin':31, 'gunner.deadshot':17, 'gunner.pierce':18, 'gunner.powder':43, 'gunner.lastword':10, 'gunner.arsenal':33, 'gunner.augment.incendiary':43, 'gunner.augment.underbarrel':15, 'gunner.augment.machinegun':9, 'gunner.sniper':17,
+    'gunner.jackpot':54, 'gunner.oiuchi':40, 'gunner.bomb':50, 'gunner.haste':20,
+    'warrior.style.whirl':51, 'warrior.style.rupture':32, 'warrior.style.frenzy':40, 'warrior.harden':47, 'warrior.relentless':23, 'warrior.bloodthirst':44,
+    'warrior.finisher':17, 'warrior.berserk':13, 'warrior.warcry':49, 'warrior.leap':35, 'warrior.bladestorm':45, 'warrior.axe':2, 'warrior.slam':10,
+    'warrior.wrathwave':21, 'warrior.banner':16, 'warrior.carnage':42, 'warrior.guardian':22, 'warrior.undying':53
 });
 // Каркас: рівні, ваги видачі, вартість рівня, сейф-зони.
 var PERK_RULES = ({
     keyLevels:[4,8], offerSize:3,
     styleWeight:.35, stylePity:.35,      // база ваги картки стилю + приріст за кожну видачу без неї
     tagWeight:.6,                        // +60% ваги за кожен спільний тег із уже взятими
-    levelCost:30, levelGrowth:1.5,      // ціна рівня кота: 30 × 1.5^(рівень−1)
+    levelCost:26, levelGrowth:1.5,      // ціна рівня кота: 26 × 1.5^(рівень−1) (було 30, −13%)
     capBase:100, capPerLevel:10,         // місткість шкали EXP: 100 + 10 за кожен куплений рівень …
     capOverCost:1.1,                     // … але не менше 110% найдорожчого наступного рівня в загоні
     safeRerolls:2, safeBanishes:1        // безкоштовно за кожен візит у сейф-зону
@@ -205,8 +210,8 @@ var PERK_DEFS = [
     // ───────────── САМУРАЙ: синергії ─────────────
     {id:'swordsman.wind',cls:'swordsman',kind:'perk',tags:['speed'],max:5,n:[100,110,120,130,140],
      name:{en:'Like the Wind',uk:'Наче вітер',ru:'Словно ветер'},desc:{en:'When the squad dashes through enemies, the Samurai deals {n}% to every enemy the squad passes, and gets +30% attack speed for 5 s.',uk:'Коли загін робить ривок крізь ворогів, Самурай завдає {n}% усім ворогам, повз яких проходить загін, і отримує +30% швидкості атаки на 5 с.',ru:'Когда отряд делает рывок сквозь врагов, Самурай наносит {n}% всем врагам, мимо которых проходит отряд, и получает +30% скорости атаки на 5 с.'}},
-    {id:'swordsman.territory',cls:'swordsman',kind:'perk',tags:['bite'],max:5,n:[160,170,180,190,200],r:[50,60,70,80,90],
-     name:{en:'Domain Expansion',uk:'Розширення території',ru:'Расширение территории'},desc:{en:'With no ally within 30, an invisible field (r {r}) surrounds the Samurai: enemies crossing into it take {n}% of Attack.',uk:'Коли поруч (30) нема союзників, навколо Самурая невидиме поле (радіус {r}): вороги, що в нього заходять, отримують {n}% від Атаки.',ru:'Когда рядом (30) нет союзников, вокруг Самурая невидимое поле (радиус {r}): враги, что в него заходят, получают {n}% от Атаки.'}},
+    {id:'swordsman.charge',cls:'swordsman',kind:'perk',tags:['speed','pos'],max:5,n:[40,55,70,85,100],k:[60,80,100,120,140],
+     name:{en:'Rush to Position',uk:'Ривок до позиції',ru:'Рывок к позиции'},desc:{en:'While running to his Deploy point the Samurai moves +{n}% faster and deals {k}% of Attack to every enemy he runs into (once per enemy per run).',uk:'Поки біжить до точки Deploy, Самурай рухається на +{n}% швидше й завдає {k}% Атаки кожному ворогу, на якого налітає (раз на ворога за забіг).',ru:'Пока бежит к точке Deploy, Самурай движется на +{n}% быстрее и наносит {k}% Атаки каждому врагу, на которого налетает (раз на врага за забег).'}},
     {id:'swordsman.ready',cls:'swordsman',kind:'perk',tags:['crit'],max:5,n:[10,15,20,25,30],unit:'',
      name:{en:'Readiness',uk:'Готовність',ru:'Готовность'},desc:{en:'At 90%+ HP the Samurai gets +{n} Attack.',uk:'Коли в Самурая 90%+ ХП — +{n} одиниць Атаки.',ru:'Когда у Самурая 90%+ HP — +{n} единиц Атаки.'}},
     {id:'swordsman.laststand',cls:'swordsman',kind:'perk',tags:['bite'],max:5,n:[80,100,120,140,160],
@@ -245,7 +250,7 @@ var PERK_DEFS = [
     {id:'rogue.hunt',cls:'rogue',kind:'perk',tags:['cast','crit'],max:5,n:[3,3,4,4,5],k:[150,170,190,215,250],r:[40,30,20,10,0],
      name:{en:'Night Hunt',uk:'Нічне полювання',ru:'Ночная охота'},desc:{en:'In Deployment, every 10 s the Rogue goes into the Shadow for 5 s and makes up to {n} jumps within 200. Each jump performs her current AA with all its effects at {k}% damage. Hitting the same target again: −{r}%.',uk:'У Deployment раз на 10 с Розбійниця йде в Тінь на 5 с і робить до {n} стрибків у радіусі 200. Кожен стрибок виконує її поточну АА з усіма ефектами на {k}% шкоди. Повторна атака по тій самій цілі: −{r}%.',ru:'В Deployment раз в 10 с Разбойница уходит в Тень на 5 с и делает до {n} прыжков в радиусе 200. Каждый прыжок выполняет её текущую АА со всеми эффектами на {k}% урона. Повторная атака по той же цели: −{r}%.'}},
     {id:'rogue.double',cls:'rogue',kind:'perk',tags:['cast','pos'],max:5,n:[6,7,8,9,10],k:[40,50,60,70,85],
-     name:{en:'Double',uk:'Двійник',ru:'Двойник'},desc:{en:'When the Rogue goes into Deployment, a shadow with {k}% of her Attack stays in her place in the squad for {n} s. Instead of AA: Sickle — every 2 s flies out in an arc and returns; Thread — every 5 s stretches a blade to the Rogue and cuts everything between them. The double can be deployed too.',uk:'Коли Розбійниця йде в Deployment, на її місці в загоні на {n} с лишається тінь із {k}% її Атаки. Замість АА: Серп — раз на 2 с летить дугою вбік і повертається; Нитка — раз на 5 с натягує лезо до Розбійниці й ріже все між ними. Двійника теж можна Deploy-нути.',ru:'Когда Разбойница уходит в Deployment, на её месте в отряде на {n} с остаётся тень с {k}% её Атаки. Вместо АА: Серп — раз в 2 с летит дугой вбок и возвращается; Нить — раз в 5 с натягивает лезвие к Разбойнице и режет всё между ними. Двойника тоже можно Deploy-нуть.'}},
+     name:{en:'Double',uk:'Двійник',ru:'Двойник'},desc:{en:'Her Double (Deploy skill) gets {k}% of her Attack instead of 30% and stays {n} s more after she returns to the squad. Instead of AA: Sickle — every 2 s flies out in an arc and returns; Thread — every 5 s stretches a blade to the Rogue and cuts everything between them. The double can be deployed too.',uk:'Її Двійник (Deploy-скіл) має {k}% її Атаки замість 30% і лишається ще {n} с після того, як вона повернулась у загін. Замість АА: Серп — раз на 2 с летить дугою вбік і повертається; Нитка — раз на 5 с натягує лезо до Розбійниці й ріже все між ними. Двійника теж можна Deploy-нути.',ru:'Её Двойник (Deploy-скилл) получает {k}% её Атаки вместо 30% и остаётся ещё {n} с после того, как она вернулась в отряд. Вместо АА: Серп — раз в 2 с летит дугой вбок и возвращается; Нить — раз в 5 с натягивает лезвие к Разбойнице и режет всё между ними. Двойника тоже можно Deploy-нуть.'}},
     {id:'rogue.fan',cls:'rogue',kind:'perk',tags:['cast'],max:5,n:[90,110,150,190,250],k:[11,10,9,8,7],
      name:{en:'Fan of Knives',uk:'Віяло ножів',ru:'Веер ножей'},desc:{en:'Every {k} s throws 10 knives in a circle, {n}% each. Knives carry on-hit effects.',uk:'Раз на {k} с кидає 10 ножів колом від себе, {n}% кожен. Ножі мають он-хіт ефекти.',ru:'Раз в {k} с бросает 10 ножей кругом от себя, {n}% каждый. Ножи имеют он-хит эффекты.'}},
     {id:'rogue.pickpocket',cls:'rogue',kind:'perk',tags:['crit','streak'],max:5,n:[3,4,5,6,7],
@@ -335,19 +340,117 @@ var PERK_DEFS = [
      desc:{en:'Once per {n} s her healing cuts the target’s skill cooldowns by {k}% (for the leader — also F).',
            uk:'Раз на {n} с її лікування зменшує перезарядку навичок цілі на {k}% (у лідера — і F).',
            ru:'Раз в {n} с её лечение уменьшает перезарядку навыков цели на {k}% (у лидера — и F).'}},
+    // ───────────── МУШКЕТЕРКА: стилі АА ─────────────
+    // Стандарт — «Мушкет»: потужний поодинокий постріл, 100% Атаки (не картка). Стиль — раз за забіг; та сама картка = ранг 1→5.
+    {id:'gunner.style.buckshot',cls:'gunner',kind:'style',style:'buckshot',tags:['control'],max:5,n:[12,14,16,18,20],
+     name:{en:'Buckshot',uk:'Картеч',ru:'Картечь'},
+     desc:{en:'Fires 7 pellets in a wide cone, {n}% of Attack each.',uk:'Випускає 7 дробин широким конусом, {n}% від Атаки кожна.',ru:'Выпускает 7 дробин широким конусом, {n}% от Атаки каждая.'}},
+    {id:'gunner.style.ricochet',cls:'gunner',kind:'style',style:'ricochet',tags:['crit'],max:5,n:[2,3,4,5,6],k:[100,100,100,100,100],
+     name:{en:'Ricochet',uk:'Рикошет',ru:'Рикошет'},
+     desc:{en:'The bullet bounces to the nearest enemies (bounce radius 20): {n} bounces, {k}% of Attack each.',uk:'Куля відскакує до найближчих противників (радіус відскоку 20): відскоків {n}, {k}% від Атаки кожен.',ru:'Пуля отскакивает к ближайшим противникам (радиус отскока 20): отскоков {n}, {k}% от Атаки каждый.'}},
+    {id:'gunner.style.roulette',cls:'gunner',kind:'style',style:'roulette',tags:['crit'],max:5,k:[300,450,500,550,600],
+     name:{en:'Russian Roulette',uk:'Російська рулетка',ru:'Русская рулетка'},
+     desc:{en:'Ordinary shots deal 100% of Attack; every sixth shot — a big red bullet — deals {k}%. Six pips over her head count the shots.',uk:'Звичайні постріли — 100% від Атаки; кожен шостий — велика червона куля — {k}%. Шість позначок над головою рахують постріли.',ru:'Обычные выстрелы — 100% от Атаки; каждый шестой — большая красная пуля — {k}%. Шесть отметок над головой считают выстрелы.'}},
+    // ───────────── МУШКЕТЕРКА: бафи ─────────────
+    {id:'gunner.volley',cls:'gunner',kind:'perk',tags:['speed','cast'],max:5,n:[12,11,10,9,8],
+     name:{en:'Volley',uk:'Розстріл',ru:'Расстрел'},desc:{en:'+100% attack speed for the next 5 AA. Cooldown {n} s.',uk:'Швидкість атаки +100% на наступні 5 АА. Перезарядка {n} с.',ru:'Скорость атаки +100% на следующие 5 АА. Перезарядка {n} с.'}},
+    {id:'gunner.allin',cls:'gunner',kind:'perk',tags:['crit'],max:5,n:[45,40,35,30,25],k:[15,20,25,30,35],r:[12,15,18,21,25],
+     name:{en:'All In',uk:'Ва-банк',ru:'Ва-банк'},desc:{en:'AA get −{n}% attack speed. Each AA has a {k}% chance to have 400% crit damage. Also +{r}% crit chance.',uk:'АА отримують −{n}% швидкості атаки. Кожна АА з шансом {k}% має 400% крит. шкоди. Додатково +{r}% шансу криту.',ru:'АА получают −{n}% скорости атаки. Каждая АА с шансом {k}% имеет 400% крит. урона. Дополнительно +{r}% шанса крита.'}},
+    {id:'gunner.deadshot',cls:'gunner',kind:'perk',tags:['cast','control'],max:5,n:[250,300,350,400,450],
+     name:{en:'Deadly Shot',uk:'Убивчий постріл',ru:'Убийственный выстрел'},desc:{en:'Every 10 s shoots the enemy with the most HP: {n}% damage and a 2 s stun.',uk:'Раз на 10 с стріляє у противника з найбільшим ХП: {n}% шкоди й оглушення на 2 с.',ru:'Раз в 10 с стреляет в противника с наибольшим HP: {n}% урона и оглушение на 2 с.'}},
+    {id:'gunner.pierce',cls:'gunner',kind:'perk',tags:['control'],max:5,n:[2,3,4,5,6],
+     name:{en:'Armor-Piercing Round',uk:'Бронебійний патрон',ru:'Бронебойный патрон'},desc:{en:'The Musketeer’s AA pierce {n} more targets.',uk:'АА мушкетерки пробивають додатково {n} цілей.',ru:'АА мушкетёрки пробивают дополнительно {n} целей.'}},
+    {id:'gunner.powder',cls:'gunner',kind:'perk',tags:['bomb'],max:5,n:[30,40,60,80,100],
+     name:{en:'Unstable Powder',uk:'Нестабільний порох',ru:'Нестабильный порох'},desc:{en:'On first contact with an enemy, an AA explodes in a small radius for {n}% of Attack. Cooldown 7 s.',uk:'АА при першому контакті з ворогом вибухає у маленькому радіусі: {n}% від Атаки. Перезарядка 7 с.',ru:'АА при первом контакте с врагом взрывается в маленьком радиусе: {n}% от Атаки. Перезарядка 7 с.'}},
+    {id:'gunner.lastword',cls:'gunner',kind:'perk',tags:['control','cast'],max:5,n:[250,275,300,325,350],k:[9,8,7,6,5],
+     name:{en:'Last Argument',uk:'Останній аргумент',ru:'Последний аргумент'},desc:{en:'A point-blank buckshot blast: {n}% damage and a strong knockback. Cooldown {k} s.',uk:'Постріл картеччю впритул: {n}% шкоди й потужне відкидання. Перезарядка {k} с.',ru:'Выстрел картечью в упор: {n}% урона и мощное отбрасывание. Перезарядка {k} с.'}},
+    // «Військовий арсенал»: одразу після взяття — обов'язковий вибір 1 з 3 Аугментів (без рангів, один на забіг); далі в пулі лише сам Арсенал — ранги скорочують перезарядку.
+    {id:'gunner.arsenal',cls:'gunner',kind:'perk',tags:['augment','cast'],max:5,n:[15,12,10,8,6],followUp:'gunnerAugment',
+     name:{en:'Military Arsenal',uk:'Військовий арсенал',ru:'Военный арсенал'},
+     desc:{en:'Every {n} s activates her Augment. On taking it, choose 1 of 3 Augments: Incendiary Shot, Underbarrel or Machine Gun. Further ranks shorten the cooldown.',uk:'Раз на {n} с активує Аугмент. Одразу обираєте 1 з 3 Аугментів: Запальний постріл, Підстволка або Кулемет. Наступні ранги скорочують перезарядку.',ru:'Раз в {n} с активирует Аугмент. Сразу выбираете 1 из 3 Аугментов: Зажигательный выстрел, Подствольник или Пулемёт. Следующие ранги сокращают перезарядку.'}},
+    {id:'gunner.augment.incendiary',cls:'gunner',kind:'perk',tags:['augment','burn'],max:1,requires:'gunner.arsenal',group:'gunnerAugment',followOnly:true,
+     name:{en:'Augment: Incendiary Shot',uk:'Аугмент: Запальний постріл',ru:'Аугмент: Зажигательный выстрел'},
+     desc:{en:'A shot ahead (short range, narrow line): 400% damage and a guaranteed Burn.',uk:'Постріл перед собою (невелика дальність, вузька лінія): 400% шкоди й гарантоване Горіння.',ru:'Выстрел перед собой (небольшая дальность, узкая линия): 400% урона и гарантированное Горение.'}},
+    {id:'gunner.augment.underbarrel',cls:'gunner',kind:'perk',tags:['augment','bomb'],max:1,requires:'gunner.arsenal',group:'gunnerAugment',followOnly:true,
+     name:{en:'Augment: Underbarrel',uk:'Аугмент: Підстволка',ru:'Аугмент: Подствольник'},
+     desc:{en:'Fires 1–5 mini grenades up to 150 away, one per 0.5 s, 200% of Attack in radius 20 each. The first is guaranteed, each next comes with a chance equal to crit chance. Her AA pause meanwhile.',uk:'Стріляє від 1 до 5 міні-гранат на відстань до 150, одна кожні 0.5 с, кожна — 200% Атаки в радіусі 20. Перша гарантована, кожна наступна — з шансом, що дорівнює шансу криту. Тим часом АА на паузі.',ru:'Стреляет от 1 до 5 мини-гранат на расстояние до 150, одна каждые 0.5 с, каждая — 200% Атаки в радиусе 20. Первая гарантирована, каждая следующая — с шансом, равным шансу крита. Тем временем АА на паузе.'}},
+    {id:'gunner.augment.machinegun',cls:'gunner',kind:'perk',tags:['augment','speed'],max:1,requires:'gunner.arsenal',group:'gunnerAugment',followOnly:true,
+     name:{en:'Augment: Machine Gun',uk:'Аугмент: Кулемет',ru:'Аугмент: Пулемёт'},
+     desc:{en:'Pulls out a machine gun and fires 10 AA with a small knockback at a fixed 700% attack speed; −30% move speed while firing. Her AA pause meanwhile.',uk:'Дістає кулемет і випускає 10 АА з малим відкиданням зі сталою швидкістю атаки 700%; поки стріляє — −30% швидкості руху. Тим часом АА на паузі.',ru:'Достаёт пулемёт и выпускает 10 АА с малым отбрасыванием с постоянной скоростью атаки 700%; пока стреляет — −30% скорости движения. Тем временем АА на паузе.'}},
+    {id:'gunner.jackpot',cls:'gunner',kind:'perk',tags:['augment'],max:5,requires:'gunner.arsenal',n:[21,24,27,30,33],
+     name:{en:'Jackpot',uk:'Джекпот',ru:'Джекпот'},desc:{en:'When the Augment activates, a {n}% chance to activate it once more at the same time (the third time — again with the chance). Cooldown 20 s. Needs Military Arsenal.',uk:'Коли активується Аугмент, з шансом {n}% одночасно активується ще раз (третій раз — знову з шансом). Перезарядка 20 с. Потрібен Військовий арсенал.',ru:'Когда активируется Аугмент, с шансом {n}% одновременно активируется ещё раз (третий раз — снова с шансом). Перезарядка 20 с. Нужен Военный арсенал.'}},
+    {id:'gunner.oiuchi',cls:'gunner',kind:'perk',tags:['augment','streak'],max:1,requires:'gunner.arsenal',
+     name:{en:'追い打ち',uk:'追い打ち',ru:'追い打ち'},desc:{en:'Killing 5 enemies within 1.5 s activates an Augment. Cooldown 5 s. Needs Military Arsenal.',uk:'Вбивство 5 ворогів у межах 1.5 с активує Аугмент. Перезарядка 5 с. Потрібен Військовий арсенал.',ru:'Убийство 5 врагов в пределах 1.5 с активирует Аугмент. Перезарядка 5 с. Нужен Военный арсенал.'}},
+    {id:'gunner.bomb',cls:'gunner',kind:'perk',tags:['bomb','cast'],max:5,n:[9,8,7,6,5],k:[200,250,275,300,400],
+     name:{en:'Bomb',uk:'Бомба',ru:'Бомба'},desc:{en:'Every {n} s throws a Bomb up to 70 away. It lies for 2.5 s, then explodes for {k}% of Attack. Hitting the Bomb again sets it off early.',uk:'Раз на {n} с кидає Бомбу на відстань до 70. Бомба лежить 2.5 с, потім вибухає: {k}% від Атаки. Повторний удар по Бомбі підриває її передчасно.',ru:'Раз в {n} с бросает Бомбу на расстояние до 70. Бомба лежит 2.5 с, затем взрывается: {k}% от Атаки. Повторный удар по Бомбе взрывает её досрочно.'}},
+    {id:'gunner.sniper',cls:'gunner',kind:'perk',tags:['crit','bite'],max:5,notLeader:true,n:[10,15,20,25,30],
+     name:{en:'Sniper',uk:'Снайпер',ru:'Снайпер'},desc:{en:'After 3 s in Deployment she lies down and goes into stealth: enemies farther than 50 cannot see her. In stealth: +{n}% crit chance, +100 AA range and +25% attack speed.',uk:'Через 3 с у Deployment лягає й іде в стелс: вороги далі за 50 її не бачать. У стелсі: +{n}% шансу криту, +100 дальності АА і +25% швидкості атаки.',ru:'Через 3 с в Deployment ложится и уходит в стелс: враги дальше 50 её не видят. В стелсе: +{n}% шанса крита, +100 дальности АА и +25% скорости атаки.'}},
+    {id:'gunner.haste',cls:'gunner',kind:'perk',tags:['cast','speed'],max:5,n:[21,24,27,30,33],
+     name:{en:'Haste',uk:'Поспіх',ru:'Спешка'},desc:{en:'When one of her buffs activates, a {n}% chance to activate another random one. Cooldown 10 s.',uk:'Коли активується її баф, з шансом {n}% активується ще один інший випадковий. Перезарядка 10 с.',ru:'Когда активируется её бафф, с шансом {n}% активируется ещё один другой случайный. Перезарядка 10 с.'}},
+    // ───────────── ВОЇН: стилі АА ─────────────
+    // Стандарт — «Важкий клинок»: удар мечем 100% (не картка). Діють на воїна поза роллю лідера (лідер б'є широким замахом).
+    {id:'warrior.style.whirl',cls:'warrior',kind:'style',style:'whirl',tags:['rage','ring'],max:5,notLeader:true,n:[60,70,80,90,100],
+     name:{en:'Whirlwind',uk:'Вихор',ru:'Вихрь'},
+     desc:{en:'AoE. AA becomes a spin that hits every enemy around (radius = AA range +25%): {n}% each, light knockback.',
+           uk:'АОЕ. АА стає обертом, що б\'є всіх ворогів навколо (радіус = дальність АА +25%): {n}% кожному, легке відкидання.',
+           ru:'АОЕ. АА становится вращением, бьющим всех врагов вокруг (радиус = дальность АА +25%): {n}% каждому, лёгкое отбрасывание.'}},
+    {id:'warrior.style.rupture',cls:'warrior',kind:'style',style:'rupture',tags:['rage','control'],max:5,notLeader:true,n:[90,100,110,120,130],
+     name:{en:'Rupture',uk:'Розлом',ru:'Разлом'},
+     desc:{en:'AoE. Strikes the ground: a crack runs 60 ahead and hits everyone on the line for {n}%. Attack speed −20%.',
+           uk:'АОЕ. Удар у землю: тріщина біжить на 60 уперед і б\'є всіх на лінії на {n}%. Швидкість атаки −20%.',
+           ru:'АОЕ. Удар в землю: трещина бежит на 60 вперёд и бьёт всех на линии на {n}%. Скорость атаки −20%.'}},
+    {id:'warrior.style.frenzy',cls:'warrior',kind:'style',style:'frenzy',tags:['rage','speed'],max:5,notLeader:true,n:[8,10,12,14,16],
+     name:{en:'Frenzy',uk:'Шаленство',ru:'Неистовство'},
+     desc:{en:'A blow for 80%. Every hit in a row gives +{n}% attack speed (up to 5 stacks); stacks burn out after 2 s without hits.',
+           uk:'Удар на 80%. Кожне влучання підряд дає +{n}% швидкості атаки (до 5 стаків); стаки згорають через 2 с без влучань.',
+           ru:'Удар на 80%. Каждое попадание подряд даёт +{n}% скорости атаки (до 5 стаков); стаки сгорают через 2 с без попаданий.'}},
+    // ───────────── ВОЇН: посилення і утіліті ─────────────
+    {id:'warrior.harden',cls:'warrior',kind:'perk',tags:['rage','shield'],max:5,n:[1,1.5,2,2.5,3],
+     name:{en:'Hardening',uk:'Загартування',ru:'Закалка'},desc:{en:'Each Rage stack reduces incoming damage by {n}%.',uk:'Кожен стак люті зменшує вхідну шкоду на {n}%.',ru:'Каждый стак ярости уменьшает входящий урон на {n}%.'}},
+    {id:'warrior.relentless',cls:'warrior',kind:'perk',tags:['rage'],max:5,n:[2,4,6,8,10],
+     name:{en:'Relentless',uk:'Невгамовний',ru:'Неукротимый'},desc:{en:'Maximum Rage stacks +{n} (each still +3% wave chance).',uk:'Межа стаків люті +{n} (кожен так само +3% шансу хвилі).',ru:'Предел стаков ярости +{n} (каждый так же +3% шанса волны).'}},
+    {id:'warrior.bloodthirst',cls:'warrior',kind:'perk',tags:['retal'],max:5,n:[2,3,4,5,6],
+     name:{en:'Bloodthirst',uk:'Кровожерливість',ru:'Кровожадность'},desc:{en:'AA (blow, sweep, Rage wave) heals the warrior for {n}% of damage dealt.',uk:'АА (удар, замах, хвиля люті) лікує воїна на {n}% завданої шкоди.',ru:'АА (удар, взмах, волна ярости) лечит воина на {n}% нанесённого урона.'}},
+    {id:'warrior.finisher',cls:'warrior',kind:'perk',tags:['streak'],max:5,n:[20,30,40,50,60],
+     name:{en:'Finisher',uk:'Добивання',ru:'Добивание'},desc:{en:'AA deals +{n}% damage to enemies below 30% HP.',uk:'АА завдає +{n}% шкоди ворогам, у яких менше 30% ХП.',ru:'АА наносит +{n}% урона врагам, у которых меньше 30% ОЗ.'}},
+    {id:'warrior.berserk',cls:'warrior',kind:'perk',tags:['rage','speed'],max:5,n:[4,5,6,7,8],
+     name:{en:'Berserk',uk:'Берсерк',ru:'Берсерк'},desc:{en:'For every 10% of missing HP: +{n}% damage and attack speed.',uk:'За кожні 10% втраченого ХП: +{n}% шкоди і швидкості атаки.',ru:'За каждые 10% потерянного ОЗ: +{n}% урона и скорости атаки.'}},
+    // ───────────── ВОЇН: автокасти і атаки ─────────────
+    {id:'warrior.warcry',cls:'warrior',kind:'perk',tags:['cast','control','rage'],max:5,n:[18,16,14,12,10],
+     name:{en:'War Cry',uk:'Бойовий клич',ru:'Боевой клич'},desc:{en:'Every {n} s (when enemies are within 60): they are slowed by 40% for 2 s and take +15% damage from everyone for 4 s; the warrior gains 3 Rage stacks.',uk:'Раз на {n} с (коли вороги ближче 60): вони сповільнені на 40% на 2 с і 4 с отримують +15% шкоди від усіх; воїн отримує 3 стаки люті.',ru:'Раз в {n} с (когда враги ближе 60): они замедлены на 40% на 2 с и 4 с получают +15% урона от всех; воин получает 3 стака ярости.'}},
+    {id:'warrior.leap',cls:'warrior',kind:'perk',tags:['cast','bite','control'],max:5,notLeader:true,n:[12,11,10,9,8],k:[150,180,210,240,280],
+     name:{en:'Leap',uk:'Стрибок',ru:'Прыжок'},desc:{en:'In Deployment, every {n} s leaps to the farthest enemy within 120 and lands there: {k}% to everyone within 30, stun 0.5 s.',uk:'У Deployment раз на {n} с стрибає до найдальшого ворога в радіусі 120 і лишається там: {k}% усім у радіусі 30, оглушення 0.5 с.',ru:'В Deployment раз в {n} с прыгает к самому дальнему врагу в радиусе 120 и остаётся там: {k}% всем в радиусе 30, оглушение 0.5 с.'}},
+    {id:'warrior.bladestorm',cls:'warrior',kind:'perk',tags:['cast','rage','ring'],max:5,n:[40,50,60,70,80],
+     name:{en:'Bladestorm',uk:'Буря клинків',ru:'Буря клинков'},desc:{en:'When Rage is full, the warrior spends all of it and spins for 3 s: {n}% to everyone within 30 every 0.3 s.',uk:'Коли лють на максимумі, воїн витрачає її всю й 3 с кружляє: {n}% усім у радіусі 30 кожні 0.3 с.',ru:'Когда ярость на максимуме, воин тратит её всю и 3 с кружится: {n}% всем в радиусе 30 каждые 0.3 с.'}},
+    {id:'warrior.axe',cls:'warrior',kind:'perk',tags:['cast','control'],max:5,n:[8,7,6,5,4],k:[150,175,200,225,250],
+     name:{en:'Throwing Axe',uk:'Метальна сокира',ru:'Метательный топор'},desc:{en:'Every {n} s throws an axe at the farthest enemy within 150: {k}% and stun 0.4 s.',uk:'Раз на {n} с кидає сокиру в найдальшого ворога в радіусі 150: {k}% і оглушення 0.4 с.',ru:'Раз в {n} с бросает топор в самого дальнего врага в радиусе 150: {k}% и оглушение 0.4 с.'}},
+    {id:'warrior.slam',cls:'warrior',kind:'perk',tags:['cast','ring'],max:5,n:[120,150,180,210,250],
+     name:{en:'Ground Slam',uk:'Удар об землю',ru:'Удар о землю'},desc:{en:'Every 15 s (when enemies are within 45): a shockwave around the warrior, {n}% and strong knockback.',uk:'Раз на 15 с (коли вороги ближче 45): ударна хвиля навколо воїна, {n}% і сильне відкидання.',ru:'Раз в 15 с (когда враги ближе 45): ударная волна вокруг воина, {n}% и сильное отбрасывание.'}},
+    // ───────────── ВОЇН: синергії ─────────────
+    {id:'warrior.wrathwave',cls:'warrior',kind:'perk',tags:['rage'],max:5,n:[30,45,60,80,100],
+     name:{en:'Wave of Wrath',uk:'Хвиля гніву',ru:'Волна гнева'},desc:{en:'The Rage wave (passive) deals +{n}% damage and is 50% longer.',uk:'Хвиля люті (пасивка) завдає +{n}% шкоди і на 50% довша.',ru:'Волна ярости (пассивка) наносит +{n}% урона и на 50% длиннее.'}},
+    {id:'warrior.banner',cls:'warrior',kind:'perk',tags:['rage'],max:5,n:[20,25,30,35,40],
+     name:{en:'Under the Banner',uk:'Під знаменом',ru:'Под знаменем'},desc:{en:'When the leader uses F, the warrior gains 5 Rage stacks and +{n}% damage for 6 s.',uk:'Коли лідер використовує F, воїн отримує 5 стаків люті і +{n}% шкоди на 6 с.',ru:'Когда лидер использует F, воин получает 5 стаков ярости и +{n}% урона на 6 с.'}},
+    {id:'warrior.carnage',cls:'warrior',kind:'perk',tags:['streak','rage'],max:5,n:[20,30,40,50,60],
+     name:{en:'Carnage',uk:'Різанина',ru:'Резня'},desc:{en:'Each kill by the warrior gives a Rage stack with {n}% chance.',uk:'Кожне вбивство воїном з шансом {n}% дає стак люті.',ru:'Каждое убийство воином с шансом {n}% даёт стак ярости.'}},
+    {id:'warrior.guardian',cls:'warrior',kind:'perk',tags:['shield','retal'],max:5,notLeader:true,n:[5,7,9,11,13],
+     name:{en:'Vanguard',uk:'Заступник',ru:'Заступник'},desc:{en:'Every 8 s (when enemies are within 50): taunts them onto himself and gets a shield of {n}% of his HP for 4 s.',uk:'Раз на 8 с (коли вороги ближче 50): провокує їх на себе й отримує щит {n}% свого ХП на 4 с.',ru:'Раз в 8 с (когда враги ближе 50): провоцирует их на себя и получает щит {n}% своего ОЗ на 4 с.'}},
+    {id:'warrior.undying',cls:'warrior',kind:'perk',tags:['rage','shield'],max:5,n:[10,15,20,25,30],
+     name:{en:'Undying',uk:'Невмирущий',ru:'Неумирающий'},desc:{en:'A lethal hit leaves 1 HP; for 3 s HP cannot drop lower, then the warrior heals {n}% of max HP. Cooldown 90 s.',uk:'Смертельний удар лишає 1 ХП; 3 с ХП не падає нижче, потім воїн лікується на {n}% макс. ХП. Перезарядка 90 с.',ru:'Смертельный удар оставляет 1 ОЗ; 3 с ОЗ не падает ниже, затем воин лечится на {n}% макс. ОЗ. Перезарядка 90 с.'}},
     // ───────────── Інші класи: поки одна картка ─────────────
     {id:'generic.damage',cls:'*',kind:'perk',tags:[],max:5,n:[5,10,15,20,25],
      name:{en:'Sharpened Claws',uk:'Нагострені кігті',ru:'Заточенные когти'},desc:{en:'Damage +{n}%.',uk:'Шкода +{n}%.',ru:'Урон +{n}%.'}}
 ];
 var PERK_BY_ID = Object.freeze(Object.fromEntries(PERK_DEFS.map(d=>[d.id,d])));
 // Класи з повним пулом карток. Решта отримує лише generic.*.
-var PERK_FULL_CLASSES = new Set(['mage','knight','swordsman','rogue','priest']);
+var PERK_FULL_CLASSES = new Set(['mage','knight','swordsman','rogue','priest','gunner','warrior']);
 // Стандартна АА класу (не картка): маг — вогняна куля, лицар — булава («Армійська звичка»).
-var PERK_DEFAULT_STYLE = Object.freeze({mage:'fireball',knight:'mace',swordsman:'clan',rogue:'pair',priest:'touch'});
+var PERK_DEFAULT_STYLE = Object.freeze({mage:'fireball',knight:'mace',swordsman:'clan',rogue:'pair',priest:'touch',gunner:'musket',warrior:'blade'});
 // Ранг обраного стилю (стилі з рангами — маг).
 function perkStyleRank(u){const s=u?.perk?.style;if(!s)return 0;const d=PERK_DEFS.find(d=>d.kind==='style'&&d.cls===u.classId&&d.style===s);return d?perkRank(u,d.id):0;}
 function perkLang(){return GAME_LANGUAGE==='uk'?'uk':GAME_LANGUAGE==='ru'||GAME_LANGUAGE==='be'?'ru':'en';}
-function perkText(t){if(!t)return '';const l=perkLang();return t[l]??t.en;}
+// RC37.90: усі шість мов — точний переклад, якщо є (ja/be/pl для назв, ja/be для описів), інакше be → ru, решта → en.
+function perkText(t){if(!t)return '';return t[GAME_LANGUAGE]??t[perkLang()]??t.en;}
 function perkRank(u,id){return u?.perk?.ranks?.[id]??0;}
 // Значення n для поточного рангу (або для заданого).
 function perkN(u,id,rank=perkRank(u,id),field='n'){const d=PERK_BY_ID[id];if(!d||rank<=0)return 0;const list=d[field];return list?list[Math.min(rank,list.length)-1]:1;}

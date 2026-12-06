@@ -58,6 +58,11 @@ function formationStats(squad, unit) {
     const ps = squad.passives?.statMult(unit); if (ps) { damage *= ps.damage; rate *= ps.rate; }
     // Стат «Damage» класу — загальне підсилення шкоди, %.
     damage *= 1 + unitStats(unit).damage / 100;
+    // Атака кота понад базову класу (плюсики, ріст з рівнем): шкода від Атаки класу × damage росте пропорційно.
+    damage *= unitAttackRatio(unit);
+    // Лут: швидкість атаки зі спорядження/плюсиків і динамічні бафи (артефакти, пасивки предметів).
+    rate *= 1 + (unit.statBonus?.attackSpeed ?? 0) / 100;
+    const loot = squad.loot; if (loot?.enabled) { damage *= loot.dynamicDamage(unit); rate *= loot.dynamicRate(unit); }
     return {...position, preferred, detached, fast, slow, damage:damage*masteryMultiplier(unit,'damage'), rate:rate*masteryMultiplier(unit,'rate'), range:range*masteryMultiplier(unit,'range'), healing:healing*masteryMultiplier(unit,'healing')};
 }
 var FormationSkills = class {
@@ -106,7 +111,7 @@ var FormationSkills = class {
             // 6.5 cooldown seconds per real second. Actual cast animation is unchanged.
             const tempo=inConcert?2.0:1;
             const recoveryRate=Math.min(6.5,(pressure?(u.classId==='bard'?2.7:['archer','priest'].includes(u.classId)?2.5:2.2):1.55)*tempo*this.squad.tranceTempo().skill);
-            u.skillCd = Math.max(0, (u.skillCd ?? (.55 + ((Number(u.id)||0) % 4) * .35)) - dt*recoveryRate);
+            u.skillCd = Math.max(0, (u.skillCd ?? (.55 + ((Number(u.id)||0) % 4) * .35)) - dt*recoveryRate*(this.squad.loot?.enabled ? this.squad.loot.skillRecovery() : 1));
             u.skillRally = Math.max(0, (u.skillRally ?? 0) - dt);
             u.songCharge = Math.max(0,(u.songCharge??0)-dt);
             u.kindleTime = Math.max(0,(u.kindleTime??0)-dt);
@@ -195,7 +200,7 @@ var FormationSkills = class {
     }
     rally(x,y,r,duration) { duration*=this.castBoost; for (const u of this.allies(x,y,r)) u.skillRally = Math.max(u.skillRally ?? 0,duration); }
     shield(u,amount) { u.shield = Math.max(u.shield ?? 0,amount*this.castBoost*masteryMultiplier(u,'ward')); }
-    hit(u,e,damage,knockback=45) { const dealt=this.enemies.hurt(e,rollDamage(damage*formationStats(this.squad,u).damage*this.castBoost,this.squad,this.combat.rng,u),u.x,u.y,knockback,'classSkill',attackOrigin(u));if(dealt>0&&this.castHits?.owner===u)this.castHits.targets.add(e.id); }
+    hit(u,e,damage,knockback=45) { const dealt=this.enemies.hurt(e,rollDamage(damage*formationStats(this.squad,u).damage*this.castBoost,this.squad,this.combat.rng,u),u.x,u.y,knockback,'classSkill',attackOrigin(u),LAST_DAMAGE_ROLL_CRIT);if(dealt>0&&this.castHits?.owner===u)this.castHits.targets.add(e.id); }
     fx(u,kind,x,y,r,tx=x,ty=y,life=.48) {
         if (this.effects.length >= 96) this.effects.shift();
         // These entries are presentation-only except meteor, whose damage clock remains untouched.

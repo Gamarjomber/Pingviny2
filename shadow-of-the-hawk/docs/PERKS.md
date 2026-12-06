@@ -26,6 +26,7 @@
 | `src/gameplay/perks-data.js` | усі картки: тип, теги, ранги, числа `n`, тексти (uk/en/ru) |
 | `src/gameplay/mastery.js` | XP, видача, вибір, reroll/banish, відкладені рівні (`RunMastery`) |
 | `src/gameplay/perks.js` | ефекти в бою (`PerkSystem`, `sim.perks`): стилі АА, наземний вогонь, стовпи, корона, щити, відплата, агро |
+| `src/gameplay/warrior-perks.js` | бафи воїна (`WarriorPerks`, `WARRIOR_PERKS`): стилі АА, лють, автокасти — див. `docs/WARRIOR_PERKS.md` |
 | `src/gameplay/paladin-ring.js` | кільце паладина (числа `PALADIN_RING`), методи — у `Squad` |
 | `src/ui/mastery-panel.js` | вікно рівня й кнопки відлагодження у дев-панелі (', вкладка «Прокачка») |
 | `src/rendering/perk-effects.js` | малювання наземного вогню, телеграфу стовпа, вогників корони |

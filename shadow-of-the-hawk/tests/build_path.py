@@ -5,8 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def build_path(profile="balanced"):
+    """One build only since 0.82.2 Alpha; the profile argument is ignored."""
     version = json.loads((ROOT / "package.json").read_text())["version"]
-    prefix = "0.0.1-rc"
-    if not version.startswith(prefix):
+    if not version.endswith("-alpha"):
         raise ValueError(f"Invalid release version: {version}")
-    return ROOT / "dist" / f"Shadow-alpha-0.01-RC{version[len(prefix):]}-{profile}.html"
+    return ROOT / "dist" / f"Shadow-of-the-Hawk-Alpha-{version[:-len('-alpha')]}.html"

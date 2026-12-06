@@ -32,6 +32,36 @@ function drawPerkEffects(g, perks, fieldsArt, fxArt = fieldsArt) {
     if (perks.samurai) drawSamuraiPerks(g, perks.samurai, clock, fieldsArt, fxArt);
     if (perks.rogue) drawRoguePerks(g, perks.rogue, clock, fieldsArt, fxArt);
     if (perks.priest) drawPriestPerks(g, perks.priest, clock, fieldsArt, fxArt);
+    if (perks.gunner) drawGunnerPerks(g, perks.gunner, clock, fxArt);
+    if (perks.warrior) drawWarriorPerks(g, perks.warrior, perks.combat.projectiles, clock);
+    if (perks.deploy) drawDeploySkills(g, perks.deploy, perks.units, clock, fieldsArt);
+}
+// Deploy-скіли (gameplay/deploy-skills.js), процедурно: вогнище мага, коло самурая, світлова мережа жриці,
+// удар щитом паладина, мітка Прицілу мушкетерки й стаки «Позиції» (крапки над котом).
+function drawDeploySkills(g, d, units, clock, art) {
+    const t = clock / 1000;
+    for (const b of d.bonfires) {
+        if (!art?.stamp('field_fire', b.x, vfxGroundY(b.y), 0, b.r * 2.15, b.r * 1.35, .8, .19 + ((clock / 2000) % 1) * .17))
+            g.fillStyle(0xff6a2a, .18).fillCircle(b.x, b.y, b.r);
+        g.lineStyle(1.5, 0xffa040, .45 + .2 * Math.sin(t * 6)).strokeCircle(b.x, b.y, b.r);
+    }
+    for (const c of d.circles) {
+        g.lineStyle(1, 0xf4f0e6, c.calm ? .55 : .3);
+        const n = 24; for (let i = 0; i < n; i += 2) { const a0 = i / n * TAU + t * .4, a1 = (i + 1) / n * TAU + t * .4; g.lineBetween(c.x + Math.cos(a0) * c.r, c.y + Math.sin(a0) * c.r * .75, c.x + Math.cos(a1) * c.r, c.y + Math.sin(a1) * c.r * .75); }
+    }
+    for (const l of d.links) {
+        const p = .6 + .4 * Math.sin(t * 5);
+        g.lineStyle(5, 0xffe08a, .12 * p).lineBetween(l.x0, l.y0 - 6, l.x1, l.y1 - 6);
+        g.lineStyle(1.5, 0xfff7da, .55 * p).lineBetween(l.x0, l.y0 - 6, l.x1, l.y1 - 6);
+    }
+    for (const s of d.slams) { const k = 1 - s.life / s.max; g.lineStyle(3 * (1 - k), 0xc8a060, .8 * (1 - k)).strokeEllipse(s.x, s.y, s.r * 2 * (.4 + .6 * k), s.r * 1.4 * (.4 + .6 * k)); }
+    for (const u of units) {
+        const ds = u.ds; if (!ds?.on) continue;
+        const max = d.maxStacks(u);
+        for (let i = 0; i < max; i++) g.fillStyle(i < ds.stacks ? 0xffe6a6 : 0x3a3530, i < ds.stacks ? .95 : .6).fillRect(u.x - max * 2.5 + i * 5, u.y - 30, 3, 3);
+        const e = ds.focus;
+        if (e && !e.dead) { const r = 9 + Math.sin(t * 8); g.lineStyle(1.5, 0xff4040, .85).strokeCircle(e.x, e.y - 6, r).lineBetween(e.x - r - 3, e.y - 6, e.x - r + 3, e.y - 6).lineBetween(e.x + r - 3, e.y - 6, e.x + r + 3, e.y - 6).lineBetween(e.x, e.y - 6 - r - 3, e.x, e.y - 6 - r + 3).lineBetween(e.x, e.y - 6 + r - 3, e.x, e.y - 6 + r + 3); }
+    }
 }
 // Жриця: усе процедурно (світло — золото й білий, Злодій — пурпур). Порядок: земля → дим → вири → промені → хвилі → спалахи → мітки.
 var PRIEST_FX = Object.freeze({gold:0xffe08a, white:0xfff7da, smoke:0x9c90a8, villain:0xb34bff, blood:0xc0202c});
@@ -139,6 +169,31 @@ function drawKnightPerks(g, k, projectiles, clock, art) {
         const f = w.life / w.max;
         g.lineStyle(3, w.color, .8 * f).strokeCircle(w.x, w.y, w.r * (1.1 - .4 * f));
         g.fillStyle(w.color, .18 * f).fillCircle(w.x, w.y, w.r * (1 - .5 * f));
+    }
+}
+// Воїн: метальна сокира в польоті, тріщина Розлому, ударні хвилі (клич, стрибок, удар об землю), Буря клинків, Невмирущий.
+function drawWarriorPerks(g, w, projectiles, clock) {
+    for (const p of projectiles) {
+        if (p.visual !== 'axe' || p.dead) continue;
+        const a = clock / 60, c = Math.cos(a), s = Math.sin(a), x = p.x, y = p.y - 6;
+        g.lineStyle(2, 0x6a4a2a, 1).lineBetween(x - c * 6, y - s * 6, x + c * 5, y + s * 5);
+        g.fillStyle(0xd0d4dc, 1).fillTriangle(x + c * 5, y + s * 5, x + c * 2 - s * 4, y + s * 2 + c * 4, x + c * 8 - s * 3, y + s * 8 + c * 3);
+    }
+    for (const v of w.waves) {
+        const f = v.life / v.max;
+        if (v.kind === 'line') {
+            const ex = v.x + v.dx * v.len, ey = v.y + v.dy * v.len;
+            g.lineStyle(v.width * f, v.color, .45 * f).lineBetween(v.x, v.y, ex, ey);
+            g.lineStyle(2, 0xffe0c0, .8 * f).lineBetween(v.x, v.y, ex, ey);
+            continue;
+        }
+        g.lineStyle(3, v.color, .8 * f).strokeCircle(v.x, v.y, v.r * (1.1 - .4 * f));
+        g.fillStyle(v.color, .18 * f).fillCircle(v.x, v.y, v.r * (1 - .5 * f));
+    }
+    for (const u of w.perks?.units ?? []) {
+        if (u.dead) continue;
+        if ((u.wf?.storm ?? 0) > 0) { const r = WARRIOR_PERKS.bladestorm.radius, a = clock / 50; g.lineStyle(2, 0xff6a50, .55).strokeCircle(u.x, u.y, r); for (let i = 0; i < 3; i++) { const t = a + i * 2.094; g.lineStyle(3, 0xe8e8f0, .8).lineBetween(u.x, u.y, u.x + Math.cos(t) * r, u.y + Math.sin(t) * r * .7); } }
+        if ((u.undyingLeft ?? 0) > 0) g.lineStyle(2, 0xff4030, .5 + .3 * Math.sin(clock / 90)).strokeCircle(u.x, u.y - 4, 13);
     }
 }
 function drawMagePerks(g, m, clock, art, fxArt = art) {
@@ -280,9 +335,10 @@ function drawSamuraiPerks(g, sm, clock, art, fxArt = art) {
     }
     // Ріжуча хвиля «Майстра меча».
     for (const w of sm.waves) {
-        g.lineStyle(6, 0x9fe6ff, .25).beginPath(); g.arc(w.x, w.y, 12, w.a - 1.15, w.a + 1.15); g.strokePath();
-        g.lineStyle(2.5, 0xffffff, .95).beginPath(); g.arc(w.x, w.y, 12, w.a - 1.15, w.a + 1.15); g.strokePath();
-        stampVfxWidth(fxArt, 'cleave', w.x, w.y - 3, w.a, 56, 1, Math.min(.999, .3 + (1 - Math.min(1, w.left * 2)) * .5));
+        const ws = SAMURAI_PERKS.master.scale;
+        g.lineStyle(6, 0x9fe6ff, .25).beginPath(); g.arc(w.x, w.y, 12 * ws, w.a - 1.15, w.a + 1.15); g.strokePath();
+        g.lineStyle(2.5, 0xffffff, .95).beginPath(); g.arc(w.x, w.y, 12 * ws, w.a - 1.15, w.a + 1.15); g.strokePath();
+        stampVfxWidth(fxArt, 'cleave', w.x, w.y - 3, w.a, 56 * ws, 1, Math.min(.999, .3 + (1 - Math.min(1, w.left * 2)) * .5));
     }
     // Кровотеча на ворогах: петля wound + краплі-стаки.
     for (const e of sm.bleeding) {
@@ -363,6 +419,50 @@ function drawXSlash(g, x, y, s, tilt, p) {
                 g.lineStyle(Math.max(.6, w * taper * (.6 + .4 * fade)), col, al * fade).lineBetween(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
             }
         }
+    }
+}
+// Мушкетерка: спалахи, вибухи пороху й гранат (bomb_blast), Останній аргумент (конус), Запальний постріл (вогняна лінія), гранати в польоті.
+function drawGunnerPerks(g, gp, clock, fxArt) {
+    for (const f of gp.fxList) {
+        const p = Math.min(.999, 1 - f.life / f.max), k = 1 - p;
+        if (f.cone) {
+            g.fillStyle(0xffd08a, .35 * k).slice(f.cx, f.cy, f.r * Math.min(1, p * 3), f.a0, f.a1, false).fillPath();
+            g.lineStyle(2, 0xfff0c0, .8 * k).beginPath(); g.arc(f.cx, f.cy, f.r * Math.min(1, p * 3), f.a0, f.a1); g.strokePath();
+            stampVfxWidth(fxArt, 'rifleHit', f.cx + Math.cos(f.angle) * 8, f.cy + Math.sin(f.angle) * 8, f.angle, 30, 1, p);
+            continue;
+        }
+        if (f.key === 'ring') { g.lineStyle(2.5 * k + .5, f.color ?? 0xffffff, .9 * k).strokeCircle(f.x, f.y, f.size * (.3 + .7 * p)); continue; }
+        // «БАХ» 6-го пострілу рулетки: червона зірка-спалах, що росте й тане.
+        if (f.key === 'bang') {
+            const r = f.size * (.6 + .6 * Math.min(1, p * 3)), pts = [];
+            for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = i % 2 ? r * .45 : r; pts.push({x:f.x + Math.cos(a) * rr, y:f.y + Math.sin(a) * rr}); }
+            g.fillStyle(0xff3a2a, .9 * k).fillPoints(pts, true); g.fillStyle(0xffe07a, k).fillCircle(f.x, f.y, r * .35);
+            continue;
+        }
+        if (f.key === 'fireline') {
+            const c = Math.cos(f.angle), s = Math.sin(f.angle), len = f.len * Math.min(1, p * 4);
+            g.lineStyle(f.width, 0xff5a1a, .35 * k).lineBetween(f.x, f.y, f.x + c * len, f.y + s * len);
+            g.lineStyle(f.width * .4, 0xffd27a, .9 * k).lineBetween(f.x, f.y, f.x + c * len, f.y + s * len);
+            continue;
+        }
+        if (stampVfxWidth(fxArt, f.key, f.x, f.y, f.angle, f.size, 1, p)) continue;
+        g.lineStyle(2, 0xffe0a0, .8 * k).strokeCircle(f.x, f.y, f.size * .3 * (.6 + p * .6));
+    }
+    // Російська рулетка: 6 позначок над головою — скільки пострілів до великого; наступний 6-й — позначки червоні й блимають.
+    for (const u of gp.gunners) {
+        if (perkStyle(u) !== 'roulette') continue;
+        const done = (u.gf?.shots ?? 0) % GUNNER_PERKS.roulette.every, armed = done === GUNNER_PERKS.roulette.every - 1, blink = armed && Math.floor(clock / 120) % 2 === 0;
+        for (let i = 0; i < GUNNER_PERKS.roulette.every; i++) {
+            const x = u.x - 7.5 + i * 3, y = u.y - 24;
+            g.fillStyle(armed ? (blink ? 0xff3a2a : 0xffb0a0) : i < done ? 0xffe0a0 : 0x2a2a2a, armed || i < done ? 1 : .6).fillCircle(x, y, 1.1);
+        }
+    }
+    for (const n of gp.grenades) {
+        // Сірий димний слід Підстволки: від дула до гранати, старіші точки тьмяніші; зникає, коли граната вибухає.
+        for (let i = 1; i < n.trail.length; i++) { const a = n.trail[i - 1], b = n.trail[i], f = i / n.trail.length; g.lineStyle(1 + 1.6 * f, 0x8c8c8c, .2 + .45 * f).lineBetween(a.x, a.y, b.x, b.y); }
+        const y = n.y - 3 - (n.arc ?? 0);
+        g.fillStyle(0x000000, .25).fillEllipse(n.x, n.y + 2, 6, 3);
+        g.fillStyle(0x3a4a2a, 1).fillCircle(n.x, y, 2.6); g.fillStyle(0xffd060, 1).fillCircle(n.x + 1.5, y - 2, 1);
     }
 }
 function drawRoguePerks(g, rp, clock, art, fxArt = art) {

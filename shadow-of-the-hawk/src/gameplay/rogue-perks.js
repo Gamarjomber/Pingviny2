@@ -39,6 +39,7 @@ var RoguePerks = class {
         this.bus.on('dash', () => { for (const u of this.rogues) if (u === this.squad.leader || u.mode === 'chain') this.onMove(u); });
         this.bus.on('abilityStart', e => { if (e.classId === 'rogue') this.onMove(this.squad.leader); });   // Інвіз лідерки
         // Classic: укус розрізає ланцюг — тіні, що йдуть за хвостом, теж лишаються в Deployment.
+        this.bus.on('deployBlink', e => { this.fx('smoke', e.x0, e.y0, 0, 22, .4); this.fx('smoke', e.x, e.y, 0, 22, .4); });   // телепорт на точку Deploy
         this.bus.on('split', e => { if (e.placement !== 'command') for (const d of this.doubles) if (d.follow) this.releaseDouble(d); });
     }
     get clock() { return this.enemies.clock; }
@@ -489,9 +490,7 @@ var RoguePerks = class {
         this.updatePoison(dt); this.updateNotch(); this.updateBlades(dt); this.updateBombs(dt); this.updateDoubles(dt); this.updateVials(dt);
         for (const u of this.rogues) {
             const s = this.st(u);
-            // Двійник: розбійниця йде з загону в Deployment — на її місці в загоні лишається тінь.
-            // Tactical Command: chain → travel (команда); Classic: chain → hold (укус ланцюга).
-            if (s.prevMode === 'chain' && (u.mode === 'travel' || u.mode === 'hold') && perkHas(u, 'rogue.double')) this.spawnDouble(u, u.x, u.y, perkN(u, 'rogue.double'), perkN(u, 'rogue.double', undefined, 'k'), true);
+            // Двійник на її місці в загоні — Deploy-скіл розбійниці (gameplay/deploy-skills.js); картка «Двійник» його лише посилює.
             s.prevMode = u.mode;
             // Другий удар парних кинджалів.
             for (const p of s.pending) { p.left -= dt; if (p.left <= 0) this.pairSlash(u, u.x, u.y, p.a, p.range, ROGUE_PERKS.pair.crit); }

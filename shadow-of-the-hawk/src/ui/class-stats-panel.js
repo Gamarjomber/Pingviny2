@@ -29,6 +29,9 @@ function renderClassStats(box, cfg) {
             <table style="border-collapse:collapse"><thead><tr><th></th>${head}<th style="padding:4px 6px;color:#9a8c7a;font-weight:normal">атака раз на</th></tr></thead><tbody>${rows}</tbody></table>
             <div style="margin-top:8px;color:#9a8c7a">HP лідера окремо (голова змійки):
                 <input data-leader-hp type="number" min="1" max="5000" step="1" value="${cfg?.leaderMaxHp ?? 200}" style="width:64px;background:#120e16;color:#efdfc7;border:1px solid #3a3040;border-radius:4px;padding:3px 5px;font:inherit;text-align:right"></div>
+            <div style="margin-top:6px;color:#9a8c7a" title="Коти з роллю melee (лицар, самурай, розбійниця, воїн) лікуються на % від завданої шкоди, не частіше раз на КД. Зберігається в браузері.">Вампіризм ближнього бою:
+                <input data-lifesteal="pct" type="number" min="0" max="100" step="0.5" value="${MELEE_LIFESTEAL.pct}" style="width:64px;background:#120e16;color:#efdfc7;border:1px solid #3a3040;border-radius:4px;padding:3px 5px;font:inherit;text-align:right"> % шкоди, КД
+                <input data-lifesteal="cd" type="number" min="0" max="60" step="0.5" value="${MELEE_LIFESTEAL.cd}" style="width:64px;background:#120e16;color:#efdfc7;border:1px solid #3a3040;border-radius:4px;padding:3px 5px;font:inherit;text-align:right"> с</div>
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
                 <span data-save-note style="margin-right:auto;color:#9fd1a8"></span>
                 <button data-act="default" title="Записати поточні стати у src/data/class-base-stats.js (потім node build.cjs)" style="background:#1e3a2a;color:#c8f0d0;border:1px solid #4a8a5e;border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer">Set as default</button>
@@ -41,6 +44,10 @@ function renderClassStats(box, cfg) {
             const v = Math.min(5000, Math.max(1, Number(/** @type {HTMLInputElement} */ (ev.target).value) || 1)), h = classStatsSim?.squad?.leader;
             if (cfg) cfg.leaderMaxHp = v;
             if (h) { h.hp = Math.min(v, h.hp * v / Math.max(1, h.maxHp)); h.maxHp = v; }
+        });
+        for (const input of box.querySelectorAll('input[data-lifesteal]')) input.addEventListener('change', () => {
+            const el = /** @type {HTMLInputElement} */ (input);
+            setMeleeLifesteal(String(el.dataset.lifesteal), Number(el.value));
         });
         box.querySelector('[data-act="reset"]')?.addEventListener('click', () => { resetClassStats(); render(); });
         box.querySelector('[data-act="default"]')?.addEventListener('click', async () => {

@@ -189,7 +189,7 @@ var WarriorSystem = class {
         if(e.dead || art.hit.has(e.id) || art.hit.size>=24) return false;
         art.hit.add(e.id);
         const {cls,def,owner}=art;
-        this.enemies.hurt(e,rollDamage(def.damage,this.squad,this.rng),p.x,p.y,cls==='warrior'?230:cls==='swordsman'?100:cls==='mage'?155:0,'leaderArt',{id:owner.id,x:p.x,y:p.y,detached:false,classId:cls});
+        this.enemies.hurt(e,rollDamage(def.damage,this.squad,this.rng,owner),p.x,p.y,cls==='warrior'?230:cls==='swordsman'?100:cls==='mage'?155:0,'leaderArt',{id:owner.id,x:p.x,y:p.y,detached:false,classId:cls},LAST_DAMAGE_ROLL_CRIT);
         if(cls==='archer'&&!e.dead)this.enemies.slow(e,.18,1.8);
         if(cls==='mage'&&!e.dead)this.enemies.burn(e);
         if(['warrior','swordsman','mage'].includes(cls)&&!e.dead)this.skills.control(e,.55,.8,true);
@@ -430,7 +430,7 @@ var WarriorSystem = class {
             let o = i.x - Math.cos(i.dir) * i.length, s = i.y - Math.sin(i.dir) * i.length;
             this.enemies.grid.query(o, s, i.length + i.halfWidth + 12, e => {
                 let a = r[e];
-                a.dead || i.hit.has(a.id) || waveHitsCircle(i, a.x, a.y, ENEMY_DEFS[a.defId].radius) && (i.hit.add(a.id), this.enemies.hurt(a, rollDamage(i.damage, t, this.rng), i.x, i.y, n.warriorWaveKnockback));
+                a.dead || i.hit.has(a.id) || waveHitsCircle(i, a.x, a.y, ENEMY_DEFS[a.defId].radius) && (i.hit.add(a.id), this.enemies.hurt(a, rollDamage(i.damage, t, this.rng), i.x, i.y, n.warriorWaveKnockback, undefined, undefined, LAST_DAMAGE_ROLL_CRIT));
             });
         }
         this.waves.some(e => e.dead) && (this.waves = this.waves.filter(e => !e.dead));

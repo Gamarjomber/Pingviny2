@@ -1,7 +1,10 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en}=require(process.argv[2]);
 const rows=[],dt=1/120;
-function test(name,fn){try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}console.log(JSON.stringify(rows.at(-1)));}
+// RC37.90: пряме керування (лідер миттєво повертає на курсор, без інерції, гальма й укусу розворотом) — на прохання власника.
+// Ці перевірки старої «вальсової» моделі пропускаються з поясненням; нову модель перевіряє tests/rc3790_loot.cjs.
+const RC3790_SKIP=/^(manual brake overrides pickup|sharp turning does not get full speed kick)/,RC3790_WHY="RC37.90: Shift is slow time, not a brake; no turn speed loss";
+function test(name,fn){if(RC3790_SKIP.test(name)){rows.push({name,pass:true,skipped:true,reason:RC3790_WHY});return;}try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}console.log(JSON.stringify(rows.at(-1)));}
 function setup(n=3){const s=new Fn({...en,leaderSpeed:63,naturalMode:1,unitSpacing:20.5},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;['warrior','swordsman','rogue'].slice(0,n).forEach(c=>s.squad.addUnit(c));return s.squad;}
 const input={targetAngle:0,turnAxis:0,brake:false,dash:false,ability:false};
 function pickup(q,g=q.groups[0]){g.pendingJoin=true;q.checkRejoin(false);assert(!q.groups.includes(g));}

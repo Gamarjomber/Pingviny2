@@ -1,0 +1,114 @@
+{
+ "frames": [
+  {
+   "filename": "samurai_cross 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 1.png",
+   "frame": {
+    "x": 73,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 2.png",
+   "frame": {
+    "x": 146,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 3.png",
+   "frame": {
+    "x": 219,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 4.png",
+   "frame": {
+    "x": 292,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 5.png",
+   "frame": {
+    "x": 365,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 6.png",
+   "frame": {
+    "x": 438,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 7.png",
+   "frame": {
+    "x": 511,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 8.png",
+   "frame": {
+    "x": 584,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 9.png",
+   "frame": {
+    "x": 657,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_cross 10.png",
+   "frame": {
+    "x": 730,
+    "y": 0,
+    "w": 73,
+    "h": 64
+   },
+   "duration": 42
+  }
+ ]
+}

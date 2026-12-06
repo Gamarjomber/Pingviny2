@@ -1,5 +1,5 @@
 var PRESET_DEFAULTS = {
-    leaderRadius: 7, unitRadius: 6, dashDuration: .4, dashCooldown: 3, dashSpeedMult: 2.3, brakeSpeedMult: .45, bounceMinAngleDeg: 45, bounceSpeedMult: 1.25, splitFirstDetachableIndex: 2, splitLinkHitRadius: 3, lazyBaseRadius: 12, lazyPerUnitRadius: .5, trailResampleStep: 2, spiralGrowth: .3, spiralDecay: 5.8
+    leaderRadius: 7, unitRadius: 6, dashDuration: .48, dashCooldown: 3, dashSpeedMult: 2.3, brakeSpeedMult: .45, bounceMinAngleDeg: 45, bounceSpeedMult: 1.25, splitFirstDetachableIndex: 2, splitLinkHitRadius: 3, lazyBaseRadius: 12, lazyPerUnitRadius: .5, trailResampleStep: 2, spiralGrowth: .3, spiralDecay: 5.8
 };
 var makePreset = (e, t, n, r, i = false) => ({
     id: e, name: t, note: n, recommended: i, values: { ...PRESET_DEFAULTS, ...r }
@@ -9,7 +9,7 @@ var roundTo = (e, t) => Math.round(e / t) * t;
 var makeGoldenPreset = (e, t, n, r, i, a, o, s = {}, c = false) => {
     let l = r / i;
     return makePreset(e, t, n, {
-        leaderSpeed: r, speedAcceleration: roundTo(l, 5), speedDeceleration: Math.min(400, roundTo(l * GOLDEN_RATIO * GOLDEN_RATIO, 5)), speedResponseTime: Math.min(.6, Math.max(.06, roundTo(i / (GOLDEN_RATIO * GOLDEN_RATIO * GOLDEN_RATIO), .02))), turnSpeedLoss: roundTo(a, .01), turnRateDeg: roundTo(r / o * 180 / Math.PI, 5), minTurnRadiusBase: Math.max(2, roundTo(o * (1 - a), .5)), minTurnRadiusPerUnit: 0, spiralGrowth: 0, veloMinSpeed: Math.round(r * (1 - a)), unitSpacing: 19.5, ...s
+        leaderSpeed: r, speedAcceleration: roundTo(l, 5), speedDeceleration: Math.min(400, roundTo(l * GOLDEN_RATIO * GOLDEN_RATIO, 5)), speedResponseTime: Math.min(.6, Math.max(.06, roundTo(i / (GOLDEN_RATIO * GOLDEN_RATIO * GOLDEN_RATIO), .02))), turnSpeedLoss: roundTo(a, .01), turnRateDeg: roundTo(r / o * 180 / Math.PI, 5), minTurnRadiusBase: Math.max(2, roundTo(o * (1 - a), .5)), minTurnRadiusPerUnit: 0, spiralGrowth: 0, veloMinSpeed: Math.round(r * (1 - a)), unitSpacing: 28, ...s
     }, c);
 };
 function goldenPresets() {
@@ -20,11 +20,11 @@ function goldenPresets() {
 }
 var movementPresets = [
     ...goldenPresets(), makePreset(`v13`, debugText("366"), debugText("367"), {
-        leaderSpeed: 63, turnRateDeg: 440, unitSpacing: 19.5, minTurnRadiusBase: 3.4, minTurnRadiusPerUnit: 0, spiralGrowth: 0, turnSpeedLoss: .8, speedAcceleration: 220, speedDeceleration: 350, speedResponseTime: .12, veloMinSpeed: 12
+        leaderSpeed: 63, turnRateDeg: 440, unitSpacing: 28, minTurnRadiusBase: 3.4, minTurnRadiusPerUnit: 0, spiralGrowth: 0, turnSpeedLoss: .8, speedAcceleration: 220, speedDeceleration: 350, speedResponseTime: .12, veloMinSpeed: 12
     }), makePreset(`natural`, debugText("368"), debugText("369"), {
-        leaderSpeed: 63, turnRateDeg: 440, unitSpacing: 20.5, minTurnRadiusBase: 3.4, minTurnRadiusPerUnit: 0, spiralGrowth: 0, turnSpeedLoss: .8, speedAcceleration: 220, speedDeceleration: 350, speedResponseTime: .12, veloMinSpeed: 12, naturalMode: 1, naturalSway: 2.2, naturalBob: .6
+        leaderSpeed: 63, turnRateDeg: 440, unitSpacing: 28, minTurnRadiusBase: 3.4, minTurnRadiusPerUnit: 0, spiralGrowth: 0, turnSpeedLoss: .8, speedAcceleration: 220, speedDeceleration: 350, speedResponseTime: .12, veloMinSpeed: 12, naturalMode: 1, naturalSway: 2.2, naturalBob: .6
     }), makePreset(`velo`, debugText("370"), debugText("371"), {
-        leaderSpeed: 63, turnRateDeg: 220, unitSpacing: 19.5, minTurnRadiusBase: 8, minTurnRadiusPerUnit: 0, spiralGrowth: 0, turnSpeedLoss: .6, speedAcceleration: 80, speedDeceleration: 150, speedResponseTime: .24
+        leaderSpeed: 63, turnRateDeg: 220, unitSpacing: 28, minTurnRadiusBase: 8, minTurnRadiusPerUnit: 0, spiralGrowth: 0, turnSpeedLoss: .6, speedAcceleration: 80, speedDeceleration: 150, speedResponseTime: .24
     }), makePreset(`agile`, debugText("372"), debugText("373"), {
         leaderSpeed: 75, turnRateDeg: 430, unitSpacing: 12, lazyMaxTurnFraction: 1, lazySmoothing: 16, minTurnRadiusBase: 10, minTurnRadiusPerUnit: .2
     }), makePreset(`fast`, debugText("374"), debugText("375"), {
@@ -91,6 +91,8 @@ function loadMovementSettings() {
         config.naturalSway = 2.2;
     config.naturalMode = config.naturalMode >= .5 ? 1 : 0;
     config.splitFirstDetachableIndex = 2;
+    config.unitSpacing = Math.max(28, config.unitSpacing);
+    config.dashDuration=.48;config.turnSpeedLoss=0;config.naturalMode=0;
     if (config.veloGuardShare === .15)
         config.veloGuardShare = 0;
     return config;

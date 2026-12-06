@@ -15,7 +15,8 @@ for (const asset of Object.values(assets)) {
     const bytes = fs.readFileSync(path.join(root, 'assets', asset.file));
     if (crypto.createHash('sha256').update(bytes).digest('hex') !== asset.sha256) throw new Error(`Asset hash mismatch: ${asset.file}`);
     if (textureData.has(asset.file)) throw new Error(`Duplicate asset: ${asset.file}`);
-    textureData.set(asset.file, `data:image/${asset.file.endsWith('.webp') ? 'webp' : 'png'};base64,` + bytes.toString('base64'));
+    const mime = asset.file.endsWith('.wav') ? 'audio/wav' : `image/${asset.file.endsWith('.webp') ? 'webp' : 'png'}`;
+    textureData.set(asset.file, `data:${mime};base64,` + bytes.toString('base64'));
 }
 function replaceOnce(text, pattern, replacement) {
     if (typeof pattern === 'string' ? text.split(pattern).length !== 2 : (text.match(new RegExp(pattern.source, 'g')) ?? []).length !== 1) {

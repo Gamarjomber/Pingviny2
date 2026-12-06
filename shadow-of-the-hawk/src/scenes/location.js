@@ -24,6 +24,16 @@ var LocationScene = class extends PhaserEngine.Scene {
     constructor() {
         super(`Location`);
     }
+    // Арена «Тёмного лесу» для локації кампанії (туторіал лишається на старій мапі).
+    packArenaName(mode) {
+        const run = campaignState.run;
+        if (mode === `tutorial` || !run) return null;
+        return packArenaForSeed(run.seed * 7 + run.locationIndex * 3);
+    }
+    preload() {
+        const name = this.packArenaName(this.sys.settings.data?.mode ?? `location`);
+        if (name) preloadPackArena(this, name);
+    }
     create(e = {}) {
         this.mode = e.mode ?? `location`;
         this.ending = false;
@@ -42,13 +52,14 @@ var LocationScene = class extends PhaserEngine.Scene {
         });
         this.msgEl = document.getElementById(`msg`);
         fadeInScene(this);
-        let t = this.mode === `tutorial`, n = campaignState.run, r = t || !n ? campaignItems : routeDefinitions.find(e => e.id === n.route[n.locationIndex]) ?? campaignItems, i = t || !n ? [] : n.zones[n.locationIndex] ?? [], a = (n?.seed ?? 2026) * 100 + (n?.locationIndex ?? 0), o = createLocationArena(r, i, a, t || !n ? 1 : CAMPAIGN_CONFIG.locationScale);
+        let t = this.mode === `tutorial`, n = campaignState.run, r = t || !n ? campaignItems : routeDefinitions.find(e => e.id === n.route[n.locationIndex]) ?? campaignItems, i = t || !n ? [] : n.zones[n.locationIndex] ?? [], a = (n?.seed ?? 2026) * 100 + (n?.locationIndex ?? 0), o = this.packArenaName(this.mode) ? createPackLocationArena(this.packArenaName(this.mode), i, a) : createLocationArena(r, i, a, t || !n ? 1 : CAMPAIGN_CONFIG.locationScale);
         drawArena(this, o);
-        this.add.rectangle(0, 0, o.width, o.height, r.color, .18).setOrigin(0, 0).setDepth(1);
+        if (!o.pack) this.add.rectangle(0, 0, o.width, o.height, r.color, .18).setOrigin(0, 0).setDepth(1);
         this.drawZones(o);
         o.exit && (this.exitGfx = this.add.graphics().setDepth(4));
         loadEnemySettings();
         this.sim = new Simulation(loadMovementSettings(), o, a);
+        this.sim.squad.maxUnits = SQUAD_MAX_CATS;
         let s = t || !n ? [
             `knight`, `swordsman`, `archer`, `mage`, `priest`, `knight`
         ].map(e => ({ classId: e, hpFrac: 1 })) : n.roster;
@@ -84,6 +95,7 @@ var LocationScene = class extends PhaserEngine.Scene {
         installLiveReactions(this);
         installSquadDossier(this);
         installMasteryPanel(this);
+        installLoot(this);
         let c = this.input.keyboard;
         c.removeAllListeners();
         c.addCapture(`SPACE,TAB`);
@@ -158,7 +170,8 @@ var LocationScene = class extends PhaserEngine.Scene {
     update(e, t) {
         let n = t / 1e3, r = this.sim.squad, i = this.input_.read(), a = this.cameras.main.worldView;
         this.sim.setViewport(a);
-        this.ending && this.mode !== `tutorial` || this.stepper.advance(n, e => this.sim.update(e, i));
+        this.ending && this.mode !== `tutorial` || this.stepper.advance(n * (i.slowTime ? .2 : 1), e => this.sim.update(e, i));
+        this.view.deployAlt = !!i.highlightDeployed;
         this.mode === `tutorial` && !this.ending && !this.sim.mastery.pending && this.tutorialDirector(n);
         this.probeWorld();
         let o = this.input.activePointer, s = this.cameras.main.getWorldPoint(o.x, o.y), c = r.chain.length + r.groups.reduce((e, t) => e + t.units.length, 0);

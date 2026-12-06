@@ -1,6 +1,6 @@
 {
   "name": "shadow-of-the-hawk-alpha",
-  "version": "0.0.1-rc37.72-boss-hunt",
+  "version": "0.82.2-alpha",
   "private": true,
   "description": "Offline Phaser prototype with six locales, silhouette HUD and live reactions.",
   "scripts": {

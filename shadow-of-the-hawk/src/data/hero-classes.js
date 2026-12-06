@@ -1,7 +1,7 @@
 var HERO_CLASSES = {
     knight: {
         id: `knight`, sprite: `knight`, name: tr("73"), color: 0x4785d8, role: `melee`, maxHp: 160, attack: {
-            kind: `melee`, range: 20, damage: 10, interval: .8, maxTargets: 1
+            kind: `melee`, range: 24, damage: 10, interval: .8, maxTargets: 1
         }
     }, swordsman: {
         id: `swordsman`, sprite: `swordsman`, name: tr("74"), color: 0x48a6a5, role: `melee`, maxHp: 110, attack: {
@@ -9,7 +9,7 @@ var HERO_CLASSES = {
         }
     }, rogue: {
         id: `rogue`, sprite: `rogue`, name: tr("75"), color: 0xa16ac8, role: `melee`, maxHp: 75, attack: {
-            kind: `melee`, range: 30, damage: 7, interval: .3, maxTargets: 1
+            kind: `melee`, range: 36, damage: 7, interval: .3, maxTargets: 1
         }
     }, archer: {
         id: `archer`, sprite: `archer`, name: tr("76"), color: 0x7eab4f, role: `ranged`, maxHp: 70, attack: {

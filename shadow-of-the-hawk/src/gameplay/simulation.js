@@ -1,6 +1,9 @@
+// Керування — лише Tactical Command (рішення власника, 0.82.2): перемикач Classic прибрано з налаштувань.
+// Код Classic лишається для старих тестів: ядро тестів (tests/extract-core.cjs) бере лише оголошення, тож там
+// tacticalModePreference = false; у грі присвоєння нижче вмикає Tactical для всіх сцен.
 var tacticalModePreference = false;
-function tacticalSetting() { try { const value=typeof localStorage !== 'undefined' && localStorage.getItem('shadow.controlMode'); if(value==='tactical'||value==='classic')return value==='tactical'; } catch {} return tacticalModePreference; }
-function setTacticalSetting(enabled) { tacticalModePreference=!!enabled; try { localStorage.setItem('shadow.controlMode',enabled?'tactical':'classic'); } catch {} }
+function tacticalSetting() { return tacticalModePreference; }
+tacticalModePreference = true;
 var Simulation = class {
     cfg;
     arena;
@@ -12,6 +15,8 @@ var Simulation = class {
     warrior;
     trance;
     mastery;
+    /** @type {any} лут, золото, скрині (gameplay/loot.js); вмикає сцена */
+    loot;
     /** @type {any} */
     perks;
     /** @type {any} пасивки класів (gameplay/class-passives.js) */
@@ -41,12 +46,17 @@ var Simulation = class {
         this.trance = new BattleTrance(this);
         this.squad.tranceTempo = () => LEGACY_COMBAT.trance ? this.trance.tempo : TRANCE_TEMPO.D;
         this.mastery = new RunMastery(this);
+        // Вороги сильніші й численніші з рівнем героїв (data/level-scaling.js). До LootSystem — еліта множить уже масштабоване.
+        this.bus.on(`enemySpawned`, e => this.scaleEnemy(e.enemy));
+        // Вампіризм котів ближнього бою (MELEE_LIFESTEAL у data/class-stats.js): з будь-якої шкоди ворогу, з КД.
+        this.bus.on(`damage`, e => this.meleeLifesteal(e));
         // Базові стати класів (дев-панель ' → «Стати класів») → HERO_CLASSES; меню оновлює ХП котів цієї симуляції.
         classStatsSim = this; applyClassStats();
         this.perks = new PerkSystem(this);
+        this.loot = new LootSystem(this);
         this.passives = new ClassPassives(this);
-        if(arena.procedural){this.forestBossVariant=arena.bossVariant;this.director=new ForestEncounterDirector(this,arena.seed);this.expeditionVisited.add(`village`);
-            this.bus.on(`enemyDied`,e=>{const zone=arena.zones.find(z=>z.boss===e.defId);if(zone)this.expeditionBossKills.add(zone.id);});
+        if(arena.procedural){this.forestBossVariant=arena.bossVariant;this.director=new ForestEncounterDirector(this,arena.seed);this.expeditionVisited.add(arena.zones[0]?.id??`village`);
+            this.bus.on(`enemyDied`,e=>{const zone=(e.bossZone&&arena.zones.find(z=>z.id===e.bossZone))??arena.zones.find(z=>z.boss===e.defId);if(zone)this.expeditionBossKills.add(zone.id);});
         }
         this.bus.on(`transfer`, ({ x, y, pulse }) => { if (pulse !== false) this.enemies.arrivalPulse(x, y); });
         this.bus.on(`gameOver`, () => this.gameOver = true);
@@ -61,7 +71,7 @@ var Simulation = class {
             });
     }
     update(dt, input) {
-        if (this.gameOver || this.mastery.pending || !Number.isFinite(dt) || dt <= 0)
+        if (this.gameOver || this.mastery.pending || this.loot?.blocking || !Number.isFinite(dt) || dt <= 0)
             return;
         this.time += dt;
         if(this.arena.expeditionSeconds&&this.time>=this.arena.expeditionSeconds-1e-7){
@@ -70,20 +80,20 @@ var Simulation = class {
             this.bus.emit(`gameOver`,{x:this.squad.leader.x,y:this.squad.leader.y,reason:`forestDeadline`});return;
         }
         const fearedAtStart=this.squad.tactical&&this.squad.stunLeft>0;
-        if(this.squad.tactical){
+        {
+            // ЛКМ — вислати кота в точку (лише Tactical); ПКМ — відчепити хвостового кота на місці (будь-який режим).
             const q=this.squad;
-            q.sendCd=Math.max(0,q.sendCd-dt); q.focusCd=Math.max(0,q.focusCd-dt);
-            if(q.focus){q.focus.left-=dt;if(q.focus.left<=0||q.focus.target?.dead)q.focus=null;}
+            q.sendCd=Math.max(0,q.sendCd-dt);
+            q.focus=null;q.focusCd=0;
             for(const c of input.orders?.splice(0)??[]){
                 if(fearedAtStart)continue;
-                if(c.button===0)q.sendTail(c.x,c.y);
-                if(c.button===2&&q.focusCd<=0){
-                    const target=this.enemies.list.filter(e=>!e.dead&&Math.hypot(e.x-c.x,e.y-c.y)<=ENEMY_DEFS[e.defId].radius+3).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];
-                    q.focus={x:c.x,y:c.y,target,left:5};q.focusCd=10;
-                }
+                if(c.button===0&&q.tactical)q.sendTail(c.x,c.y);
+                if(c.button===2)q.detachTailHere();
             }
             if(fearedAtStart) input={...input,dash:false,ability:false,brake:false};
         }
+        // Shift: час уповільнений у 5 разів (сцена), лідер іде прямо, без повороту.
+        if(input.slowTime)input={...input,targetAngle:null,turnAxis:0,brake:false};
         const head=this.squad.leader, beforeX=head.x,beforeY=head.y;
         input=this.warrior.arts?.steer(input)??input;
         this.squad.update(dt, input);
@@ -98,6 +108,7 @@ var Simulation = class {
         this.warrior.update(dt, this.squad.tactical&&this.squad.stunLeft>0?{...input,ability:false,dash:false}:input);
         if (LEGACY_COMBAT.trance) this.trance.update(dt);
         this.mastery.updatePickups(dt);
+        this.loot.update(dt);
         this.mastery.refresh();
         if (this.autoSpawn)
             this.updateSpawner(dt);
@@ -125,7 +136,8 @@ var Simulation = class {
         if(safe){this.spawnAcc=0;return;}
         const bossActive=forest && this.enemies.list.some(m=>m.forestBoss&&!m.dead&&Math.hypot(m.x-this.squad.leader.x,m.y-this.squad.leader.y)<420);
         const rate = forest ? Math.min(spawnConfig.baseRate+spawnConfig.rateGrowthPerSec*this.time,spawnConfig.baseRate*2.2)*(bossActive?.48:1) : Math.max(0, spawnConfig.baseRate + spawnConfig.rateGrowthPerSec * this.time);
-        this.spawnAcc = Math.min(16, this.spawnAcc + rate * dt);
+        const countMult = enemyLevelMult('count', heroAverageLevel(this.squad));
+        this.spawnAcc = Math.min(16, this.spawnAcc + rate * countMult * dt);
         this.waveClock = (this.waveClock ?? 0) + dt;
         if (this.waveClock < .65)
             return;
@@ -133,7 +145,7 @@ var Simulation = class {
         const v = this.spawnRect(), far = Math.max(v.w, v.h) * 1.7;
         const allies = [this.squad.leader, ...this.squad.aliveUnits()];
         this.enemies.list = this.enemies.list.filter(m => !m.dead && (m.forestBoss || !(m.x < v.x - far || m.x > v.x + v.w + far || m.y < v.y - far || m.y > v.y + v.h + far) || allies.some(u => Math.hypot(u.x - m.x, u.y - m.y) < 160)));
-        const cap=forest?Math.min(spawnConfig.maxEnemies,Math.round(spawnConfig.maxEnemies*(bossActive?.08:.24))):spawnConfig.maxEnemies;
+        const cap=forest?Math.min(spawnConfig.maxEnemies,Math.round(spawnConfig.maxEnemies*(bossActive?.08:.24)*countMult)):spawnConfig.maxEnemies;
         let count = Math.min(Math.floor(this.spawnAcc), Math.max(0, cap - this.enemies.list.length), 10);
         this.spawnAcc -= count;
         if (this.enemies.list.length >= cap)
@@ -147,12 +159,30 @@ var Simulation = class {
         }
         this.enemies.rebuildGrid();
     }
+    meleeLifesteal(e) {
+        if (e.kind !== `enemy` || !(e.amount > 0)) return;
+        const q = this.squad, u = e.leaderHit ? q.leader : e.attackerId === undefined ? null : q.aliveUnits().find(c => c.id === e.attackerId);
+        if (!u || u.dead || u.hp <= 0 || u.mode === `down` || HERO_CLASSES[u.classId]?.role !== `melee`) return;
+        const now = this.enemies.clock, c = MELEE_LIFESTEAL;
+        if (!(c.pct > 0) || now < (u.lifestealReady ?? 0) || u.hp >= u.maxHp) return;
+        u.lifestealReady = now + c.cd;
+        const amount = e.amount * c.pct / 100;
+        if (u === q.leader) q.healLeader(amount, u); else q.healUnit(u, amount, u);
+    }
+    scaleEnemy(m) {
+        const level = heroAverageLevel(this.squad);
+        m.hp = m.maxHp = Math.max(1, Math.round(m.maxHp * enemyLevelMult('hp', level)));
+        m.dmgMult = (m.dmgMult ?? 1) * enemyLevelMult('damage', level);
+    }
     spawnRandom(id, cluster) {
         if (this.enemies.list.length >= spawnConfig.maxEnemies)
             return null;
         if(this.arena.decor===`forest`)return this.spawnForestEnemy(id,cluster);
         const type = id ?? this.pickDef(), def = ENEMY_DEFS[type];
         if (!def)
+            return null;
+        const casterFull=(type)=>{const c=ENEMY_DEFS[type]?.edgeCaster;return !!c&&this.enemies.list.filter(m=>!m.dead&&m.defId===type).length>=c.maxAlive;};
+        if (casterFull(type))
             return null;
         const v = this.spawnRect(), h = this.squad.leader, heroes = [h, ...this.squad.aliveUnits()], margin = Math.max(18, spawnConfig.ringMargin * .6) + def.radius;
         for (let k = 0; k < 48; k++) {
@@ -197,7 +227,7 @@ var Simulation = class {
         const z=this.zoneForPoint(x,y,330);
         if(this.arena.procedural&&!z){
             const onRoad=this.arena.roads.some(road=>road.points.slice(1).some((b,i)=>forestSegmentDistance(x,y,road.points[i],b)<road.halfWidth+60));
-            return onRoad?[`koboldKnife`,`koboldSpear`,`koboldSlinger`,`forestWolf`]:[`forestWolf`,`forestSpider`,`wildBoar`];
+            return onRoad?[`koboldKnife`,`koboldSpear`,`koboldSlinger`,`hoodedHexer`,`forestWolf`]:[`forestWolf`,`forestSpider`,`wildBoar`,`hoodedHexer`];
         }
         return z?.pool??this.arena.defaultEnemyPool;
     }
@@ -209,9 +239,9 @@ var Simulation = class {
         const h=this.squad.leader;
         for(const z of this.arena.zones??[]) {
             if(!z.boss||this.forestBosses.has(z.id)||Math.hypot(h.x-z.x,h.y-z.y)>z.r+140)continue;
-            const id=z.id===`ancientTree`?this.forestBossVariant:z.boss, def=ENEMY_DEFS[id];
+            const id=z.id===`ancientTree`||z.final?this.forestBossVariant:z.boss, def=ENEMY_DEFS[id], cx=z.bossAt?.x??z.x, cy=z.bossAt?.y??z.y;
             for(let k=0;k<24;k++){
-                const a=k*Math.PI/12, rr=k?z.r*.55:0, x=z.x+Math.cos(a)*rr,y=z.y+Math.sin(a)*rr;
+                const a=k*Math.PI/12, rr=k?Math.min(z.r*.55,30+k*6):0, x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
                 if(!this.forestSpawnClear(x,y,def.radius))continue;
                 const m=this.enemies.spawn(id,x,y);
                 const party=1+this.squad.aliveUnits().length;
@@ -236,6 +266,7 @@ var Simulation = class {
             if(local&&z?.id!==local.id)continue;
             const pool=this.forestPool(x,y), type=id??this.pickFromPool(pool), def=ENEMY_DEFS[type];
             if(!def||def.bossTier||((!id||this.arena.procedural)&&!pool?.includes(type))||!this.forestSpawnClear(x,y,def.radius))continue;
+            if(def.edgeCaster&&this.enemies.list.filter(m=>!m.dead&&m.defId===type).length>=def.edgeCaster.maxAlive)continue;
             const art=forestEnemyVisuals[type], visualMargin=Math.max(def.radius,art?.height??0);
             if(!(x+visualMargin<v.x||x-visualMargin>v.x+v.w||y+visualMargin<v.y||y-visualMargin>v.y+v.h))continue;
             // Spiders may descend inside the visible forest, never on top of a cat.

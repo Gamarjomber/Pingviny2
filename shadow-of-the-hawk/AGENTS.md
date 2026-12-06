@@ -1,6 +1,18 @@
+# Інструкції студії (Vupline)
+
+Збережені промпти власника — `docs/VUPLINE_PROMPTS.md`: AI Native Foundation, Resource Efficiency Protocol, Git Foundation, CI Pipeline, шаблон Development Task. Читати лише розділ, потрібний для поточної задачі. Постійно: економити контекст (не читати `dist/*.html`, Base64, рушій), одна задача — одна гілка від main, без субагентів за замовчуванням, без push і злиття в main без дозволу.
+
 # Таблиця бафів (Google Sheets)
 
 Усі бафи (картки) і їхні числа — у Google-таблиці: https://docs.google.com/spreadsheets/d/1x9IIszVsrHOfMf0yl_pA_UPY4L2mgCJNJgDiLj6tqu0/edit . Власник міняє числа там; перенести їх у гру — `docs/PERKS_SHEET.md` (`node tools/perks-sheet.cjs diff|apply`). Після змін балансу в коді — оновити таблицю.
+
+# 0.82.2 Alpha
+
+One build only: `dist/Shadow-of-the-Hawk-Alpha-0.82.2.html` (version from package.json `x.y.z-alpha`; no horde/tactical profiles). Owner rules: chests ONLY from bosses/mini-bosses, events (sealed circle chests), quests and mini-puzzles (ruined temple) — not from elites; 1 chest = 1 item; enemies never drop items (only chests/quests/events/merchant). Items have just a name, a description and numbers — no categories. See `docs/RC37.90-loot-economy.md`.
+
+# RC37.90 — Loot & Economy
+
+Current build: `dist/Shadow-alpha-0.01-RC37.90-loot-economy-balanced.html`. See `docs/RC37.90-loot-economy.md`. Owner-requested gameplay change: direct steering (no waltz/brake/reverse bite), Shift slow time, Alt highlight, RMB detach, 4-cat squads; items in 5 tiers, elites, chests (sealed/guarded, chest-in-chest), gold with blacksmith and merchant, stat points for EXP, ruined-temple event, EFB audio, six-language loot text. Loot stays off unless a scene calls `installLoot`.
 
 # RC37.72 — Boss Hunt
 

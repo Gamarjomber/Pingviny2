@@ -249,7 +249,7 @@ var LeaderArts = class {
             this.skills.fx(h, 'perkWave', h.x, h.y, a.r);
             if (dmg > 0) {
                 let hits = 0;
-                for (const e of this.skills.targets(h.x, h.y, a.r, 48)) if ((this.enemies.hurt(e, dmg, h.x, h.y, 120, 'leaderArt', attackOrigin(h)) ?? 0) > 0) hits++;
+                for (const e of this.skills.targets(h.x, h.y, a.r, 48)) if ((this.enemies.hurt(e, rollDamage(dmg, this.squad, this.rng, h), h.x, h.y, 120, 'leaderArt', attackOrigin(h), LAST_DAMAGE_ROLL_CRIT) ?? 0) > 0) hits++;
                 if (hits) this.credit(a, hits);
             }
             a.burstDamage = dmg;
@@ -311,7 +311,7 @@ var LeaderArts = class {
             if (f.owner !== h || h.dead) continue;
             let hits = 0;
             for (const e of this.skills.targets(f.tx, f.ty, f.r, 8)) {
-                if ((this.enemies.hurt(e, rollDamage(f.dmg, this.squad, this.rng, h), f.tx, f.ty, 40, 'leaderArt', attackOrigin(h)) ?? 0) > 0) hits++;
+                if ((this.enemies.hurt(e, rollDamage(f.dmg, this.squad, this.rng, h), f.tx, f.ty, 40, 'leaderArt', attackOrigin(h), LAST_DAMAGE_ROLL_CRIT) ?? 0) > 0) hits++;
                 if (!e.dead) { this.skills.innate(h, e); this.combat.perks?.onBasicHit(h, e); }
             }
             this.skills.fx(h, 'impact', f.tx, f.ty, f.r, f.tx, f.ty, .4);
@@ -328,7 +328,7 @@ var LeaderArts = class {
         for (const e of a.targets) {
             e.samuraiMarkUntil = 0;
             if (e.dead) continue;
-            if ((this.enemies.hurt(e, critDamage(base, this.squad, h), e.x - Math.cos(h.heading), e.y - Math.sin(h.heading), 100, 'leaderArt', attackOrigin(h)) ?? 0) > 0) hits++;
+            if ((this.enemies.hurt(e, critDamage(base, this.squad, h), e.x - Math.cos(h.heading), e.y - Math.sin(h.heading), 100, 'leaderArt', attackOrigin(h), true) ?? 0) > 0) hits++;
             this.strikes.push({x:e.x, y:e.y, angle:this.rng.next() * TAU, size:d.size, life:.45, max:.45});
             this.skills.fx(h, 'crit', e.x, e.y, 10);
         }

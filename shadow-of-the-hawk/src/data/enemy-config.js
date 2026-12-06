@@ -7,6 +7,9 @@ var ENEMY_DEFS = {
     koboldKnife: {id:`koboldKnife`,sprite:`kobold_knife`,name:`Kobold Knife`,maxHp:14,speed:34,radius:5.5,contactDamage:6,hitInterval:.7,selfKnockback:65,headBias:.4,spawnWeight:1.2,unlockTime:0,lunge:{triggerRange:18,windup:.22,speedMult:1.55,duration:.24,recover:.48,windupRetreat:0}},
     koboldSpear: {id:`koboldSpear`,sprite:`kobold_spear`,name:`Kobold Spear`,maxHp:20,speed:29,radius:6,contactDamage:9,hitInterval:1.05,selfKnockback:55,headBias:.5,spawnWeight:.9,unlockTime:0,lunge:{triggerRange:30,windup:.4,speedMult:2.1,duration:.36,recover:.65,windupRetreat:0}},
     koboldSlinger: {id:`koboldSlinger`,sprite:`kobold_slinger`,name:`Kobold Stone Thrower`,maxHp:12,speed:26,radius:5.5,contactDamage:5,hitInterval:1.6,selfKnockback:50,headBias:.55,spawnWeight:.65,unlockTime:0,lunge:{triggerRange:85,windup:.5,speedMult:1,duration:.3,recover:.7,windupRetreat:0},ranged:{speed:120}},
+    // Капюшонний чаклун: тримається біля країв екрана, не йде від центру до краю; каст -> поле під ногами цілі -> урон із затримкою.
+    hoodedHexer: {id:`hoodedHexer`,sprite:`hooded_hexer`,name:`Hooded Hexer`,maxHp:14,speed:30,radius:4.5,contactDamage:0,hitInterval:1,selfKnockback:40,headBias:.5,spawnWeight:.5,unlockTime:0,
+        edgeCaster:{damage:9,fieldRadius:24,cooldown:3.2,castTime:.85,damageDelay:1.0,edgeBand:.13,maxAlive:4,castRange:420}},
     forestWolf: {
         id: `forestWolf`, sprite: `forest_wolf`, name: `Forest Wolf`, maxHp: 28, speed: 40, radius: 7, contactDamage: 12, hitInterval: .8, selfKnockback: 60, headBias: .34,
         lunge: { triggerRange: 110, windup: .42, speedMult: 3.2, duration: .8, recover: .8, windupRetreat: .08 },
@@ -22,6 +25,9 @@ var ENEMY_DEFS = {
         lunge: { triggerRange: 78, windup: .34, speedMult: 2.7, duration: .58, recover: .62, windupRetreat: .06 },
         spawnWeight: .38, unlockTime: 0
     },
+    // Арени «Тёмного лесу»: ящір (річка, хащі, колодязь) і щуролюд (руїни, село). Статичні спрайти пака.
+    lizard: {id:`lizard`,sprite:`lizard`,name:`Lizard`,maxHp:24,speed:33,radius:6,contactDamage:9,hitInterval:.8,selfKnockback:62,headBias:.45,spawnWeight:.5,unlockTime:0,lunge:{triggerRange:40,windup:.36,speedMult:2.2,duration:.34,recover:.6,windupRetreat:0}},
+    ratman: {id:`ratman`,sprite:`ratman`,name:`Ratman`,maxHp:18,speed:36,radius:5.5,contactDamage:7,hitInterval:.65,selfKnockback:66,headBias:.5,spawnWeight:.8,unlockTime:0,lunge:{triggerRange:22,windup:.24,speedMult:1.6,duration:.26,recover:.5,windupRetreat:0}},
     gnollRaider: {id:`gnollRaider`,sprite:`gnoll_raider`,name:`Gnoll Raider`,maxHp:45,speed:28,radius:8,contactDamage:13,hitInterval:.85,selfKnockback:78,headBias:.4,spawnWeight:.22,unlockTime:0,lunge:{triggerRange:28,windup:.42,speedMult:1.6,duration:.35,recover:.7,windupRetreat:0}},
     gnollSkirmisher: {id:`gnollSkirmisher`,sprite:`gnoll_skirmisher`,name:`Gnoll Skirmisher`,maxHp:32,speed:30,radius:7,contactDamage:10,hitInterval:1.3,selfKnockback:65,headBias:.45,spawnWeight:.18,unlockTime:0,lunge:{triggerRange:95,windup:.5,speedMult:1,duration:.25,recover:.7,windupRetreat:0},ranged:{speed:145}},
     wildBoar: {
@@ -65,6 +71,12 @@ var forestEnemyVisuals = {
     "oy": 0.85625,
     "height": 18
   },
+  "hoodedHexer": {
+    "scale": 0.4,
+    "ox": 0.5,
+    "oy": 0.86,
+    "height": 13
+  },
   "koboldSlinger": {
     "scale": 0.4,
     "ox": 0.453125,
@@ -101,6 +113,8 @@ var forestEnemyVisuals = {
     "oy": 0.8475,
     "height": 30
   },
+  "lizard": {"scale": 0.36, "ox": 0.5, "oy": 0.96, "height": 16},
+  "ratman": {"scale": 0.36, "ox": 0.5, "oy": 0.96, "height": 18},
   "wildBoar": {
     "scale": 0.477273,
     "ox": 0.5,
@@ -165,7 +179,7 @@ var spawnConfig = {
     baseRate: 2.5, rateGrowthPerSec: .05, maxEnemies: 250, ringMargin: 40
 };
 var enemyBehavior = {
-    separationPush: 8, separationDistMult: 1.6, knockbackDecay: 9, retargetMin: .4, retargetSpread: .3
+    separationPush: 8, separationDistMult: 1.76, knockbackDecay: 9, retargetMin: .4, retargetSpread: .3
 };
 var enemySettingFields = [
     { k: `maxHp`, label: debugText("199"), min: 1, max: 12000, step: 1 },
@@ -197,6 +211,22 @@ for (let e of Object.values(ENEMY_DEFS)) {
             enemyControls.push({
                 key: `${e.id}.lunge.${n.k}`, group: `Lunge · ${e.name}`, label: n.label, min: n.min, max: n.max, step: n.step, get: () => t[n.k], set: e => { t[n.k] = e; }
             });
+}
+// Налаштування чаклунів-кастерів (edgeCaster): урон, радіус поля, КД, каст, затримка урону, ширина смуги біля краю, ліміт, дальність.
+var enemyCasterFields = [
+    { k: `damage`, label: `Урон поля`, min: 0, max: 80, step: 1 },
+    { k: `fieldRadius`, label: `Радіус поля`, min: 6, max: 90, step: 1 },
+    { k: `cooldown`, label: `Перезарядка (с)`, min: .3, max: 12, step: .05 },
+    { k: `castTime`, label: `Тривалість касту (с)`, min: .1, max: 3, step: .05 },
+    { k: `damageDelay`, label: `Затримка урону (с)`, min: .1, max: 4, step: .05 },
+    { k: `edgeBand`, label: `Смуга біля краю (частка екрана)`, min: .02, max: .4, step: .01 },
+    { k: `maxAlive`, label: `Макс. одночасно`, min: 0, max: 30, step: 1 },
+    { k: `castRange`, label: `Макс. дальність касту`, min: 60, max: 900, step: 10 }
+];
+for (let e of Object.values(ENEMY_DEFS)) {
+    const c = e.edgeCaster;
+    if (c) for (let n of enemyCasterFields)
+        enemyControls.push({ key: `${e.id}.caster.${n.k}`, group: `Caster · ${e.name}`, label: n.label, min: n.min, max: n.max, step: n.step, get: () => c[n.k], set: v => { c[n.k] = v; } });
 }
 for (let e of [
     { k: `baseRate`, label: debugText("216"), min: 0, max: 20, step: .1 },

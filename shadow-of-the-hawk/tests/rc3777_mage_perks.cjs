@@ -17,7 +17,7 @@ const give=(u,id,n=1)=>{perkState(u);for(let i=0;i<n;i++)perkApply(u,id);};
 // Шкода саме від мага (за attackerId у події damage).
 const dealtBy=(s,u)=>{const box={sum:0,hits:0,by:{}};s.bus.on('damage',e=>{if(e.kind==='enemy'&&e.attackerId===u.id){box.sum+=e.amount;box.hits++;box.by[e.enemyId]=(box.by[e.enemyId]??0)+e.amount;}});return box;};
 const noCrit=s=>{const r=s.rng.next.bind(s.rng);s.rng.next=()=>Math.max(.5,r());};
-const atk=(q,u)=>16*formationStats(q,u).damage;
+const atk=(q,u)=>core.classStats('mage').attack*formationStats(q,u).damage;
 
 test('burn: 1% max HP every 0.5 s for 3 s; strong burn 2% and −30% speed',()=>{
     const {s}=setup();const e=spawn(s,900,900,1000);s.enemies.burn(e);
@@ -152,7 +152,7 @@ test('phoenix vortex circles its enemy chaotically, then moves on',()=>{
 test('every buff shows in the stats: card +5% damage, skald notes, leader F',()=>{
     const {s,q,units:[kn,mg]}=setup();const st=()=>core.effectiveStats(q,kn);assert.equal(Math.round(st().cur.damage),0);
     give(kn,'generic.damage');assert.equal(Math.round(st().cur.damage),5);assert(st().sources.some(x=>x.text.includes('5')));
-    kn.noteRateUntil=s.enemies.clock+5;kn.noteDamageUntil=s.enemies.clock+5;const e=st();assert(Math.abs(e.cur.attackSpeed-115)<1e-6);assert(Math.round(e.cur.damage)>=20);assert(e.sources.length>=3);
+    kn.noteRateUntil=s.enemies.clock+5;kn.noteDamageUntil=s.enemies.clock+5;const e=st();assert(Math.abs(e.cur.attackSpeed-core.classStats('knight').attackSpeed*1.15)<1e-6);assert(Math.round(e.cur.damage)>=20);assert(e.sources.length>=3);
     give(mg,'mage.lord');assert.equal(Math.round(core.effectiveStats(q,mg).cur.damage),10);
 });
 test('phoenix gift: the mage does nothing else — no AA, no style, no autocasts — only the fire pulses',()=>{

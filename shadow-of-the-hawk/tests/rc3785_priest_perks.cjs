@@ -28,7 +28,7 @@ test('censer: smoke on the enemy deals {k}% Attack every 0.75 s for {n} s and he
     const {s,pp,pr,units}=setup();give(pr,'priest.style.censer',2);const e=spawn(s,pr.x+60,pr.y),by=dealtTo(s);
     aa(s,pr);assert.equal(pp.clouds.length,1);const k=pp.clouds[0];assert(near(k.left,2));
     const ally=units.find(u=>u.classId==='warrior');Object.assign(ally,{x:k.x,y:k.y});ally.hp=10;
-    tick(pp,.01);assert(near(by[e.id],pp.attack(pr)*.6),'tick 1: 60%: '+by[e.id]);assert(near(ally.hp,10+pp.attack(pr)*.6*.5),'heal half');
+    tick(pp,.01);assert(near(by[e.id],pp.attack(pr)*.6),'tick 1: 60%: '+by[e.id]);assert(near(ally.hp,10+pp.attack(pr)*.6*.5*core.classStats('priest').healing/100),'heal half');
     tick(pp,2.1);assert.equal(pp.clouds.length,0,'2 s');assert(near(by[e.id],pp.attack(pr)*.6*3),'ticks at 0, .75, 1.5');
 });
 test('sacrifice: pays {n}% max HP and adds it to 100% Attack; never below 1 HP',()=>{
@@ -43,7 +43,7 @@ test('blind: after 0.5 s a flash deals {n}% and stuns {k} s; the same enemy is n
 });
 test('power of light: healed HP fills the meter; when full the cast fires a 500% beam through enemies on the line',()=>{
     const {s,q,pp,pr,units}=setup();give(pr,'priest.power');const a=spawn(s,pr.x+60,pr.y),b=spawn(s,pr.x+120,pr.y),off=spawn(s,pr.x+60,pr.y+80),by=dealtTo(s);
-    const w=units.find(u=>u.classId==='warrior');w.hp=1;w.maxHp=1000;q.healUnit(w,250,pr);assert.equal(by[a.id]??0,0,'250 < 300');
+    const w=units.find(u=>u.classId==='warrior');w.hp=1;w.maxHp=1000;q.healUnit(w,180,pr);assert.equal(by[a.id]??0,0,'180 × healing 150% < 300');
     q.healUnit(w,60,pr);assert(near(by[a.id],pp.attack(pr)*5)&&near(by[b.id],pp.attack(pr)*5),'both on the line');assert.equal(by[off.id]??0,0,'off the line');
     assert.equal(pr.pf.power,0,'meter resets');
 });

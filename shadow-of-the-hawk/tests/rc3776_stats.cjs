@@ -16,16 +16,16 @@ const spawn=(s,x,y,hp=5000)=>{const e=s.enemies.spawn('wolf',x,y);e.hp=e.maxHp=h
 test('every class has all 9 stats; base attack speed is one AA per 1.5 s for everyone',()=>{
     setup();const keys=['hp','attack','attackSpeed','critChance','critDamage','defence','damage','range','healing'];
     for(const [cls,s] of Object.entries(CLASS_STATS)){assert.deepEqual(Object.keys(s).sort(),[...keys].sort(),cls);const d=HERO_CLASSES[cls];
-        assert.equal(d.maxHp,s.hp,cls);assert.equal(d.attack.range,s.range,cls);assert(Math.abs(d.attack.interval-1.5)<1e-9&&BASE_ATTACK_INTERVAL===1.5,cls);if(d.attack.kind!=='heal')assert.equal(d.attack.damage,s.attack,cls);
-        assert.equal(s.critChance,10);assert.equal(s.critDamage,150);assert.equal(s.defence,0);assert.equal(s.damage,0);}
-    assert.deepEqual({hp:HERO_CLASSES.knight.maxHp,dmg:HERO_CLASSES.mage.attack.damage,int:HERO_CLASSES.rogue.attack.interval,rng:HERO_CLASSES.gunner.attack.range},{hp:160,dmg:16,int:1.5,rng:175});
+        assert.equal(d.maxHp,s.hp,cls);assert.equal(d.attack.range,s.range,cls);assert(Math.abs(d.attack.interval-1.5/(s.attackSpeed/100))<1e-9&&BASE_ATTACK_INTERVAL===1.5,cls);if(d.attack.kind!=='heal')assert.equal(d.attack.damage,s.attack,cls);
+        assert.equal(s.critChance,CLASS_BASE_STATS[cls].critChance);assert.equal(s.critDamage,150);assert.equal(s.defence,0);assert.equal(s.damage,0);}
+    assert.deepEqual({hp:HERO_CLASSES.knight.maxHp,dmg:HERO_CLASSES.mage.attack.damage,int:HERO_CLASSES.rogue.attack.interval,rng:HERO_CLASSES.gunner.attack.range},{hp:160,dmg:10,int:1.5,rng:175});
 });
 test('editing stats applies at once: attack, attack speed %, range, HP (existing cats keep their HP share)',()=>{
     const {units:[,mg]}=setup();mg.hp=mg.maxHp/2;
     setClassStat('mage','attack',30);setClassStat('mage','attackSpeed',200);setClassStat('mage','range',150);setClassStat('mage','hp',120);
     const d=HERO_CLASSES.mage.attack;assert.equal(d.damage,30);assert(Math.abs(d.interval-.75)<1e-9);assert.equal(d.range,150);assert.equal(mg.maxHp,120);assert.equal(mg.hp,60);
     setClassStat('mage','critChance',500);assert.equal(classStats('mage').critChance,100,'clamped');
-    resetClassStats();assert.deepEqual({...classStats('mage')},{...CLASS_BASE_STATS.mage});assert.equal(HERO_CLASSES.mage.attack.damage,16);
+    resetClassStats();assert.deepEqual({...classStats('mage')},{...CLASS_BASE_STATS.mage});assert.equal(HERO_CLASSES.mage.attack.damage,CLASS_BASE_STATS.mage.attack);
 });
 test('crit chance and crit damage come from the attacker class',()=>{
     const {q,units:[kn,mg]}=setup();setClassStat('mage','critChance',100);setClassStat('mage','critDamage',200);
@@ -45,9 +45,9 @@ test('priest attack stat drives the light beam and the dome heal',()=>{
     const hp=e.hp;run(s,5.05);assert(hp-e.hp>=80*1.5*.99,String(hp-e.hp));
 });
 test('Healing % multiplies every heal the cat gives (priest AA, lifesteal, future buffs)',()=>{
-    const {q,units:[kn,pr]}=setup('knight',['knight','priest']);assert.equal(classStats('priest').healing,100);kn.hp=50;q.healUnit(kn,10,pr);assert.equal(kn.hp,60);
-    setClassStat('priest','healing',150);q.healUnit(kn,10,pr);assert.equal(kn.hp,75);q.healUnit(kn,10,null);assert.equal(kn.hp,85,'no healer — no multiplier');
-    const h=q.leader;h.hp=100;q.healLeader(10,pr);assert.equal(h.hp,115);setClassStat('priest','healing',0);q.healLeader(10,pr);assert.equal(h.hp,115);
+    const {q,units:[kn,pr]}=setup('knight',['knight','priest']);assert.equal(classStats('priest').healing,150);kn.hp=50;q.healUnit(kn,10,pr);assert.equal(kn.hp,65);
+    setClassStat('priest','healing',200);q.healUnit(kn,10,pr);assert.equal(kn.hp,85);q.healUnit(kn,10,null);assert.equal(kn.hp,95,'no healer — no multiplier');
+    const h=q.leader;h.hp=100;q.healLeader(10,pr);assert.equal(h.hp,120);setClassStat('priest','healing',0);q.healLeader(10,pr);assert.equal(h.hp,120);
 });
 test('marksman F shot pierces every enemy on its line',()=>{
     const {s,h}=setup('gunner',[]);const list=[spawn(s,600,500),spawn(s,640,500),spawn(s,680,500)];

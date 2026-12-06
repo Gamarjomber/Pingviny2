@@ -29,6 +29,15 @@ const CLIPS = {
     // склянка розбійниці — зілля торговця з «EPIC RPG World Pack — Ancient Ruins» (32×32, 8 кадрів).
     rogue_sickle:    ['stock_slashes',         [33, 28],  false, 'rogue_sickle'],
     rogue_vial:      ['stock_potion',          [15, 20],  true,  'rogue_vial'],
+    // АА ближників (PixelLab VFX workbench, 2026-12-04): замінюють затички-дуги RC37.57. Усі дивляться вправо (+x),
+    // гра повертає їх за кутом удару; прив'язка — центр ефекту, у mace_smash — точка удару об землю.
+    cleave:          ['pixellab_melee',        [33, 48],  false, 'warrior_slash'],
+    quickdraw:       ['pixellab_melee',        [59, 28],  false, 'samurai_iaido'],
+    cross:           ['pixellab_melee',        [36, 32],  false, 'samurai_cross'],
+    samurai_arc:     ['pixellab_melee',        [33, 45],  false, 'samurai_arc'],
+    knight_bash:     ['pixellab_melee',        [32, 41],  false, 'shield_bash'],
+    mace_smash:      ['pixellab_melee',        [41, 53],  false, 'mace_smash'],
+    rogue_slash:     ['pixellab_melee',        [30, 21],  false, 'rogue_slash'],
 };
 
 // ── мінімальний PNG (RGBA8, без інтерлейсу) ──

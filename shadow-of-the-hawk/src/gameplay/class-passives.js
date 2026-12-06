@@ -94,7 +94,7 @@ var ClassPassives = class {
         return damage;
     }
     afterDamaged(u, damage) {
-        if (damage > 0 && this.cls(u) === 'warrior') { u.warriorStacks = Math.min(CLASS_PASSIVES.warrior.maxStacks, (u.warriorStacks ?? 0) + 1); u.warriorHurtAt = this.clock; }
+        if (damage > 0 && this.cls(u) === 'warrior') { u.warriorStacks = Math.min(warriorRageMax(u), (u.warriorStacks ?? 0) + 1); u.warriorHurtAt = this.clock; }
     }
     // ─────────── АА ───────────
     // Хвиля воїна має пріоритет над будь-якою АА (і стилями з бафів, і під час здібності лідера).
@@ -109,8 +109,10 @@ var ClassPassives = class {
         const target = this.sim.combat.nearestEnemies(u.x, u.y, d.range * big, 8)[0];
         if (!target) return false;
         const dir = Math.atan2(target.y - u.y, target.x - u.x);
-        this.waves.push({owner:u, x:u.x, y:u.y, dir, traveled:0, range:d.range * big, length:d.length * big, halfWidth:d.halfWidth * big, big,
-            damage:baseDamage * d.damage, hit:new Set, life:0});
+        // Хвиля гніву (баф воїна): більше шкоди й довша хвиля.
+        const wrath = perkHas(u, 'warrior.wrathwave'), len = wrath ? 1 + WARRIOR_PERKS.wrathwave.length : 1;
+        this.waves.push({owner:u, x:u.x, y:u.y, dir, traveled:0, range:d.range * big, length:d.length * big * len, halfWidth:d.halfWidth * big, big,
+            damage:baseDamage * d.damage * (1 + perkN(u, 'warrior.wrathwave') / 100), hit:new Set, life:0});
         contactAim(u, dir); playHeroAttackArt(u, dir);
         this.bus.emit('attack', {kind:'melee', classId:'warrior', x:u.x, y:u.y, tx:target.x, ty:target.y, unitId:u.id, color:0xffffff});
         if (interval > 0) u.atkCd = interval;
@@ -266,7 +268,7 @@ var ClassPassives = class {
         if (!list.length) return false;
         const e = list[Math.floor(this.rng.next() * list.length)], d = CLASS_PASSIVES.priest;
         const dmg = unitStats(u).attack * (d.base + d.perLevel * (this.level(u) - 1));
-        this.enemies.hurt(e, rollDamage(dmg, this.squad, this.sim.rng, u), e.x, e.y, 0, 'classSkill', attackOrigin(u));
+        this.enemies.hurt(e, rollDamage(dmg, this.squad, this.sim.rng, u), e.x, e.y, 0, 'classSkill', attackOrigin(u), LAST_DAMAGE_ROLL_CRIT);
         this.beams.push({x:e.x, y:e.y, life:PRIEST_BEAM_VISUAL, max:PRIEST_BEAM_VISUAL});
         this.fx(u, 'holy', e.x, e.y, 12, e.x, e.y, .5);
         return true;

@@ -38,7 +38,7 @@ var ForestEncounterDirector = class {
     launch(zone){
         const s=this.sim,r=this.rng,h=s.squad.leader,v=s.spawnRect(),side=Math.floor(r.next()*4),along=r.next();
         const party=1+s.squad.aliveUnits().length,level=s.mastery.level;
-        const scale=spawnConfig.baseRate/2.5;
+        const scale=spawnConfig.baseRate/2.5*enemyLevelMult('count',heroAverageLevel(s.squad));
         const budget=clamp(Math.round((3+party*.62+Math.min(3,s.time/120)+Math.max(0,level-1)*.7)*scale*r.range(.8,1.2)),2,18);
         const allowed=zone?.kind===`hostile`||zone?.kind===`boss`?zone.id:null;
         let plan=null;

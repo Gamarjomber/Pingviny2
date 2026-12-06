@@ -208,6 +208,7 @@ var CombatSystem = class {
     }
     // Projectile has at most one infusion; all secondary damage is terminal.
     infuse(p,x,y) {
+        this.perks?.deploy?.infuse(p,x,y);   // Вогнище мага (Deploy-скіл): снаряд крізь нього — запальний
         if(p.infused || p.infusionSpent || !['archer','gunner'].includes(p.sourceClass)) return;
         for(const f of this.skills.fields) {
             if(f.kind!=='fire'||f.life<=0||!this.skills.fieldOwner(f)) continue;
@@ -276,7 +277,7 @@ var CombatSystem = class {
                         return;
                     p.hit.add(m.id);
                     this.bus.emit('projectileImpact',{x:p.x,y:p.y,visual:p.visual,infused:p.infused,angle:Math.atan2(p.vy,p.vx),classId:p.sourceClass,wall:false});
-                    const damageDealt=this.enemies.hurt(m, p.damage, ox, oy, 90, `ranged`, p.origin)??0;
+                    const damageDealt=this.enemies.hurt(m, p.damage, ox, oy, p.kick ?? 90, `ranged`, p.origin, !!p.crit)??0;
                     this.finishInfusion(p,m);
                     this.perks?.onProjectileHit(p,m);
                     p.onHit?.(m);

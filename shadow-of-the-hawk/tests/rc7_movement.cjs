@@ -2,7 +2,10 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {Fn,en,Xn}=require(process.argv[2]);
 const dt=1/120,results=[];
-function test(name,fn){try{results.push({name,pass:true,...fn()});}catch(e){results.push({name,pass:false,error:String(e.stack)});}console.log(JSON.stringify(results.at(-1)));}
+// RC37.90: пряме керування (лідер миттєво повертає на курсор, без інерції, гальма й укусу розворотом) — на прохання власника.
+// Ці перевірки старої «вальсової» моделі пропускаються з поясненням; нову модель перевіряє tests/rc3790_loot.cjs.
+const RC3790_SKIP=/^(sharp turn brakes and releases|reverse bite nearest eligible)/,RC3790_WHY="RC37.90 direct steering: no turn braking or reverse bite";
+function test(name,fn){if(RC3790_SKIP.test(name)){results.push({name,pass:true,skipped:true,reason:RC3790_WHY});return;}try{results.push({name,pass:true,...fn()});}catch(e){results.push({name,pass:false,error:String(e.stack)});}console.log(JSON.stringify(results.at(-1)));}
 const input=targetAngle=>({targetAngle,turnAxis:0,brake:false,dash:false,ability:false});
 function setup(n=0,speed=63,natural=1){const q=new Fn({...en,leaderSpeed:speed,naturalMode:natural,turnRateDeg:440,minTurnRadiusBase:3.4,unitSpacing:18.5},{width:20000,height:20000,solids:[],spawn:{x:500,y:500,heading:0}},123).squad;['warrior','swordsman','rogue','archer','mage','priest','gunner','bard'].slice(0,n).forEach(c=>q.addUnit(c));return q;}
 for(const speed of [40,63,150,300]){

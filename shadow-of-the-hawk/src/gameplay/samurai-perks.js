@@ -4,10 +4,10 @@
 // Лише вигляд Медитації: скільки секунд триває вхід у позу лотоса (10 кадрів × 8 к/с) і у скільки разів швидше встає.
 var MEDITATE_RISE = {introSeconds:1.25, speed:2};
 var SAMURAI_PERKS = ({
-    clan:{gap:.5, damage:.8, crit:.2, arc:1, pad:8},                          // стандарт: 2 косі удари, arc — півкут, рад
-    precise:{reach:1.6, width:14},                                             // довжина лінії = дальність × reach
-    wanderer:{delay:2.5, gap:.12, base:2, perRate:.1},
-    master:{rangeMult:2, speed:260, width:12, slow:.7, slowTime:1},
+    clan:{gap:.5, damage:.8, crit:.2, arc:1, pad:8, scale:.67},               // стандарт: 2 косі удари, arc — півкут, рад; scale — радіус і розмір (−1/3)
+    precise:{reach:1.6, width:14, scale:1.33},                                             // довжина лінії = дальність × reach
+    wanderer:{delay:2.5, gap:.12, base:2, perRate:.1, scale:1.33},
+    master:{rangeMult:2, speed:260, width:12, slow:.7, slowTime:1, scale:1.33},   // scale нестандартних АА — радіус і розмір (+1/3)
     bleed:{tick:.5, time:4, perStack:.15, maxStacks:10},                       // perStack — частка Атаки за секунду на стак
     sudden:{time:5, maxStacks:5},
     iai:{stun:1},
@@ -15,10 +15,10 @@ var SAMURAI_PERKS = ({
     yokogiri:{every:40, radius:45, critEvery:.9, cut:1, kick:120},
     focus:{every:1, maxStacks:5, meditateMax:8},
     hold:{below:.5, radius:45, kick:220, cooldown:30},
-    lightning:{crits:3, window:2, range:150, width:16, fly:.18, returnDelay:1},     // fly — політ блискавки в один бік, с
+    lightning:{crits:3, window:2, range:150, width:16, fly:.18, returnDelay:1, procs:5, procWindow:10, critDamage:.3},   // fly — політ в один бік, с; не частіше procs разів за procWindow с; critDamage — +30% шкоди криту
     aftertaste:{time:3, cooldown:5},
     wind:{radius:20, rate:.3, time:5},
-    territory:{alone:30},
+    charge:{hit:12},                                                // Ривок до позиції: радіус зіткнення (до радіуса ворога)
     ready:{hp:.9},
     laststand:{hp:.05, time:2, cooldown:60},
     meditate:{calm:1, focusEvery:2},
@@ -33,7 +33,7 @@ var SamuraiPerks = class {
     get clock() { return this.enemies.clock; }
     get samurai() { return this.perks.units.filter(u => u.classId === 'swordsman'); }
     st(u) { return u.sf ??= {pending:[], focus:0, calm:0, sudden:0, suddenUntil:0, chain:[], yoko:SAMURAI_PERKS.yokogiri.every, yokoCritReady:0, holdReady:0, wasHigh:true,
-        lastStandReady:0, kills:[], rampUntil:0, rampReady:0, afterUntil:0, afterReady:0, territory:new Set, lastDealt:-9, lastHurt:-9, medFocus:0, charge:SAMURAI_PERKS.wanderer.delay, flurry:0, flurryTick:0, focusMult:1, focusAt:-1}; }
+        lastStandReady:0, kills:[], rampUntil:0, rampReady:0, afterUntil:0, afterReady:0, rushHit:new Set, lastDealt:-9, lastHurt:-9, medFocus:0, charge:SAMURAI_PERKS.wanderer.delay, flurry:0, flurryTick:0, focusMult:1, focusAt:-1}; }
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
     fx(key, x, y, angle, size, life = .4, extra = {}) { this.fxList.push({key, x, y, angle, size, life, max:life, ...extra}); }
     clear() { this.fxList.length = 0; this.waves.length = 0; }
@@ -77,7 +77,7 @@ var SamuraiPerks = class {
         if (perkHas(u, 'swordsman.suki') && this.slowed(e)) chance += perkN(u, 'swordsman.suki') / 100;
         if (this.clock < s.rampUntil) chance += SAMURAI_PERKS.rampage.crit;     // Рампейдж
         const crit = this.sim.rng.next() < chance;
-        if (crit) amount *= critMultOf(u) * q.modifiers.get('critMult') * (1 + (this.clock < s.suddenUntil ? s.sudden * perkN(u, 'swordsman.sudden') / 100 : 0));
+        if (crit) amount *= (critMultOf(u) + (o.critDamage ?? 0)) * q.modifiers.get('critMult') * (1 + (this.clock < s.suddenUntil ? s.sudden * perkN(u, 'swordsman.sudden') / 100 : 0));
         amount *= q.modifiers.get('damage');
         // Анімацію crit і червоні цифри малює вигляд за прапорцем crit у події damage.
         const dealt = this.enemies.hurt(e, amount, u.x, u.y, o.kick ?? 60, o.source ?? 'melee', attackOrigin(u), crit) ?? 0;
@@ -98,7 +98,7 @@ var SamuraiPerks = class {
         }
         // Блискавичний удар: 3 крити поспіль за 2 с.
         if (perkHas(u, 'swordsman.lightning')) {
-            if (crit && !s.bolt) { s.chain.push(now); while (s.chain.length && now - s.chain[0] > c.lightning.window) s.chain.shift(); if (s.chain.length >= c.lightning.crits) { s.chain.length = 0; this.lightning(u); } }
+            if (crit && !s.bolt) { s.chain.push(now); while (s.chain.length && now - s.chain[0] > c.lightning.window) s.chain.shift(); if (s.chain.length >= c.lightning.crits) { s.chain.length = 0; this.tryLightning(u, now); } }
         }
     }
     addBleed(u, e) {
@@ -128,7 +128,7 @@ var SamuraiPerks = class {
     emit(u, t) { playHeroAttackArt(u, Math.atan2(t.y - u.y, t.x - u.x)); this.bus.emit('attack', {kind:'melee', classId:'swordsman', x:u.x, y:u.y, tx:t.x, ty:t.y, unitId:u.id, color:0xffffff}); }
     // Стиль клану: два косі удари з інтервалом 0.5 с по всіх у секторі перед самураєм.
     clan(u, attack, stats) {
-        const c = SAMURAI_PERKS.clan, range = this.reach(u, attack.range * stats.range) + c.pad, hit = this.aim(u, range);
+        const c = SAMURAI_PERKS.clan, range = (this.reach(u, attack.range * stats.range) + c.pad) * c.scale, hit = this.aim(u, range);
         if (!hit) return true;
         const mult = 1;
         // Старе самолікування від влучань (LEGACY_COMBAT.sustain, у грі вимкнено) — як у звичайної ближньої АА.
@@ -145,11 +145,11 @@ var SamuraiPerks = class {
     }
     // Точний удар: рубаючий удар по лінії, шанс Кровотечі.
     precise(u, attack, stats) {
-        const c = SAMURAI_PERKS.precise, len = this.reach(u, attack.range * stats.range) * c.reach, hit = this.aim(u, len);
+        const c = SAMURAI_PERKS.precise, len = this.reach(u, attack.range * stats.range) * c.reach * c.scale, hit = this.aim(u, len);
         if (!hit) return true;
         const dmg = this.attack(u) * perkN(u, 'swordsman.style.precise') / 100, chance = perkN(u, 'swordsman.style.precise', undefined, 'k') / 100;
         let dealt = 0;
-        for (const e of this.onLine(u.x, u.y, hit.a, len, c.width)) { const r = this.strike(u, e, dmg, {aa:true}); dealt += r.dealt; if (r.dealt > 0 && this.sim.rng.next() < chance) { this.addBleed(u, e); this.fx('wound', e.x, e.y - 6, 0, 20, .5); } }
+        for (const e of this.onLine(u.x, u.y, hit.a, len, c.width * c.scale)) { const r = this.strike(u, e, dmg, {aa:true}); dealt += r.dealt; if (r.dealt > 0 && this.sim.rng.next() < chance) { this.addBleed(u, e); this.fx('wound', e.x, e.y - 6, 0, 20, .5); } }
         this.combat.skills?.meleeSustain(u, dealt);
         this.fx('quickdraw', u.x + Math.cos(hit.a) * len * .5, u.y + Math.sin(hit.a) * len * .5 - 3, hit.a, len * 1.7, .42, {glow:'line', x0:u.x, y0:u.y - 3, x1:u.x + Math.cos(hit.a) * len, y1:u.y + Math.sin(hit.a) * len - 3});
         this.emit(u, hit.t); u.atkCd = attack.interval / stats.rate; u.perkSwing = true; return true;
@@ -161,7 +161,7 @@ var SamuraiPerks = class {
     // Клинок мандрівника: 2.5 с готується, далі серія швидких ударів (2 + 1 за кожні 10% швидкості атаки).
     // Клинок мандрівника: АА лише чекає — заряд і серія ідуть в updateWanderer.
     wanderer(u, attack, stats) { u.atkCd = .1; return true; }
-    wandererRange(u) { return HERO_CLASSES.swordsman.attack.range * formationStats(this.squad, u).range + 6; }
+    wandererRange(u) { return (HERO_CLASSES.swordsman.attack.range * formationStats(this.squad, u).range + 6) * SAMURAI_PERKS.wanderer.scale; }
     // Підготовка 2.5 с іде завжди (і без ворогів); готовий удар чекає ворога в дальності, тоді серія.
     updateWanderer(u, dt) {
         const s = this.st(u), c = SAMURAI_PERKS.wanderer;
@@ -171,7 +171,7 @@ var SamuraiPerks = class {
             const hit = this.aim(u, s.range);
             if (hit) {
                 this.strike(u, hit.t, this.attack(u) * perkN(u, 'swordsman.style.wanderer') / 100, {aa:true});
-                this.fx('quickdraw', hit.t.x, hit.t.y - 3, hit.a + (s.flurry % 2 ? .6 : -.6), 52, .3, {glow:'slash', r:14});
+                this.fx('quickdraw', hit.t.x, hit.t.y - 3, hit.a + (s.flurry % 2 ? .6 : -.6), 52 * c.scale, .3, {glow:'slash', r:14 * c.scale});
                 this.emit(u, hit.t);
             } else s.flurry = 0;
             if (s.flurry <= 0) s.charge = c.delay;
@@ -187,7 +187,7 @@ var SamuraiPerks = class {
     }
     // Майстер меча: дальність ×2, ріжуча хвиля крізь ворогів, сповільнення.
     master(u, attack, stats) {
-        const c = SAMURAI_PERKS.master, range = this.reach(u, attack.range * stats.range * c.rangeMult) + 6, hit = this.aim(u, range);
+        const c = SAMURAI_PERKS.master, range = (this.reach(u, attack.range * stats.range * c.rangeMult) + 6) * c.scale, hit = this.aim(u, range);
         if (!hit) return true;
         this.waves.push({owner:u, x:u.x, y:u.y, a:hit.a, left:range / c.speed, dmg:this.attack(u) * perkN(u, 'swordsman.style.master') / 100, hit:new Set});
         this.emit(u, hit.t); u.atkCd = attack.interval / stats.rate; u.perkSwing = true; return true;
@@ -196,7 +196,7 @@ var SamuraiPerks = class {
         const c = SAMURAI_PERKS.master;
         for (const w of this.waves) {
             const step = c.speed * dt; w.x += Math.cos(w.a) * step; w.y += Math.sin(w.a) * step; w.left -= dt;
-            for (const e of this.near(w.x, w.y, c.width, 12)) { if (w.hit.has(e.id)) continue; w.hit.add(e.id); const r = this.strike(w.owner, e, w.dmg, {aa:true, kick:40}); if (r.dealt > 0 && !e.dead) this.enemies.slow(e, c.slow, c.slowTime); }
+            for (const e of this.near(w.x, w.y, c.width * c.scale, 12)) { if (w.hit.has(e.id)) continue; w.hit.add(e.id); const r = this.strike(w.owner, e, w.dmg, {aa:true, kick:40}); if (r.dealt > 0 && !e.dead) this.enemies.slow(e, c.slow, c.slowTime); }
         }
         this.waves = this.waves.filter(w => w.left > 0);
     }
@@ -208,14 +208,23 @@ var SamuraiPerks = class {
     }
     // Блискавичний удар: самурай стає блискавкою → летить до найдальшого ворога в радіусі 150, б'ючи всіх на шляху →
     // 1 с стоїть там → летить назад (у Deployment лишається на новому місці).
+    // Ліміт: не більше procs спрацювань за procWindow секунд.
+    tryLightning(u, now) {
+        const c = SAMURAI_PERKS.lightning, s = this.st(u), procs = s.boltProcs ??= [];
+        while (procs.length && now - procs[0] >= c.procWindow) procs.shift();
+        if (procs.length >= c.procs) return false;
+        if (!this.lightning(u)) return false;
+        procs.push(now); return true;
+    }
     lightning(u) {
         const c = SAMURAI_PERKS.lightning, list = this.near(u.x, u.y, c.range, 24);
-        if (!list.length) return;
+        if (!list.length) return false;
         const far = list.reduce((a, b) => Math.hypot(b.x - u.x, b.y - u.y) > Math.hypot(a.x - u.x, a.y - u.y) ? b : a);
         const a = Math.atan2(far.y - u.y, far.x - u.x), back = u.mode !== 'hold';
         this.st(u).bolt = {phase:'go', t:0, x0:u.x, y0:u.y, tx:far.x - Math.cos(a) * 6, ty:far.y - Math.sin(a) * 6, x:u.x, y:u.y, a, back,
             dmg:this.attack(u) * perkN(u, 'swordsman.lightning') / 100, hit:new Set, seed:Math.floor(this.sim.rng.next() * 1000)};
         this.fx('cross', u.x, u.y - 4, a, 34, .3);
+        return true;
     }
     updateBolt(u, dt) {
         const s = this.st(u), b = s.bolt, c = SAMURAI_PERKS.lightning; if (!b) return;
@@ -224,16 +233,18 @@ var SamuraiPerks = class {
             const k = Math.min(1, b.t / c.fly), px = b.x, py = b.y;
             b.x = b.x0 + (b.tx - b.x0) * k; b.y = b.y0 + (b.ty - b.y0) * k;
             const len = Math.hypot(b.x - px, b.y - py);
-            for (const e of len > 0 ? this.onLine(px, py, Math.atan2(b.y - py, b.x - px), len, c.width) : []) if (!b.hit.has(e.id)) { b.hit.add(e.id); this.strike(u, e, b.dmg, {kick:80, source:'perk'}); }
+            for (const e of len > 0 ? this.onLine(px, py, Math.atan2(b.y - py, b.x - px), len, c.width) : []) if (!b.hit.has(e.id)) { b.hit.add(e.id); this.strike(u, e, b.dmg, {kick:80, source:'perk', critDamage:c.critDamage}); }
             if (k < 1) return;
             b.phase = 'hold'; b.t = 0; this.fx('cross', b.x, b.y - 4, b.a, 40, .35);
             if (!b.back) { u.x = b.tx; u.y = b.ty; const g = this.squad.groups.find(g => g.units.includes(u)); if (g) { g.cx = b.tx; g.cy = b.ty; } s.bolt = null; }
             return;
         }
-        if (b.phase === 'hold') { if (b.t >= c.returnDelay) { b.phase = 'back'; b.t = 0; b.x0 = b.tx; b.y0 = b.ty; this.fx('cross', b.x, b.y - 4, b.a, 30, .3); } return; }
-        // Назад — до того місця, де самурай зараз у загоні.
-        const k = Math.min(1, b.t / c.fly);
+        if (b.phase === 'hold') { if (b.t >= c.returnDelay) { b.phase = 'back'; b.t = 0; b.x0 = b.tx; b.y0 = b.ty; b.backHit = new Set; this.fx('cross', b.x, b.y - 4, b.a, 30, .3); } return; }
+        // Назад — до того місця, де самурай зараз у загоні, без обмеження дальності; б'є всіх на зворотному шляху.
+        const k = Math.min(1, b.t / c.fly), px = b.x, py = b.y;
         b.x = b.x0 + (u.x - b.x0) * k; b.y = b.y0 + (u.y - b.y0) * k;
+        const back = Math.hypot(b.x - px, b.y - py);
+        for (const e of back > 0 ? this.onLine(px, py, Math.atan2(b.y - py, b.x - px), back, c.width) : []) if (!b.backHit.has(e.id)) { b.backHit.add(e.id); this.strike(u, e, b.dmg, {kick:80, source:'perk', critDamage:c.critDamage}); }
         if (k >= 1) s.bolt = null;
     }
     // «Я їх затримаю»: ХП нижче 50% — вихід із загону, відкидання й шкода довкола.
@@ -314,10 +325,10 @@ var SamuraiPerks = class {
             // Концентрація: кожна секунда без шкоди — стак.
             const max = perkHas(u, 'swordsman.meditate') ? c.focus.meditateMax : c.focus.maxStacks;
             if (perkHas(u, 'swordsman.focus')) {
-                if (now - s.lastDealt < dt * 1.5) s.calm = 0; else { s.calm += dt; if (s.calm >= c.focus.every) { s.calm -= c.focus.every; s.focus = Math.min(max, s.focus + 1); } }
+                if (now - s.lastDealt < dt * 1.5) s.calm = 0; else { s.calm += dt * (u.ds?.on && u.ds.calm ? DEPLOY_SKILLS.swordsman.focusMult : 1); if (s.calm >= c.focus.every) { s.calm -= c.focus.every; s.focus = Math.min(max, s.focus + 1); } }
             }
             // Медитація: поза загоном, без шкоди в обидва боки.
-            const calm = u.mode === 'hold' && now - s.lastDealt >= c.meditate.calm && now - s.lastHurt >= c.meditate.calm;
+            const calm = isDeployed(u) && now - s.lastDealt >= c.meditate.calm && now - s.lastHurt >= c.meditate.calm;
             if (perkHas(u, 'swordsman.meditate') && calm) {
                 if (u.hp < u.maxHp) { if (u === this.squad.leader) this.squad.healLeader(u.maxHp * perkN(u, 'swordsman.meditate') / 100 * dt, u); else this.squad.healUnit(u, u.maxHp * perkN(u, 'swordsman.meditate') / 100 * dt, u); }
                 s.medFocus += dt; if (s.medFocus >= c.meditate.focusEvery) { s.medFocus -= c.meditate.focusEvery; s.focus = Math.min(max, s.focus + 1); this.fx('xp_pickup', u.x, u.y - 12, 0, 18, .6); }
@@ -330,12 +341,15 @@ var SamuraiPerks = class {
                 s.medFocus = 0; s.meditating = false; s.medTime = 0;
             }
             s.medRise = Math.max(0, (s.medRise ?? 0) - dt * MEDITATE_RISE.speed);
-            // Розширення території: поле довкола самотнього самурая б'є тих, хто в нього заходить.
-            if (perkHas(u, 'swordsman.territory')) {
-                const alone = !this.perks.units.some(a => a !== u && Math.hypot(a.x - u.x, a.y - u.y) <= c.territory.alone), r = perkN(u, 'swordsman.territory', undefined, 'r');
-                const inside = alone ? this.near(u.x, u.y, r, 32) : [], ids = new Set(inside.map(e => e.id));
-                for (const e of inside) if (!s.territory.has(e.id)) { this.strike(u, e, this.attack(u) * perkN(u, 'swordsman.territory') / 100, {source:'perk', kick:30}); this.fx('cross', e.x, e.y - 3, 0, 22, .3); }
-                s.territory = ids;
+            // Ривок до позиції: поки біжить до точки Deploy — швидше (deployRush читає squad) і б'є всіх, на кого налітає (раз на ворога за ривок).
+            const rushing = perkHas(u, 'swordsman.charge') && (u.mode === 'travel' || (u.mode === 'hold' && !u.deployArrived));
+            u.deployRush = rushing ? 1 + perkN(u, 'swordsman.charge') / 100 : 1;
+            if (!rushing) s.rushHit.clear();
+            else for (const e of this.near(u.x, u.y, c.charge.hit + 16, 12)) {
+                if (s.rushHit.has(e.id) || Math.hypot(e.x - u.x, e.y - u.y) > c.charge.hit + (ENEMY_DEFS[e.defId]?.radius ?? 6)) continue;
+                s.rushHit.add(e.id);
+                this.strike(u, e, this.attack(u) * perkN(u, 'swordsman.charge', undefined, 'k') / 100, {source:'perk', kick:90});
+                this.fx('cross', e.x, e.y - 3, 0, 22, .3);
             }
         }
         for (const f of this.fxList) f.life -= dt;

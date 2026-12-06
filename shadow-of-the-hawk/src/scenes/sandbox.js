@@ -45,7 +45,7 @@ function createSandboxArena() {
         ], spawn: { x: 220, y: 400, heading: 0 }
     };
 }
-var SANDBOX_MAX_STEPS = 8;
+var SANDBOX_MAX_STEPS = 4;
 var SnakeDemoScene = class extends PhaserEngine.Scene {
     sim;
     view;
@@ -76,6 +76,7 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
         createEnemyTextures(this);
         loadEnemySettings();
         this.sim = new Simulation(this.cfg, e, 2026);
+        this.sim.squad.maxUnits = SQUAD_MAX_CATS;
         for (let e = 0; e < SANDBOX_MAX_STEPS; e++)
             this.addCat();
         this.view = new SquadView(this, this.sim.squad, this.sim.warrior);
@@ -95,6 +96,7 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
         installLiveReactions(this);
         installSquadDossier(this);
         installMasteryPanel(this);
+        installLoot(this);
         this.panel = new SettingsPanel(document.getElementById(`panel`), this.cfg, {
             addUnit: () => this.addCat(), removeUnit: () => this.sim.squad.removeLastUnit(), restart: () => this.scene.restart(), toggleDebug: () => this.view.debug = !this.view.debug, damageRandom: () => this.damageRandom(), spawnEnemies: e => this.spawnEnemies(e), toggleSpawner: () => this.sim.autoSpawn = !this.sim.autoSpawn, toggleGod: () => this.sim.squad.godMode = !this.sim.squad.godMode, killAll: () => this.sim.enemies.clear(), toggleChainMode: () => this.toggleChainMode(), toggleWarrior: () => this.toggleWarrior()
         });
@@ -143,7 +145,8 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
     update(e, t) {
         let n = t / 1e3, r = this.sim.squad, i = this.input_.read(), a = this.cameras.main.worldView;
         this.sim.setViewport(a);
-        this.stepper.advance(n, e => this.sim.update(e, i));
+        this.stepper.advance(n * (i.slowTime ? .2 : 1), e => this.sim.update(e, i));
+        this.view.deployAlt = !!i.highlightDeployed;
         let o = this.input.activePointer, s = this.cameras.main.getWorldPoint(o.x, o.y), c = r.chain.length + r.groups.reduce((e, t) => e + t.units.length, 0);
         if (this.rig.update(n, r.leader, s, c), this.view.renderAlpha = clamp(this.stepper.acc / this.stepper.step, 0, 1), this.view.draw(), this.enemyView.draw(), this.combatView.draw(), this.chainBar.update(), this.reactions.update(n), this.statsTimer -= n, this.statsTimer <= 0) {
             this.statsTimer = .15;

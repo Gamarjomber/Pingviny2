@@ -8,7 +8,7 @@ window.addEventListener(`keydown`, e => {
     e.key === `F2` && (e.preventDefault(), gameInstance.scene.isActive(`DebugNav`) ? gameInstance.scene.stop(`DebugNav`) : gameInstance.scene.start(`DebugNav`));
 });
 window.__game = gameInstance;
-window.__alphaVersion = "0.01-rc37.72-boss-hunt";
+window.__alphaVersion = "0.82.2-alpha";
 window.__alphaReport = () => {
     const scene = gameInstance.scene.getScenes(true).find(s => s.sim?.squad);
     if (!scene)

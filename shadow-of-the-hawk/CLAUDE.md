@@ -1,3 +1,11 @@
+# 0.82.2 Alpha
+
+One build only: `dist/Shadow-of-the-Hawk-Alpha-0.82.2.html` (version from package.json `x.y.z-alpha`; no horde/tactical profiles). Owner rules: chests ONLY from bosses/mini-bosses, events (sealed circle chests), quests and mini-puzzles (ruined temple) — not from elites; 1 chest = 1 item; enemies never drop items (only chests/quests/events/merchant). Items have just a name, a description and numbers — no categories. See `docs/RC37.90-loot-economy.md`.
+
+# RC37.90 — Loot & Economy
+
+Current build: `dist/Shadow-alpha-0.01-RC37.90-loot-economy-balanced.html`. See `docs/RC37.90-loot-economy.md`. Owner-requested gameplay change: direct steering (no waltz/brake/reverse bite), Shift slow time, Alt highlight, RMB detach, 4-cat squads; items in 5 tiers, elites, chests (sealed/guarded, chest-in-chest), gold with blacksmith and merchant, stat points for EXP, ruined-temple event, EFB audio, six-language loot text. Loot stays off unless a scene calls `installLoot`.
+
 # RC37.72 — Boss Hunt
 
 Current build: `dist/Shadow-alpha-0.01-RC37.72-boss-hunt-balanced.html`. See `docs/RC37.72-boss-hunt.md`. Boss attack patterns, committed windup and recovery, rear counterattack, terrain impacts. Content freeze; no normal crowd movement changes or new art. Windows x64.

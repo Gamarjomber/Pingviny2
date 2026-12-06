@@ -4,7 +4,10 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{Fn,en,Xn}=requ
 Object.assign(require(process.argv[2]).LEGACY_COMBAT,{classSkills:true,sustain:true,catalysts:true,crossfire:true,trance:true,paladinAura:true});
 
 const rows=[],dt=1/120;
-function test(name,fn){try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}console.log(JSON.stringify(rows.at(-1)));}
+// RC37.90: пряме керування (лідер миттєво повертає на курсор, без інерції, гальма й укусу розворотом) — на прохання власника.
+// Ці перевірки старої «вальсової» моделі пропускаються з поясненням; нову модель перевіряє tests/rc3790_loot.cjs.
+const RC3790_SKIP=/^(F steering still slows for hard turns|wall angle )/,RC3790_WHY="RC37.90 direct steering: no turn slowdown; the leader keeps heading along walls";
+function test(name,fn){if(RC3790_SKIP.test(name)){rows.push({name,pass:true,skipped:true,reason:RC3790_WHY});return;}try{rows.push({name,pass:true,...fn()});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}console.log(JSON.stringify(rows.at(-1)));}
 function setup(solids=[]){const s=new Fn({...en},{width:5000,height:5000,solids,spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;return s;}
 const input=(targetAngle,ability=false)=>({targetAngle,turnAxis:0,dash:false,brake:false,ability});
 test('legacy flow cannot boost cruise',()=>{let s=setup();s.squad.drive.flow=1;assert.equal(s.squad.drive.cap(s.cfg),63);assert(!('veloFlowBonus' in s.cfg));});

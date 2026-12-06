@@ -1,0 +1,114 @@
+{
+ "frames": [
+  {
+   "filename": "samurai_iaido 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 1.png",
+   "frame": {
+    "x": 117,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 2.png",
+   "frame": {
+    "x": 234,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 3.png",
+   "frame": {
+    "x": 351,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 4.png",
+   "frame": {
+    "x": 468,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 5.png",
+   "frame": {
+    "x": 585,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 6.png",
+   "frame": {
+    "x": 702,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 7.png",
+   "frame": {
+    "x": 819,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 8.png",
+   "frame": {
+    "x": 936,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 9.png",
+   "frame": {
+    "x": 1053,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  },
+  {
+   "filename": "samurai_iaido 10.png",
+   "frame": {
+    "x": 1170,
+    "y": 0,
+    "w": 117,
+    "h": 48
+   },
+   "duration": 42
+  }
+ ]
+}

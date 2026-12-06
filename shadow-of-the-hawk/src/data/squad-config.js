@@ -2,13 +2,15 @@ var COMMAND_SEND_COOLDOWN = .3;
 // Tactical Command: перезарядка Deployment лідера (ЛКМ, коли котів у ланцюзі нема), с — від моменту висадки.
 var LEADER_DEPLOY_COOLDOWN = 15;
 // Перезарядка Deployment кота, с: відлік — коли кіт після підбору закінчив повертатися у стрій.
-var CAT_DEPLOY_COOLDOWN = 6;
+var CAT_DEPLOY_COOLDOWN = 8;
 // Кота, відправленого в Deployment, не можна підібрати перші N секунд від відправки.
 var COMMAND_PICKUP_LOCK = 3;
 // Підібраний після падіння кіт N секунд безсмертний (ХП не падає нижче 1).
 var REVIVE_GUARD = 2;
+// RC37.90: у загоні гри максимум 4 коти (сцени ставлять squad.maxUnits до першого addUnit).
+var SQUAD_MAX_CATS = 4;
 var DEFAULT_SQUAD_CONFIG = {
-    leaderSpeed: 63, turnRateDeg: 220, leaderRadius: 7, leaderMaxHp: LEADER_BASE_HP, turnSpeedLoss: .8, speedAcceleration: 220, speedDeceleration: 350, speedResponseTime: .12, veloMinSpeed: 12, veloCounterTurn: 3.2, veloCounterRadius: .32, veloGuardShare: 0, unitRadius: 6, unitSpacing: 19.5, lazyBaseRadius: 4, lazyPerUnitRadius: .35, lazyMaxTurnFraction: .6, lazySmoothing: 22, trailResampleStep: 2, minTurnRadiusBase: 8, minTurnRadiusPerUnit: 0, spiralGrowth: 0, spiralDecay: 1.5, dashDuration: .4, dashCooldown: 3, dashSpeedMult: 2.3, brakeSpeedMult: .45, bounceMinAngleDeg: 45, bounceSpeedMult: 1.25, naturalMode: 0, naturalSway: 2.2, naturalBob: 1.2, splitFirstDetachableIndex: 2, splitLinkHitRadius: 3, splitThrowDistance: 60, biteCooldown: .3, holdDuration: 30, holdReturnWalk: 0, holdMoveSpeed: 90, holdSpacingMult: 1.5, rejoinPad: 2, catchUpSpeedMult: 2, reviveHpFraction: .15, warriorWaveRange: 90, warriorWaveLength: 58, warriorWaveWidth: 16, warriorSlashTravel: 42, warriorWaveSpeed: 240, warriorWaveDamage: 16, warriorWaveInterval: 1.5, warriorWaveKnockback: 140, warriorAbilityDuration: 5, warriorAbilityCooldown: 18, warriorSlowMult: .5, warriorSlowRadius: 110, warriorShieldHalfArcDeg: 75, warriorTeamDamageMult: 1.12, warriorTeamCritMult: 1.5
+    leaderSpeed: 63, turnRateDeg: 220, leaderRadius: 7, leaderMaxHp: LEADER_BASE_HP, turnSpeedLoss: .8, speedAcceleration: 220, speedDeceleration: 350, speedResponseTime: .12, veloMinSpeed: 12, veloCounterTurn: 3.2, veloCounterRadius: .32, veloGuardShare: 0, unitRadius: 6, unitSpacing: 28, lazyBaseRadius: 4, lazyPerUnitRadius: .35, lazyMaxTurnFraction: .6, lazySmoothing: 22, trailResampleStep: 2, minTurnRadiusBase: 8, minTurnRadiusPerUnit: 0, spiralGrowth: 0, spiralDecay: 1.5, dashDuration: .48, dashCooldown: 3, dashSpeedMult: 2.3, brakeSpeedMult: .45, bounceMinAngleDeg: 45, bounceSpeedMult: 1.25, naturalMode: 0, naturalSway: 2.2, naturalBob: 1.2, splitFirstDetachableIndex: 2, splitLinkHitRadius: 3, splitThrowDistance: 60, biteCooldown: .3, holdDuration: 30, holdReturnWalk: 0, holdMoveSpeed: 90, holdSpacingMult: 1.5, rejoinPad: 2, catchUpSpeedMult: 2, reviveHpFraction: .15, warriorWaveRange: 90, warriorWaveLength: 58, warriorWaveWidth: 16, warriorSlashTravel: 42, warriorWaveSpeed: 240, warriorWaveDamage: 16, warriorWaveInterval: 1.5, warriorWaveKnockback: 140, warriorAbilityDuration: 5, warriorAbilityCooldown: 18, warriorSlowMult: .5, warriorSlowRadius: 110, warriorShieldHalfArcDeg: 75, warriorTeamDamageMult: 1.12, warriorTeamCritMult: 1.5
 };
 var DOWN_TIMERS = [10, 7, 5, 3];
 // hidden — повзунок не показується в дев-панелі (Откус і мертві ключі), але межі лишаються для завантаження збережених значень.

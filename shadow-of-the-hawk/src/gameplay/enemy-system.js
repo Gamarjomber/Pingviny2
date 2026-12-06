@@ -8,6 +8,8 @@ var IMPACT_PROFILES = {
     mage:{kick:0,hold:.050,tilt:12}, priest:{kick:60,hold:.025,tilt:5},
     bard:{kick:45,hold:.015,tilt:4}
 };
+// Множник усього відкидання мушкетерки.
+var GUNNER_KNOCKBACK_MULT = .5;
 // Bosses commit to one readable attack and expose a punish window afterwards.
 var BOSS_PATTERNS = {
     direWolf:{sequence:['charge'],windup:.53,recover:1.05},
@@ -30,6 +32,8 @@ var EnemySystem = class {
     list = [];
     /** @type {any} бафи котів (gameplay/perks.js) */
     perks = null;
+    /** @type {any} множник шкоди від луту */
+    lootMult = null;
     /** @type {any} пасивки класів */
     passives = null;
     missiles = [];
@@ -96,6 +100,8 @@ var EnemySystem = class {
         if (this.perks) damage *= this.perks.enemyDamageMult(enemy, attacker, source);
         // Хвилі скальда: +30% вхідної шкоди.
         if ((enemy.leaderVulnUntil ?? 0) > this.clock) damage *= enemy.leaderVuln ?? 1;
+        // Лут: пасивки предметів і артефакти (по еліті/босах, добивання).
+        if (this.lootMult) damage *= this.lootMult(enemy, attacker, source);
         const def=ENEMY_DEFS[enemy.defId];
         if(def.frontArmor && !crossfire && enemy.state!==`recover` && Number.isFinite(sourceX) && Number.isFinite(sourceY)){
             const dx=sourceX-enemy.x,dy=sourceY-enemy.y,d=Math.hypot(dx,dy);
@@ -111,6 +117,8 @@ var EnemySystem = class {
         // Preserve zero-impulse periodic effects and authored skill control.
         if(profile && knockback>0 && basic)knockback=profile.kick;
         if(profile && knockback>0 && source===`sweep`)knockback=Math.max(knockback,profile.kick*1.25);
+        // Мушкетерка: усе її відкидання (АА, бафи, навичка, F) — удвічі слабше.
+        if(attacker?.classId===`gunner`)knockback*=GUNNER_KNOCKBACK_MULT;
         knockback*=def.knockResist??1;
         damage = Math.min(enemy.hp, damage);
         enemy.hp -= damage;
@@ -135,7 +143,7 @@ var EnemySystem = class {
             enemy.domino={token:{remaining:3,visited:new Set([enemy.id]),until:this.clock+.62,classId:attacker.classId},depth:0};
         }
         this.bus.emit(`damage`, {
-            x: enemy.x, y: enemy.y, amount: damage, kind: `enemy`, source, crossfire, movingCrossfire:crossfireKind==='moving', enemyId: enemy.id, lethal: enemy.hp<=0, attackerId: attacker?.id, classId: attacker?.classId, detached: !!attacker?.detached, crit: !!crit
+            x: enemy.x, y: enemy.y, amount: damage, kind: `enemy`, source, crossfire, movingCrossfire:crossfireKind==='moving', enemyId: enemy.id, lethal: enemy.hp<=0, attackerId: attacker?.id, leaderHit: !!attacker && attacker === this.squad.leader, classId: attacker?.classId, detached: !!attacker?.detached, crit: !!crit
         });
         if(enemy.hp<=0){
             enemy.dead=true;
@@ -143,7 +151,7 @@ var EnemySystem = class {
             // Independent presentation record; never insert into targeting grid.
             this.corpses.push({id:enemy.id,defId:enemy.defId,x:enemy.x,y:enemy.y,kx:enemy.kx*.55,ky:enemy.ky*.55,anim:enemy.anim,faceX:enemy.faceX,state:enemy.state,stateTime:enemy.stateTime,age:0,duration,fallDir:Math.sign(dx)||enemy.faceX||1});
             if(this.corpses.length>256)this.corpses.shift();
-            this.bus.emit(`enemyDied`, { x: enemy.x, y: enemy.y, defId: enemy.defId });
+            this.bus.emit(`enemyDied`, { x: enemy.x, y: enemy.y, defId: enemy.defId, id: enemy.id, elite: !!enemy.elite, guardOf: enemy.guardOf ?? null, bossZone: enemy.forestBoss ? enemy.homeZone ?? null : null, killerId: attacker ? (attacker === this.squad.leader ? `leader` : attacker.id) : null });
             this.perks?.onEnemyKilled(enemy);
         }
         this.onCatalystHit?.(enemy,attacker,source);
@@ -225,6 +233,7 @@ var EnemySystem = class {
         this.clock += dt;
         this.updateCorpses(dt);
         this.updateMissiles(dt);
+        this.updateHexFields(dt);
         this.alive = this.squad.aliveUnits();
         const detached = this.alive.filter(u=>(u.mode===`hold`||u.mode===`travel`) && u.hp>0);
         const changed=detached.length!==this.detached.length || detached.some((u,i)=>u!==this.detached[i]);
@@ -275,7 +284,8 @@ var EnemySystem = class {
         enemy.targetUnitId = null; enemy.targetDecoy = null;
         const h = this.squad.leader, dist = t => Math.hypot(t.x - enemy.x, t.y - enemy.y);
         let best = h.dead ? null : h, bd = best ? dist(h) : Infinity;
-        for (const u of this.alive ?? this.squad.aliveUnits()) if (u.hp > 0 && u.mode !== `down` && dist(u) < bd) { best = u; bd = dist(u); }
+        // Снайпер (мушкетерка в стелсі) невидима для ворогів далі за 50.
+        for (const u of this.alive ?? this.squad.aliveUnits()) if (u.hp > 0 && u.mode !== `down` && dist(u) < bd && !this.perks?.gunner?.hiddenFrom(u, enemy.x, enemy.y)) { best = u; bd = dist(u); }
         for (const d of this.decoys()) if (dist(d) < bd) { best = d; bd = dist(d); }
         if (!best || best === h) return;
         enemy.targetUnitId = best.id;
@@ -288,7 +298,7 @@ var EnemySystem = class {
         if (decoy) { if (this.decoyAlive(decoy)) return decoy; this.pickTarget(enemy); if (enemy.targetDecoy) return enemy.targetDecoy; }
         if (enemy.targetUnitId !== null) {
             let t = this.alive.find(t => t.id === enemy.targetUnitId);
-            if (t && t.hp > 0 && t.mode !== `down`)
+            if (t && t.hp > 0 && t.mode !== `down` && !this.perks?.gunner?.hiddenFrom(t, enemy.x, enemy.y))
                 return t;
             if (this.pickTarget(enemy), enemy.targetUnitId !== null) {
                 let t = this.alive.find(t => t.id === enemy.targetUnitId);
@@ -326,14 +336,20 @@ var EnemySystem = class {
         // Normal pursuit never exceeds the party's unboosted cruise, even with
         // user-defined enemy speeds. Lunges are a separate telegraphed attack.
         const cruise = Math.max(1, this.squad.cfg.leaderSpeed * (this.squad.leader.speedMult ?? 1));
-        const chaseSpeed = Math.min(definition.speed, cruise * (definition.bossTier ? .84 : definition.lunge ? .68 : .58));
+        const chaseSpeed = (enemy.speedMult ?? 1) * Math.min(definition.speed, cruise * (definition.bossTier ? .84 : definition.lunge ? .68 : .58));
         if(enemy.forestBoss && (Math.hypot(enemy.x-enemy.homeX,enemy.y-enemy.homeY)>420 || Math.hypot(target.x-enemy.homeX,target.y-enemy.homeY)>470)){
             enemy.state=`chase`;enemy.stateTime=0;enemy.bossSweep=false;enemy.bossAttack=null;enemy.hitCd=Math.max(enemy.hitCd,.8);
             target={x:enemy.homeX,y:enemy.homeY};directionX=target.x-enemy.x;directionY=target.y-enemy.y;distance=Math.hypot(directionX,directionY)||1;directionX/=distance;directionY/=distance;
         }
         if(definition.bossTier){const k=Math.hypot(enemy.kx,enemy.ky);if(k>35){enemy.kx*=35/k;enemy.ky*=35/k;}}
         let velocityX = 0, velocityY = 0, finishLunge = false;
-        switch ((enemy.stateTime += dt, enemy.state)) {
+        if (definition.edgeCaster) {
+            enemy.stateTime += dt;
+            const v = this.edgeCasterStep(enemy, definition, target, chaseSpeed, dt);
+            velocityX = v.x;
+            velocityY = v.y;
+        }
+        else switch ((enemy.stateTime += dt, enemy.state)) {
             case `chase`: {
                 const waypoint = this.chaseWaypoint(enemy, target, definition.radius, dt);
                 const wx = waypoint.x - enemy.x, wy = waypoint.y - enemy.y, wd = Math.hypot(wx, wy) || 1;
@@ -368,7 +384,7 @@ var EnemySystem = class {
                     enemy.state = `lunge`;
                     enemy.stateTime = 0;
                     if(enemy.bossSweep){this.resolveBossSweep(enemy,definition);enemy.state=`recover`;enemy.hitCd=definition.hitInterval;}
-                    if(definition.ranged){this.missiles.push({x:enemy.x,y:enemy.y,vx:enemy.dirx*definition.ranged.speed,vy:enemy.diry*definition.ranged.speed,life:1.0,damage:definition.contactDamage,id:enemy.id,spear:enemy.defId===`gnollSkirmisher`});enemy.hitCd=definition.hitInterval;}
+                    if(definition.ranged){this.missiles.push({x:enemy.x,y:enemy.y,vx:enemy.dirx*definition.ranged.speed,vy:enemy.diry*definition.ranged.speed,life:1.0,damage:definition.contactDamage*(enemy.dmgMult??1),id:enemy.id,spear:enemy.defId===`gnollSkirmisher`});enemy.hitCd=definition.hitInterval;}
                     velocityX = 0;
                     velocityY = 0;
                 }
@@ -430,6 +446,85 @@ var EnemySystem = class {
         enemy.kx *= p;
         enemy.ky *= p;
     }
+    /** Видимий прямокутник камери (світові одиниці); без сцени — запасний 480x270 навколо лідера. */
+    casterView() {
+        const v = this.squad.commandViewport, h = this.squad.leader;
+        return v && v.w > 20 && v.h > 20 ? v : { x: h.x - 240, y: h.y - 135, w: 480, h: 270 };
+    }
+    /**
+     * Чаклун біля краю екрана. Рух лише всередину: ціль — найближча точка «внутрішнього» прямокутника
+     * (видимий екран, звужений на половину смуги edgeBand). Хто вже глибше всередині — стоїть і кастує, назад до краю не йде.
+     * Хто опинився за екраном (гравець утік) — повертається всередину до смуги. Каст лише коли видно на екрані.
+     * Повертає швидкість {x, y}.
+     */
+    edgeCasterStep(enemy, def, target, speed, dt) {
+        const c = def.edgeCaster, v = this.casterView();
+        if (enemy.state === `recoil`) {
+            if (enemy.stateTime >= (enemy.recoilDuration ?? .3)) { enemy.state = `chase`; enemy.stateTime = 0; }
+            return { x: 0, y: 0 };
+        }
+        if (enemy.state === `recover`) {
+            if (enemy.stateTime >= .5) { enemy.state = `chase`; enemy.stateTime = 0; }
+            return { x: 0, y: 0 };
+        }
+        if (enemy.state === `cast`) {
+            enemy.faceX = target.x >= enemy.x ? 1 : -1;
+            if (enemy.stateTime >= c.castTime) {
+                const t = this.targetPos(enemy);
+                if (!t.concealed && t !== enemy.decoy) {
+                    this.fields ??= [];
+                    this.fields.push({ x: t.x, y: t.y, r: c.fieldRadius, delay: c.damageDelay, t: 0, damage: c.damage * (enemy.dmgMult ?? 1), id: enemy.id });
+                    this.bus.emit(`hexCast`, { x: enemy.x, y: enemy.y, tx: t.x, ty: t.y, id: enemy.id });
+                }
+                enemy.state = `chase`;
+                enemy.stateTime = 0;
+                enemy.hitCd = c.cooldown;
+            }
+            return { x: 0, y: 0 };
+        }
+        // chase: рух до найближчої точки внутрішнього прямокутника (опуклий, тому крок завжди всередину екрана).
+        enemy.state = `chase`;
+        const ix = v.w * c.edgeBand * .5, iy = v.h * c.edgeBand * .5;
+        const gx = clamp(enemy.x, v.x + ix, v.x + v.w - ix), gy = clamp(enemy.y, v.y + iy, v.y + v.h - iy);
+        const gd = Math.hypot(gx - enemy.x, gy - enemy.y);
+        let vx = 0, vy = 0;
+        enemy.moving = gd > 1.5;
+        if (gd > 1.5) {
+            const w = this.chaseWaypoint(enemy, { x: gx, y: gy }, def.radius, dt), wx = w.x - enemy.x, wy = w.y - enemy.y, wd = Math.hypot(wx, wy) || 1;
+            vx = wx / wd * speed;
+            vy = wy / wd * speed;
+            enemy.faceX = vx >= 0 ? 1 : -1;
+        }
+        else enemy.faceX = target.x >= enemy.x ? 1 : -1;
+        const visible = enemy.x > v.x + def.radius && enemy.x < v.x + v.w - def.radius && enemy.y > v.y + def.radius && enemy.y < v.y + v.h - def.radius;
+        const dist = Math.hypot(target.x - enemy.x, target.y - enemy.y);
+        if (visible && enemy.hitCd <= 0 && !target.concealed && target !== enemy.decoy && dist <= c.castRange) {
+            enemy.state = `cast`;
+            enemy.stateTime = 0;
+            return { x: 0, y: 0 };
+        }
+        return { x: vx, y: vy };
+    }
+    /** Поля чаклунів: після затримки б'ють усіх живих котів у радіусі (крім дружніх зон), потім зникають. */
+    updateHexFields(dt) {
+        if (!this.fields?.length) return;
+        const h = this.squad.leader;
+        for (const f of this.fields) {
+            f.t += dt;
+            if (f.t < f.delay || f.done) continue;
+            f.done = true;
+            this.bus.emit(`hexBurst`, { x: f.x, y: f.y, r: f.r });
+            for (const u of [h, ...this.squad.aliveUnits()]) {
+                if (u.dead || u.hp <= 0 || u.mode === `down`) continue;
+                if (Math.hypot(u.x - f.x, u.y - f.y) > f.r + (u === h ? this.squad.cfg.leaderRadius : this.squad.cfg.unitRadius) * .5) continue;
+                if ((this.world.zones ?? []).some(z => z.kind === `friendly` && Math.hypot(z.x - u.x, z.y - u.y) < z.r)) continue;
+                if (u === h) this.squad.damageLeader(f.damage, f.x, f.y, `enemy:${f.id}`);
+                else this.squad.damageUnit(u, f.damage, `enemy:${f.id}`, f.x, f.y);
+            }
+        }
+        // Спалах після удару видно ще 0.3 с.
+        this.fields = this.fields.filter(f => f.t < f.delay + .3);
+    }
     resolveBossSweep(enemy,def){
         const h=this.squad.leader,attack=enemy.bossAttack??def.sweep;
         if(!attack)return;
@@ -440,7 +535,7 @@ var EnemySystem = class {
             if(d>attack.range+(u===h?this.squad.cfg.leaderRadius:this.squad.cfg.unitRadius)||!this.lineClear(enemy.x,enemy.y,u.x,u.y))continue;
             if(d>1&&(dx*enemy.dirx+dy*enemy.diry)/d<Math.cos(attack.arc)-1e-6)continue;
             if((this.world.zones??[]).some(z=>z.kind===`friendly`&&Math.hypot(z.x-u.x,z.y-u.y)<z.r))continue;
-            if(u===h)this.squad.damageLeader(def.contactDamage,enemy.x,enemy.y,`enemy:${enemy.id}`);else this.squad.damageUnit(u,def.contactDamage,`enemy:${enemy.id}`,enemy.x,enemy.y);
+            if(u===h)this.squad.damageLeader(def.contactDamage*(enemy.dmgMult??1),enemy.x,enemy.y,`enemy:${enemy.id}`);else this.squad.damageUnit(u,def.contactDamage*(enemy.dmgMult??1),`enemy:${enemy.id}`,enemy.x,enemy.y);
         }
         enemy.bossSweep=false;
     }
@@ -546,7 +641,7 @@ var EnemySystem = class {
                 u, min, d, dx: d > 1e-6 ? dx / d : -Math.cos(u.heading ?? 0), dy: d > 1e-6 ? dy / d : -Math.sin(u.heading ?? 0)
             };
         };
-        if (attack && m.hitCd <= 0 && (m.state === `lunge` || (m.state === `chase` && !def.bossTier))) {
+        if (attack && def.contactDamage > 0 && m.hitCd <= 0 && (m.state === `lunge` || (m.state === `chase` && !def.bossTier))) {
             // Stable minimum, equivalent to the old sorted snapshot, no arrays.
             let c = null;
             for (const u of heroes) {
@@ -556,9 +651,9 @@ var EnemySystem = class {
             }
             if (c) {
                 if (c.u === h)
-                    squad.damageLeader(def.contactDamage, m.x, m.y, `enemy:${m.id}`);
+                    squad.damageLeader(def.contactDamage*(m.dmgMult??1), m.x, m.y, `enemy:${m.id}`);
                 else
-                    squad.damageUnit(c.u, def.contactDamage, `enemy:${m.id}`,m.x,m.y);
+                    squad.damageUnit(c.u, def.contactDamage*(m.dmgMult??1), `enemy:${m.id}`,m.x,m.y);
                 this.afterHit(m, def.hitInterval, def.selfKnockback, c.u.x, c.u.y, c.dx, c.dy);
             }
         }

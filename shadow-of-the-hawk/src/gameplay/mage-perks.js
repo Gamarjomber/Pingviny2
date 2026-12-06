@@ -167,7 +167,7 @@ var MagePerks = class {
         const e = this.enemies.list.find(e => e.id === ev.enemyId);
         if (!e || e.dead) return;
         const amount = u.fireCharm; u.fireCharm = 0;
-        this.enemies.hurt(e, amount, u.x, u.y, 0, 'charm', attackOrigin(u));
+        this.enemies.hurt(e, rollDamage(amount, this.squad, this.sim.rng, u), u.x, u.y, 0, 'charm', attackOrigin(u), LAST_DAMAGE_ROLL_CRIT);
         this.blasts.push({kind:'charm', x:e.x, y:e.y, r:10, life:.35, max:.35});
     }
     onEnemyKilled(e) {

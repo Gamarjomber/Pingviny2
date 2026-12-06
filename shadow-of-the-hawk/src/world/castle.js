@@ -187,7 +187,7 @@ function createForestWaveArena() {
     for (const [x, y, w, h] of ruins) solids.push({ kind: `rect`, x, y, w, h });
     return {
         width, height, solids, spawn, decor: `forest`, floorTint: 0x18331f, zones,
-        defaultEnemyPool: [`koboldKnife`,`koboldKnife`,`koboldSpear`,`koboldSlinger`,`forestWolf`,`forestSpider`,`wildBoar`,`gnollRaider`]
+        defaultEnemyPool: [`koboldKnife`,`koboldKnife`,`koboldSpear`,`koboldSlinger`,`hoodedHexer`,`forestWolf`,`forestSpider`,`wildBoar`,`gnollRaider`]
     };
 }
 
@@ -393,7 +393,8 @@ function drawExpeditionForest(scene,arena){
     /** @type {Array<any>} */
     const decals=[];
     const wet=makeForestDensity((arena.seed^0x7a11e)>>>0),area=arena.width*arena.height/1e4;
-    const inBuilding=(x,y)=>arena.zones.some(z=>z.building?.kind===`rect`&&x>z.building.x-6&&x<z.building.x+z.building.w+6&&y>z.building.y-6&&y<z.building.y+z.building.h+6);
+    const inBuilding=(x,y)=>arena.zones.some(z=>(z.building?.kind===`rect`&&x>z.building.x-6&&x<z.building.x+z.building.w+6&&y>z.building.y-6&&y<z.building.y+z.building.h+6)
+        ||(z.rect&&x>z.rect.x+20&&x<z.rect.x+z.rect.w-20&&y>z.rect.y+20&&y<z.rect.y+z.rect.h-20));
     const add=(kind,key,x,y,sc=L.scale)=>{if(!inBuilding(x,y))decals.push({kind,key,x,y,sc});};
     for(let i=0;i<area*L.per100.patch;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height);if(wet(x,y)<.12)add(`img`,pick(`patch`,N.patch),x,y,L.scale*rng.range(.7,1.2));}
     for(let i=0;i<area*L.per100.tuft;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height);if(rng.next()<.75+wet(x,y))add(`img`,pick(`tuft`,N.tuft),x,y);}
@@ -405,6 +406,7 @@ function drawExpeditionForest(scene,arena){
         add(`img`,r<.45?pick(`bush_d`,N.bush):r<.7?pick(`rock`,N.rock):r<.85?pick(`stump`,N.stump):pick(`bush_g`,N.bush),x,y,L.scale*rng.range(.8,1.1));}
     const walled=new Set(arena.solids.filter(s=>s.type===`wall`).map(s=>s.zone));
     for(const z of arena.zones){
+        if(z.pack)continue;
         // У кладовищі й руїнах — більше кам'яних плиток (як на пікчі-референсі).
         const extra=z.id===`cemetery`||z.id===`abandonedPost`?40:12;
         for(let i=0;i<extra;i++){const a=rng.range(0,TAU),d=Math.sqrt(rng.next())*z.r*.75;add(`img`,pick(`flake`,N.flake),z.x+Math.cos(a)*d,z.y+Math.sin(a)*d);}
@@ -419,6 +421,7 @@ function drawExpeditionForest(scene,arena){
         ctx.lineJoin=`round`;ctx.lineCap=`round`;ctx.strokeStyle=L.road;
         for(const road of arena.roads){ctx.beginPath();road.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineWidth=road.halfWidth*.7;ctx.stroke();}
         for(const z of arena.zones){
+            if(z.pack)continue;
             ctx.fillStyle=L.zoneFloor[z.id]??`rgba(60,60,60,0.16)`;
             if(walled.has(z.id)){const S=Math.round(z.r*FOREST_GLADE.walls.half);ctx.fillRect(z.x-S,z.y-S,S*2,S*2);}
             else{ctx.beginPath();for(let i=0;i<40;i++){const a=i*Math.PI/20,r=z.r*.85+10*Math.sin(i*1.8+z.x)+8*Math.sin(i*.63+z.y);i?ctx.lineTo(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r):ctx.moveTo(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r);}ctx.closePath();ctx.fill();}
@@ -452,8 +455,11 @@ function drawExpeditionForest(scene,arena){
     }
     drawGladeWalls(scene,arena);
     for(const z of arena.zones){
-        drawZoneStructure(scene,z,rng);
-        scene.add.text(z.x,z.y-z.r-18,z.name,{fontFamily:`monospace`,fontSize:`16px`,color:`#d4c9ac`,stroke:`#171a13`,strokeThickness:3}).setOrigin(.5).setDepth(6).setResolution(2);
+        // RC37.96: арена пака — своя земля, оклюдери, вогонь і крони (world/arena-pack.js); інакше — процедурна споруда.
+        if(z.pack)drawPackZone(scene,arena,z);else drawZoneStructure(scene,z,rng);
+        const ty=z.rect?z.rect.y+28:z.y-z.r-18;
+        scene.add.text(z.x,ty,z.name,{fontFamily:`monospace`,fontSize:`16px`,color:z.event?`#e8d58a`:`#d4c9ac`,stroke:`#171a13`,strokeThickness:3}).setOrigin(.5).setDepth(11).setResolution(2);
+        if(z.event&&z.place)scene.add.text(z.x,ty+15,z.place,{fontFamily:`monospace`,fontSize:`11px`,color:`#a89f86`,stroke:`#171a13`,strokeThickness:3}).setOrigin(.5).setDepth(11).setResolution(2);
     }
     drawForestAtmosphere(scene,arena);
 }
@@ -487,6 +493,7 @@ function drawGladeWalls(scene,arena){
 }
 
 function drawArena(scene, arena) {
+    if(arena.pack){drawPackArena(scene,arena);return;}
     if(arena.procedural){drawExpeditionForest(scene,arena);return;}
     createFloorTexture(scene);
     scene.add.tileSprite(0, 0, arena.width, arena.height, FLOOR_TEXTURE_KEY).setOrigin(0, 0).setDepth(0);

@@ -14,6 +14,9 @@ function setup(cls='mage',roster=['knight','rogue']){
 const spawn=(s,x,y,hp=5000)=>{const e=s.enemies.spawn('wolf',x,y);e.hp=e.maxHp=hp;e.state='recover';e.hitCd=99;s.enemies.rebuildGrid();return e;};
 const give=(u,id,n=1)=>{perkState(u);for(let i=0;i<n;i++)perkApply(u,id);};
 const dealtBy=(s,u)=>{const box={by:{},sum:0};s.bus.on('damage',e=>{if(e.kind==='enemy'&&e.attackerId===(u.id??'leader')){box.by[e.enemyId]=(box.by[e.enemyId]??0)+e.amount;box.sum+=e.amount;}});return box;};
+// Прибуття на точку Deploy і повернення в загін (без руху загону) — для Deploy-скіла (двійник).
+const arrive=(s,u)=>{u.mode='hold';u.deployArrived=true;s.perks.deploy.update(1/120);};
+const leave=(s,u)=>{u.mode='chain';u.deployArrived=false;s.perks.deploy.update(1/120);};
 const tick=(rp,sec)=>{for(let i=0;i<Math.round(sec*120);i++){rp.enemies.clock+=1/120;rp.update(1/120);}};
 const input=(o={})=>({orders:[],targetAngle:null,turnAxis:0,dash:false,brake:false,ability:false,...o});
 const aa=(s,u)=>{u.atkCd=0;s.combat.updateUnit(u,0);};
@@ -85,16 +88,17 @@ test('night hunt: in Deployment every 10 s — 5 s in the Shadow, jumps perform 
 });
 test('double: deploying the Rogue leaves a shadow in her place; it is deployed first, cuts with the sickle and the thread',()=>{
     const {s,q,rp,ro}=setup();give(ro,'rogue.double');q.tactical=true;q.sendCd=0;tick(rp,1/120);
-    assert(q.sendTail(ro.x+300,ro.y));assert.equal(ro.mode,'travel');tick(rp,1/120);const dbl=rp.doubles[0];assert(dbl&&dbl.follow,'shadow in the squad');assert(near(dbl.left,6,.02));
+    assert(q.sendTail(ro.x+300,ro.y));assert.equal(ro.mode,'travel');tick(rp,1/120);assert.equal(rp.doubles.length,0,'no shadow before arrival');
+    arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&dbl.follow,'shadow in the squad');assert.equal(dbl.left,Infinity,'lives while she is deployed');assert.equal(dbl.share,40,'card: 40% Attack');
     q.sendCd=0;const chain=q.chain.length;assert(q.sendTail(ro.x-200,ro.y+200));assert.equal(q.chain.length,chain,'the double went, not a cat');assert(!dbl.follow&&dbl.dest);
     const e=spawn(s,dbl.x+30,dbl.y),d=dealtBy(s,ro);dbl.dest=null;tick(rp,.5);assert(near(d.by[e.id],rp.attack(ro)*.4),'sickle 40%: '+(d.by[e.id]/rp.attack(ro)));
     ro.x=dbl.x+80;ro.y=dbl.y;const mid=spawn(s,dbl.x+50,dbl.y-1),d2=dealtBy(s,ro);dbl.thread=0;dbl.sickle=9;rp.update(1/120);assert(near(d2.by[mid.id],rp.attack(ro)*.4),'thread');
-    tick(rp,6);assert.equal(rp.doubles.length,0,'gone after 6 s');
+    leave(s,ro);assert(near(dbl.left,6,.02),'card: stays 6 s after she returns');tick(rp,6.05);assert.equal(rp.doubles.length,0,'gone after 6 s');
 });
 test('double in Classic: a bite that cuts the Rogue off leaves a shadow; the leader can bite the shadow to deploy it',()=>{
     const {s,q,rp,ro}=setup();give(ro,'rogue.double');tick(rp,1/120);
-    assert(q.splitAt(q.chain.indexOf(ro)));assert.equal(ro.mode,'hold');tick(rp,1/120);
-    const dbl=rp.doubles[0];assert(dbl&&dbl.follow,'shadow in the squad after a classic split');assert(near(dbl.left,6,.02));
+    assert(q.splitAt(q.chain.indexOf(ro)));assert.equal(ro.mode,'hold');tick(rp,1/120);arrive(s,ro);
+    const dbl=rp.doubles[0];assert(dbl&&dbl.follow,'shadow in the squad after a classic split');assert.equal(dbl.left,Infinity);
     const h=q.leader;h.x=dbl.x;h.y=dbl.y;tick(rp,1/120);assert(dbl.follow,'spawned under the leader: needs an exit first');
     h.x=dbl.x+60;tick(rp,1/120);h.x=dbl.x;h.y=dbl.y;q.biteCooldownLeft=0;q.biteNeedsExit=false;tick(rp,1/120);
     assert(!dbl.follow&&!dbl.dest,'bitten → deployed in place');assert(q.biteCooldownLeft>0,'shares the bite cooldown');
@@ -107,7 +111,7 @@ test('double in Classic: cutting the chain also deploys shadows that trail the t
 });
 test('double in Tactical Command: the shadow can be sent even when no cat is left in the chain',()=>{
     const {s,q,rp,ro}=setup('mage',['rogue']);give(ro,'rogue.double');q.tactical=true;q.sendCd=0;tick(rp,1/120);
-    assert(q.sendTail(ro.x+300,ro.y));tick(rp,1/120);const dbl=rp.doubles[0];assert(dbl&&dbl.follow);assert.equal(q.chain.length,0,'no cats left');
+    assert(q.sendTail(ro.x+300,ro.y));tick(rp,1/120);arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&dbl.follow);assert.equal(q.chain.length,0,'no cats left');
     q.sendCd=0;assert(q.sendTail(ro.x-200,ro.y+200),'the shadow goes');assert(!dbl.follow&&dbl.dest);
 });
 test('the shadow is a unit like the mage illusion: rogue sprite, black silhouette, no HP; enemies cannot hurt it',()=>{
@@ -167,4 +171,12 @@ test('red X slash: on a kill during Night Hunt and on an Executioner finish, not
     rp.fxList.length=0;ro.rf.hunt={left:5,jumps:1,next:9,hits:new Map,age:1,leap:null};s.rng.next=()=>.99;const x3=spawn(s,960,900,100);x3.hp=1;rp.strike(ro,x3,5);assert(rp.fxList.some(f=>f.key==='xslash'),'hunt kill: X');
 });
 test('wedge and Night Hunt switch off the plain AA animation cycle',()=>{const {s,ro}=setup();assert(!s.perks.suppressBasic(ro));give(ro,'rogue.style.wedge');assert(s.perks.suppressBasic(ro));});
+test('deploy skill: the Rogue teleports to her Deploy point; without the card her double has 30% Attack and vanishes when she returns',()=>{
+    const {s,q,rp,ro}=setup();q.tactical=true;q.sendCd=0;const x0=ro.x;
+    assert(q.sendTail(ro.x+300,ro.y));const g=q.groups.find(g=>g.units.includes(ro)),dest={...g.destination};
+    q.updateTravel(g,.06);assert(near(ro.x,x0,1),'blinks after a short vanish');q.updateTravel(g,.07);
+    assert(near(ro.x,dest.x)&&near(ro.y,dest.y),'at the Deploy point at once');assert.equal(ro.mode,'hold');
+    arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&dbl.follow&&dbl.share===30,'base double 30%');
+    leave(s,ro);assert.equal(dbl.left,0,'vanishes with her return');tick(rp,1/120);assert.equal(rp.doubles.length,0);
+});
 fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));console.log(JSON.stringify(rows.map(r=>r.pass?r.name:{fail:r.name,error:r.error.split('\n').slice(0,3).join(' | ')}),null,1));if(rows.some(x=>!x.pass))process.exitCode=1;

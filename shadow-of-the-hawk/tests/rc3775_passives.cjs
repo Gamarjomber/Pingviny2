@@ -86,7 +86,7 @@ test('skald: a note every 10 s; yellow +15% attack speed, red +15% attack, blue 
 });
 test('priest AA heal: 50% of attack + 1% of the target max HP, once per 1.5 s; field tick 1, casts 5/7',()=>{
     const a=HERO_CLASSES.priest.attack;assert.equal(a.healAttack,.5);assert.equal(a.healMaxHp,.01);assert.equal(a.interval,1.5);
-    const {s,q,units:[kn,pr]}=setup('knight',['knight','priest']);kn.hp=50;const hp=kn.hp;for(let i=0;i<300&&kn.hp===hp;i++)s.update(1/120,input());const st=formationStats(q,pr);assert(Math.abs(kn.hp-hp-(40*.5+kn.maxHp*.01)*st.healing)<1e-6,String(kn.hp-hp));assert.deepEqual({...PRIEST_HEAL},{fieldTick:1,holdCast:5,chainCast:7});
+    const {s,q,units:[kn,pr]}=setup('knight',['knight','priest']);kn.hp=50;const hp=kn.hp;for(let i=0;i<300&&kn.hp===hp;i++)s.update(1/120,input());const st=formationStats(q,pr);assert(Math.abs(kn.hp-hp-(core.classStats('priest').attack*.5+kn.maxHp*.01)*st.healing*core.classStats('priest').healing/100)<1e-6,String(kn.hp-hp));assert.deepEqual({...PRIEST_HEAL},{fieldTick:1,holdCast:5,chainCast:7});
 });
 test('old automatic class skills are off: no casts, innates or pickup arts',()=>{
     const {s,q,units}=setup('knight',['priest','mage','knight']);const k=s.combat.skills;let casts=0;s.bus.on('skillCast',()=>casts++);for(const u of units){u.skillCd=0;u.hp=u.maxHp*.5;}spawn(s,540,500);
@@ -99,7 +99,7 @@ test('only AA, passives, leader F and card buffs remain: every legacy combat mec
     s.update(1/120,input({ability:true}));run(s,.5);assert(s.warrior.abilityTimeLeft>0);assert.equal(q.abilitySpeed,0);assert(!(e.slowTime>0),'paladin F no longer slows');
 });
 test('rogue stealth is a fixed 20 s cycle: hits, dashes and F do not restart it',()=>{
-    const {s,q,p,units:[r]}=setup('knight',['rogue','mage']);run(s,20.1);assert(r.rogueStealth);run(s,4.9);s.bus.emit('dash',{});assert(!r.rogueStealth);
+    const {s,q,p,units:[r]}=setup('knight',['rogue','mage']);/* таймер, не бій: розбійниця не має впасти від вовка */r.hp=r.maxHp=1e6;run(s,20.1);assert(r.rogueStealth);run(s,4.9);s.bus.emit('dash',{});assert(!r.rogueStealth);
     const e=spawn(s,r.x+20,r.y);run(s,10);s.bus.emit('abilityStart',{classId:'knight'});run(s,5.05);assert(r.rogueStealth,'stealth again at 40 s, not 45 s');
 });
 test('mage basic attack: no knockback, no pierce; leader F has no fire vortex',()=>{

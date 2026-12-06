@@ -9,13 +9,13 @@ function effectiveStats(q, u) {
     const range = (HERO_CLASSES[cls]?.attack?.range ?? base.range) * f.range * self.range;
     const cur = {
         hp: u.maxHp,
-        attack: base.attack,
+        attack: unitStats(u).attack,
         attackSpeed: base.attackSpeed * f.rate,
         critChance: critChanceOf(u, q) * 100,
         critDamage: critMultOf(u) * q.modifiers.get('critMult') * 100,
         defence: (1 - incoming) * 100,
         // Damage % — сумарне підсилення шкоди від усіх джерел (стат класу теж сюди входить).
-        damage: (damageMult - 1) * 100,
+        damage: (damageMult / unitAttackRatio(u) - 1) * 100,   // Атака кота окремо — у рядку attack
         range,
         healing: base.healing * f.healing
     };
@@ -37,7 +37,7 @@ function statSources(q, u, cls) {
     // Пасивки.
     const P = CLASS_PASSIVES;
     if (cls === 'swordsman' && q.passives?.lone(u)) add(statLang('Alone (passive)', 'На самоті (пасивка)', 'В одиночестве (пассивка)'), `+${Math.round((P.swordsman.damage - 1) * 100)}% ${statLang('damage', 'шкоди', 'урона')}, +${Math.round((P.swordsman.rate - 1) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')}, +${P.swordsman.heal} ${statLang('HP per AA hit (once per', 'ХП за влучання АА (раз на', 'HP за попадание АА (раз в')} ${P.swordsman.healEvery} ${statLang('s)', 'с)', 'с)')}`);
-    if (cls === 'warrior' && (u.warriorStacks ?? 0) > 0) add(statLang('Rage stacks', 'Стаки люті', 'Стаки ярости'), `${u.warriorStacks}/${P.warrior.maxStacks}: +${Math.round(u.warriorStacks * P.warrior.perStack * 100)}% ${statLang('wave chance', 'шансу хвилі', 'шанса волны')} · ${statLang('fade in', 'згорять через', 'сгорят через')} ${left(P.warrior.decay - (c - (u.warriorHurtAt ?? c)))}`);
+    if (cls === 'warrior' && (u.warriorStacks ?? 0) > 0) add(statLang('Rage stacks', 'Стаки люті', 'Стаки ярости'), `${u.warriorStacks}/${warriorRageMax(u)}: +${Math.round(u.warriorStacks * P.warrior.perStack * 100)}% ${statLang('wave chance', 'шансу хвилі', 'шанса волны')} · ${statLang('fade in', 'згорять через', 'сгорят через')} ${left(P.warrior.decay - (c - (u.warriorHurtAt ?? c)))}`);
     if (cls === 'mage') add(statLang('Mage stacks', 'Стаки мага', 'Стаки мага'), (u.mageBurst ?? 0) > 0 ? `${statLang('burst', 'серія', 'серия')}: ${u.mageBurst} AA ×${P.mage.burstRate}` : `${u.mageStacks ?? 0}/${P.mage.stacks}`);
     if (cls === 'rogue') add(statLang('Reaction', 'Реакція', 'Реакция'), u.rogueReact ? statLang('ready', 'готова', 'готова') : `${statLang('in', 'через', 'через')} ${left(u.rogueTimer ?? P.rogue.every)}`);
     if (cls === 'knight' && (u.palReady ?? 0) > c) add(statLang('Paladin shield', 'Щит паладина', 'Щит паладина'), `${statLang('cooldown', 'перезарядка', 'перезарядка')} ${left(u.palReady - c)}`);
@@ -67,11 +67,20 @@ function statSources(q, u, cls) {
     if ((u.fireCharm ?? 0) > 0) add(perkText(PERK_BY_ID['mage.charm'].name), `+${Math.round(u.fireCharm)} ${statLang('to the next hit', 'до наступного удару', 'к следующему удару')}`);
     if ((u.wrathLeft ?? 0) > 0) add(perkText(PERK_BY_ID['knight.wrath'].name), `+${Math.round(KNIGHT_PERKS.wrath.damage * 100)}% ${statLang('damage', 'шкоди', 'урона')}, +${Math.round((u.wrathRate ?? 0) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${left(u.wrathLeft)}`);
     if ((u.protectLeft ?? 0) > 0) add(perkText(PERK_BY_ID['knight.protect'].name), `+${Math.round((u.protectRate ?? 0) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${left(u.protectLeft)}${u.protectBlock ? ' · ' + statLang('next hit blocked', 'наступна шкода заблокована', 'следующий урон заблокирован') : ''}`);
+    // Воїн: Шаленство, Берсерк, Під знаменом, Невмирущий, Буря клинків.
+    const wf = u.wf;
+    if (wf?.frenzy > 0 && perkStyle(u) === 'frenzy') add(perkText(PERK_BY_ID['warrior.style.frenzy'].name), `${wf.frenzy} × +${perkN(u, 'warrior.style.frenzy')}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')}`);
+    if (warriorBerserk(u) > 0) add(perkText(PERK_BY_ID['warrior.berserk'].name), `+${Math.round(warriorBerserk(u) * 100)}% ${statLang('damage and attack speed', 'шкоди і швидкості атаки', 'урона и скорости атаки')}`);
+    if ((u.bannerLeft ?? 0) > 0) add(perkText(PERK_BY_ID['warrior.banner'].name), `+${Math.round((u.bannerDamage ?? 0) * 100)}% ${statLang('damage', 'шкоди', 'урона')} · ${left(u.bannerLeft)}`);
+    if ((u.undyingLeft ?? 0) > 0) add(perkText(PERK_BY_ID['warrior.undying'].name), `${statLang('HP cannot drop below 1', 'ХП не падає нижче 1', 'ОЗ не падает ниже 1')} · ${left(u.undyingLeft)}`);
+    if (wf?.storm > 0) add(perkText(PERK_BY_ID['warrior.bladestorm'].name), left(wf.storm));
     const sf = u.sf;
     if (sf?.focus > 0) add(perkText(PERK_BY_ID['swordsman.focus'].name), `${sf.focus} × +${perkN(u, 'swordsman.focus')}% ${statLang('to the next attack', 'до наступної атаки', 'к следующей атаке')}`);
     if (sf && sf.sudden > 0 && (sf.suddenUntil ?? 0) > c) add(perkText(PERK_BY_ID['swordsman.sudden'].name), `+${sf.sudden * perkN(u, 'swordsman.sudden')}% ${statLang('crit damage', 'шкоди криту', 'урона крита')} · ${left(sf.suddenUntil - c)}`);
     if ((u.lastStandLeft ?? 0) > 0) add(perkText(PERK_BY_ID['swordsman.laststand'].name), `+${Math.round((u.lastStandBonus ?? 0) * 100)}% ${statLang('damage, immortal', 'шкоди, безсмертя', 'урона, бессмертие')} · ${left(u.lastStandLeft)}`);
     if ((u.windLeft ?? 0) > 0) add(perkText(PERK_BY_ID['swordsman.wind'].name), `+${Math.round((u.windRate ?? 0) * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${left(u.windLeft)}`);
+    if ((u.gf?.volley ?? 0) > 0) add(perkText(PERK_BY_ID['gunner.volley'].name), `+${Math.round(GUNNER_PERKS.volley.rate * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')} · ${u.gf.volley} ${statLang('shots', 'постр.', 'выстр.')}`);
+    if (u.gf?.stealth) add(perkText(PERK_BY_ID['gunner.sniper'].name), `${statLang('stealth', 'стелс', 'стелс')}: +${perkN(u, 'gunner.sniper')}% ${statLang('crit chance', 'шансу криту', 'шанса крита')}, +${GUNNER_PERKS.sniper.range} ${statLang('range', 'дальності', 'дальности')}, +${Math.round(GUNNER_PERKS.sniper.rate * 100)}% ${statLang('attack speed', 'швидкості атаки', 'скорости атаки')}`);
     const shield = (u.shield ?? 0) + (u.fieldShield ?? 0);
     if (shield > 0) add(statLang('Shield', 'Щит', 'Щит'), String(Math.round(shield)));
     return out;

@@ -63,7 +63,7 @@ function installLabTools(scene) {
     const select = (options, value) => { const s = el('select'); for (const [v, t] of options) { const o = el('option', '', t); o.value = v; s.append(o); } if (value !== undefined) s.value = value; return s; };
     const button = (text, fn) => { const b = el('button', '', text); b.type = 'button'; b.onclick = e => { e.stopPropagation(); b.blur(); fn(); }; return b; };
     const enemyName = id => { const n = ENEMY_DEFS[id].name; return typeof n === 'string' ? n : id; };
-    const enemyIds = Object.keys(ENEMY_DEFS).sort((a, b) => (!!ENEMY_DEFS[a].bossTier - !!ENEMY_DEFS[b].bossTier) || enemyName(a).localeCompare(enemyName(b)));
+    const enemyIds = Object.keys(ENEMY_DEFS).sort((a, b) => (Number(!!ENEMY_DEFS[a].bossTier) - Number(!!ENEMY_DEFS[b].bossTier)) || enemyName(a).localeCompare(enemyName(b)));
     const classIds = Object.keys(HERO_CLASSES);
     const className = id => HERO_CLASSES[id].name ?? id;
 

@@ -9,8 +9,12 @@ var EnemyView = class {
     xpArt;
     xpSprites;
     ambientArt;
+    /** @type {any} */
+    scene;
+    xpClock = 0;
     constructor(scene, sim) {
         this.sim = sim;
+        this.scene = scene;
         this.g = scene.add.graphics().setDepth(12);
         // Легка тряска камери лише за явним запитом (удар воїна-лідера); бойові події її не викликають.
         sim.bus.on('screenShake', e => scene.cameras?.main?.shake(e.ms, e.power));
@@ -40,18 +44,20 @@ var EnemyView = class {
         this.drawAmbient();
     }
     drawExperience() {
-        const g=this.xpArt;g.clear();this.xpSprites.begin();
+        const g=this.xpArt;g.clear();this.xpSprites.begin();this.xpClock=this.scene.time.now/1000;
         for(const o of this.sim.mastery.orbs){
             if(!this.art.inView(o.x,o.y,8))continue;
-            const r=o.value>=5?5:o.value>=2?4.3:3.6;
-            if(!this.xpSprites.stamp('xp',o.x,o.y,0,r*2,r*2,.95))g.fillStyle(0x50cbe5,1).fillCircle(o.x,o.y,2.4);
+            // RC37.90: кульки в стилі Minecraft (номінал = розмір), переливаються й підстрибують.
+            const orb=xpOrbTexture(o.value,this.xpClock,o.phase??((o.x*.013+o.y*.007)%1)),size=XP_ORB_DISPLAY[orb.tier],bob=Math.sin(this.xpClock*4+(o.phase??0)*6)*1.2;
+            if(this.scene.textures.exists(orb.key)){if(!this.xpSprites.stampTexture(orb.key,o.x,o.y-2+bob,0,size,size,1))continue;}
+            else if(!this.xpSprites.stamp('xp',o.x,o.y,0,8,8,.95))g.fillStyle(0x50cbe5,1).fillCircle(o.x,o.y,2.4);
         }
         this.xpSprites.end();
     }
     drawAmbient() {
         this.ambientArt.begin();
         const zones=this.sim.arena?.zones??[];
-        for(const z of zones)if(z.id==='village'||z.id==='abandonedPost'){
+        for(const z of zones)if(!z.pack&&(z.id==='village'||z.id==='abandonedPost')){
             this.ambientArt.stamp('campfire',z.x+32,z.y-24,0,20,24,.9);
             this.ambientArt.stamp('embers',z.x+32,z.y-39,0,14,16,.5);
         }
@@ -110,7 +116,7 @@ var EnemyView = class {
             const dx = projectile.vx / magnitude, dy = projectile.vy / magnitude;
             let {x, y, visual} = projectile;
             // Молот паладина малює rendering/perk-effects.js (обертовий силует).
-            if (visual === 'hammer') continue;
+            if (visual === 'hammer' || visual === 'axe') continue;   // малюють perk-effects.js
             // Do not render flight inside the firing character. The simulation still owns collisions.
             if(projectile.origin&&projectile.sourceClass){
                 const traveled=Math.hypot(x-projectile.origin.x,y-projectile.origin.y);
@@ -162,6 +168,19 @@ var CombatView = class {
         this.shadow.clear();
         this.statusArt.begin();
         const view = this.scene.cameras.main.worldView;
+        // Поля чаклунів: коло-попередження наповнюється до удару, потім короткий спалах.
+        for (const f of this.sim.enemies.fields ?? []) {
+            const k = Math.min(1, f.t / f.delay), pulse = .5 + .5 * Math.sin(f.t * 18);
+            if (f.t < f.delay) {
+                this.tele.fillStyle(0x4b1f7a, .16 + .14 * k).fillCircle(f.x, f.y, f.r);
+                this.tele.fillStyle(0x8a4dff, .18 + .22 * k).fillCircle(f.x, f.y, f.r * k);
+                this.tele.lineStyle(1.2, 0xb98cff, .55 + .35 * pulse * k).strokeCircle(f.x, f.y, f.r);
+            } else {
+                const a = Math.max(0, 1 - (f.t - f.delay) / .3);
+                this.tele.fillStyle(0xd8c2ff, .55 * a).fillCircle(f.x, f.y, f.r * (1 + .15 * (1 - a)));
+                this.tele.lineStyle(2, 0x6be4ff, .9 * a).strokeCircle(f.x, f.y, f.r * (1 + .25 * (1 - a)));
+            }
+        }
         for (let t of [...this.sim.enemies.list.filter(m=>!m.dead),...this.sim.enemies.corpses]) {
             const corpse=t.age!==undefined;
             const pose=corpse?{angle:0,sx:1,sy:1,freeze:false}:impactPresentation(t,this.sim.enemies.clock);
@@ -191,18 +210,25 @@ var CombatView = class {
                 let e = countSpriteFrames(this.scene, r);
                 const clip=r+`_attack`, attacking=countSpriteFrames(this.scene,clip)>0 && [`windup`,`lunge`,`recover`,`recoil`].includes(frameState.state);
                 const af=frameState.state===`windup`?(frameState.stateTime<(t.bossAttack?.windup??def.lunge?.windup??.3)*.5?0:1):frameState.state===`lunge`?2:3;
-                const key = attacking?spriteTextureKey(clip,af):spriteTextureKey(r, Math.floor(frameState.anim * 7) % e);
+                let key = attacking?spriteTextureKey(clip,af):spriteTextureKey(r, Math.floor(frameState.anim * 7) % e);
+                // Чаклун: каст — кадри за прогресом касту; стоїть — idle; іде — хода.
+                if(def.edgeCaster){
+                    const cast=countSpriteFrames(this.scene,r+`_cast`),idle=countSpriteFrames(this.scene,r+`_idle`);
+                    if(frameState.state===`cast`&&cast>0)key=spriteTextureKey(r+`_cast`,Math.min(cast-1,Math.floor(frameState.stateTime/def.edgeCaster.castTime*cast)));
+                    else if(!frameState.moving&&idle>0)key=spriteTextureKey(r+`_idle`,Math.floor(frameState.anim*8)%idle);
+                    else key=spriteTextureKey(r,Math.floor(frameState.anim*10)%e);
+                }
                 if (n.texture.key !== key) n.setTexture(key);
             }
             else {
                 const frame = Math.floor(frameState.anim * 7) % 2;
                 if (n.frame.name !== frame) n.setFrame(frame);
             }
-            const x = Math.round(t.x), y = Math.round(t.y-(t.dropLeft??0)*70), flip = t.faceX < 0, depth = 8 + t.y / 1e5;
+            const x = Math.round(t.x), y = Math.round(t.y-(t.dropLeft??0)*70), flip = t.faceX < 0, depth = this.sim.arena.pack ? arenaSortDepth(this.sim.arena, t.y) : 8 + t.y / 1e5;
             const scale=visual?visual.scale * rosterVisual.scale/1.4:1;
             if (visual) n.setOrigin(flip?1-visual.ox:visual.ox,visual.oy);
             const fall=corpse?Math.min(1,deathProgress*2.5):0;
-            n.setScale(scale);
+            n.setScale(scale*(t.visualScale??1));
             // Preserve the original pixels and proportions. Only the terminal fallen pose is rotated.
             const fallen=corpse&&fall>=.7&&!def.bossTier&&!flying;
             n.setAngle(fallen?t.fallDir*90:0);
@@ -241,12 +267,11 @@ var CombatView = class {
                         g.beginPath();g.moveTo(t.x-dy*w,t.y+dx*w);g.lineTo(t.x+dx*reach-dy*w,t.y+dy*reach+dx*w);g.lineTo(t.x+dx*reach+dy*w,t.y+dy*reach-dx*w);g.lineTo(t.x+dy*w,t.y-dx*w);g.closePath();g.fillPath();
                     }else if(a.kind==='stomp')g.fillCircle(t.x,t.y,reachRadius);
                     else{g.beginPath();g.moveTo(t.x,t.y);g.arc(t.x,t.y,reachRadius,angle-a.arc,angle+a.arc,false);g.closePath();g.fillPath();}
-                }else{
-                    this.tele.lineStyle(2, 16728128, .35 + .5 * i);
-                    this.tele.lineBetween(t.x, t.y, t.x + t.dirx * r, t.y + t.diry * r);
                 }
-                this.tele.fillStyle(16728128, .9).fillRect(Math.round(t.x) - 1, Math.round(t.y) - 14, 2, 5);
-                this.tele.fillRect(Math.round(t.x) - 1, Math.round(t.y) - 7, 2, 2);
+                // Звичайний ворог перед ривком: без червоної лінії — лише маленький знак «!» над головою, що яснішає до ривка.
+                const mx=Math.round(t.x), my=Math.round(iconY)-8, alpha=.55+.45*Math.min(1,i);
+                this.tele.fillStyle(0x1a1012, .55*alpha).fillRect(mx-2, my-1, 4, 9);
+                this.tele.fillStyle(0xffd24a, alpha).fillRect(mx-1, my, 2, 5).fillRect(mx-1, my+6, 2, 2);
             }
         }
         for(const m of this.sim.enemies.missiles){if(m.spear){const a=Math.atan2(m.vy,m.vx);this.statusArt.stamp('spear',m.x,m.y,a,17,6,.95);}else{this.statusArt.stamp('bullet',m.x,m.y,Math.atan2(m.vy,m.vx),9,4,.9);}}
@@ -285,13 +310,14 @@ function spawnHitParticles(e, t, n) {
         if((map.get(key)??-Infinity)>now-ms)return false;
         if(map.size>=256)map.clear();map.set(key,now);return true;
     };
-    const flash=(key,x,y,size,ms,angle=0,alpha=.85)=>{
+    const flash=(key,x,y,size,ms,angle=0,alpha=.85,flipX=false)=>{
         if(hitActive>=48 || !e.textures.exists('vfx_'+key+'_0') || !reserve())return;
         hitActive++;
         const clip=VFX_CLIPS[key],start=clip?.smooth?0:(['hit','control','cleave','holy','blood','crit','dagger','quickdraw','shield'].includes(key)?.14:0);
         if(clip?.smooth){ms=Math.min(1100,Math.max(ms,clip.ms*.60));alpha=1;}
         const v=e.cameras?.main?.worldView;if(v?.width>0&&(x<v.x-size||x>v.right+size||y<v.y-size||y>v.bottom+size)){hitActive--;active--;return;}
         const img=applyVfxSprite(e.add.image(x,y,vfxFrame(key,clip?.smooth?vfxPresentationPhase(key,0):start)).setDepth(13).setRotation(angle).setAlpha(alpha),key,size,size);
+        if(flipX)img.setFlipX?.(true);
         img.setData('transientVfx',true);
         const phase={p:0};
         e.tweens.add({targets:phase,p:1,duration:ms,onUpdate:()=>{img.setTexture(vfxFrame(key,clip?.smooth?vfxPresentationPhase(key,phase.p):start+phase.p*(1-start)));img.setAlpha(alpha*(clip?.smooth?1:(phase.p>.85?(1-phase.p)/.15:1)));if(clip?.smooth&&!img.texture._vfxLinear){img.texture.setFilter(0);img.texture._vfxLinear=true;}},onComplete:()=>{hitActive--;release(img);}});
@@ -309,14 +335,16 @@ function spawnHitParticles(e, t, n) {
         if(bucket(recentFlash,x,y,90))flash('death',x,y,count>5?24:18,280,0,.7);
     }, o = (x,y,tx,ty,cls=null) => {
         const angle=Math.atan2(ty-y,tx-x);
-        const key=({knight:'shield',rogue:'dagger',swordsman:'quickdraw',warrior:'cleave'})[cls]??'cleave';
+        const key=({knight:'mace_smash',rogue:'rogue_slash',swordsman:'quickdraw',warrior:'cleave'})[cls]??'cleave';
         const distance=Math.hypot(tx-x,ty-y),reach=Math.min(distance*.65,14*vfxHeroScale());
+        // Паладин: удар булавою об землю в точці цілі (mace_smash не крутиться — земля лишається пласкою, лише дзеркало вліво).
         if(cls==='knight'){
-            flash('shield',x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),44*vfxHeroScale(),260,angle,.95);
-            flash('holy_impact',tx,ty-3*vfxHeroScale(),20*vfxHeroScale(),300,angle,.9);
+            flash('mace_smash',tx,ty+2*vfxHeroScale(),55*vfxHeroScale(),300,0,1,Math.cos(angle)<0);
             return;
         }
-        if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),(cls==='rogue'?26:cls==='knight'?30:39)*vfxHeroScale(),cls==='rogue'?150:190,angle,.82);
+        // Воїн — важкий півмісяць (cleave), самурай — довгий розріз іайдо (quickdraw), розбійниця — кинджал.
+        const size=(cls==='rogue'?43:cls==='swordsman'?39:cls==='warrior'?50:39)*vfxHeroScale();
+        if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),size,cls==='rogue'?150:230,angle,.95);
     };
     t.on(`abilityStart`, e => {
         // Skill-specific effects are emitted by the actual cast, not a generic activation overlay.

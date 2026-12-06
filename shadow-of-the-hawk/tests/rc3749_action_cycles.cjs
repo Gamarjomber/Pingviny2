@@ -13,7 +13,7 @@ function setup(cls,mode='chain'){
  return {s,q,c,u,e};
 }
 function step(a,moving=true){const {q,c,u,e,s}=a;q.motionOrigins.set(u,{x:u.x-(moving?63*dt:0),y:u.y});c.update(dt);}
-const contacts={knight:5,warrior:4,swordsman:5,rogue:3,archer:7,mage:6,gunner:4,bard:4};
+const contacts={knight:5,warrior:3,swordsman:3,rogue:3,archer:7,mage:6,gunner:4,bard:4};
 for(const [cls,contact] of Object.entries(contacts))test(cls+' moving: all nine frames, exactly one contact at correct frame',()=>{
  const a=setup(cls,'travel'),{s,c,u}=a;let hits=0,frames=new Set,at=null;let started=false;
  // Capture the effect event on the very same simulation update as the contact pose.

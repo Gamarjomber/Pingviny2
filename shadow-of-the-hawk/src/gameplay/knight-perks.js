@@ -203,7 +203,7 @@ var KnightPerks = class {
                 for (const a of this.perks.units) this.shield(a, k.maxHp * perkN(k, 'knight.stance') / 100, c.stance.time);
                 this.waves.push({x:h.x, y:h.y, r:70, life:.6, max:.6, color:0x8fd1ff});
             }
-            if (perkHas(k, 'knight.protect') && k.mode === 'hold') this.updateProtect(k, s);
+            if (perkHas(k, 'knight.protect') && isDeployed(k)) this.updateProtect(k, s);
         }
         // Щит і меч: щит зник (розбили або вийшов час) — вибух навколо кота.
         const sword = this.perks.with('knight.shieldsword').sort((a, b) => perkRank(b, 'knight.shieldsword') - perkRank(a, 'knight.shieldsword'))[0];
@@ -226,7 +226,7 @@ var KnightPerks = class {
     updateProtect(k, s) {
         const c = KNIGHT_PERKS.protect;
         for (const a of this.perks.units) {
-            if (a === k || a.mode !== 'hold') continue;
+            if (a === k || !isDeployed(a)) continue;
             const low = a.hp < a.maxHp * c.below, key = a.id;
             if (!low) { s.lowAllies.delete(key); continue; }
             if (s.lowAllies.has(key) || this.clock < s.protectReady) continue;

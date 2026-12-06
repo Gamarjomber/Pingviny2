@@ -538,10 +538,7 @@ var SettingsScene = class extends PhaserEngine.Scene {
             campaignState.saveMeta();
             t.setLabel(tr("585", campaignState.meta.hints ? tr("586") : tr("587")));
         });
-        const modeLabel=()=> (GAME_LANGUAGE==='ru'?'Управление: ':'Controls: ')+(tacticalSetting()?'Tactical Command':'Classic');
-        const mode=addHeroCard(this, 1050, 710, 520, 70,modeLabel(),()=>{setTacticalSetting(!tacticalSetting());mode.setLabel(modeLabel());},{size:24});
         addLabel(this, 400, 805, tr("588"), 24, UI_COLORS.dim);
-        addLabel(this, 1050, 792, GAME_LANGUAGE==='ru'?'Применяется в следующем забеге':'Applies to the next run',22,UI_COLORS.dim);
         addHeroCard(this, 400, 880, 320, 76, tr("589"), () => transitionForAction(this, `Settings`, `back`));
         drawFooter(this, tr("590"));
         this.input.keyboard.once(`keydown-ESC`, () => transitionForAction(this, `Settings`, `back`));

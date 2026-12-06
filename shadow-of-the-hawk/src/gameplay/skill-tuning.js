@@ -50,12 +50,15 @@ var SKILL_TUNING_TABLE_PERK = Object.freeze({
         shieldSword:'knight.shieldsword', quake:'knight.quake'},
     swordsman:{precise:'swordsman.style.precise', wanderer:'swordsman.style.wanderer', master:'swordsman.style.master', sudden:'swordsman.sudden', iai:'swordsman.iai',
         mortal:'swordsman.mortal', yokogiri:'swordsman.yokogiri', focus:'swordsman.focus', hold:'swordsman.hold', lightning:'swordsman.lightning', aftertaste:'swordsman.aftertaste',
-        wind:'swordsman.wind', territory:'swordsman.territory', ready:'swordsman.ready', laststand:'swordsman.laststand', meditate:'swordsman.meditate', rampage:'swordsman.rampage'},
+        wind:'swordsman.wind', charge:'swordsman.charge', ready:'swordsman.ready', laststand:'swordsman.laststand', meditate:'swordsman.meditate', rampage:'swordsman.rampage'},
     rogue:{wedge:'rogue.style.wedge', needles:'rogue.style.needles', venom:'rogue.style.venom', dope:'rogue.dope', vial:'rogue.vial', allergy:'rogue.allergy',
         weak:'rogue.weak', hunt:'rogue.hunt', double:'rogue.double', fan:'rogue.fan', pickpocket:'rogue.pickpocket', bomb:'rogue.bomb', arsenal:'rogue.arsenal.poison',
         surprise:'rogue.surprise', swap:'rogue.swap'},
     priest:{censer:'priest.style.censer', sacrifice:'priest.style.sacrifice', blind:'priest.style.blind', power:'priest.power', paths:'priest.paths',
-        back:'priest.back', rescue:'priest.rescue', dire:'priest.dire', retribution:'priest.retribution', blessed:'priest.blessed', villain:'priest.eradicate'}
+        back:'priest.back', rescue:'priest.rescue', dire:'priest.dire', retribution:'priest.retribution', blessed:'priest.blessed', villain:'priest.eradicate'},
+    gunner:{buckshot:'gunner.style.buckshot', ricochet:'gunner.style.ricochet', roulette:'gunner.style.roulette', volley:'gunner.volley', allin:'gunner.allin',
+        deadshot:'gunner.deadshot', powder:'gunner.powder', lastword:'gunner.lastword', jackpot:'gunner.jackpot', oiuchi:'gunner.oiuchi', bomb:'gunner.bomb', haste:'gunner.haste',
+        incendiary:'gunner.augment.incendiary', underbarrel:'gunner.augment.underbarrel', machinegun:'gunner.augment.machinegun', sniper:'gunner.sniper'}
 });
 var SKILL_TUNING_RANK_FIELDS = Object.freeze({n:'n', k:'k', r:'r'});
 function skillTuningKeyLabel(key) { const ru = SKILL_TUNING_KEY_LABELS[key]; return ru ? `${debugText(ru)} (${key})` : key; }
@@ -107,7 +110,7 @@ function buildSkillTuning() {
     }
     // Таблиці перків мага й паладина — у блок відповідної картки.
     /** @type {Array<[string, any, string]>} */
-    const perkTables = [['mage', MAGE_FIRE, 'MAGE_FIRE'], ['knight', KNIGHT_PERKS, 'KNIGHT_PERKS'], ['swordsman', SAMURAI_PERKS, 'SAMURAI_PERKS'], ['rogue', ROGUE_PERKS, 'ROGUE_PERKS'], ['priest', PRIEST_PERKS, 'PRIEST_PERKS']];
+    const perkTables = [['mage', MAGE_FIRE, 'MAGE_FIRE'], ['knight', KNIGHT_PERKS, 'KNIGHT_PERKS'], ['swordsman', SAMURAI_PERKS, 'SAMURAI_PERKS'], ['rogue', ROGUE_PERKS, 'ROGUE_PERKS'], ['priest', PRIEST_PERKS, 'PRIEST_PERKS'], ['gunner', GUNNER_PERKS, 'GUNNER_PERKS']];
     for (const [cls, table, name] of perkTables) {
         for (const key of Object.keys(table)) {
             const value = table[key], perkId = SKILL_TUNING_TABLE_PERK[cls][key];

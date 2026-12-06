@@ -74,6 +74,10 @@ var Squad = class {
     leaderArts = null;
     /** @type {any} бафи котів (gameplay/perks.js) */
     perks = null;
+    /** @type {any} лут (gameplay/loot.js) */
+    loot = null;
+    /** Максимум котів у загоні без лідера. Рушій дозволяє 9; сцени гри ставлять SQUAD_MAX_CATS (RC37.90: 4). */
+    maxUnits = 9;
     /** @type {any} пасивки класів */
     passives = null;
     selfContact = false;
@@ -94,7 +98,7 @@ var Squad = class {
         // Котів у ланцюзі нема — та сама кнопка відправляє в Deployment самого лідера (Space — скасувати).
         if(this.chain.length<1)return this.deployLeader(x,y);
         const u=this.chain.at(-1),r=this.cfg.unitRadius,spacing=4*r;
-        // Кіт щойно повернувся з Deployment — ще не можна (КД 6 с після того, як устав у стрій).
+        // Кіт щойно повернувся з Deployment — ще не можна (КД CAT_DEPLOY_COOLDOWN після того, як устав у стрій).
         if(this.deployBlocked(u))return false;
         x=clamp(x,r,this.world.width-r);y=clamp(y,r,this.world.height-r);
         const reserved=this.groups.map(g=>g.destination??g);
@@ -112,6 +116,18 @@ var Squad = class {
         u.mode='travel';u.prevDeployMode='travel';u.cutSlot=slot;u.unsettled=false;u.recoverPath=null;u.recovering=false;u.headPass=false;u.slot=0;
         const g={id:this.nextGroupId++,units:[u],cx:u.x,cy:u.y,slots:[{x:0,y:0}],radius:r+3,timeLeft:null,permanent:true,age:0,leftContact:false,pendingJoin:false,destination,path,blocked:0,travelAge:0,transit:true,launchLocked:true,launchDelay:COMMAND_PICKUP_LOCK};
         u.groupId=g.id;this.groups.push(g);this.sendCd=COMMAND_SEND_COOLDOWN;
+        return true;
+    }
+    detachTailHere() {
+        // Right click: detach the real tail, not a decoy, at its current position.
+        const u=this.chain.at(-1);
+        if(!u||u.dead||u.hp<=0)return false;
+        const slot=this.chain.length,r=this.cfg.unitRadius;
+        this.chain.pop();this.cutContactLocks.delete(u.id);
+        Object.assign(u,{mode:'hold',prevDeployMode:'hold',cutSlot:slot,unsettled:false,recoverPath:null,recovering:false,headPass:false,slot:0});
+        const g={id:this.nextGroupId++,units:[u],cx:u.x,cy:u.y,slots:[{x:0,y:0}],radius:r+3,timeLeft:null,permanent:true,age:0,leftContact:false,pendingJoin:false,destination:{x:u.x,y:u.y},path:[],blocked:0,travelAge:0,transit:false,launchLocked:true,launchDelay:COMMAND_PICKUP_LOCK};
+        u.groupId=g.id;this.groups.push(g);
+        this.deployTravel(g);
         return true;
     }
     deployTravel(g) {
@@ -133,11 +149,13 @@ var Squad = class {
             if(this.safeTransferPoint(p.x,p.y,r)&&this.segmentClear(h.x,h.y,p.x,p.y)&&!reserved.some(g=>Math.hypot(p.x-(g.x??g.cx),p.y-(g.y??g.cy))<spacing-.01))dest=p;
         }
         dest??={x:h.x,y:h.y};
-        this.leaderDeploy={x:dest.x,y:dest.y,prevMode:h.mode};h.mode='travel';this.sendCd=COMMAND_SEND_COOLDOWN;this.leaderDeployCd=LEADER_DEPLOY_COOLDOWN;
+        this.leaderDeploy={x:dest.x,y:dest.y,prevMode:h.mode};h.mode='travel';this.sendCd=COMMAND_SEND_COOLDOWN;this.leaderDeployCd=LEADER_DEPLOY_COOLDOWN*this.deployCdMult();
         this.bus.emit('leaderDeploy',{x:dest.x,y:dest.y});
         return true;
     }
-    /** Кіт ще на КД Deployment: повертається у стрій або 6 с після того. */
+    /** Кіт ще на КД Deployment: повертається у стрій або CAT_DEPLOY_COOLDOWN (8 с) після того. */
+    /** Множник КД Deployment (благословення «Швидкі накази»). */
+    deployCdMult(){return this.loot?.enabled?this.loot.boons?.deployCdMult()??1:1;}
     deployBlocked(u){return !!u&&(!!u.deployLock||(u.deployCd??0)>0);}
     cancelLeaderDeploy() {
         const d=this.leaderDeploy;if(!d)return false;
@@ -147,17 +165,23 @@ var Squad = class {
     }
     // Лідер у Deployment: іде до своєї точки, далі стоїть. Звичайне кермування й ривок вимкнено.
     moveDeployedLeader(dt) {
-        const h=this.leader,d=this.leaderDeploy,dist=Math.hypot(d.x-h.x,d.y-h.y),step=Math.min(53*dt,dist);
+        const h=this.leader,d=this.leaderDeploy;
+        if(h.classId==='rogue'&&Math.hypot(d.x-h.x,d.y-h.y)>.5){this.bus.emit('deployBlink',{unitId:'leader',x0:h.x,y0:h.y,x:d.x,y:d.y});h.heading=Math.atan2(d.y-h.y,d.x-h.x);h.x=d.x;h.y=d.y;}
+        const dist=Math.hypot(d.x-h.x,d.y-h.y),step=Math.min(53*(h.deployRush??1)*dt,dist);
         if(dist>.5){h.heading=Math.atan2(d.y-h.y,d.x-h.x);h.x+=(d.x-h.x)*step/dist;h.y+=(d.y-h.y)*step/dist;h.speed=step/Math.max(dt,1e-6);}
-        else{h.speed=0;h.mode='hold';}
+        else{h.speed=0;h.mode='hold';h.deployArrived=true;}
         this.recordHeadPath();
     }
     updateTravel(g,dt) {
         if(g.pendingJoin)return;
         const u=g.units[0],r=this.cfg.unitRadius;
         g.travelAge+=dt;
+        // Розбійниця не йде, а телепортується на точку Deploy (точка вже перевірена як безпечна).
+        if(u.classId==='rogue'&&g.travelAge>=DEPLOY_SKILLS.rogue.blink){this.bus.emit('deployBlink',{unitId:u.id,x0:u.x,y0:u.y,x:g.destination.x,y:g.destination.y});u.heading=Math.atan2(g.destination.y-u.y,g.destination.x-u.x);u.x=g.destination.x;u.y=g.destination.y;g.path=[];g.cx=u.x;g.cy=u.y;this.deployTravel(g);return;}
+        if(u.classId==='rogue')return;   // зникла в диму — стоїть до телепорту
         const waypoint=g.path[0]??g.destination;
-        const d=Math.hypot(waypoint.x-u.x,waypoint.y-u.y),step=Math.min(53*dt,d);
+        const speed=53*(u.deployRush??1);   // «Ривок до позиції» самурая прискорює
+        const d=Math.hypot(waypoint.x-u.x,waypoint.y-u.y),step=Math.min(speed*dt,d);
         let x=d>1e-8?u.x+(waypoint.x-u.x)*step/d:u.x,y=d>1e-8?u.y+(waypoint.y-u.y)*step/d:u.y;
         const blockedBy=(a,rad)=>Math.hypot(x-a.x,y-a.y)<rad+r-.01&&Math.hypot(x-a.x,y-a.y)<Math.hypot(u.x-a.x,u.y-a.y)-1e-8;
         const snake=[this.leader,...this.chain];
@@ -167,7 +191,7 @@ var Squad = class {
         const wallClear=()=>this.safeTransferPoint(x,y,r);
         if(!snakeBlocked()&&!otherBlocked()&&wallClear()){
             if(step>1e-8){u.heading=Math.atan2(y-u.y,x-u.x);u.x=x;u.y=y;g.blocked=0;}
-            if(d<=53*dt+1e-8)g.path.shift();
+            if(d<=speed*dt+1e-8)g.path.shift();
         }else {
             g.blocked+=dt;
             // Wait at the moving snake. For other bodies/walls, replan at a bounded rate.
@@ -246,11 +270,7 @@ var Squad = class {
     moveFeared(dt) {
         const h=this.leader,c=this.cfg;
         const target=(this.abilitySpeed || c.leaderSpeed+this.pickupBonus())*this.modifiers.get(`speed`);
-        if(this.bounceLeft<=0){
-            if(this.pickupImpulse&&target>h.speed)h.speed=target;
-            else h.speed+=(target-h.speed)*(1-Math.exp(-dt/.12));
-            this.pickupImpulse=false;
-        }
+        h.speed=target;this.pickupImpulse=false;
         const distance=Math.max(0,h.speed)*dt;
         const substeps=Math.max(1,Math.ceil(distance/1)),step=distance/substeps;
         for(let k=0;k<substeps;k++){
@@ -321,7 +341,7 @@ var Squad = class {
         return e;
     }
     addUnit(classId, maxHealth, hairColorId = null) {
-        if (this.trackedUnitCount() >= 9)
+        if (this.trackedUnitCount() >= this.maxUnits)
             return null;
         let initialHealth = maxHealth ?? HERO_CLASSES[classId]?.maxHp ?? 100, unit = {
             id: this.nextUnitId++, classId: classId, hairColorId: validHairColorId(hairColorId)?hairColorId:randomHairColorId(), x: this.leader.x, y: this.leader.y, heading: this.leader.heading, hp: initialHealth, maxHp: initialHealth, mode: `chain`, groupId: null, slot: 0, downs: 0, downTimeLeft: 0, atkCd: this.rng.range(0, .5), shield: 0, unsettled: false
@@ -358,6 +378,7 @@ var Squad = class {
         if (!this.godMode && !(unit.mode === `down` || unit.hp <= 0 || damage <= 0 || !Number.isFinite(damage) || (unit.hurtGrace ?? 0) > 0)) {
             if(this.passives){damage=this.passives.incoming(unit,damage,attackerX,attackerY,source);if(damage<=0)return true;}
             damage*=defenceFactor(unit);
+            if(this.loot?.enabled)damage*=this.loot.incoming(unit);
             if(this.bastionIntercept)damage=this.bastionIntercept(unit,damage,attackerX,attackerY);
             if(this.perks){damage=this.perks.incoming(unit,damage,attackerX,attackerY,source);if(damage<=0)return true;}
             damage=this.absorbFieldShield(unit,damage); if(damage<=0)return true;
@@ -393,6 +414,7 @@ var Squad = class {
             }), true;
         if(this.passives){damage=this.passives.incoming(leader,damage,attackerX,attackerY,source);if(damage<=0)return true;}
         damage*=defenceFactor(leader);
+        if(this.loot?.enabled)damage*=this.loot.incoming(leader);
         if(this.bastionIntercept)damage=this.bastionIntercept(leader,damage,attackerX,attackerY);
         if(this.perks){damage=this.perks.incoming(leader,damage,attackerX,attackerY,`leader`);if(damage<=0)return true;}
         damage=this.absorbFieldShield(leader,damage); if(damage<=0)return true;
@@ -423,7 +445,7 @@ var Squad = class {
     healUnit(unit, amount, healer = null) {
         if (unit.mode === `down` || unit.hp <= 0 || !Number.isFinite(amount) || amount <= 0)
             return;
-        amount *= healMultOf(healer);
+        amount *= healMultOf(healer) * (this.loot?.enabled ? this.loot.boons?.healMult(unit) ?? 1 : 1);
         let previousHealth = unit.hp;
         unit.hp = Math.min(unit.maxHp, unit.hp + amount);
         unit.hp > previousHealth && this.bus.emit(`heal`, { x: unit.x, y: unit.y, amount: unit.hp - previousHealth, unitId: unit.id, healerId: healer?.id, healerDetached: healer?.mode === `hold` });
@@ -432,11 +454,13 @@ var Squad = class {
         let leader = this.leader, previousHealth = leader.hp;
         if (leader.dead || !Number.isFinite(amount) || amount <= 0)
             return;
-        amount *= healMultOf(healer);
+        amount *= healMultOf(healer) * (this.loot?.enabled ? this.loot.boons?.healMult(leader) ?? 1 : 1);
         leader.hp = Math.min(leader.maxHp, leader.hp + amount);
         leader.hp > previousHealth && this.bus.emit(`heal`, { x: leader.x, y: leader.y, amount: leader.hp - previousHealth, unitId: `leader`, healerId: healer?.id, healerDetached: healer?.mode === `hold` });
     }
     knockDown(unit) {
+        // Перо фенікса (легендарна пасивка предмета): кіт не падає.
+        if (this.loot?.preventDown(unit)) return;
         // Божественний порятунок (жриця): кіт у Deployment замість падіння повертається до лідера.
         if (this.perks?.priest?.rescue(unit)) return;
         clearBasicCycle(unit);heroGaits.delete(unit);
@@ -481,7 +505,7 @@ var Squad = class {
             // КД Deployment кота: був у Deployment (дорога, місце, падіння) → повернувся в ланцюг → як устав у стрій, 6 с без нової висадки.
             if (u !== this.leader) {
                 if ((u.prevDeployMode === `hold` || u.prevDeployMode === `travel` || u.prevDeployMode === `down`) && u.mode === `chain`) u.deployLock = true;
-                if (u.deployLock && u.mode === `chain` && !u.unsettled) { u.deployLock = false; u.deployCd = CAT_DEPLOY_COOLDOWN; }
+                if (u.deployLock && u.mode === `chain` && !u.unsettled) { u.deployLock = false; u.deployCd = CAT_DEPLOY_COOLDOWN * this.deployCdMult(); }
                 u.deployCd = Math.max(0, (u.deployCd ?? 0) - dt);
                 u.prevDeployMode = u.mode;
             }
@@ -555,33 +579,18 @@ var Squad = class {
         }, config);
         this.pickupImpulse = false;
         leader.speed = driveStep.speed;
-        let aim = input.targetAngle, back = aim === null ? 0 : wrapAngle(aim - leader.heading);
-        if (!this.reverseBite && Math.abs(back) < Math.PI * .60)
-            this.reverseArmed = true;
-        if (this.reverseBite && (aim === null || isDashing || this.chain.length < 2 || Math.abs(wrapAngle(aim - this.reverseBite.aim)) > Math.PI * .44 || this.reverseBite.left <= 0))
-            this.reverseBite = null;
-        if (!this.tactical && !this.reverseBite && this.reverseArmed && this.biteCooldownLeft <= 0 && !this.biteNeedsExit && aim !== null && Math.abs(back) > Math.PI * .92 && !isDashing && this.chain.length >= 2 && !this.chain[1].unsettled) {
-            this.reverseArmed = false;
-            this.reverseBite = { aim, sign: Math.sign(back) || 1, left: config.unitSpacing * 3 };
-        }
-        if (this.reverseBite) {
-            let b = this.reverseBite, rad = Math.max((config.leaderRadius + config.unitRadius) * .53, config.unitSpacing * .36);
-            driveStep.delta = b.sign * Math.min(leader.speed / rad, config.turnRateDeg * RADIANS_PER_DEGREE) * dt;
-            driveStep.maxTurn = Math.abs(driveStep.delta);
-            b.left -= leader.speed * dt;
-        }
-        this.accumulateSpiral(driveStep.delta, driveStep.maxTurn, dt);
+        this.reverseBite=null;
+        leader.heading=wrapAngle(leader.heading+driveStep.delta);
+        this.turnAccum=0;this.turnSign=0;
         let travelDistance = leader.speed * dt, substeps = Math.max(1, Math.ceil(travelDistance / Math.min(config.leaderRadius * .5, 2)));
         for (let e = 0; e < substeps; e++) {
             let old = { x: leader.x, y: leader.y };
-            leader.heading = wrapAngle(leader.heading + (this.bounceLeft > .17 ? 0 : driveStep.delta / substeps));
             leader.x += Math.cos(leader.heading) * travelDistance / substeps;
             leader.y += Math.sin(leader.heading) * travelDistance / substeps;
             this.resolveLeaderCollisions();
             if(this.tryPaladinRing()){this.recordRoute(leader.x,leader.y);this.trail.setPen(leader.x,leader.y,config.trailResampleStep);break;}
-            if(this.tactical){if(this.selfRicochet(old,leader))break;}
-            else this.checkSplit(old, leader, true, input.brake);
-            if(!(this.tactical&&this.selfContact))this.resolveCatHead(old);
+            if(!this.tactical)this.checkSplit(old, leader, true, input.brake);
+            if(!this.tactical)this.resolveCatHead(old);
             this.detectCollectEntry(old, leader);
             this.recordRoute(leader.x, leader.y);
             this.trail.setPen(leader.x, leader.y, config.trailResampleStep);
@@ -665,7 +674,7 @@ var Squad = class {
     }
     prepareFollow(dt) {
         const c = this.cfg;
-        const regular = Math.max(c.leaderSpeed, this.abilitySpeed) * this.modifiers.get(`speed`);
+        const regular = Math.max(c.leaderSpeed + (this.abilitySpeed ? 0 : this.pickupBonus()), this.abilitySpeed) * this.modifiers.get(`speed`);
         this.regularFollowCap = regular;
         const actual = Math.hypot(this.leader.x - this.prevHead.x, this.leader.y - this.prevHead.y) / Math.max(dt, .001);
         // A bounded running reserve closes the gap even at full cruise. Not distance-scaled.
@@ -790,7 +799,7 @@ var Squad = class {
             const reserve = this.catchCap - this.regularFollowCap;
             const cap = u.unsettled ? Math.max(this.joinCap, this.followCap) : this.followCap;
             const cruise = Math.min(cap, Math.max(headV, catching ? this.catchCap : Math.min(this.catchCap, headV + Math.min(reserve, lag * 2)), u.unsettled ? this.joinCap : 0));
-            u.followSpeed = (u.followSpeed ?? headV) + (cruise - (u.followSpeed ?? headV)) * (1 - Math.exp(-dt / .32));
+            u.followSpeed = cruise;
             const speed = Math.min(cap, Math.max(u.followSpeed, headV, (!known || lag > .3) ? Math.min(this.regularFollowCap * .35, cruise) : 0));
             let left = speed * dt;
             this.unitBudgets.set(u, left);
@@ -1040,9 +1049,9 @@ var Squad = class {
             this.cutContactLocks.delete(u.id);
             u.unsettled = false; u.recoverPath = null; u.recovering = false; u.stuckTime = 0;
             // Окремий режим: коти стоять, але не вважаються відчепленими (без «detached»-здібностей).
-            u.mode = 'ring'; u.groupId = g.id; u.slot = order[i];
+            u.mode = 'ring'; u.groupId = g.id; u.slot = order[i]; u.inRing = true;   // Формація паладина вважається Deploy
         });
-        this.groups.push(g);
+        this.groups.push(g); h.inRing = true;
         for (const u of [h, ...units]) {
             u.fieldShield = Math.max(u.fieldShield ?? 0, u.maxHp * P.shieldFraction);
             u.fieldShieldTime = Math.max(u.fieldShieldTime ?? 0, duration);
@@ -1064,6 +1073,7 @@ var Squad = class {
     // Кільце розпадається: коти повертаються в хвіст звичайним підбором (щит лишається до кінця свого часу).
     endPaladinRing(g) {
         this.modifiers.clear(PALADIN_RING_ID);
+        for (const u of [this.leader, ...g.units]) u.inRing = false;
         // Таймер кільця вже на нулі: даємо звичайний час утримання, інакше група «згасне» разом з котами.
         g.ring = false; g.pendingJoin = true; g.leftContact = true; g.timeLeft = this.cfg.holdDuration; g.age = 0;
         g.joinRequestedAt = this.joinSerial = (this.joinSerial ?? 0) + 1;
@@ -1224,7 +1234,7 @@ var Squad = class {
             let o = this.motionOrigins.get(u);
             if (!o)
                 return false;
-            let nx = u.x + dx, ny = u.y + dy, lim = u.mode === `chain` ? (this.unitBudgets?.get(u) ?? this.motionLimit) : Math.max(cfg.holdMoveSpeed * dt, this.unitBudgets?.get(u) ?? 0);
+            let nx = u.x + dx, ny = u.y + dy, lim = u.mode === `chain` ? (this.unitBudgets?.get(u) ?? this.motionLimit) : Math.max(cfg.holdMoveSpeed * (u.moveMult ?? 1) * dt, this.unitBudgets?.get(u) ?? 0);
             let ox = nx - o.x, oy = ny - o.y, d = Math.hypot(ox, oy);
             if (d > lim) {
                 nx = o.x + ox / d * lim;
@@ -1472,7 +1482,7 @@ var Squad = class {
     // Newly dispatched cats must actually leave the leader before manual collection
     // can arm. This also covers short commands that deploy during the launch grace.
     updateLaunchPickup(g,dt) {
-        if(!this.tactical||!g.launchLocked)return;
+        if(!g.launchLocked)return;
         g.launchDelay=Math.max(0,g.launchDelay-dt);
         const h=this.leader, radius=this.groupRadius(g)+this.cfg.leaderRadius;
         if(g.launchDelay<=1e-8&&Math.hypot(h.x-g.cx,h.y-g.cy)>radius+2){
@@ -1511,12 +1521,16 @@ var Squad = class {
                     if (!i)
                         continue;
                     let target = this.safeHoldSlot(r.cx + i.x, r.cy + i.y, n), a = target.x - n.x, o = target.y - n.y, s = Math.hypot(a, o);
-                    if (s > .5) {
-                        let budget = Math.min(s, t.holdMoveSpeed * dt), ox = n.x, oy = n.y;
+                    if (s > .5 && n.classId === 'rogue' && !n.deployArrived) {
+                        // Розбійниця телепортується на своє місце Deploy.
+                        this.bus.emit('deployBlink', {unitId: n.id, x0: n.x, y0: n.y, x: target.x, y: target.y});
+                        n.heading = Math.atan2(o, a); n.x = target.x; n.y = target.y; n.deployArrived = true;
+                    } else if (s > .5) {
+                        let budget = Math.min(s, t.holdMoveSpeed * (n.moveMult ?? 1) * (n.deployArrived ? 1 : n.deployRush ?? 1) * dt), ox = n.x, oy = n.y;
                         this.walkToward(n, target.x, target.y, budget);
                         if (Math.hypot(n.x - ox, n.y - oy) > .001)
                             n.heading = Math.atan2(n.y - oy, n.x - ox);
-                    }
+                    } else if (n.mode === 'hold') n.deployArrived = true;   // прибув на точку Deploy: вмикаються Deploy-скіли
                 }
         }
     }
@@ -1572,7 +1586,7 @@ var Squad = class {
     // Collect on the actual collision-resolved movement segment, not its frame endpoint.
     detectCollectEntry(from, to) {
         for (const g of this.groups) {
-            if (g.ring || g.noPickup || g.pendingJoin || (this.tactical && g.launchLocked))
+            if (g.ring || g.noPickup || g.pendingJoin || g.launchLocked)
                 continue;
             const radius = this.groupRadius(g) + this.cfg.leaderRadius;
             const ax = from.x - g.cx, ay = from.y - g.cy, dx = to.x - from.x, dy = to.y - from.y;

@@ -87,6 +87,21 @@ test('lightning strike: 3 crits within 2 s → the samurai becomes lightning, fl
     s.rng.next=()=>.99;tick(sm,.2);assert.equal(b.phase,'hold');assert(d.by[path.id]>0&&d.by[far.id]>0,'path and target');const v=s.perks.viewOverride(sw);assert.equal(v.alpha,1);assert(Math.hypot(v.x-far.x,v.y-far.y)<10);
     tick(sm,1.02);assert.equal(b.phase,'back');tick(sm,.2);assert.equal(sw.sf.bolt,null,'back in the squad');
 });
+test('lightning strike: at most 5 procs in 10 s; +30% crit damage; the return flight hits enemies on its way at any distance',()=>{
+    const {s,sm,sw}=setup();give(sw,'swordsman.lightning');const c=core.SAMURAI_PERKS.lightning;assert.equal(c.procs,5);assert.equal(c.procWindow,10);assert.equal(c.critDamage,.3);
+    spawn(s,sw.x+120,sw.y);let n=0;for(let i=0;i<8;i++){if(sm.tryLightning(sw,sm.clock))n++;sw.sf.bolt=null;}assert.equal(n,5,'5 procs in the window');
+    sm.enemies.clock+=10.01;assert(sm.tryLightning(sw,sm.clock),'the window slid');
+    const e=spawn(s,2000,2000);s.rng.next=()=>0;const plain=sm.strike(sw,e,10).dealt,boosted=sm.strike(sw,e,10,{critDamage:.3}).dealt;s.rng.next=()=>.99;
+    assert(Math.abs(boosted/plain-(core.critMultOf(sw)+.3)/core.critMultOf(sw))<1e-6,'crit damage +30 points');
+    const {s:s3,sm:sm3,sw:w3}=setup();give(w3,'swordsman.lightning');const far=spawn(s3,w3.x+120,w3.y),d=dealtBy(s3,w3);sm3.tryLightning(w3,sm3.clock);
+    tick(sm3,.2+1.02);w3.x+=900;const mid=spawn(s3,w3.x-400,w3.y);tick(sm3,.2);assert.equal(w3.sf.bolt,null);assert(d.by[mid.id]>0,'hit on the way back, 900 units away');
+});
+test('melee lifesteal: 1% of damage dealt, at most once per 4 s; ranged cats get none',()=>{
+    const {s,q,units}=setup('mage',['swordsman','gunner']);const sw=units[0],g=units[1];assert.deepEqual({...core.MELEE_LIFESTEAL},{pct:1,cd:4});
+    sw.hp=10;g.hp=10;const e=spawn(s,2000,2000,1e6);s.enemies.hurt(e,500,e.x,e.y,0,'melee',sw);const h1=sw.hp;assert(Math.abs(h1-10-500*.01*core.unitStats(sw).healing/100)<1e-6,String(h1));
+    s.enemies.hurt(e,500,e.x,e.y,0,'melee',sw);assert.equal(sw.hp,h1,'cooldown');s.enemies.clock+=4.01;s.enemies.hurt(e,500,e.x,e.y,0,'melee',sw);assert(sw.hp>h1,'after 4 s');
+    s.enemies.hurt(e,500,e.x,e.y,0,'ranged',g);assert.equal(g.hp,10,'musketeer: no lifesteal');
+});
 test('I’ll hold them is never offered to a samurai leader',()=>{
     const {q,sw}=setup('swordsman',['knight']);core.perkState(q.leader);assert(!core.perkPool(q.leader).some(d=>d.id==='swordsman.hold'));
     const {sw:unit}=setup();core.perkState(unit);assert(core.perkPool(unit).some(d=>d.id==='swordsman.hold'),'a samurai in the squad gets it');
@@ -99,9 +114,11 @@ test('like the wind: a squad dash hits every enemy the leader passes for 100% an
     const {s,q,sm,sw}=setup();give(sw,'swordsman.wind');const r0=formationStats(q,sw).rate,e=spawn(s,q.leader.x+10,q.leader.y),d=dealtBy(s,sw);
     q.leader.dashTimeLeft=.2;s.bus.emit('dash',{});sm.update(1/120);assert(near(d.by[e.id],sm.attack(sw)));assert(near(formationStats(q,sw).rate/r0,1.3));
 });
-test('domain expansion: alone, an invisible field hits enemies entering it once',()=>{
-    const {s,q,sm,sw}=setup();give(sw,'swordsman.territory');sw.x=2000;sw.y=2000;const e=spawn(s,2030,2000),d=dealtBy(s,sw);
-    sm.update(1/120);assert(near(d.by[e.id],sm.attack(sw)*1.6));sm.update(1/120);assert(near(d.by[e.id],sm.attack(sw)*1.6),'once per entry');
+test('rush to position: faster on the way to the Deploy point, hits every enemy it runs into once',()=>{
+    const {s,q,sm,sw}=setup();give(sw,'swordsman.charge');sw.x=2000;sw.y=2000;sw.mode='travel';const e=spawn(s,2010,2000),d=dealtBy(s,sw);
+    sm.update(1/120);assert(near(sw.deployRush,1.4),'+40% speed');assert(near(d.by[e.id],sm.attack(sw)*.6),'60% on collision');
+    sm.update(1/120);assert(near(d.by[e.id],sm.attack(sw)*.6),'once per run');
+    sw.mode='hold';sw.deployArrived=true;sm.update(1/120);assert.equal(sw.deployRush,1,'arrived: normal speed');
 });
 test('readiness: +10 Attack at 90%+ HP',()=>{
     const {q,sm,sw}=setup();const a0=sm.attack(sw);give(sw,'swordsman.ready');assert(near(sm.attack(sw)-a0,10*formationStats(q,sw).damage));sw.hp=sw.maxHp*.8;assert(near(sm.attack(sw),a0));

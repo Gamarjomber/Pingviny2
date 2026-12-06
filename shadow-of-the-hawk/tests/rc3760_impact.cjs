@@ -2,7 +2,7 @@
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 const make=()=>{const s=new Fn({...en},{width:5000,height:5000,solids:[],spawn:{x:500,y:500,heading:0}},123);s.autoSpawn=false;return s;};
 // Маг б'є без відкидання (окремий тест нижче).
-const profiles={knight:320,warrior:250,swordsman:82,rogue:36,archer:112,gunner:330,priest:60,bard:45};
+const profiles={knight:320,warrior:250,swordsman:82,rogue:36,archer:112,gunner:165,/* власник: відкидання мушкетерки ×0.5 (330 → 165) */priest:60,bard:45};
 for(const [classId,kick] of Object.entries(profiles))test(classId+' damage unchanged, class impulse, direction and cosmetic freeze',()=>{const s=make(),e=s.enemies.spawn('koboldKnife',520,500),hp=e.hp;assert.equal(s.enemies.hurt(e,2,500,500,140,'melee',{id:1,x:500,y:500,classId}),2);assert.equal(e.hp,hp-2);assert.equal(e.kx,kick);assert.equal(e.ky,0);assert(e.impact.hold>0);assert(!e.dead);});
 test('mage basic hit deals damage without knockback',()=>{const s=make(),e=s.enemies.spawn('koboldKnife',520,500),hp=e.hp;assert.equal(s.enemies.hurt(e,2,500,500,90,'ranged',{id:1,x:500,y:500,classId:'mage'}),2);assert.equal(e.hp,hp-2);assert.equal(e.kx,0);assert.equal(e.ky,0);});
 test('no knockback for damage over time',()=>{const s=make(),e=s.enemies.spawn('koboldKnife',520,500);s.enemies.hurt(e,2,500,500,0,'fieldCombo',{classId:'mage'});assert.equal(e.kx,0);assert.equal(e.impact,undefined);});

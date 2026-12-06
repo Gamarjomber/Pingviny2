@@ -26,6 +26,20 @@ var SquadView = class {
     shieldArt;
     transferArt;
     debug = false;
+    /** Alt: підсвітити висланих котів (кільце й стрілка над головою). */
+    deployAlt = false;
+    drawDeployHighlight(x, y, color, radius = 12) {
+        const g = this.g, pulse = .78 + .22 * Math.sin(this.scene.time.now / 120), halo = radius * 1.45;
+        g.fillStyle(color, .10 * pulse).fillCircle(x, y, halo + 8);
+        g.lineStyle(6, color, .18 * pulse).strokeCircle(x, y, halo + 3);
+        g.lineStyle(2.5, color, .96).strokeCircle(x, y, halo - 1);
+        g.lineStyle(1.2, 0xffffff, .50 * pulse).strokeCircle(x, y, halo - 1);
+        const ay = y - radius * 2.45;
+        g.fillStyle(color, .18 * pulse).fillTriangle(x, ay - 16, x - 13, ay + 4, x + 13, ay + 4);
+        g.fillStyle(color, .98).fillTriangle(x, ay - 12, x - 8, ay, x + 8, ay);
+        g.fillStyle(0xffffff, .36 * pulse).fillTriangle(x, ay - 7, x - 3, ay - 1, x + 3, ay - 1);
+        g.lineStyle(2, color, .35 * pulse).lineBetween(x, ay + 4, x, y - Math.max(12, radius * .9));
+    }
     constructor(e, t, n) {
         this.squad = t;
         this.warrior = n;
@@ -99,9 +113,7 @@ var SquadView = class {
                 this.drawCat(u,n,1);continue;
             }
             if(r.ring){
-                // Кільце паладина: золотий n-кутник і дуга часу, що лишився.
-                const pts=r.slots.map(p=>({x:r.cx+p.x,y:r.cy+p.y}));
-                if(pts.length>2){t.lineStyle(2,0xe4ba62,.55).beginPath();t.moveTo(pts[0].x,pts[0].y);for(const p of pts.slice(1))t.lineTo(p.x,p.y);t.closePath();t.strokePath();}
+                // Кільце паладина: лише дуга часу, що лишився (ліній між учасниками немає — рішення власника).
                 const left=clamp(r.timeLeft/(r.duration||PALADIN_RING.duration),0,1);
                 t.lineStyle(2,0xe4ba62,.85).beginPath();t.arc(r.cx,r.cy,this.squad.groupRadius(r),-Math.PI/2,-Math.PI/2+Math.PI*2*left,false);t.strokePath();
                 for (let e of r.units)
@@ -167,9 +179,10 @@ var SquadView = class {
         const leap = fx && (e.classId === `warrior` || e.classId === `knight` || e.classId === `archer`) ? -10 * (1 - progress) * (1 - progress) : 0;
         const dash = fx && e.classId === `swordsman` ? -Math.cos(e.heading) * 9 * (1 - progress) : 0;
         this.shadowAt(s?s.x:ip.x,s?s.gy:ip.y,n);
+        if (this.deployAlt && e.mode === `hold` && e.hp > 0) this.drawDeployHighlight((s ? s.x : ip.x) + dash, (s ? s.y : ip.y) + leap, i, Math.max(11, a * .9));
         const bastion=e.classId==='knight'&&e.mode==='hold' ? this.scene.sim?.combat?.skills?.fields.find(f=>f.kind==='bastion'&&f.owner===e.id&&f.life>0) : null;
         const moving=heroGaits.get(e)?.moving??((e.mode==='chain'||e.mode==='travel')&&(s?.speed??this.sprites.get(e.id)?.__walk?.speed??0)>5);
-        const attack = !fx ? pixelHuntPose(e,this.squad.perks?.rogue?.huntPose?.(e)) ?? scheduledBasicPose(e,moving) ?? pixelSkillPose(e) ?? deployedCastPose(e) ?? (bastion?(pixelPose(e,'skill_hold',5,bastion.angle)??{frame:5,aim:bastion.angle,art:'deployed_'}):null) ?? pixelBasicPose(e,moving) ?? heroAttackPose(e,moving) ?? (e.mode==='hold'?pixelMeditatePose(e):null) ?? (e.mode==='hold'?pixelLoop(e,'idle',this.scene.time.now/1000+e.id*.37,6):null) ?? samuraiStancePose(e,moving,this.scene.time.now/1000+e.id*.37) : null;
+        const attack = !fx ? pixelHuntPose(e,this.squad.perks?.rogue?.huntPose?.(e)) ?? gunnerPose(e,moving,this.scene.time.now/1000+e.id*.37) ?? scheduledBasicPose(e,moving) ?? pixelSkillPose(e) ?? deployedCastPose(e) ?? (bastion?(pixelPose(e,'skill_hold',5,bastion.angle)??{frame:5,aim:bastion.angle,art:'deployed_'}):null) ?? pixelBasicPose(e,moving) ?? heroAttackPose(e,moving) ?? (e.mode==='hold'?pixelMeditatePose(e):null) ?? (e.mode==='hold'?pixelLoop(e,'idle',this.scene.time.now/1000+e.id*.37,6):null) ?? samuraiStancePose(e,moving,this.scene.time.now/1000+e.id*.37) : null;
         const castPose = !attack && (e.skillPose ?? 0) > 0 ? Math.sin(Math.PI * clamp(e.skillPose / .36,0,1)) : 0;
         const castAim = e.skillAim ?? e.heading;
         const recoil=e.classId==='gunner'?Math.round(2*clamp((e.recoilLeft??0)/.11,0,1)):0;
@@ -335,7 +348,7 @@ var SquadView = class {
         this.shadowAt(ip.x,ip.y);
         const recoil=n.classId===`gunner`?Math.round(2*clamp((n.recoilLeft??0)/.11,0,1)):0;
         let c = this.placeSprite(0, n.classId??`knight`, ip.x-Math.sign(Math.cos(n.recoilAim??n.heading))*recoil, ip.y, strike ? strike.angle : n.heading, {
-            attack: pixelLeaderPose(this.warrior) ?? pixelHuntPose(n,this.squad.perks?.rogue?.huntPose?.(n)) ?? this.warrior?.leaderArtPose() ?? scheduledBasicPose(n,heroGaits.get(n)?.moving??n.speed>5) ?? pixelSkillPose(n) ?? pixelBasicPose(n,n.speed>5) ?? heroAttackPose(n,n.speed>5) ?? (n.mode==='hold'?pixelMeditatePose(n)??pixelLoop(n,'idle',this.scene.time.now/1000,6):null) ?? samuraiStancePose(n,heroGaits.get(n)?.moving??n.speed>5,this.scene.time.now/1000), gait:heroGaits.get(n), hairColorId:n.hairColorId, alpha: (this.warrior?.arts?.invisible?.38:1)*(this.squad.passives?.alpha(n)??1)*(strike?.alpha??1), depth: this.heroDepth(ip.y, 0), flash: false, fps: n.speed > 5 ? 8 : 0, walkX: ip.x, walkY: ip.y, tint: strike?.tint
+            attack: pixelLeaderPose(this.warrior) ?? pixelHuntPose(n,this.squad.perks?.rogue?.huntPose?.(n)) ?? gunnerPose(n,heroGaits.get(n)?.moving??n.speed>5,this.scene.time.now/1000) ?? this.warrior?.leaderArtPose() ?? scheduledBasicPose(n,heroGaits.get(n)?.moving??n.speed>5) ?? pixelSkillPose(n) ?? pixelBasicPose(n,n.speed>5) ?? heroAttackPose(n,n.speed>5) ?? (n.mode==='hold'?pixelMeditatePose(n)??pixelLoop(n,'idle',this.scene.time.now/1000,6):null) ?? samuraiStancePose(n,heroGaits.get(n)?.moving??n.speed>5,this.scene.time.now/1000), gait:heroGaits.get(n), hairColorId:n.hairColorId, alpha: (this.warrior?.arts?.invisible?.38:1)*(this.squad.passives?.alpha(n)??1)*(strike?.alpha??1), depth: this.heroDepth(ip.y, 0), flash: false, fps: n.speed > 5 ? 8 : 0, walkX: ip.x, walkY: ip.y, tint: strike?.tint
         });
         if (c || (t.fillStyle(s ? 16777215 : SHADOW_COLOR, 1).fillRect(a - i - 2, o - i - 2, r + 4, r + 4), t.fillStyle(HERO_COLOR, 1).fillRect(a - i - 1, o - i - 1, r + 2, r + 2), t.fillStyle(15916170, 1).fillRect(a - i, o - i, r, r), t.fillStyle(12160814, 1), t.fillRect(a - i - 1, o - i - 3, 3, 3).fillRect(a + i - 1, o - i - 3, 3, 3), this.drawEyes(a, o, n.heading, 1)), (n.shield+(n.fieldShield??0)) > 0 && !(n.classId==='knight'&&this.warrior?.abilityActive) && (stampPriestWard(this.shieldArt,n,a,o) || this.shieldArt.stamp('barrier',a,o-2,0,25*vfxHeroScale(),29*vfxHeroScale(),.5))) {}
         if (n.dashCooldownLeft > 0) {
