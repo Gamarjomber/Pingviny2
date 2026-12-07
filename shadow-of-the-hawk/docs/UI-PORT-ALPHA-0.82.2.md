@@ -42,3 +42,17 @@ An isolated Chrome run through Endless captured all changed views at 1920 × 108
 ## Acceptance fixes
 
 Loot notifications anchor at the lower left. In L the class and level tag sits beside the hero name, outside the portrait. The style gauge uses the integer part of the current style value, so it displays a threshold only after the actual value reaches it. The score is a cumulative total. The current rank multiplier applies to newly earned points, while rank depends on the live style value and can decay.
+
+## UI art direction
+
+The combat HUD uses individual controls and a short XP rail without a frame around the whole group. L uses inset health tracks so that full and partial fills stay within the roster cards. Campaign preparation, the city and the results screens use the same live Phaser controls and data as before. Route cards leave space for full names, district panels remain attached to their existing interaction zones, and the loot dialogs use larger text and a consistent footer. The reward reveal keeps its existing inputs and item actions.
+
+The existing PT Serif fonts, steel 9-slice frames, leather tile, item icons and portraits were reused. The campaign uses a 52% raster derivative of the supplied steel panel (insets 25 px on each side), so Phaser renders a thinner frame while retaining the source corners and alpha. The built-in ImageGen produced the opaque wood texture at `assets/ui/efb-port/ui/campaign-oak.png`. The output was cropped and resampled to 1920 × 288 pixels for tiled campaign bases. Existing leather and timber supplied the visual reference.
+
+ImageGen prompt:
+
+> Generate a texture asset for the existing Even Falcons Bleed dark-fantasy game interface. A seamless horizontally tileable strip of aged dark oak, an orthographic flat front-on material sample, landscape aspect ratio. Closely match the provided original dark matte leather and aged timber reference in low contrast and warmth while preserving recognizable fine horizontal wood grain and two or three irregular long subtle board seams. Muted charcoal brown #2c231c to #46372b, desaturated, matte, fine restrained irregular wear, no directional lighting, bevel, gradients, gloss, borders, iron parts, lettering, objects, characters, shadows or atmosphere. Fill the image edge to edge, intended to be cropped to a narrow strip and repeated under large interface structures. The reference is solely for the existing game's material palette and texture temperament, not composition.
+
+HUD reference review used the public gameplay screenshots for [Hades II](https://store.steampowered.com/app/1145350/HADES_II/) and [Dead Cells](https://store.steampowered.com/app/588650/Dead_Cells/). Their combat views informed the amount of space reserved for the HUD. EFB uses its own materials and component layout.
+
+Browser captures use an isolated Chrome session in Belarusian at 1920 × 1080. The gallery includes campaign scenes opened through the built-in navigation and real in-game rewards from staged combat. The targeted checks cover offer selection, transferring items and cursed-slot restrictions, city dialogs, squad selection, choosing a zone and choosing a location reward. Scene navigation exercises the screens independently; it is not a full campaign playthrough.

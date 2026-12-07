@@ -1,5 +1,11 @@
 # Changelog
 
+## Alpha 0.82.2 UI art direction
+
+- Removed the outer combat HUD frame and contained health fills in the squad rows.
+- Updated the campaign intro, leader selection, squad and expedition prep, city, journey, results and ending with shared leather panels, steel controls and aged oak bases.
+- Updated the menu, settings, encyclopedia, shops, treasure reveal, defeat and animation lab surfaces. Item icons and character art retain their existing files.
+
 ## Alpha 0.82.2 UI acceptance fixes
 
 - Moved loot notifications clear of the Style Meter and moved the class and level tag next to the hero name in L.

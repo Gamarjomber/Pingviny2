@@ -120,15 +120,15 @@ function efbShowMenu(scene) {
     const roster = run ? [run.leaderId, ...(run.roster ?? [])].filter(Boolean).slice(0, 4) : [];
     const stage = efbMount(scene);
     stage.innerHTML = `<div class="scr"><img src="@@EFB_UI:img/castle.png@@" style="position:absolute;right:0;top:0;height:1080px;width:1500px;object-fit:cover">
-<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.1)),url(@@EFB_UI:ui/leather.png@@) 0 0/920px 940px;-webkit-mask-image:linear-gradient(90deg,#000 36%,transparent 58%);mask-image:linear-gradient(90deg,#000 36%,transparent 58%)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.5),transparent 30%)"></div>
+<div style="position:absolute;inset:0;background:url(@@EFB_UI:ui/leather.png@@) 0 0/920px 940px;-webkit-mask-image:linear-gradient(90deg,#000 36%,transparent 58%);mask-image:linear-gradient(90deg,#000 36%,transparent 58%)"></div>
+
 <div style="position:absolute;left:120px;top:60px;bottom:50px;width:640px;display:flex;flex-direction:column">
 <img src="@@EFB_UI:img/wordmark.png@@" alt="Even Falcons Bleed" style="width:500px;display:block">
 <div style="height:40px"></div>
 <button class="fx gold hov" data-ui="continue" ${run ? "" : "disabled"} style="--p:10px 18px;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="serif g" style="font-size:36px">▸ ${efbText(tr('menu.continue'))}</div><div style="font-size:17px;color:#b8a070;margin-top:2px">${run ? `${run.locationIndex + 1} / ${run.route.length}` : '&nbsp;'}</div></div><div style="display:flex;gap:6px">${roster.map(efbSavedSilhouette).join('')}</div></div></button>
 <div class="serif" style="margin-top:30px;display:flex;flex-direction:column;gap:18px;font-size:32px">
 <button class="menu-i" data-ui="newGame"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('menu.new'))}</button><button class="menu-i" data-ui="endless"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('menu.endless'))}</button></div>
-<div style="height:1px;background:linear-gradient(90deg,#45423e,transparent);margin:26px 0"></div>
+<div style="height:1px;background:#50463a;margin:26px 0"></div>
 <div style="display:flex;flex-direction:column;gap:14px;font-size:25px;color:#b9b2a8">
 <button class="menu-i" data-ui="encyclopedia"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('471'))}</button><button class="menu-i" data-ui="settings"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('143'))}</button><button class="menu-i" data-ui="credits"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('144'))}</button><button class="menu-i" data-ui="animationLab"><img src="@@EFB_UI:ui/p_arr_r.png@@" alt="">Animation Lab</button></div>
 <div style="flex:1"></div><div style="display:flex;justify-content:space-between;font-size:18px"><button class="m hov" data-ui="exit">${efbText(tr('menu.exit'))}</button><span class="dim">Alpha 0.82.2</span></div></div></div>`;
@@ -166,13 +166,13 @@ function efbRenderSettings(stage, back, allowLanguageChange) {
     function render() {
         stage.innerHTML = `<div class="scr"><div class="top"><span class="ttl">${efbText(tr("143"))}</span><span></span></div>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:40px;padding:10px 140px 0">
-<div class="fx" style="--p:6px 36px 30px"><div class="h">${efbText(efbSettingText('sound').toLocaleUpperCase(GAME_LANGUAGE))}</div>${efbDisplaySlider(tr("581"))}${efbDisplaySlider(tr("582"), Math.round(getCombatEffectsVolume()*100))}
+<div class="efb-settings-leather" style="padding:6px 36px 30px"><div class="h">${efbText(efbSettingText('sound').toLocaleUpperCase(GAME_LANGUAGE))}</div>${efbDisplaySlider(tr("581"))}${efbDisplaySlider(tr("582"), Math.round(getCombatEffectsVolume()*100))}
 <div class="h" style="margin-top:40px">${efbText(efbSettingText('gameplay').toLocaleUpperCase(GAME_LANGUAGE))}</div>
 <div style="display:grid;grid-template-columns:280px 1fr;align-items:center;margin-top:20px"><span>${efbText(tr('583'))}</span><button disabled aria-label="${efbText(tr('583'))}" style="display:flex;align-items:center;gap:18px"><img src="@@EFB_UI:ui/p_tg_off.png@@" alt="" style="height:54px"><span class="m">${efbText(tr('587'))}</span></button></div>
 <div style="display:grid;grid-template-columns:280px 1fr;align-items:center;margin-top:16px"><span>${efbText(tr("585", "").trim())}</span><button data-ui="hints" style="display:flex;align-items:center;gap:18px"><img src="${campaignState.meta.hints?'@@EFB_UI:ui/p_tg_on.png@@':'@@EFB_UI:ui/p_tg_off.png@@'}" style="height:54px"><span class="${campaignState.meta.hints?'g':'m'}">${campaignState.meta.hints?efbText(tr('586')):efbText(tr('587'))}</span></button></div>
 <div class="h" style="margin-top:40px">${efbText(tr('menu.language'))}</div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:22px;text-align:center">${LANGUAGE_ORDER.map(language=>`<button class="fx ${language===GAME_LANGUAGE?'gold':'dk'} hov" data-language="${language}" ${allowLanguageChange?'':'disabled'} style="--p:4px;${language===GAME_LANGUAGE?'color:#e3c25a':''}">${language===GAME_LANGUAGE?'✓ ':''}${efbText(GAME_LANGUAGES[language])}</button>`).join('')}</div></div>
-<div class="fx" style="--p:6px 30px 20px;height:fit-content"><div class="h">${efbText(efbSettingText('controls').toLocaleUpperCase(GAME_LANGUAGE))}</div>
+<div class="efb-settings-leather" style="padding:6px 30px 20px;height:fit-content"><div class="h">${efbText(efbSettingText('controls').toLocaleUpperCase(GAME_LANGUAGE))}</div>
 <div class="efb-control-list">${[['Mouse','move'],['LMB','deploy'],['RMB','detach'],['F','ability'],['Space','dash'],['Shift','slow'],['Alt','highlight'],['L','squad'],['Esc','pause']].map(([k,d])=>`<span><span class="kc">${k}</span></span><span style="color:#b9b2a8">${efbText(efbSettingText(d))}</span>`).join('')}</div>
 <div class="dim" style="margin-top:26px;font-size:17px;border-top:1px solid #2b2927;padding-top:16px">${efbText(tr("588"))}</div></div></div>
 <button class="hov" data-ui="back" style="position:absolute;left:64px;bottom:40px;font-size:22px"><span class="kc">Esc</span> ${efbText(tr("589"))}</button></div>`;
@@ -311,7 +311,7 @@ function efbEncyclopediaTabs(roster, detail) {
     }
     const views = {
         runs, items,
-        chron: () => { panel.innerHTML = '<div style="display:grid;grid-template-columns:600px minmax(0,1fr);gap:50px;padding:34px 0"><div></div><div class="fx" style="--p:26px;height:810px"><img alt="" src="@@EFB_UI:img/castle.png@@" style="width:100%;height:420px;object-fit:cover"></div></div>'; },
+        chron: () => { panel.innerHTML = '<figure class="efb-chronicle-art"><img alt="" src="@@EFB_UI:img/castle.png@@"></figure>'; },
         best: () => { panel.innerHTML = `<div class="serif m" style="display:flex;align-items:center;justify-content:center;height:700px;font-size:40px">${local(['Bestiary coming later','怪物図鑑は今後追加予定','Бестыярый з’явіцца пазней','Bestiariusz pojawi się później','Бестиарий появится позже','Бестіарій з’явиться пізніше'])}</div>`; },
     };
     function select(key) {

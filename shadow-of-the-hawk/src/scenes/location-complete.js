@@ -5,20 +5,22 @@ var LocationCompleteScene = class extends PhaserEngine.Scene {
     create(e = {}) {
         fadeInScene(this);
         let t = campaignState.ensureRun();
-        this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, UI_COLORS.bg).setOrigin(0, 0);
-        addLabel(this, UI_WIDTH / 2, 90, tr("191"), 52, UI_COLORS.accentCss, .5, .5);
-        addLabel(this, UI_WIDTH / 2, 160, tr("192", e.gold ?? 0, e.kills ?? 0), 28, UI_COLORS.dim, .5, .5);
-        addLabel(this, UI_WIDTH / 2, 260, tr("193"), 44, UI_COLORS.text, .5, .5);
-        chooseBuffs(t).forEach((e, t) => {
-            let n = campaignBuffs.find(t => t.id === e), r = UI_WIDTH / 2 - 700 + t * 480, i = addPanel(this, r, 330, 440, 420, UI_COLORS.panel).setInteractive({ useHandCursor: true });
-            addButton(this, r + 20, 350, 400, 170, tr("194"), 3813194);
-            addLabel(this, r + 220, 550, n.name, 38, UI_COLORS.accentCss, .5, 0);
-            addLabel(this, r + 220, 620, n.desc, 26, UI_COLORS.text, .5, 0);
-            i.on(`pointerover`, () => i.setStrokeStyle(4, UI_COLORS.accent));
-            i.on(`pointerout`, () => i.setStrokeStyle(2, UI_COLORS.line));
-            i.on(`pointerdown`, () => this.pick(e));
+        addCampaignSurface(this);
+        addCampaignRail(this,0,94,UI_WIDTH,20);
+        addLabel(this,56,22,tr("191"),48,UI_COLORS.accentCss);
+        addLabel(this,UI_WIDTH-56,37,tr("192",e.gold??0,e.kills??0),24,UI_COLORS.dim,1);
+        addLabel(this,UI_WIDTH/2,225,tr("193"),42,UI_COLORS.text,.5);
+        chooseBuffs(t).forEach((id,index)=>{
+            const buff=campaignBuffs.find(candidate=>candidate.id===id);
+            const x=300+index*450;
+            const card=addPanel(this,x,340,420,310,UI_COLORS.panel2).setInteractive({useHandCursor:true});
+            const title=addLabel(this,x+26,380,buff.name,33,UI_COLORS.accentCss).setWordWrapWidth(368,true);
+            addLabel(this,x+26,475,buff.desc,25,UI_COLORS.text).setWordWrapWidth(368,true).setLineSpacing(7);
+            card.on('pointerover',()=>title.setColor('#f6e1bb'));
+            card.on('pointerout',()=>title.setColor(UI_COLORS.accentCss));
+            card.on('pointerdown',()=>this.pick(id));
         });
-        addLabel(this, UI_WIDTH / 2, UI_HEIGHT - 80, t.locationIndex >= t.route.length ? tr("195") : tr("196", t.locationIndex + 1, t.route.length), 26, UI_COLORS.dim, .5, .5);
+        addLabel(this,UI_WIDTH/2,UI_HEIGHT-116,t.locationIndex>=t.route.length?tr("195"):tr("196",t.locationIndex+1,t.route.length),24,UI_COLORS.dim,.5);
     }
     pick(e) {
         let t = campaignState.ensureRun();

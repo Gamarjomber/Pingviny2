@@ -40,6 +40,7 @@ var EndlessWingScene = class extends PhaserEngine.Scene {
             addLabel(this,x+172,y+156,d.name,26,`#`+d.color.toString(16).padStart(6,`0`),.5);
             bg.on(`pointerdown`,()=>{this.slots[this.activeSlot]=cls;this.slotHair[this.activeSlot]=this.candidateHair[cls];this.candidateHair[cls]=randomHairColorId(this.candidateHair[cls]);this.activeSlot=(this.activeSlot+1)%4;this.render();});
         });
+        addCampaignRail(this,0,916,UI_WIDTH,164);
         addHeroCard(this,48,938,360,84,tr(`wing.back`),()=>transitionTo(this,`MainMenu`));
         addHeroCard(this,UI_WIDTH/2-210,938,420,84,`Wave laboratory`,()=>transitionTo(this,`Endless`,{wing:[...this.slots],hair:[...this.slotHair],waveLab:true}));
         addHeroCard(this,UI_WIDTH-488,938,440,84,tr(`wing.start`),()=>{endlessWing=[...this.slots];endlessWingHair=[...this.slotHair];transitionTo(this,`Endless`,{wing:[...endlessWing],hair:[...endlessWingHair]});});
@@ -126,7 +127,7 @@ var EndlessScene = class extends PhaserEngine.Scene {
         let n = document.getElementById(`gameover`);
         n.classList.remove(`show`);
         n.innerHTML = tr("613");
-        this.sim.bus.on(`gameOver`, (event) => {if(event?.reason===`forestDeadline`)n.innerHTML=`<h1>THE FOREST HAS CLAIMED YOU</h1><p>10:00 · Expedition ended</p><p>R — New expedition · Shift+R — Retry seed</p>`;n.classList.add(`show`);});
+        this.sim.bus.on(`gameOver`, (event) => {if(event?.reason===`forestDeadline`)n.innerHTML=`<div><b>THE FOREST HAS CLAIMED YOU</b><p>10:00 · Expedition ended</p><p>R — New expedition · Shift+R — Retry seed</p></div>`;n.classList.add(`show`);});
         // Спідометр і зведення забігу живуть у дев-панелі (Tab), а не посеред екрану.
         this.hud = document.createElement(`div`);
         this.hud.id = `velohud`;

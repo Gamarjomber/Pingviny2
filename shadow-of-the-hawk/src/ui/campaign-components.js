@@ -1,5 +1,6 @@
 var UI_COLORS = {
-    bg: 722704, panel: 1709090, panel2: 2432048, line: 3813194, hover: 3812686, accent: 14266698, text: `#e8e0f0`, dim: `#9a8fb0`, accentCss: `#d9b14a`, good: `#6fcf6f`, bad: `#e05050`
+    bg: 0x181615, panel: 0x242220, panel2: 0x2d2925, line: 0x655e52, hover: 0x40382e,
+    accent: 0xcbb07a, text: '#eee6d6', dim: '#b9ae9d', accentCss: '#e3c590', good: '#a5be94', bad: '#de8b7f'
 };
 var UI_WIDTH = SCREEN_WIDTH;
 var UI_HEIGHT = SCREEN_HEIGHT;
@@ -8,12 +9,21 @@ function addLabel(e, t, n, r, i = 28, a = UI_COLORS.text, o = 0, s = 0) {
         fontFamily: GAME_LANGUAGE === "ja" ? "Noto Sans CJK JP, Yu Gothic, Meiryo, sans-serif" : `PT Serif, Georgia, serif`, fontSize: `${i}px`, color: a, align: o === .5 ? `center` : `left`, wordWrap: void 0
     }).setOrigin(o, s);
 }
-function addPanel(e, t, n, r, i, a = UI_COLORS.panel, o = UI_COLORS.line) {
-    return e.add.rectangle(t, n, r, i, a).setOrigin(0, 0).setStrokeStyle(2, o);
+function addCampaignSurface(scene) {
+    return scene.add.tileSprite(0,0,UI_WIDTH,UI_HEIGHT,'efb-leather').setOrigin(0);
 }
-function addButton(e, t, n, r, i, a, o = 3813194) {
-    let s = e.add.container(t, n), c = e.add.rectangle(0, 0, r, i, o, .55).setOrigin(0, 0).setStrokeStyle(2, 10129328), l = e.add.graphics().lineStyle(1, 10129328, .35).lineBetween(0, 0, r, i).lineBetween(r, 0, 0, i), u = addLabel(e, r / 2, i / 2, a, Math.max(16, Math.min(26, r / Math.max(6, a.length) * 1.5)), UI_COLORS.text, .5, .5);
-    return s.add([c, l, u]), s;
+function addCampaignRail(scene,x,y,width,height) {
+    return scene.add.tileSprite(x,y,width,height,'efb-wood').setOrigin(0);
+}
+function addPanel(scene,x,y,width,height,material=UI_COLORS.panel,edge=UI_COLORS.line) {
+    const panel=scene.add.container(x+width/2,y+height/2).setSize(width,height);
+    const frame=scene.add.nineslice(0,0,'efb-frame',undefined,width,height,25,25,25,25);
+    frame.setTint(edge===UI_COLORS.accent?0xddc5a1:0x9c9388);
+    const leather=scene.add.tileSprite(0,0,width-28,height-28,'efb-leather');
+    leather.setTint(material===UI_COLORS.panel2?0xd4c0aa:0xaaaaaa);
+    const rule=scene.add.rectangle(0,-height/2+13,width-44,2,edge,edge===UI_COLORS.accent?1:.62);
+    panel.add([frame,leather,rule]);
+    return panel;
 }
 function addHeroCard(e, t, n, r, i, a, o, s = {}) {
     let c = e.add.container(t, n), l = e.add.rectangle(0, 0, r, i, UI_COLORS.panel2).setOrigin(0, 0).setStrokeStyle(2, UI_COLORS.line), u = addLabel(e, r / 2, i / 2, a, s.size ?? 28, UI_COLORS.text, .5, .5);
@@ -23,12 +33,12 @@ function addHeroCard(e, t, n, r, i, a, o, s = {}) {
         return u;
     };
     fitLabel(a);
-    const art = e.textures.exists('efb-button') ? e.add.nineslice(0,0,'efb-button',undefined,r,i,45,45,30,30).setOrigin(0,0) : null;
+    const art = e.textures.exists('efb-button') ? e.add.nineslice(0,0,s.primary?'efb-button-gold':'efb-button',undefined,r,i,45,45,30,30).setOrigin(0,0) : null;
     c.add(art ? [art,l,u] : [l,u]);
     let d = s.enabled ?? true, f = e => {
         l.setFillStyle(d ? e ? UI_COLORS.hover : UI_COLORS.panel2 : 1380380, art ? 0 : 1).setStrokeStyle(2, e && d ? UI_COLORS.accent : UI_COLORS.line, art ? 0 : 1);
         art?.setAlpha(d ? (e ? 1 : .86) : .42);
-        u.setColor(d ? UI_COLORS.text : `#5a5068`);
+        u.setColor(d ? UI_COLORS.text : '#a2998a');
     };
     return l.setInteractive({ useHandCursor: true }), l.on(`pointerover`, () => f(true)), l.on(`pointerout`, () => f(false)), l.on(`pointerdown`, () => d && o()), f(false), { c, setEnabled: e => {
             d = e;
@@ -36,9 +46,9 @@ function addHeroCard(e, t, n, r, i, a, o, s = {}) {
         }, setLabel: fitLabel };
 }
 function drawHeader(e, t, n) {
-    if (e.textures.exists('efb-leather')) e.add.tileSprite(0,0,UI_WIDTH,UI_HEIGHT,'efb-leather').setOrigin(0,0);
-    else e.add.rectangle(0,0,UI_WIDTH,90,UI_COLORS.panel).setOrigin(0,0);
-    addLabel(e, 64, 18, t, 60, '#e3c25a');
+    addCampaignSurface(e);
+    addCampaignRail(e,0,94,UI_WIDTH,16);
+    addLabel(e, 64, 18, t, 52, UI_COLORS.accentCss);
     n && addLabel(e, UI_WIDTH - 32, 34, n, 26, UI_COLORS.dim, 1, 0);
 }
 function drawFooter(e, t) {
@@ -80,7 +90,7 @@ function showDialog(e, t, n, r, i = 820) {
     }), p;
 }
 function showToast(e, t, n = UI_COLORS.text) {
-    let r = addLabel(e, UI_WIDTH / 2, UI_HEIGHT - 120, t, 30, n, .5, .5).setDepth(200).setBackgroundColor(`#1a1422`);
+    let r = addLabel(e, UI_WIDTH / 2, UI_HEIGHT - 120, t, 30, n, .5, .5).setDepth(200).setBackgroundColor(`#25201a`);
     r.setPadding(16, 8);
     e.tweens.add({
         targets: r, y: UI_HEIGHT - 170, alpha: 0, delay: 900, duration: 700, onComplete: () => r.destroy()
@@ -92,17 +102,17 @@ function renderList(e, t, n, r, i) {
         a = [];
     }, s = () => {
         o();
-        let c = n(), l = 220 + c.length * 80 + 90, u = (UI_WIDTH - 900) / 2, d = Math.max(20, (UI_HEIGHT - l) / 2), f = e.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, 0, .65).setOrigin(0, 0).setInteractive().setDepth(100), p = addPanel(e, u, d, 900, l, UI_COLORS.panel, UI_COLORS.accent).setDepth(101), m = addLabel(e, u + 28, d + 22, t, 36, UI_COLORS.accentCss).setDepth(101), h = addLabel(e, u + 28, d + 86, r(), 24, UI_COLORS.dim).setDepth(101);
+        let c = n(), l = 172 + c.length * 62 + 78, u = (UI_WIDTH - 900) / 2, d = Math.max(20, (UI_HEIGHT - l) / 2), f = e.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, 0, .65).setOrigin(0, 0).setInteractive().setDepth(100), p = addPanel(e, u, d, 900, l, UI_COLORS.panel, UI_COLORS.accent).setDepth(101), m = addLabel(e, u + 28, d + 22, t, 36, UI_COLORS.accentCss).setDepth(101), h = addLabel(e, u + 28, d + 86, r(), 24, UI_COLORS.dim).setDepth(101);
         a.push(f, p, m, h);
         c.forEach((t, n) => {
-            let r = addHeroCard(e, u + 28, d + 150 + n * 80, 844, 68, t.label, () => {
+            let r = addHeroCard(e, u + 28, d + 137 + n * 62, 844, 52, t.label, () => {
                 t.onClick();
                 s();
             }, { enabled: t.enabled, size: 26 });
             r.c.setDepth(102);
             a.push(r.c);
         });
-        let g = addHeroCard(e, u + 28, d + l - 84, 260, 60, tr("132"), () => {
+        let g = addHeroCard(e, u + 28, d + l - 73, 260, 50, tr("132"), () => {
             o();
             i?.();
         }, { size: 24 });

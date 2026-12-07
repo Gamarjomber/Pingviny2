@@ -171,7 +171,7 @@ var MainMenuScene = class extends PhaserEngine.Scene {
     }
 };
 
-var introSlides = [{ label: tr("501"), caption: tr("502"), color: 2767450 }, { label: tr("503"), caption: tr("504"), color: 4864611 }, { label: tr("505"), caption: tr("506"), color: 3824186 }];
+var introSlides = [{ label: tr("501"), caption: tr("502") }, { label: tr("503"), caption: tr("504") }, { label: tr("505"), caption: tr("506") }];
 var NewGameScene = class extends PhaserEngine.Scene {
     i = 0;
     timer;
@@ -183,23 +183,26 @@ var NewGameScene = class extends PhaserEngine.Scene {
         fadeInScene(this);
         this.i = 0;
         this.done = false;
-        this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, UI_COLORS.bg).setOrigin(0, 0);
-        addLabel(this, UI_WIDTH - 32, 32, tr("507"), 22, UI_COLORS.dim, 1, 0);
+        this.add.image(UI_WIDTH/2,UI_HEIGHT/2,'efb-castle').setDisplaySize(UI_WIDTH,UI_HEIGHT);
+        this.add.rectangle(0,0,UI_WIDTH,UI_HEIGHT,0x15120f,.30).setOrigin(0);
+        addLabel(this, UI_WIDTH - 48, 36, tr("507"), 22, UI_COLORS.text, 1, 0);
         this.show();
         this.input.on(`pointerdown`, () => this.advance());
         this.input.keyboard.on(`keydown-SPACE`, () => this.advance());
         this.input.keyboard.on(`keydown-ESC`, () => this.finish());
     }
     show() {
-        let e = introSlides[this.i], t = addButton(this, 260, 140, UI_WIDTH - 520, 620, e.label, e.color), n = addLabel(this, UI_WIDTH / 2, 840, e.caption, 40, UI_COLORS.text, .5, .5);
+        const slide=introSlides[this.i];
+        const panel=addPanel(this,340,756,1240,212);
+        const title=addLabel(this,UI_WIDTH/2,786,slide.label,38,UI_COLORS.accentCss,.5);
+        const caption=addLabel(this,UI_WIDTH/2,846,slide.caption,26,UI_COLORS.text,.5).setWordWrapWidth(1090,true);
+        const t=this.add.container(0,0,[panel,title,caption]);
         t.setAlpha(0);
-        n.setAlpha(0);
-        this.tweens.add({ targets: [t, n], alpha: 1, duration: 350 });
+        this.tweens.add({ targets: t, alpha: 1, duration: 350 });
         this.timer?.remove();
         this.timer = this.time.delayedCall(CAMPAIGN_CONFIG.cgSecondsPerPanel * 1e3, () => this.advance());
-        this.children.list.filter(e => e !== t && e !== n && e.depth === 1).forEach(e => e.destroy());
+        this.children.list.filter(e => e !== t && e.depth === 1).forEach(e => e.destroy());
         t.setDepth(1);
-        n.setDepth(1);
     }
     advance() {
         if (!this.done) {
@@ -228,38 +231,45 @@ var Prep2Scene = class extends PhaserEngine.Scene {
         this.layer.forEach(e => e.destroy());
         this.layer = [];
         let e = campaignState.ensureRun(), t = e => (this.layer.push(e), e);
-        t(this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, UI_COLORS.bg).setOrigin(0, 0));
-        t(addLabel(this, 32, 18, tr("508", e.locationIndex + 1, e.route.length), 40, UI_COLORS.accentCss));
-        t(addLabel(this, UI_WIDTH - 32, 26, tr("509", e.gold, e.roster.length, e.buffs.length), 28, UI_COLORS.text, 1, 0));
-        e.route.forEach((n, r) => {
-            let i = routeDefinitions.find(e => e.id === n), a = 40 + r * 465, o = r === e.locationIndex;
-            t(addPanel(this, a, 80, 445, 250, o ? UI_COLORS.panel2 : UI_COLORS.panel, o ? UI_COLORS.accent : UI_COLORS.line));
-            t(addButton(this, a + 12, 92, 150, 120, i.name.slice(0, 12), i.color));
-            t(addLabel(this, a + 176, 94, `${r + 1}. ${i.name}`.slice(0, 20), 24, r < e.locationIndex ? UI_COLORS.dim : UI_COLORS.text));
-            t(addLabel(this, a + 176, 138, tr("510", i.enemies.join(`, `)).slice(0, 26), 20, UI_COLORS.dim));
-            t(addLabel(this, a + 176, 170, tr("511", i.boss).slice(0, 26), 20, UI_COLORS.dim));
-            t(addButton(this, a + 12, 222, 110, 100, tr("512"), 2759194));
-            t(addLabel(this, a + 140, 280, r < e.locationIndex ? tr("513") : o ? tr("514") : ``, 24, o ? UI_COLORS.accentCss : UI_COLORS.good));
+        t(addCampaignSurface(this));
+        t(addCampaignRail(this,0,88,UI_WIDTH,20));
+        t(addLabel(this,48,20,tr("508",e.locationIndex+1,e.route.length),45,UI_COLORS.accentCss));
+        t(addLabel(this,UI_WIDTH-48,34,tr("509",e.gold,e.roster.length,e.buffs.length),24,UI_COLORS.text,1));
+        const activeRoute=routeDefinitions.find(route=>route.id===e.route[e.locationIndex]);
+        const routeWidth=Math.floor((1824-12*(e.route.length-1))/e.route.length);
+        e.route.forEach((id,index)=>{
+            const route=routeDefinitions.find(route=>route.id===id);
+            const x=48+index*(routeWidth+12),current=index===e.locationIndex,done=index<e.locationIndex;
+            t(addPanel(this,x,132,routeWidth,106,current?UI_COLORS.panel2:UI_COLORS.panel,current?UI_COLORS.accent:UI_COLORS.line));
+            t(addLabel(this,x+20,153,`${index+1}. ${route.name}`,24,current?UI_COLORS.accentCss:UI_COLORS.text)
+                .setWordWrapWidth(routeWidth-40,true));
+            if(current||done)t(addLabel(this,x+20,204,tr(current?"514":"513"),17,current?UI_COLORS.accentCss:UI_COLORS.good));
         });
-        let n = zoneCapacity(e), r = zoneUsed(e);
-        t(addLabel(this, 40, 350, tr("515", r, n), 32, UI_COLORS.text));
-        for (let e = 0; e < n; e++)
-            t(this.add.rectangle(900 + e * 56, 368, 44, 44, e < r ? UI_COLORS.accent : 1380380).setStrokeStyle(2, UI_COLORS.line));
-        let i = e.zones[e.locationIndex] ?? [];
-        t(addLabel(this, 40, 396, i.length ? tr("516", i.map(e => zoneDefinitions.find(t => t.id === e)?.name).join(` · `)) : tr("517"), 24, UI_COLORS.dim));
-        zoneDefinitions.forEach((n, r) => {
-            let a = 40 + r % 4 * 465, o = 440 + Math.floor(r / 4) * 235, s = i.includes(n.id);
-            t(addPanel(this, a, o, 445, 218, s ? UI_COLORS.panel2 : UI_COLORS.panel, s ? UI_COLORS.accent : UI_COLORS.line)).setInteractive({ useHandCursor: true }).on(`pointerdown`, () => {
-                toggleZone(e, n.id) || showToast(this, tr("518"), UI_COLORS.bad);
-                this.render();
-            });
-            t(addButton(this, a + 12, o + 12, 96, 96, tr("519"), n.color));
-            t(addLabel(this, a + 120, o + 14, n.name, 28, UI_COLORS.text));
-            t(addLabel(this, a + 120, o + 52, tr("520", starRating(n.risk), n.cost), 20, UI_COLORS.dim));
-            t(addLabel(this, a + 120, o + 80, tr("521", n.reward), 20, UI_COLORS.good));
-            t(addLabel(this, a + 12, o + 124, wrapText(n.desc, 40), 20, UI_COLORS.text).setLineSpacing(4));
-            t(addLabel(this, a + 433, o + 200, n.status, 16, UI_COLORS.dim, 1, 1));
+        if(activeRoute){
+            t(addLabel(this,48,257,tr("510",activeRoute.enemies.join(', ')),23,UI_COLORS.dim));
+            t(addLabel(this,UI_WIDTH-48,257,tr("511",activeRoute.boss),23,UI_COLORS.dim,1));
+        }
+        const capacity=zoneCapacity(e),used=zoneUsed(e),selected=e.zones[e.locationIndex]??[];
+        t(addLabel(this,48,319,tr("515",used,capacity),30,UI_COLORS.accentCss));
+        for(let index=0;index<capacity;index++){
+            t(this.add.rectangle(UI_WIDTH-48-index*29,339,17,17,index<used?UI_COLORS.accent:UI_COLORS.bg)
+                .setOrigin(1,.5).setStrokeStyle(1,UI_COLORS.line));
+        }
+        t(addLabel(this,48,363,selected.length?tr("516",selected.map(id=>zoneDefinitions.find(zone=>zone.id===id)?.name).join(' · ')):tr("517"),20,UI_COLORS.dim));
+        zoneDefinitions.forEach((zone,index)=>{
+            const x=48+index%4*460,y=411+Math.floor(index/4)*231,active=selected.includes(zone.id);
+            t(addPanel(this,x,y,444,208,active?UI_COLORS.panel2:UI_COLORS.panel,active?UI_COLORS.accent:UI_COLORS.line))
+                .setInteractive({useHandCursor:true}).on('pointerdown',()=>{
+                    toggleZone(e,zone.id)||showToast(this,tr("518"),UI_COLORS.bad);
+                    this.render();
+                });
+            t(addLabel(this,x+20,y+18,zone.name,26,active?UI_COLORS.accentCss:UI_COLORS.text));
+            t(addLabel(this,x+20,y+56,tr("520",starRating(zone.risk),zone.cost),19,UI_COLORS.dim));
+            t(addLabel(this,x+20,y+86,tr("521",zone.reward),18,UI_COLORS.good).setWordWrapWidth(404,true));
+            t(addLabel(this,x+20,y+128,zone.desc,18,UI_COLORS.text).setWordWrapWidth(404,true).setLineSpacing(3));
+            t(addLabel(this,x+424,y+190,zone.status,15,UI_COLORS.dim,1,1));
         });
+        t(addCampaignRail(this,0,931,UI_WIDTH,149));
         let a = lootCount(e, CAMPAIGN_CONFIG.healItem);
         t(addHeroCard(this, 40, UI_HEIGHT - 110, 380, 80, tr("137"), () => transitionForAction(this, `Prep2`, `toSquad`)).c);
         let o = canUseHealingItem(e);
@@ -269,20 +279,9 @@ var Prep2Scene = class extends PhaserEngine.Scene {
             this.render();
         }, { enabled: o.ok, size: 26 }).c);
         o.ok || t(addLabel(this, 1030, UI_HEIGHT - 82, o.reason, 22, UI_COLORS.dim));
-        t(addHeroCard(this, UI_WIDTH - 480, UI_HEIGHT - 110, 440, 80, tr("524"), () => transitionForAction(this, `Prep2`, `startLocation`, { mode: `location` })).c);
+        t(addHeroCard(this, UI_WIDTH - 480, UI_HEIGHT - 110, 440, 80, tr("524"), () => transitionForAction(this, `Prep2`, `startLocation`, { mode: `location` }), { primary:true }).c);
     }
 };
-function wrapText(e, t) {
-    if (GAME_LANGUAGE === "ja") return Array.from(e).reduce((lines, char, index) => {
-        if (index % t === 0) lines.push("");
-        lines[lines.length - 1] += char; return lines;
-    }, []).join("\n");
-    let n = [], r = ``;
-    for (let i of e.split(` `))
-        (r + ` ` + i).trim().length > t ? (n.push(r), r = i) : r = (r + ` ` + i).trim();
-    return n.push(r), n.join(`
-`);
-}
 var cityZones = [{
         id: `square`, name: tr("525"), role: tr("526"), x: 760, y: 440, w: 400, h: 200, color: 3816010, status: tr("26")
     }, {
@@ -321,14 +320,25 @@ var PrepCityScene = class extends PhaserEngine.Scene {
         this.busy = false;
         this.target = null;
         let e = campaignState.ensureRun();
-        this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, 1911327).setOrigin(0, 0);
-        addButton(this, 0, 0, UI_WIDTH, UI_HEIGHT, ``, 1911327).setAlpha(.4);
-        for (let e of cityZones)
-            addButton(this, e.x, e.y, e.w, e.h, `${e.name}\n${e.role}`, e.color);
-        addButton(this, cityExit.x, cityExit.y - cityExit.h / 2, cityExit.w, cityExit.h, tr("541"), 6965802);
+        addCampaignSurface(this);
+        const square=cityZones[0];
+        const map=this.add.graphics().lineStyle(14,0x544736,.87);
+        for(const place of cityZones.slice(1)){
+            map.lineBetween(square.x+square.w/2,square.y+square.h/2,place.x+place.w/2,place.y+place.h/2);
+        }
+        map.lineBetween(square.x+square.w/2,square.y+square.h/2,cityExit.x+cityExit.w/2,cityExit.y);
+        for(const place of cityZones){
+            addPanel(this,place.x,place.y,place.w,place.h,place===square?UI_COLORS.panel2:UI_COLORS.panel);
+            this.add.rectangle(place.x+20,place.y+30,4,place.h-60,place.color).setOrigin(0);
+            addLabel(this,place.x+40,place.y+35,place.name,30,UI_COLORS.accentCss).setWordWrapWidth(place.w-60,true);
+            addLabel(this,place.x+40,place.y+88,place.role,21,UI_COLORS.dim).setWordWrapWidth(place.w-60,true);
+        }
+        addPanel(this,cityExit.x,cityExit.y-cityExit.h/2,cityExit.w,cityExit.h,UI_COLORS.panel2,UI_COLORS.accent);
+        addLabel(this,cityExit.x+cityExit.w/2,cityExit.y,tr("541"),20,UI_COLORS.accentCss,.5,.5).setWordWrapWidth(cityExit.w-20,true);
         let t = leaderChoiceDefinitions.find(t => t.id === e.leaderId);
         this.me = drawHeroSprite(this, 900, 700, t?.sprite ?? `knight`, 0, 1.2).setDepth(10);
-        this.add.rectangle(0, 0, UI_WIDTH, 90, UI_COLORS.panel, .9).setOrigin(0, 0).setDepth(20);
+        this.add.rectangle(0,0,UI_WIDTH,90,UI_COLORS.bg).setOrigin(0).setDepth(20);
+        addCampaignRail(this,0,90,UI_WIDTH,18).setDepth(20);
         addLabel(this, 32, 22, tr("138"), 44, UI_COLORS.accentCss).setDepth(21);
         this.goldText = addLabel(this, UI_WIDTH - 420, 34, ``, 28, UI_COLORS.text, 1, 0).setDepth(21);
         addHeroCard(this, UI_WIDTH - 380, 14, 340, 62, tr("542"), () => this.toSquad(), { size: 24 }).c.setDepth(21);
@@ -433,33 +443,36 @@ var PrepSquadScene = class extends PhaserEngine.Scene {
         this.layer.forEach(e => e.destroy());
         this.layer = [];
         let e = campaignState.ensureRun(), t = e => (this.layer.push(e), e);
-        t(this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, UI_COLORS.bg).setOrigin(0, 0));
-        let n = leaderChoiceDefinitions.find(t => t.id === e.leaderId);
-        this.layer.push(...drawCityHeader(this, tr("137"), tr("561", e.gold, Math.min(e.locationIndex + 1, e.route.length), e.route.length)));
-        t(addLabel(this, 40, 120, tr("562", e.roster.length, CAMPAIGN_CONFIG.rosterMax), 28, UI_COLORS.dim));
-        t(addPanel(this, 30, 160, UI_WIDTH - 60, 230, UI_COLORS.panel));
-        n && (t(drawHeroSprite(this, 100, 270, n.sprite, 0, 1.4)), t(addLabel(this, 100, 340, `${displayReactionName({name:e.leaderName}) || tr("563")}`, 20, UI_COLORS.accentCss, .5)));
-        e.roster.forEach((e, n) => {
-            let r = 100 + (n + 1) * 130, i = t(drawHeroSprite(this, r, 270, e.classId, n, 1.2));
-            n === this.sel && t(this.add.rectangle(r, 272, 120, 200).setStrokeStyle(4, UI_COLORS.accent));
-            i.setInteractive({ useHandCursor: true }).on(`pointerdown`, () => {
-                this.sel = n;
+        const leader=leaderChoiceDefinitions.find(choice=>choice.id===e.leaderId);
+        this.layer.push(...drawCityHeader(this,tr("137"),tr("561",e.gold,Math.min(e.locationIndex+1,e.route.length),e.route.length)));
+        t(addLabel(this,48,124,tr("562",e.roster.length,CAMPAIGN_CONFIG.rosterMax),24,UI_COLORS.dim));
+        const cardWidth=Math.min(250,Math.floor((1824-10*e.roster.length)/(1+e.roster.length)));
+        for(const [index,member] of [null,...e.roster].entries()){
+            const x=48+index*(cardWidth+10),center=x+cardWidth/2,active=index-1===this.sel;
+            const card=t(addPanel(this,x,164,cardWidth,217,active?UI_COLORS.panel2:UI_COLORS.panel,active?UI_COLORS.accent:UI_COLORS.line));
+            if(member)card.setInteractive({useHandCursor:true}).on('pointerdown',()=>{
+                this.sel=index-1;
                 this.render();
             });
-            t(this.add.rectangle(r - 40, 350, 80, 10, 1709090).setOrigin(0, .5));
-            t(this.add.rectangle(r - 40, 350, 80 * e.hpFrac, 10, e.hpFrac < .4 ? 14700624 : 7327599).setOrigin(0, .5));
-        });
+            const classId=member?.classId??leader?.sprite??'knight';
+            t(drawHeroSprite(this,center,249,classId,index,1.55));
+            const name=member?(member.name?displayReactionName(member):HERO_CLASSES[classId]?.name):(displayReactionName({name:e.leaderName})||tr("563"));
+            t(addLabel(this,center,306,name,22,active?UI_COLORS.accentCss:UI_COLORS.text,.5).setWordWrapWidth(cardWidth-24,true));
+            if(member){
+                const track=cardWidth-44,fraction=Math.max(0,Math.min(1,member.hpFrac));
+                t(this.add.rectangle(x+22,351,track,10,0x151311).setOrigin(0).setStrokeStyle(1,UI_COLORS.line));
+                t(this.add.rectangle(x+24,353,Math.max(0,(track-4)*fraction),6,fraction<.4?0xbb6a5a:0x9cb583).setOrigin(0));
+            }
+        }
         let r = e.roster[this.sel];
         if (t(addPanel(this, 30, 410, 760, 400, UI_COLORS.panel)), r) {
             let n = HERO_CLASSES[r.classId];
-            t(addLabel(this, 54, 430, `${r.name ? displayReactionName(r) + " · " : ""}${n?.name ?? r.classId}`, 40, UI_COLORS.accentCss));
+            t(addLabel(this,54,430,`${r.name ? displayReactionName(r) + " · " : ""}${n?.name ?? r.classId}`,36,UI_COLORS.accentCss).setWordWrapWidth(712,true));
             t(addLabel(this, 54, 490, tr("564", Math.round(r.hpFrac * (n?.maxHp ?? 0)), n?.maxHp ?? 0, tr("role."+n?.role), tr("attack."+n?.attack.kind), n?.attack.damage), 26).setLineSpacing(10));
-            t(addLabel(this, 54, 600, tr("565"), 26, UI_COLORS.dim));
-            for (let e = 0; e < 3; e++)
-                t(this.add.rectangle(54 + e * 100, 650, 84, 84, 1380380).setOrigin(0, 0).setStrokeStyle(2, UI_COLORS.line));
-            t(addLabel(this, 54, 750, tr("566"), 20, UI_COLORS.dim));
-            t(addHeroCard(this, 480, 440, 130, 56, `◀`, () => this.move(-1), { enabled: this.sel > 0 }).c);
-            t(addHeroCard(this, 630, 440, 130, 56, `▶`, () => this.move(1), { enabled: this.sel < e.roster.length - 1 }).c);
+            t(addLabel(this,54,625,tr("565"),24,UI_COLORS.dim));
+            t(addLabel(this,54,667,tr("566"),20,UI_COLORS.dim).setWordWrapWidth(396,true));
+            t(addHeroCard(this,480,555,130,56,`◀`,()=>this.move(-1),{enabled:this.sel>0}).c);
+            t(addHeroCard(this,630,555,130,56,`▶`,()=>this.move(1),{enabled:this.sel<e.roster.length-1}).c);
             t(addHeroCard(this, 480, 700, 280, 56, tr("567"), () => this.dismiss(e), { size: 24, enabled: e.roster.length > 1 }).c);
         }
         t(addPanel(this, 810, 410, 520, 400, UI_COLORS.panel));
@@ -478,7 +491,8 @@ var PrepSquadScene = class extends PhaserEngine.Scene {
                 this.render();
             }, { enabled: i.ok, size: 24 }).c);
         });
-        e.phase === `prep1` ? (t(addHeroCard(this, 30, UI_HEIGHT - 150, 360, 80, tr("574"), () => transitionForAction(this, `PrepSquad`, `toCity`)).c), t(addHeroCard(this, UI_WIDTH - 430, UI_HEIGHT - 150, 400, 80, tr("575"), () => this.confirmDepart(e)).c)) : t(addHeroCard(this, 30, UI_HEIGHT - 150, 360, 80, tr("576"), () => transitionForAction(this, `PrepSquad`, `back`)).c);
+        t(addCampaignRail(this,0,896,UI_WIDTH,184));
+        e.phase === `prep1` ? (t(addHeroCard(this, 30, UI_HEIGHT - 150, 360, 80, tr("574"), () => transitionForAction(this, `PrepSquad`, `toCity`)).c), t(addHeroCard(this, UI_WIDTH - 430, UI_HEIGHT - 150, 400, 80, tr("575"), () => this.confirmDepart(e), {primary:true}).c)) : t(addHeroCard(this, 30, UI_HEIGHT - 150, 360, 80, tr("576"), () => transitionForAction(this, `PrepSquad`, `back`)).c);
     }
     move(e) {
         let t = campaignState.ensureRun().roster, n = this.sel + e;
@@ -532,7 +546,9 @@ var EndingScene = class extends PhaserEngine.Scene {
     }
     create() {
         fadeInScene(this);
-        this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, UI_COLORS.bg).setOrigin(0, 0);
+        this.add.image(UI_WIDTH/2,UI_HEIGHT/2,'efb-castle').setDisplaySize(UI_WIDTH,UI_HEIGHT);
+        this.add.rectangle(0,0,UI_WIDTH,UI_HEIGHT,0x100d0b,.46).setOrigin(0);
+        addPanel(this,450,250,1020,530,UI_COLORS.panel,UI_COLORS.accent);
         campaignState.meta.endlessUnlocked = true;
         campaignState.meta.unlockedLeaders.includes(`thief`) || campaignState.meta.unlockedLeaders.push(`thief`);
         campaignState.saveMeta();
@@ -540,6 +556,6 @@ var EndingScene = class extends PhaserEngine.Scene {
         addLabel(this, UI_WIDTH / 2, 330, tr("592"), 80, UI_COLORS.accentCss, .5, .5);
         addLabel(this, UI_WIDTH / 2, 440, tr("593"), 30, UI_COLORS.dim, .5, .5);
         addLabel(this, UI_WIDTH / 2, 520, tr("594"), 28, UI_COLORS.good, .5, .5);
-        addHeroCard(this, UI_WIDTH / 2 - 200, 640, 400, 80, tr("595"), () => transitionForAction(this, `Ending`, `endingDone`));
+        addHeroCard(this, UI_WIDTH / 2 - 200, 640, 400, 80, tr("595"), () => transitionForAction(this, `Ending`, `endingDone`), {primary:true});
     }
 };

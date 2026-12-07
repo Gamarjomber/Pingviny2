@@ -6,6 +6,10 @@ var BootScene = class extends PhaserEngine.Scene {
         preloadSprites(this);
         this.load.image('efb-leather','@@EFB_UI:ui/leather.png@@');
         this.load.image('efb-button','@@EFB_UI:ui/p_btn_a.png@@');
+        this.load.image('efb-button-gold','@@EFB_UI:ui/p_btn_gold.png@@');
+        this.load.image('efb-frame','@@EFB_UI:ui/campaign-steel.png@@');
+        this.load.image('efb-castle','@@EFB_UI:img/castle.png@@');
+        this.load.image('efb-wood','@@EFB_UI:ui/campaign-oak.png@@');
     }
     create() {
         createEnemyTextures(this);
@@ -66,9 +70,9 @@ var JourneyScene = class extends PhaserEngine.Scene {
         fadeInScene(this);
         let e = campaignState.ensureRun();
         e.phase = `prep2`;
-        this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, 1318954).setOrigin(0, 0);
-        addButton(this, 0, 560, UI_WIDTH, 520, tr("177"), 1911327);
-        addButton(this, UI_WIDTH - 340, 220, 280, 460, tr("178"), 6965802);
+        this.add.image(UI_WIDTH/2,UI_HEIGHT/2,'efb-castle').setDisplaySize(UI_WIDTH,UI_HEIGHT);
+        this.add.rectangle(0,0,UI_WIDTH,UI_HEIGHT,0x15120f,.22).setOrigin(0);
+        addCampaignRail(this,0,UI_HEIGHT-26,UI_WIDTH,26);
         let t = [leaderChoiceDefinitions.find(t => t.id === e.leaderId)?.sprite ?? `knight`, ...e.roster.map(e => e.classId)];
         t.forEach((e, t) => {
             let n = drawHeroSprite(this, -80 - t * 100, 760, e, t, 1.2);
@@ -79,7 +83,8 @@ var JourneyScene = class extends PhaserEngine.Scene {
                 targets: n, y: 748, duration: 180, yoyo: true, repeat: -1
             });
         });
-        addLabel(this, UI_WIDTH / 2, 140, tr("179"), 52, UI_COLORS.text, .5, .5);
+        addPanel(this,510,64,900,110);
+        addLabel(this,UI_WIDTH/2,119,tr("179"),40,UI_COLORS.text,.5,.5);
         this.time.delayedCall(3200 + t.length * 120, () => transitionForAction(this, `Journey`, `journeyDone`, void 0, 500));
         this.input.keyboard.once(`keydown`, () => transitionForAction(this, `Journey`, `journeyDone`));
     }
@@ -94,15 +99,17 @@ var KingHallScene = class extends PhaserEngine.Scene {
         fadeInScene(this);
         this.pinned = null;
         this.info = [];
-        this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, UI_COLORS.bg).setOrigin(0, 0);
-        addButton(this, 0, 0, UI_WIDTH, 560, tr("180"), 2760760).setAlpha(.8);
-        addButton(this, UI_WIDTH / 2 - 120, 120, 240, 300, tr("181"), 6965802);
-        addPanel(this, 0, 560, UI_WIDTH, UI_HEIGHT - 560, 1380380, 1380380);
+        addCampaignSurface(this);
+        addPanel(this,55,120,860,428);
+        this.add.image(485,334,'efb-castle').setDisplaySize(810,386);
+        addCampaignRail(this,0,925,UI_WIDTH,28);
         addLabel(this, UI_WIDTH / 2, 32, tr("182"), 44, UI_COLORS.accentCss, .5, 0);
         e.fromDeath && addLabel(this, UI_WIDTH / 2, 96, tr("183"), 28, UI_COLORS.dim, .5, 0);
         let t = UI_WIDTH / 2 - (leaderChoiceDefinitions.length - 1) * 300 / 2;
         leaderChoiceDefinitions.forEach((e, n) => {
-            let r = e.unlocked || campaignState.meta.unlockedLeaders.includes(e.id), i = t + n * 300, a = this.add.rectangle(i, 710, 220, 260, 14266698, 0).setStrokeStyle(4, UI_COLORS.accent, 0), o = drawHeroSprite(this, i, 700, e.sprite, n, 2.2);
+            let r = e.unlocked || campaignState.meta.unlockedLeaders.includes(e.id), i = t + n * 300;
+            addPanel(this,i-110,586,220,315);
+            let a = this.add.rectangle(i, 710, 220, 260, 14266698, 0).setStrokeStyle(4, UI_COLORS.accent, 0), o = drawHeroSprite(this, i, 700, e.sprite, n, 2.2);
             r || o.setTint(2236962);
             addLabel(this, i, 830, r ? e.name : `???`, 24, r ? UI_COLORS.text : UI_COLORS.dim, .5, 0);
             addLabel(this, i, 862, e.className, 22, UI_COLORS.dim, .5, 0);

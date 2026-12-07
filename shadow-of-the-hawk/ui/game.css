@@ -417,7 +417,7 @@ body:has(#combat-animation-lab) #trancehud{display:none!important;}
     border:30px solid transparent;border-image:var(--ui-frame) 48 / 22px stretch}
 .ui-skin .hero-dossier{border:0;padding:10px;background:#131215;box-shadow:0 22px 80px #000b}
 /* Вікно прокачки прокручується — рамка як border-image (накладка поїхала б із вмістом). */
-.ui-skin .ui-panel{border:22px solid transparent!important;border-image:var(--ui-frame) 48 fill / 22px stretch!important;padding:12px 14px!important;background:none!important}
+.ui-skin .ui-panel:not(.loot-panel){border:22px solid transparent!important;border-image:var(--ui-frame) 48 fill / 22px stretch!important;padding:12px 14px!important;background:none!important}
 .ui-skin .ui-panel>div[style*=sticky]{background:#19181b!important}
 /* Кнопки-плашки. */
 .ui-skin .squad-pause-button,.ui-skin .dossier-close{border:0;border-style:solid;border-color:transparent;border-width:10px 15px;
@@ -657,9 +657,9 @@ body:has(#combat-animation-lab) #trancehud{display:none!important;}
 .reveal-squad{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:190;display:flex;gap:10px;animation:lvl-bag-in .25s ease-out;}
 .reveal-hero{--cls:#888;width:118px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;cursor:pointer;color:#f4e9d7;border-radius:10px;
   background:linear-gradient(180deg,color-mix(in srgb,var(--cls) 45%,#120c17),#120c17);border:2px solid color-mix(in srgb,var(--cls) 70%,#000);box-shadow:0 6px 18px #000b;transition:transform .12s,box-shadow .12s;}
-.reveal-hero img{width:70px;height:84px;object-fit:cover;object-position:50% 6%;}
+.reveal-hero>img{width:70px;height:84px;object-fit:cover;object-position:50% 6%;}
 .reveal-hero strong{font:13px Georgia,serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;} .reveal-hero small{font-size:11px;color:#c9bca8;}
-.reveal-hero-gear{display:flex;gap:3px;margin-top:2px;} .reveal-hero-gear span{width:20px;height:20px;line-height:18px;text-align:center;font-size:12px;border:1.5px solid #8f8d84;border-radius:4px;background:#1a1420;}
+.reveal-hero-gear{display:flex;gap:3px;margin-top:2px;} .reveal-hero-gear span{display:grid;place-items:center;width:20px;height:20px;line-height:18px;text-align:center;font-size:12px;border:1.5px solid #8f8d84;border-radius:4px;background:#1a1420;}
 .reveal-hero-gear .tier-uncommon{border-color:#6fd26a;} .reveal-hero-gear .tier-rare{border-color:#5aa8ff;} .reveal-hero-gear .tier-legendary{border-color:#f2c14e;} .reveal-hero-gear .tier-cursed{border-color:#e0384a;}
 .reveal-hero-gear .new{box-shadow:0 0 8px #ffe07f;}
 .reveal-hero.nofit{opacity:.5;cursor:default;} .reveal-hero.fits:hover{transform:translateY(-4px);}

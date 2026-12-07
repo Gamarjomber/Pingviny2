@@ -107,8 +107,9 @@ function installLoot(scene) {
             goldEl.append(lootEl('span', 'loot-coin big'), num);
             if (!r.shown) { const start = performance.now(); const tick = () => { const k = Math.min(1, (performance.now() - start) / 700); num.textContent = String(Math.round(gold * k)); if (k < 1 && num.isConnected) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
             const next = lootButton(LT('continue') + ' (Enter)', () => { loot.reveals.shift(); loot.rev++; render(true); }, false, 'primary vs-next');
-            wrap.append(row, goldEl, next);
+            wrap.append(row, goldEl);
             if (items.length) wrap.append(revealSquad(items));
+            wrap.append(next);
             requestAnimationFrame(() => next.focus());
             r.shown = true;
         }
