@@ -1,6 +1,6 @@
 {
   "name": "shadow-of-the-hawk-alpha",
-  "version": "0.83.1-alpha",
+  "version": "0.84.0-alpha",
   "private": true,
   "description": "Offline Phaser prototype with six locales, silhouette HUD and live reactions.",
   "scripts": {

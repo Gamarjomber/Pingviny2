@@ -130,7 +130,7 @@ var Simulation = class {
     }
     updateSpawner(dt) {
         const forest=this.arena.decor===`forest`;
-        if(forest) this.spawnForestBoss();
+        if(forest) this.spawnForestBoss(!!this.director);
         if(this.director){this.director.update(dt);return;}
         const safe=forest && this.forestSafe(this.squad.leader.x,this.squad.leader.y);
         if(safe){this.spawnAcc=0;return;}
@@ -235,14 +235,20 @@ var Simulation = class {
         const h=this.squad.leader;
         return x>r+4 && y>r+4 && x<this.arena.width-r-4 && y<this.arena.height-r-4 && !this.forestSafe(x,y,r+8) && !solidContact(this.arena.solids,x,y,r+3) && [h,...this.squad.aliveUnits()].every(u=>Math.hypot(u.x-x,u.y-y)>r+this.cfg.leaderRadius+28) && this.enemies.list.every(m=>m.dead||Math.hypot(m.x-x,m.y-y)>r+ENEMY_DEFS[m.defId].radius+4);
     }
-    spawnForestBoss() {
+    forestSpawnHidden(id,x,y,margin=0){
+        const v=this.spawnRect(),def=ENEMY_DEFS[id],pad=Math.max(def.radius,forestEnemyVisuals[id]?.height??0)+margin;
+        return x+pad<v.x||x-pad>v.x+v.w||y+pad<v.y||y-pad>v.y+v.h;
+    }
+    spawnForestBoss(staged=false) {
         const h=this.squad.leader;
+        if(staged&&this.enemies.list.some(m=>!m.dead&&m.forestBoss&&Math.hypot(m.x-h.x,m.y-h.y)<420))return;
         for(const z of this.arena.zones??[]) {
-            if(!z.boss||this.forestBosses.has(z.id)||Math.hypot(h.x-z.x,h.y-z.y)>z.r+140)continue;
+            if(!z.boss||this.forestBosses.has(z.id)||Math.hypot(h.x-z.x,h.y-z.y)>z.r+(staged?440:140))continue;
+            if(staged&&!z.final&&this.time<45)continue;
             const id=z.id===`ancientTree`||z.final?this.forestBossVariant:z.boss, def=ENEMY_DEFS[id], cx=z.bossAt?.x??z.x, cy=z.bossAt?.y??z.y;
             for(let k=0;k<24;k++){
                 const a=k*Math.PI/12, rr=k?Math.min(z.r*.55,30+k*6):0, x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
-                if(!this.forestSpawnClear(x,y,def.radius))continue;
+                if(staged&&!this.forestSpawnHidden(id,x,y,20)||!this.forestSpawnClear(x,y,def.radius))continue;
                 const m=this.enemies.spawn(id,x,y);
                 const party=1+this.squad.aliveUnits().length;
                 const factor=Math.max(1,party/4)*(1+Math.max(0,this.mastery.level-1)*.12);

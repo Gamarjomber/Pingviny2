@@ -59,13 +59,14 @@ var EnemySystem = class {
         this.bus = eventBus;
         this.rng = random;
     }
-    spawn(defId, x, y) {
+    spawn(defId, x, y, placement = {}) {
         let definition = ENEMY_DEFS[defId];
         if (!definition)
             return null;
         let enemy = {
             id: this.nextId++, defId: defId, x: x, y: y, kx: 0, ky: 0, hp: definition.maxHp, maxHp: definition.maxHp, state: `chase`, stateTime: 0, mode: this.rng.next() < definition.headBias ? `head` : `rear`, targetUnitId: null, retarget: this.rng.range(0, .4), hitCd: 0, dirx: 1, diry: 0, flash: 0, slowTime: 0, slowMult: 1, faceX: 1, anim: this.rng.next() * 10, dead: false
         };
+        Object.assign(enemy,placement);
         enemy.aggroRoll = (enemy.id * 0.6180339887498949) % 1;
         this.list.push(enemy);
         this.pickTarget(enemy);
@@ -348,9 +349,22 @@ var EnemySystem = class {
             enemy.state=`chase`;enemy.stateTime=0;enemy.bossSweep=false;enemy.bossAttack=null;enemy.hitCd=Math.max(enemy.hitCd,.8);
             target={x:enemy.homeX,y:enemy.homeY};directionX=target.x-enemy.x;directionY=target.y-enemy.y;distance=Math.hypot(directionX,directionY)||1;directionX/=distance;directionY/=distance;
         }
+        if(enemy.directedEncounter){
+            const reach=enemy.territoryLeash, homeDistance=Math.hypot(enemy.x-enemy.homeX,enemy.y-enemy.homeY);
+            const targetDistance=Math.hypot(target.x-enemy.homeX,target.y-enemy.homeY);
+            enemy.returningHome=targetDistance>reach||homeDistance>reach+35;
+        }
         if(definition.bossTier){const k=Math.hypot(enemy.kx,enemy.ky);if(k>35){enemy.kx*=35/k;enemy.ky*=35/k;}}
         let velocityX = 0, velocityY = 0, finishLunge = false;
-        if (definition.edgeCaster) {
+        if(enemy.returningHome){
+            enemy.state='chase';enemy.stateTime=0;
+            const home={x:enemy.homeX,y:enemy.homeY};
+            if(Math.hypot(enemy.x-home.x,enemy.y-home.y)>15){
+                const next=this.chaseWaypoint(enemy,home,definition.radius,dt);
+                const dx=next.x-enemy.x,dy=next.y-enemy.y,d=Math.hypot(dx,dy)||1;
+                velocityX=dx/d*chaseSpeed;velocityY=dy/d*chaseSpeed;
+            }
+        }else if (definition.edgeCaster) {
             enemy.stateTime += dt;
             const v = this.edgeCasterStep(enemy, definition, target, chaseSpeed, dt);
             velocityX = v.x;

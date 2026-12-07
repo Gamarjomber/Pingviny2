@@ -385,7 +385,7 @@ var LootSystem = class {
         this.boons.onSpawn(enemy);
         if (!def || def.bossTier || enemy.forestBoss) return;
         const chance = Math.min(LOOT_DROPS.eliteMax, LOOT_DROPS.eliteBase + LOOT_DROPS.eliteGrowth * this.sim.time);
-        if (enemy.forceElite || this.rng.next() < chance) this.makeElite(enemy);
+        if (enemy.forceElite || !enemy.directedEncounter && this.rng.next() < chance) this.makeElite(enemy);
     }
     makeElite(enemy) {
         const D = LOOT_DROPS;

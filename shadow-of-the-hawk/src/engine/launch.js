@@ -36,13 +36,13 @@ function restoreGameDisplayMode(event){
 document.addEventListener('click',restoreGameDisplayMode,true);
 document.addEventListener('keydown',restoreGameDisplayMode,true);
 
-window.__alphaVersion = "0.83.1-alpha";
+window.__alphaVersion = "0.84.0-alpha";
 window.__alphaReport = () => {
     const scene = gameInstance.scene.getScenes(true).find(s => s.sim?.squad);
     if (!scene)
         return null;
     return {
-        version: window.__alphaVersion, forest: scene.sim.director?{seed:scene.sim.arena.seed,territory:scene.sim.director.territory,phase:scene.sim.director.phase,encounters:scene.sim.director.sequence,boss:scene.sim.forestBossVariant}:null, trance: scene.sim.trance.snapshot(), formation: window.__formationDebug(), events: scene.sim.alphaEvents ?? [], time: scene.sim.time, config: { ...scene.sim.cfg }, spawn: { ...spawnConfig }, combatProfile: alphaProfile, projectiles: scene.sim.combat.projectiles.length, fallen: scene.sim.squad.fallen.map(u => ({
+        version: window.__alphaVersion, forest: scene.sim.director?{seed:scene.sim.arena.seed,territory:scene.sim.director.territory,phase:scene.sim.director.phase,encounters:scene.sim.director.sequence,peak:scene.sim.director.peak,history:scene.sim.director.history,boss:scene.sim.forestBossVariant}:null, trance: scene.sim.trance.snapshot(), formation: window.__formationDebug(), events: scene.sim.alphaEvents ?? [], time: scene.sim.time, config: { ...scene.sim.cfg }, spawn: { ...spawnConfig }, combatProfile: alphaProfile, projectiles: scene.sim.combat.projectiles.length, fallen: scene.sim.squad.fallen.map(u => ({
             id: u.id, hp: u.hp, x: u.x, y: u.y, time: u.downTimeLeft
         }))
     };

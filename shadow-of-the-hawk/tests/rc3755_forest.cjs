@@ -82,11 +82,37 @@ for(const tactical of [false,true])for(const party of [4,10])test(`${tactical?'T
         const territory=new Set(s.enemies.list.map(m=>m.homeZone));assert.equal(territory.size,1);
         for(const m of s.enemies.list){const def=ENEMY_DEFS[m.defId],v=s.spawnRect();assert(s.forestPool(m.x,m.y).includes(m.defId));assert(!def.bossTier);assert(!s.forestSafe(m.x,m.y,def.radius));assert(!solidContact(a.solids,m.x,m.y,def.radius));assert([s.squad.leader,...s.squad.aliveUnits()].every(u=>Math.hypot(u.x-m.x,u.y-m.y)>def.radius+s.cfg.leaderRadius+28));assert(m.dropLeft===.9||m.x<v.x||m.x>v.x+v.w||m.y<v.y||m.y>v.y+v.h);}
         if(s.enemies.list.some(m=>m.defId==='wildBoar'))assert.equal(n,1);
+        assert(s.enemies.list.every(m=>s.forestSpawnHidden(m.defId,m.x,m.y,12)));
+        assert(s.enemies.list.every(m=>m.directedEncounter&&m.territoryLeash>=370));
+        assert(s.enemies.list.length<=10);
         const original=s.enemies.list.length;d.update(30);assert.equal(s.enemies.list.length,original);assert.equal(d.phase,'encounter');s.enemies.clear();d.update(.1);assert.equal(d.phase,'recovery');d.update(5);assert.equal(s.enemies.list.length,0);assert.equal(d.phase,'recovery');
     }
     assert(total>0);s.enemies.clear();for(const z of a.zones.filter(z=>z.boss)){
         at(s,z.x-z.r-100,z.y);s.spawnForestBoss();const m=s.enemies.list.find(m=>m.homeZone===z.id);assert(m,z.id);assert.equal(m.defId,z.boss);assert.equal(m.maxHp,Math.round(ENEMY_DEFS[z.boss].maxHp*Math.max(1,party/4)));s.spawnForestBoss();assert.equal(s.enemies.list.filter(m=>m.homeZone===z.id).length,1);s.enemies.clear();s.spawnForestBoss();assert.equal(s.enemies.list.length,0);
     }
+});
+test('late patrols select a local elite and keep the original loot behavior',()=>{
+    const s=sim(4,4,true),a=s.arena,z=a.zones.find(z=>z.id==='kobolds'),d=s.director;
+    s.loot.enabled=true;at(s,z.x,z.y);s.time=220;
+    const count=d.launch(z),report=d.history.at(-1);
+    assert(count>=3&&count<=8);
+    assert.equal(report.pressure,2);assert.equal(report.elites,1);
+    assert.equal(report.territory,z.id);
+    assert(s.enemies.list.every(m=>s.forestPool(m.x,m.y).includes(m.defId)));
+    const e=s.enemies.list.find(m=>m.elite);
+    assert(s.forestSpawnHidden(e.defId,e.x,e.y,12));
+    at(s,e.homeX+e.territoryLeash+70,e.homeY);
+    s.enemies.step(s.enemies.list.indexOf(e),1/120);
+    assert(e.returningHome);
+});
+test('staged bosses spawn outside the camera and only once',()=>{
+    const s=sim(4),z=s.arena.zones.at(-1);
+    at(s,z.x-z.r-170,z.y);s.time=160;
+    s.spawnForestBoss(true);
+    const m=s.enemies.list.find(m=>m.homeZone===z.id);
+    assert(m&&s.forestSpawnHidden(m.defId,m.x,m.y,16));
+    at(s,z.x,z.y);s.spawnForestBoss(true);
+    assert.equal(s.enemies.list.filter(m=>m.homeZone===z.id).length,1);
 });
 test('legacy wave lab remains separate',()=>{const a=createForestWaveArena(),s=new Fn({...en},a,1);assert(!s.director);assert.equal(a.zones[0].x,640);});
 fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));console.log(`${rows.filter(r=>r.pass).length}/${rows.length} passed`);for(const r of rows.filter(r=>!r.pass))console.log(r.name,r.error);if(rows.some(r=>!r.pass))process.exitCode=1;

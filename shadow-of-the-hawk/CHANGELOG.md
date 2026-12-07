@@ -1,5 +1,11 @@
 # Changelog
 
+## Alpha 0.84 Expedition pacing
+
+- Clip dialogue portraits to the inner bevel of the existing frame.
+- Lighten the forest floor and add local landmarks with the existing modular atlas across all thirteen themes.
+- Stage territorial encounters beyond the camera, with short recoveries, a limited number of road patrols and planned local elites.
+
 ## Alpha 0.83.1 Modular Level Generation
 
 - Assemble all 13 Dark Forest themes from individual atlas objects, tiled surfaces and per-object collision footprints.
