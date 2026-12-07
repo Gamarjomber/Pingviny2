@@ -42,6 +42,12 @@ function efbPortrait(kind,src='',alt='',mode='portrait'){
     }
     return frame;
 }
+const efbFeedbackAnimations=new WeakMap();
+function efbFeedback(node,strength=1.36){
+    if(!node||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(efbFeedbackAnimations.get(node)?.playState==='running')return;
+    efbFeedbackAnimations.set(node,node.animate([{filter:'brightness('+strength+')'},{filter:'brightness(1)'}],{duration:245,easing:'ease-out'}));
+}
 function efbInstallHud(scene, pauseButton) {
     const hud = efbMount(scene, 'efb-hud');
     const chain = document.getElementById('chainbar');
@@ -132,6 +138,7 @@ function efbInstallHud(scene, pauseButton) {
             if(slot.progress.value!==value)slot.progress.value=value;
             const text=ready?'✓':Math.ceil(remaining).toLocaleString(GAME_NUMBER_LOCALE);
             if(slot.label.textContent!==text||slot.lastOwner!==hero){
+                if(ready&&slot.lastOwner===hero&&slot.label.textContent!=='✓')efbFeedback(slot.node);
                 slot.lastOwner=hero;
                 slot.label.textContent=text;
                 slot.node.classList.toggle('ready',ready);
@@ -141,10 +148,12 @@ function efbInstallHud(scene, pauseButton) {
     }
     let abilityClass='';
     let last = -1;
+    const cooldownNumber=new Intl.NumberFormat(GAME_NUMBER_LOCALE,{minimumFractionDigits:1,maximumFractionDigits:1});
     function renderCooldown(slot, seconds, total) {
         const label = slot.firstElementChild;
-        const text = seconds > 0 ? seconds.toFixed(1) : '';
+        const text = seconds > 0 ? cooldownNumber.format(seconds) : '';
         if (label.textContent === text) return;
+        if(!text&&label.textContent)efbFeedback(slot);
         label.textContent = text;
         label.style.background = text ? `conic-gradient(#000b ${Math.min(1, seconds / Math.max(total, .01))}turn, transparent 0)` : '';
     }

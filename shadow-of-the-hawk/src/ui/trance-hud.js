@@ -23,6 +23,7 @@ function createTranceHud(scene, hud) {
         // Keep the displayed gauge below the next threshold until the live rank changes.
         const value = Math.floor(trance.value);
         if (rank.name !== lastRank) {
+            if(lastRank)efbFeedback(badge,1.52);
             lastRank = rank.name;
             const next = TRANCE_RANKS[TRANCE_RANKS.indexOf(rank) + 1];
             badge.src = UI_RANK_ART[rank.name];

@@ -13,6 +13,7 @@ var ChainBar = class {
     shakeUntil = new Map();
     offDamage;
     offTransfer;
+    offHeal;
     constructor(element, squad, leaderClass = 'knight') {
         this.el = element;
         this.squad = squad;
@@ -24,6 +25,9 @@ var ChainBar = class {
         }
         this.offDamage = squad.bus.on('damage', event => {
             if(event.kind === 'leader' || event.kind === 'unit') this.pulse(String(event.kind === 'leader' ? 'leader' : event.unitId),'damage');
+        });
+        this.offHeal=squad.bus.on('heal',({unitId,amount})=>{
+            if(amount>0)efbFeedback(this.cells.get(String(unitId))?.cell.querySelector('.hp-silhouette'),1.27);
         });
         this.offTransfer = squad.bus.on('transfer', event => {
             if(event.kind === 'split' || event.kind === 'rejoin') this.pulse(String(event.unitId),'transfer');
@@ -58,6 +62,7 @@ var ChainBar = class {
         this.unsubscribe?.();
         this.offDamage?.();
         this.offTransfer?.();
+        this.offHeal?.();
         this.shakeUntil.clear();
         this.cells.clear();
         this.cohorts.clear();

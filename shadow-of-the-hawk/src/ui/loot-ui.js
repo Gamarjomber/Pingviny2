@@ -40,6 +40,7 @@ function installLoot(scene) {
     const close = () => { loot.modal = null; loot.rev++; scene.input.keyboard?.resetKeys(); render(true); };
     const updateHud = () => {
         if (hudSig !== String(loot.gold)) {
+            if(hudSig&&loot.gold>Number(hudSig))efbFeedback(goldEl);
             hudSig = String(loot.gold);
             goldEl.replaceChildren(lootEl('span','loot-coin'),lootEl('strong','',goldFormat.format(loot.gold)),lootEl('small','',LT('gold')));
         }
