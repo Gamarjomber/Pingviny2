@@ -1,5 +1,16 @@
 # Changelog
 
+## Alpha 0.82.2 UI recomposition
+
+- Reorganized L around the roster, selected equipment and bag, character portrait and stats, and compact ability cards with live rank changes.
+- Consolidated bottom HUD controls and item indicators, integrated the L shortcut, and resized live dialogue.
+- Reworked upgrade card hierarchy and highlighted the parameters that change with the next rank.
+
+## Alpha 0.82.2 UI final corrections
+
+- Expanded the L ability cards, split the stat table into current, gear and next-level values, and added item and ability tooltips.
+- Standardized the bottom HUD, offer frames and item icon rendering. The collection shows real primary stats and base values across possible rarities.
+
 ## Alpha 0.82.2 UI final polish
 
 - Combined squad, inventory and upgrade actions in L and removed the standalone I screen.

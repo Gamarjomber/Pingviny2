@@ -127,7 +127,10 @@ var ChainBar = class {
                 const angle=(-90-arc/2+(learned.length>1?index*arc/(learned.length-1):0))*Math.PI/180;
                 icon.style.setProperty('--perk-x',`${26+35*Math.cos(angle)}px`);
                 icon.style.setProperty('--perk-y',`${31+35*Math.sin(angle)}px`);
-                icon.title=`${perkText(PERK_BY_ID[id].name)} · ${level}`;
+                const def=PERK_BY_ID[id];
+                icon.tabIndex=0;icon.removeAttribute('aria-hidden');
+                icon.setAttribute('aria-label',`${perkText(def.name)} · ${level}`);
+                efbBindTooltip(icon,()=>efbPerkTooltip(def,level,false));
                 icon.dataset.learnedPerk=id;
                 return icon;
             });

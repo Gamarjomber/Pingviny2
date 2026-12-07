@@ -40,12 +40,26 @@ function efbInstallHud(scene, pauseButton) {
     const command = /** @type {HTMLElement} */ (cooldowns.children[0]);
     const ability = /** @type {HTMLElement} */ (cooldowns.children[1]);
     const dash = /** @type {HTMLElement} */ (cooldowns.children[2]);
-    command.title = 'Tactical';
     dash.setAttribute('aria-label', tr('414'));
+    command.append(lootEl('kbd','efb-hud-key','LMB'));
+    ability.append(lootEl('kbd','efb-hud-key','F'));
+    dash.append(lootEl('kbd','efb-hud-key','Space'));
     const gear = document.createElement('div');
     gear.className = 'efb-equipped-hud';
     gear.innerHTML = `<span>${efbText(LT('invTitle'))}</span><div></div>`;
-    hud.append(clock, gear, cooldowns);
+    const footer=document.createElement('div');footer.className='efb-hud-footer';
+    const xpGroup=document.createElement('div');xpGroup.className='efb-hud-xp';
+    const actions=document.createElement('div');actions.className='efb-hud-actions';
+    const commandGroup=document.createElement('div');commandGroup.className='efb-hud-command';commandGroup.append(command);
+    const left=document.createElement('div');left.className='efb-hud-left';left.append(commandGroup,gear);
+    actions.append(ability,dash);footer.append(left,xpGroup,actions);hud.append(clock,footer);
+    command.setAttribute('aria-label',efbSettingText('deploy'));
+    command.tabIndex=ability.tabIndex=dash.tabIndex=0;
+    efbBindTooltip(ability,()=>{
+        const cls=scene.sim.warrior.leaderClass;
+        const card=lootEl('div','efb-perk-tooltip');
+        card.append(lootEl('strong','',`F · ${tr('rc30.f.'+cls)}`),lootEl('p','',tr('rc30.desc.'+cls)));return card;
+    });
     createTranceHud(scene, hud);
     gear.hidden = true;
     let lastGear = null;
@@ -58,6 +72,7 @@ function efbInstallHud(scene, pauseButton) {
         label.style.background = text ? `conic-gradient(#000b ${Math.min(1, seconds / Math.max(total, .01))}turn, transparent 0)` : '';
     }
     function render() {
+        if(!xpGroup.firstElementChild){const xp=document.getElementById('mastery-xp');if(xp)xpGroup.append(xp);}
         const time = Math.max(0, Math.floor(scene.sim.time));
         const { squad, warrior } = scene.sim;
         command.hidden = !squad.tactical;
@@ -73,8 +88,9 @@ function efbInstallHud(scene, pauseButton) {
             const items = loot.allHeroes().flatMap(hero => Object.values(hero.gear ?? {})).filter(Boolean).slice(0,6);
             gear.lastElementChild.replaceChildren(...items.map(item => {
                 const icon = document.createElement('span');
-                icon.textContent = lootItemIcon(item);
-                icon.title = lootItemName(item);
+                icon.append(efbItemArt(item.base));icon.tabIndex=0;
+                icon.setAttribute('aria-label',lootItemName(item));
+                efbBindTooltip(icon,()=>lootItemCard(item));
                 icon.style.color = LOOT_TIER_COLOR[item.tier];
                 return icon;
             }));
@@ -88,6 +104,7 @@ function efbInstallHud(scene, pauseButton) {
     scene.events.on('postupdate', render);
     scene.events.once('shutdown', () => {
         scene.events.off('postupdate', render);
+        efbHideTooltip();
         originalParent.insertBefore(chain, originalNext?.parentNode === originalParent ? originalNext : null);
     });
 }
@@ -287,7 +304,10 @@ function efbEncyclopediaTabs(roster, detail) {
     function items() {
         const keys = [...Object.keys(LOOT_ITEM_BASES), ...Object.keys(LOOT_ARTIFACTS)];
         const cells = [...keys,...Array(Math.max(0,50-keys.length)).fill(null)];
-        panel.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:50px;padding:30px 0"><div><div style="display:flex;justify-content:flex-end;margin-bottom:20px"><div style="width:300px"><div class="m" style="display:flex;justify-content:space-between;font-size:18px"><span>${local(['Collected','収集済み','Сабрана','Zebrano','Собрано','Зібрано'])}</span><span>—</span></div><div class="bar" style="height:22px;border-width:5px 16px;margin-top:6px"></div></div></div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:10px">${cells.map(key => key ? `<button class="slot hov" data-item="${key}" aria-label="${efbText(LT('item.'+key))}" style="font-size:34px;${key===selectedItem?'outline:3px solid #e3c25a;outline-offset:-3px':''}">${efbText(lootBase(key).icon)}</button>` : '<div class="slot empty" aria-hidden="true">?</div>').join('')}</div></div><div class="fx" style="--p:30px;height:fit-content"><div style="display:flex;flex-direction:column;align-items:center;text-align:center"><div class="slot" style="width:150px;font-size:76px">${efbText(lootBase(selectedItem).icon)}</div><div class="serif" style="font-size:44px;margin-top:20px">${efbText(LT('item.'+selectedItem))}</div></div><div style="margin:28px 0;padding:16px 20px;background:#0006;border-left:4px solid #8fd18f;font-size:24px">${efbText(LT('itemDesc.'+selectedItem))}</div></div></div>`;
+        panel.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:50px;padding:30px 0"><div><div style="display:flex;justify-content:flex-end;margin-bottom:20px"><div style="width:300px"><div class="m" style="display:flex;justify-content:space-between;font-size:18px"><span>${local(['Collected','収集済み','Сабрана','Zebrano','Собрано','Зібрано'])}</span><span>—</span></div><div class="bar" style="height:22px;border-width:5px 16px;margin-top:6px"></div></div></div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:10px">${cells.map(key => key ? `<button class="slot hov" data-item="${key}" aria-label="${efbText(lootItemName({base:key}))}" style="font-size:34px;${key===selectedItem?'outline:3px solid #e3c25a;outline-offset:-3px':''}"></button>` : '<div class="slot empty" aria-hidden="true">?</div>').join('')}</div></div><div class="fx" style="--p:30px;height:fit-content"><div style="display:flex;flex-direction:column;align-items:center;text-align:center"><div class="slot" style="width:150px;font-size:76px"></div><div class="serif" style="font-size:44px;margin-top:20px">${efbText(lootItemName({base:selectedItem}))}</div></div><div style="margin:28px 0;padding:16px 20px;background:#0006;border-left:4px solid #8fd18f;font-size:24px">${efbText(lootItemDesc({base:selectedItem}))}</div></div></div>`;
+        for(const cell of panel.querySelectorAll('button[data-item]'))cell.append(efbItemArt(cell.getAttribute('data-item')));
+        panel.querySelector('.fx .slot').append(efbItemArt(selectedItem));
+        panel.querySelector('.fx').append(efbCatalogStats(selectedItem));
     }
     const views = {
         runs, items,

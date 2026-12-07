@@ -8,7 +8,7 @@ Base `bfdaa97`, branch `ui/alpha-0.82.2`. Build with `npm run build` in the game
 - The pause button opens the original four-action composition. Existing game rules determine when the confirmed return to the main menu is available. Escape opens the pause menu during combat. Its squad action and L open the same squad view. Escape backs out of an offer, then closes the squad view.
 - The encyclopedia has five tabs. Classes use current dossiers and perks. The runs tab reads the existing campaign checkpoint. The items tab reads the game catalog. The history, chronicle, discovery counts and bestiary slots have no stored entries on this base and use empty states.
 - L combines the current roster, fallen heroes, shared bag, portrait, item details, equipped slots, stats, learned perks and upgrades. Standalone inventory and I were removed. Both universal slots use the existing loot commands. Drag and right-click share the game’s curse and starter-item restrictions. Unaffordable or unavailable offers cannot be purchased. Number keys select the offer, Enter confirms, and R uses the current reroll policy.
-- The HUD uses the game's squad, XP, gold, equipped items and cooldowns. The style meter displays live Battle Trance scoring, rank D–SSS and decay. The legacy flag still controls combat recovery bonuses and defaults to off. HUD portraits show only perks with a learned rank above zero. Command readiness sits at bottom left and F and dash stay on the right. Alpha scenes with no reference screen retain their existing layouts and actions.
+- The HUD uses the game's squad, XP, gold, equipped items and cooldowns. The style meter displays live Battle Trance scoring, rank D–SSS and decay. The legacy flag still controls combat recovery bonuses and defaults to off. HUD portraits show only perks with a learned rank above zero. Command readiness sits on the left of the bottom strip and F and dash stay on the right. Alpha scenes with no reference screen retain their existing layouts and actions.
 
 ## Artwork provenance
 
@@ -23,3 +23,18 @@ The style-meter follow-up passed `npm run check`, `npm run build`, and all 31 ca
 ## Final polish verification
 
 `npm run check` and `npm run build` passed on the final sources. Targeted Node suites passed 26 loot, 25 Hunter perk, and 15 tactical style cases. In an isolated Chrome session, `verify-polish.py` checked the normal Endless entry, the L and pause entry points, removal of I, slot-to-slot drag, right-click return, locked cursed slots, item uniqueness, selection of a fallen hero, no merchant input while L is open, numeric offer selection with Enter confirmation, learned-only HUD indicators, 1280×720 scaling, and cleanup on return to the main menu. The browser test inserts real game-generated items and awards XP through the game API. `verify-style-meter.py` checked live scoring and decay, D–SSS art, neutral cooldown multipliers, scaling and cleanup. The acceptance gallery compares eleven approved 1920×1080 views in Belarusian with the original HTML. Empty displays for unavailable Alpha data remain intentional.
+
+## Final corrections
+
+The L view distinguishes learned cards and the current eligible card pool by category. Card details and tooltips share the same localized rank, tags and current and next values. The character table shows effective current values, direct gear contributions and the game's fixed growth per level in separate columns. The item collection reads the primary stat and level-one rarity values from the actual loot definitions. Rolled secondary stats, curses and passives are shown from actual item instances.
+
+The shared item icon resolver accepts future approved per-item art. Its current fallback uses the supplied stat symbols. Item slots, the collection, the combat HUD and loot cards use this resolver. The ability and item tooltips support pointer and keyboard focus. The upgrade card keeps one frame with consistent 9-slice insets across selection states. The bottom HUD scales as one anchored layout.
+
+
+## UI recomposition
+
+The original HTML serves as an art reference. The L screen groups the roster, selected equipment and bag in the left column, the portrait and stat purchases in the middle, and abilities on the right. Each list scrolls within its own column. Ability descriptions render once with localized old and new values highlighted in place. The same renderer supplies upgrade cards and tooltips.
+
+The lower HUD presents the deploy command, equipment, XP, the L shortcut, the leader ability and dash in one strip. The timer and Style Meter keep their existing positions and behavior. The dialogue preserves its original speaker anchor and gives lines more width.
+
+An isolated Chrome run through Endless captured all changed views at 1920 × 1080 in Belarusian. The capture staged combat through the existing enemy and damage handlers and opened actual boss treasure. Browser verification also exercised inventory transfers and cursed slot restrictions, keyboard offer confirmation, independently scrolling abilities, the integrated L button, 1280 × 720 scaling and cleanup on return to the menu.

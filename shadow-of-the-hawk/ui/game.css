@@ -296,11 +296,12 @@ body:has(#panel:not(.hidden)) #trancehud {
   @keyframes reaction-shrink{from{width:100%}to{width:0}}
 
 
-.reaction-rx{position:fixed;box-sizing:border-box;z-index:55;width:min(380px,calc(100vw - 20px));min-width:0;max-width:400px;pointer-events:none;--iron:#8a8178;--leather:#5a4232;--panel:#1d1519;--muted:#9c8a7a;color:#efe3cf;font-family:Georgia,serif;visibility:hidden}
-.reaction-rx .reaction-frame{box-sizing:border-box;width:90px;height:90px}
-.reaction-rx .reaction-bubble{min-width:0;min-height:90px;box-sizing:border-box}
+.reaction-rx{position:fixed;box-sizing:border-box;z-index:55;width:min(430px,calc(100vw - 20px));min-width:0;max-width:430px;pointer-events:none;--iron:#8a8178;--leather:#5a4232;--panel:#1d1519;--muted:#9c8a7a;color:#efe3cf;font-family:Georgia,serif;visibility:hidden}
+.reaction-rx .reaction-frame{box-sizing:border-box;width:76px;height:76px}
+.reaction-rx .reaction-bubble{min-width:0;min-height:76px;box-sizing:border-box}
 .reaction-rx .reaction-timer{animation:none}
 .reaction-rx .reaction-who{flex-wrap:wrap;gap:3px 8px}
+.reaction-rx .reaction-line{font-size:16px;line-height:1.38}
 .hp-cell.hp-speaking .hp-outline{animation:reaction-bob .65s ease-in-out infinite alternate;filter:drop-shadow(1px 0 var(--class-color)) drop-shadow(-1px 0 var(--class-color)) drop-shadow(0 1px var(--class-color)) drop-shadow(0 -1px var(--class-color)) drop-shadow(0 0 5px var(--class-color));}
 @keyframes reaction-bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 .reaction-paused,.reaction-paused *,.hp-cell.reaction-paused .hp-outline{animation-play-state:paused!important}

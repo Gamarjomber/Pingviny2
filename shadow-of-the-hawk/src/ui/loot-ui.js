@@ -11,9 +11,12 @@ function lootCatName(u) { return u?.name ? displayReactionName(u) : HERO_CLASSES
 function lootItemCard(item, extra = null) {
     const c = lootEl('div', 'loot-item tier-' + item.tier);
     const head = lootEl('div', 'loot-item-head');
-    head.append(lootEl('span', 'loot-item-icon', lootItemIcon(item)), lootEl('strong', '', lootItemName(item)));
+    const icon=efbItemArt(item.base);icon.classList.add('loot-item-icon');
+    const title=lootEl('div');title.append(lootEl('strong','',lootItemName(item)),lootEl('small','efb-item-tier',LT('tier.'+item.tier)));
+    c.style.setProperty('--item-tier',LOOT_TIER_COLOR[item.tier]);
+    head.append(icon,title);
     c.append(head, lootEl('p', 'loot-item-desc', lootItemDesc(item)));
-    for (const [k, v] of Object.entries(lootItemStats(item))) c.append(lootEl('div', 'loot-item-stat', lootStatLine(k, v)));
+    for (const [k, v] of Object.entries(lootItemStats(item))) c.append(lootEl('div', 'loot-item-stat', `${LT('stat.'+k)} ${efbStatBonus(k,v)}`));
     if (item.passive) c.append(lootEl('div', 'loot-item-passive', '★ ' + LT('passiveDesc.' + item.passive)));
     if (item.curse) c.append(lootEl('div', 'loot-item-curse', '☠ ' + LT('curseDesc.' + item.curse)));
     if (extra) c.append(extra);
@@ -64,7 +67,7 @@ function installLoot(scene) {
             card.style.setProperty('--cls', color);
             const img = lootEl('img'); img.src = HERO_DOSSIERS[cls]?.portrait ?? ''; img.alt = ''; img.draggable = false;
             const gear = lootEl('div', 'reveal-hero-gear');
-            for (const slot of LOOT_GEAR_SLOTS) { const it = u.gear?.[slot]; const s = lootEl('span', 'tier-' + (it?.tier ?? 'common'), it ? lootItemIcon(it) : '＋'); s.title = it ? lootItemName(it) : LT('itemSlot', LOOT_GEAR_SLOTS.indexOf(slot) + 1); if (items.includes(it)) s.classList.add('new'); gear.append(s); }
+            for (const slot of LOOT_GEAR_SLOTS) { const it = u.gear?.[slot]; const s = lootEl('span', 'tier-' + (it?.tier ?? 'common'), it ? '' : '＋'); if(it)s.append(efbItemArt(it.base)); s.title = it ? lootItemName(it) : LT('itemSlot', LOOT_GEAR_SLOTS.indexOf(slot) + 1); if (items.includes(it)) s.classList.add('new'); gear.append(s); }
             card.append(img, lootEl('strong', '', lootCatName(u)), lootEl('small', '', HERO_CLASSES[cls].name), gear);
             card.ondragover = e => { if (dragReveal && lootCompatible(u, dragReveal)) { e.preventDefault(); card.classList.add('over'); } };
             card.ondragleave = () => card.classList.remove('over');
