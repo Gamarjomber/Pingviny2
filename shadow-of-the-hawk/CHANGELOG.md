@@ -1,5 +1,11 @@
 # Changelog
 
+## Alpha 0.83.1 Modular Level Generation
+
+- Assemble all 13 Dark Forest themes from individual atlas objects, tiled surfaces and per-object collision footprints.
+- Use the same blueprints in the expedition and campaign. Rebuild the city backdrop with independent props while retaining its map and navigation.
+- Preserve the five-zone layout and ten-minute expedition. Derive variations from each object's anchor so blueprint edits leave neighboring objects intact.
+
 ## Alpha 0.83 Dark Forest
 
 - Generate five spaced landmarks in an open, seeded forest. Preserve the village, both events and the final arena.

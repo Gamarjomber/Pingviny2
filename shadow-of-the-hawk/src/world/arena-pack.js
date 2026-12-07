@@ -25,8 +25,19 @@ function arenaSortDepth(arena, worldY) { return 9.2 + 1.6 * clamp(worldY / Math.
 /** Назва арени для сиду (детерміновано). */
 function packArenaForSeed(seed) { return ARENA_PACK_ORDER[(seed >>> 0) % ARENA_PACK_ORDER.length]; }
 
+function freeZonePoint(width,height,solids,x,y,radius){
+    for(let d=0;d<Math.max(width,height);d+=8){
+        for(let i=0,n=Math.max(1,Math.round(d/4));i<n;i++){
+            const angle=i/n*Math.PI*2;
+            const px=Math.round(x+Math.cos(angle)*d),py=Math.round(y+Math.sin(angle)*d);
+            if(px>radius&&py>radius&&px<width-radius&&py<height-radius&&!solidContact(solids,px,py,radius))return {x:px,y:py};
+        }
+    }
+    return {x:Math.round(width/2),y:Math.round(height/2)};
+}
+
 /**
- * Будує світ із арени пака: колізія з маски, вхід = старт, тематичні вороги, бос.
+ * Builds a standalone campaign arena from the same modules used by Dark Forest.
  * @param {string} name ключ ARENA_PACK
  * @param {{forestSpawns?: boolean}} [options] forestSpawns — вороги за темою (Endless); інакше як у кампанії
  * @returns {any}
@@ -35,27 +46,19 @@ function createPackArena(name, seed = 1, options = {}) {
     const data = ARENA_PACK[name], theme = ARENA_THEMES[name], k = ARENA_ART_SCALE;
     const width = Math.round(data.size[0] * k), height = Math.round(data.size[1] * k), rng = new SeededRandom(seed >>> 0 || 1);
     const s = v => Math.round(v * k * 100) / 100;
+    const modules = instantiateZone(name, seed, 0, 0);
     /** @type {Array<any>} */
     const solids = [
         {kind: `rect`, x: -64, y: -64, w: width + 128, h: 64}, {kind: `rect`, x: -64, y: height, w: width + 128, h: 64},
         {kind: `rect`, x: -64, y: 0, w: 64, h: height}, {kind: `rect`, x: width, y: 0, w: 64, h: height},
-        ...data.solids.map(([x, y, w, h]) => ({kind: `rect`, type: `wall`, x: s(x), y: s(y), w: s(w), h: s(h)}))
+        ...modules.flatMap(object => object.solid ? [object.solid] : [])
     ];
     const marks = data.marks.map(([kind, x, y]) => ({kind, x: s(x), y: s(y)}));
     const cx = width / 2, cy = height / 2, entries = marks.filter(m => m.kind === `entry`);
-    // Найближча до точки вільна земля (спіраль кроком 8 одиниць).
-    const freeNear = (x, y, radius = 26) => {
-        for (let d = 0; d < Math.max(width, height); d += 8)
-            for (let i = 0, n = Math.max(1, Math.round(d / 4)); i < n; i++) {
-                const px = x + Math.cos(i / n * Math.PI * 2) * d, py = y + Math.sin(i / n * Math.PI * 2) * d;
-                if (px > radius && py > radius && px < width - radius && py < height - radius && !solidContact(solids, px, py, radius)) return {x: Math.round(px), y: Math.round(py)};
-            }
-        return {x: Math.round(cx), y: Math.round(cy)};
-    };
     // Старт — випадковий вхід (або огнева точка, якщо входів нема), зсунутий на вільну землю.
     const starts = entries.length ? entries : marks.filter(m => m.kind === `firing_point`);
     const entry = starts.length ? starts[Math.floor(rng.next() * starts.length)] : {x: cx, y: cy};
-    const start = freeNear(entry.x + (cx - entry.x) * .08, entry.y + (cy - entry.y) * .08);
+    const start = freeZonePoint(width,height,solids,entry.x + (cx - entry.x) * .08, entry.y + (cy - entry.y) * .08,26);
     const spawn = {x: start.x, y: start.y, heading: Math.atan2(cy - start.y, cx - start.x)};
     const bossMark = marks.find(m => m.kind === `boss`) ?? {x: cx, y: cy};
     /** @type {Array<any>} */
@@ -66,52 +69,187 @@ function createPackArena(name, seed = 1, options = {}) {
     ];
     // Вихід кампанії — найдальша від старту позначка (вхід, огнева точка, бос, подія) на вільній землі.
     const far = [...marks].sort((a, b) => Math.hypot(b.x - spawn.x, b.y - spawn.y) - Math.hypot(a.x - spawn.x, a.y - spawn.y))[0] ?? {x: width - spawn.x, y: height - spawn.y};
-    const exit = {...freeNear(far.x + (cx - far.x) * .12, far.y + (cy - far.y) * .12, 30), r: 50};
+    const exit = {...freeZonePoint(width,height,solids,far.x + (cx - far.x) * .12, far.y + (cy - far.y) * .12,30), r: 50};
     return {
-        width, height, seed: seed >>> 0, pack: name, packTheme: theme, solids, spawn, marks, exit,
+        width, height, seed: seed >>> 0, pack: name, packTheme: theme, solids, spawn, marks, exit, modules, roads: [],
         zones: options.forestSpawns ? zones : [], decor: options.forestSpawns ? `forest` : `pack`,
         floorTint: 0x18331f, defaultEnemyPool: theme.pool
     };
 }
 
-/** Тексти арени (земля, оклюдери, крони, вогонь) — у preload сцени. */
-function preloadPackArena(scene, name) {
-    const data = ARENA_PACK[name];
-    if (!data) return;
-    const key = suffix => `arena_${name}_${suffix}`;
-    if (!scene.textures.exists(key(`ground`))) scene.load.image(key(`ground`), data.ground);
-    if (!scene.textures.exists(key(`fg`))) scene.load.image(key(`fg`), data.foreground);
-    data.occluders.forEach(([uri], i) => { if (!scene.textures.exists(key(`o${i}`))) scene.load.image(key(`o${i}`), uri); });
-    for (const [prop, fx] of Object.entries(ARENA_FIRE_FX))
-        if (!scene.textures.exists(`arenafx_${prop}`)) scene.load.spritesheet(`arenafx_${prop}`, fx.sheet, {frameWidth: fx.w, frameHeight: fx.h});
-}
-
-/** Малює арену: земля → оклюдери з Y-сортуванням → анімований вогонь → крони поверх усього → віньєтка. */
-function drawPackArena(scene, arena) {
-    const name = arena.pack, data = ARENA_PACK[name], k = ARENA_ART_SCALE, key = suffix => `arena_${name}_${suffix}`;
-    shadeWorldGround(scene,scene.add.image(0,0,key('ground')).setOrigin(0).setScale(k).setDepth(0));
-    data.occluders.forEach(([, x, y, sortY], i) => {
-        scene.add.image(x * k, y * k, key(`o${i}`)).setOrigin(0, 0).setScale(k).setDepth(arenaSortDepth(arena, sortY * k) - 1e-6);
-    });
-    // Вогонь: кадри поверх запеченого об'єкта; точка опори — найближчий prop з такою назвою.
-    for (const [kind, fxX, fxY, prop] of data.fx) {
-        const fx = kind === `fire` && prop ? ARENA_FIRE_FX[prop] : null;
-        if (!fx || !scene.textures.exists(`arenafx_${prop}`)) continue;
-        const pivot = data.props.filter(p => p[0] === prop).sort((a, b) => Math.hypot(a[1] - fxX, a[2] - fxY) - Math.hypot(b[1] - fxX, b[2] - fxY))[0];
-        if (!pivot || Math.hypot(pivot[1] - fxX, pivot[2] - fxY) > 260) continue;
-        const animKey = `arenafx_${prop}_loop`;
-        if (!scene.anims.exists(animKey)) scene.anims.create({key: animKey, frames: scene.anims.generateFrameNumbers(`arenafx_${prop}`, {start: 0, end: fx.frames - 1}), frameRate: fx.fps, repeat: -1});
-        const sprite = scene.add.sprite((pivot[1] + fx.offset[0]) * k, (pivot[2] + fx.offset[1]) * k, `arenafx_${prop}`).setOrigin(0, 0).setScale(k);
-        sprite.setDepth(arenaSortDepth(arena, pivot[2] * k) + 1e-6);
-        sprite.play({key: animKey, startFrame: Math.floor(Math.random() * fx.frames)});
+/**
+ * Instantiates local art coordinates in world units. Sprites and collision use
+ * the same pivot; no collision masks or composed images are loaded.
+ */
+function instantiateZone(name, seed, ox, oy) {
+    const data=ZONE_BLUEPRINTS[name], k=ARENA_ART_SCALE;
+    const reserved=[
+        ...data.marks.map(([,x,y])=>[x*k+ox,y*k+oy,data.clearance.mark*k]),
+        ...data.ports.map(([,x,y])=>[x*k+ox,y*k+oy,data.clearance.port*k])
+    ];
+    /** @type {Array<any>} */
+    const objects=[];
+    const create=(id, artX, artY, flip, local, scale=k, size=null, strip=false, turns=0)=>{
+        const x=ox+artX*k, y=oy+artY*k;
+        const asset=ZONE_MODULE_ASSETS[id];
+        let footprint=null;
+        if(local){
+            const [dx,dy,w,h]=local.map(value=>value*scale);
+            footprint=[[dx,dy,w,h],[-dy-h,dx,h,w],[-dx-w,-dy-h,w,h],[dy,-dx-w,h,w]][turns];
+        }
+        const solid=footprint?{kind:'rect',type:'arena',zone:name,x:x+footprint[0],y:y+footprint[1],w:footprint[2],h:footprint[3]}:null;
+        const layer=strip?(solid&&id!=='tile_r_water'?'object':'tile'):asset.layer;
+        return {id,x,y,flip,scale,turns,size,layer,solid,footprint,onMove:null};
+    };
+    for(const [id,x,y,w,h,foot] of data.strips){
+        const local=foot?(id==='tile_r_water'?[-w/2,-h,w,h]:[-w/2,-foot,w,foot]):null;
+        objects.push(create(id,x,y,false,local,k,[w,h],true));
     }
-    for(const [x,y,radius,color] of data.lights)addWorldLight(scene,x*k,y*k,radius*k,color[0]<<16|color[1]<<8|color[2]);
-    // Крони над краями арени: поверх персонажів, легкий паралакс ×1.1 (вирівняно по центру арени).
-    const view = {w: scene.cameras.main.width / 3, h: scene.cameras.main.height / 3};
-    scene.add.image(-.1 * (arena.width / 2 - view.w / 2), -.1 * (arena.height / 2 - view.h / 2), key(`fg`)).setOrigin(0, 0).setScale(k)
-        .setScrollFactor(1.1).setDepth(10.9);
-
+    for(const [id,x,y,flip,local,baseScale=1,turns=0] of data.objects){
+        const asset=ZONE_MODULE_ASSETS[id], variant=data.variation[asset.variation];
+        // An edit to one blueprint entry leaves every other prop's variation intact.
+        const objectSeed=(seed^Math.imul(x,0x45d9f3b)^Math.imul(y,0x19a42bb1))>>>0;
+        const rng=new SeededRandom(objectSeed||1);
+        if(variant&&rng.next()>variant[0])continue;
+        const jitter=variant?variant[1]:0;
+        const scale=k*baseScale*(variant?rng.range(1-variant[2],1+variant[2]):1);
+        const m=create(id,x+rng.range(-jitter,jitter),y+rng.range(-jitter,jitter),!!flip,local,scale,null,false,turns);
+        if(m.solid&&reserved.some(([x,y,r])=>solidContact([m.solid],x,y,r))){
+            if(variant)continue;
+            const authored=create(id,x,y,!!flip,local,k*baseScale,null,false,turns);
+            if(!reserved.some(([x,y,r])=>solidContact([authored.solid],x,y,r)))objects.push(authored);
+            continue;
+        }
+        objects.push(m);
+    }
+    return objects;
 }
+/** Repositions a single mounted module and its existing collider. */
+function moveZoneObject(object,x,y){
+    object.x=x;object.y=y;
+    if(object.solid){
+        object.solid.x=x+object.footprint[0];
+        object.solid.y=y+object.footprint[1];
+    }
+    object.onMove?.();
+}
+const ZONE_STRIP_TRIM={
+    tile_r_face:['tile_r_cap','tile_r_plinth'],
+    tile_r_pal_face:[null,'tile_r_pal_base'],
+    tile_r_cliff:['tile_r_clifftop',null]
+};
+function preloadZoneModules(scene,names){
+    const assets=new Set();
+    for(const name of names){
+        const data=ZONE_BLUEPRINTS[name];
+        if(!data)continue;
+        for(const [id] of data.objects)assets.add(id);
+        for(const [id] of data.strips){
+            assets.add(id);
+            for(const tile of ZONE_STRIP_TRIM[id]??[])if(tile)assets.add(tile);
+        }
+    }
+    for(const id of assets){
+        const key='zone_'+id;
+        if(!scene.textures.exists(key))scene.load.image(key,ZONE_MODULE_ASSETS[id].src);
+        const fx=ARENA_FIRE_FX[id];
+        if(fx&&!scene.textures.exists('arenafx_'+id))scene.load.spritesheet('arenafx_'+id,fx.sheet,{frameWidth:fx.w,frameHeight:fx.h});
+    }
+}
+function preloadPackArena(scene,name){preloadZoneModules(scene,[name]);}
+function preloadPackZones(scene,world){preloadZoneModules(scene,world.zones.map(z=>z.pack));}
+
+// A reusable terrain patch is composed from a single material tile. The
+// feathered outline avoids a rectangular seam against the shared forest soil.
+function zoneEarthTexture(scene,key,width,height){
+    const patch=key+'_'+width+'x'+height;
+    if(scene.textures.exists(patch))return patch;
+    const texture=scene.textures.createCanvas(patch,width,height), ctx=texture.getContext();
+    ctx.fillStyle=ctx.createPattern(scene.textures.get(key).getSourceImage(),'repeat');
+    ctx.fillRect(0,0,width,height);
+    const pixels=ctx.getImageData(0,0,width,height);
+    const across=Array.from({length:width},(_,x)=>{
+        const u=(x+.5)*2/width-1;
+        return u*u-.065*Math.sin(x*.044)-.035*Math.sin(x*.117);
+    });
+    for(let y=0;y<height;y++){
+        const v=(y+.5)*2/height-1;
+        const down=v*v-.075*Math.sin(y*.061)-.025*Math.cos(y*.14);
+        for(let x=0;x<width;x++){
+            const opacity=clamp((.98-across[x]-down)/.29,0,1)*.70;
+            pixels.data[4*(y*width+x)+3]=Math.round(opacity*255);
+        }
+    }
+    ctx.putImageData(pixels,0,0);
+    texture.refresh();
+    return patch;
+}
+
+function drawZoneModules(scene,arena,modules,backdrop=false){
+    for(const object of modules){
+        const {id,size,layer,scale,flip,solid}=object,asset=ZONE_MODULE_ASSETS[id], key='zone_'+id;
+        const prop=layer==='object'||layer==='decor';
+        const [px,py]=asset.pivot,[w,h]=asset.size;
+        const earth=size&&/^tile_r_(dirt|grass)/.test(id);
+        const art=earth?scene.add.image(object.x,object.y,zoneEarthTexture(scene,key,size[0],size[1])).setOrigin(.5,1):
+            size?scene.add.tileSprite(object.x,object.y,size[0],size[1],key).setOrigin(.5,1):
+            scene.add.image(object.x,object.y,key).setOrigin(px/w,py/h);
+        art.setScale(scale).setFlipX(flip).setAngle(object.turns*90).setData('zoneObject',object);
+        shadeWorldGround(scene,art,layer==='tile'?0xbcc9d4:0xd9e1eb);
+        if(backdrop)art.setTint(0xa6a090);
+        const [capId,baseId]=solid&&size?ZONE_STRIP_TRIM[id]??[]:[];
+        const makeTrim=(tile,height)=>tile?shadeWorldGround(scene,
+            scene.add.tileSprite(object.x,object.y,size[0],height,'zone_'+tile).setOrigin(.5,1).setScale(scale),0xd9e1eb):null;
+        const cap=makeTrim(capId,15),base=makeTrim(baseId,Math.min(18,size?.[1]*.28));
+        const physicalShadow=solid&&prop&&!size?scene.add.ellipse(
+            solid.x+solid.w*.5,solid.y+solid.h*.70,Math.max(7,solid.w*1.14),
+            Math.max(4,solid.h*.88),0x08090c,.43).setDepth(3):null;
+        const [lightY,radius,[r,g,b]]=asset.light??[0,0,[0,0,0]];
+        const [lx,ly]=[[0,lightY],[-lightY,0],[0,-lightY],[lightY,0]][object.turns];
+        const moveLight=radius?addWorldLight(scene,object.x+lx*scale,object.y+ly*scale,radius*scale,r<<16|g<<8|b):null;
+        const fx=ARENA_FIRE_FX[id], anim='arenafx_'+id;
+        let flame=null;
+        if(fx&&scene.textures.exists(anim)){
+            if(!scene.anims.exists(anim+'_loop'))scene.anims.create({key:anim+'_loop',frames:scene.anims.generateFrameNumbers(anim,{start:0,end:fx.frames-1}),frameRate:fx.fps,repeat:-1});
+            flame=scene.add.sprite(object.x,object.y,anim).setOrigin(0).setScale(scale);
+            flame.play({key:anim+'_loop',startFrame:Math.abs(Math.floor(object.x+object.y))%fx.frames});
+        }
+        object.onMove=()=>{
+            const worldDepth=prop?arenaSortDepth(arena,object.y):layer==='tile'?.52:.54;
+            const depth=backdrop?-1+worldDepth*.06:worldDepth;
+            art.setPosition(object.x,object.y).setDepth(depth);
+            moveLight?.(object.x+lx*scale,object.y+ly*scale);
+            cap?.setPosition(object.x,object.y-(size[1]-15)*scale).setDepth(depth+1e-6);
+            base?.setPosition(object.x,object.y).setDepth(depth+2e-6);
+            if(physicalShadow)physicalShadow.setPosition(solid.x+solid.w*.5,solid.y+solid.h*.70).setDepth(backdrop?-.995:3);
+            if(flame)flame.setPosition(object.x+fx.offset[0]*scale,object.y+fx.offset[1]*scale).setDepth(depth+1e-6);
+        };
+        object.onMove();
+    }
+}
+function drawModularCityBackdrop(scene,seed){
+    const modules=instantiateZone('village',seed,0,0);
+    const factor=UI_WIDTH/(ZONE_BLUEPRINTS.village.size[0]*ARENA_ART_SCALE);
+    const offset=(UI_HEIGHT-ZONE_BLUEPRINTS.village.size[1]*ARENA_ART_SCALE*factor)*.5;
+    scene.add.tileSprite(0,0,UI_WIDTH,UI_HEIGHT,'zone_tile_r_dirt1').setOrigin(0).setTint(0x65655e).setDepth(-2);
+    for(const object of modules){
+        object.scale*=factor;
+        if(object.footprint){
+            object.footprint=object.footprint.map(v=>v*factor);
+            object.solid.w*=factor;object.solid.h*=factor;
+        }
+        moveZoneObject(object,object.x*factor,object.y*factor+offset);
+    }
+    drawZoneModules(scene,{height:UI_HEIGHT},modules,true);
+}
+function drawPackArena(scene,arena){
+    drawExpeditionForest(scene,arena,[]);
+    drawZoneModules(scene,arena,arena.modules);
+}
+function packArenaPorts(name){
+    return ZONE_BLUEPRINTS[name].ports.map(([side,x,y])=>({side,x:x*ARENA_ART_SCALE,y:y*ARENA_ART_SCALE,len:90}));
+}
+function drawPackZone(scene,world,z){drawZoneModules(scene,world,z.modules);}
 // RC37.95: Endless більше не перемикає арени — одна велика локація (процедурний ліс). Арени пака — для кампанії.
 var ENDLESS_ARENA_CYCLE = [`forest`];
 /**
@@ -127,78 +265,10 @@ function createPackLocationArena(name, zoneIds, seed) {
     for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
     arena.zones = zoneIds.map((id, i) => {
         const def = zoneDefinitions.find(z => z.id === id), spot = spots[i % Math.max(1, spots.length)];
-        return def && spot ? {id, x: spot.x, y: spot.y, r: Math.min(def.radius, 90)} : null;
+        if(!def||!spot)return null;
+        const point=solidContact(arena.solids,spot.x,spot.y,22)?
+            freeZonePoint(arena.width,arena.height,arena.solids,spot.x,spot.y,22):spot;
+        return {id,x:point.x,y:point.y,r:Math.min(def.radius,90)};
     }).filter(Boolean);
     return arena;
-}
-
-// ─────────────── RC37.96: арени — івент-зони великої локації ───────────────
-// Кілька арен пака стоять одночасно на одній великій мапі «Темного лісу» у випадкових місцях (forest-generator.js).
-// Проходи арени — відрізки краю, де в смузі band пікселів арту від краю нема колізії; дороги лісу заходять через них.
-var ARENA_ZONE = Object.freeze({band:100, minOpen:150, feather:70});
-/** @type {Map<string, Array<{side:string,x:number,y:number,len:number}>>} */
-var ARENA_PORT_CACHE = new Map();
-/**
- * Проходи арени в одиницях світу відносно її лівого верхнього кута: середини відкритих відрізків кожної сторони.
- * @param {string} name
- */
-function packArenaPorts(name) {
-    if (ARENA_PORT_CACHE.has(name)) return ARENA_PORT_CACHE.get(name);
-    const d = ARENA_PACK[name], [W, H] = d.size, k = ARENA_ART_SCALE, C = ARENA_ZONE;
-    const solidAt = (x, y) => d.solids.some(([sx, sy, sw, sh]) => x >= sx && x < sx + sw && y >= sy && y < sy + sh);
-    const free = (x, y, dx, dy) => { for (let s = 0; s < C.band; s += 8) if (solidAt(x + dx * s, y + dy * s)) return false; return true; };
-    /** @type {Array<{side:string,x:number,y:number,len:number}>} */
-    const ports = [];
-    const scan = (side, len, at) => {
-        let start = null;
-        const close = end => { if (start !== null && end - start >= C.minOpen) { const t = (start + end) / 2, [x, y] = at(t); ports.push({side, x: Math.round(x * k), y: Math.round(y * k), len: Math.round((end - start) * k)}); } start = null; };
-        for (let t = 4; t < len; t += 8) { const [x, y, dx, dy] = at(t); if (free(x, y, dx, dy)) { if (start === null) start = t; } else close(t); }
-        close(len);
-    };
-    scan('n', W, t => [t, 4, 0, 1]); scan('s', W, t => [t, H - 4, 0, -1]);
-    scan('w', H, t => [4, t, 1, 0]); scan('e', H, t => [W - 4, t, -1, 0]);
-    ARENA_PORT_CACHE.set(name, ports);
-    return ports;
-}
-/** Тексти всіх арен-зон локації — у preload сцени. */
-function preloadPackZones(scene, world) { for (const z of world?.zones ?? []) if (z.pack) preloadPackArena(scene, z.pack); }
-/**
- * Малює арену-зону всередині великої локації: земля з м'якими краями (перехід у ліс), оклюдери з Y-сортуванням
- * за висотою всієї мапи, вогонь, мерехтіння світла, крони поверх персонажів (без паралаксу — арен кілька).
- * @param {any} scene @param {any} world арена всієї локації @param {any} z зона з z.pack і z.rect
- */
-function drawPackZone(scene, world, z) {
-    const name = z.pack, data = ARENA_PACK[name], k = ARENA_ART_SCALE, key = suffix => `arena_${name}_${suffix}`, ox = z.rect.x, oy = z.rect.y;
-    if (!data || !scene.textures.exists(key('ground'))) return;
-    shadeWorldGround(scene,scene.add.image(ox,oy,key('ground')).setOrigin(0).setScale(k).setDepth(.55));
-    // Краї арени м'яко тонуть у землі лісу (колір GLADE_LOOK.ground).
-    const F = ARENA_ZONE.feather, c = 0x121318, w = z.rect.w, h = z.rect.h, fade = scene.add.graphics().setDepth(.56);
-    fade.fillGradientStyle(c, c, c, c, 1, 1, 0, 0).fillRect(ox, oy, w, F);
-    fade.fillGradientStyle(c, c, c, c, 0, 0, 1, 1).fillRect(ox, oy + h - F, w, F);
-    fade.fillGradientStyle(c, c, c, c, 1, 0, 1, 0).fillRect(ox, oy, F, h);
-    fade.fillGradientStyle(c, c, c, c, 0, 1, 0, 1).fillRect(ox + w - F, oy, F, h);
-    data.occluders.forEach(([, x, y, sortY], i) => {
-        if (scene.textures.exists(key(`o${i}`))) scene.add.image(ox + x * k, oy + y * k, key(`o${i}`)).setOrigin(0, 0).setScale(k).setDepth(arenaSortDepth(world, oy + sortY * k) - 1e-6);
-    });
-    for (const [kind, fxX, fxY, prop] of data.fx) {
-        const fx = kind === `fire` && prop ? ARENA_FIRE_FX[prop] : null;
-        if (!fx || !scene.textures.exists(`arenafx_${prop}`)) continue;
-        const pivot = data.props.filter(p => p[0] === prop).sort((a, b) => Math.hypot(a[1] - fxX, a[2] - fxY) - Math.hypot(b[1] - fxX, b[2] - fxY))[0];
-        if (!pivot || Math.hypot(pivot[1] - fxX, pivot[2] - fxY) > 260) continue;
-        const animKey = `arenafx_${prop}_loop`;
-        if (!scene.anims.exists(animKey)) scene.anims.create({key: animKey, frames: scene.anims.generateFrameNumbers(`arenafx_${prop}`, {start: 0, end: fx.frames - 1}), frameRate: fx.fps, repeat: -1});
-        const sprite = scene.add.sprite(ox + (pivot[1] + fx.offset[0]) * k, oy + (pivot[2] + fx.offset[1]) * k, `arenafx_${prop}`).setOrigin(0, 0).setScale(k);
-        sprite.setDepth(arenaSortDepth(world, oy + pivot[2] * k) + 1e-6);
-        sprite.play({key: animKey, startFrame: Math.floor(Math.random() * fx.frames)});
-    }
-    for(const [x,y,radius,color] of data.lights)addWorldLight(scene,ox+x*k,oy+y*k,radius*k,color[0]<<16|color[1]<<8|color[2]);
-    if (scene.textures.exists(key('fg'))) scene.add.image(ox, oy, key('fg')).setOrigin(0, 0).setScale(k).setDepth(10.9);
-}
-/** Після забігу — звільнити великі текстури арен (на наступний забіг арени інші). */
-function releasePackZones(scene, world) {
-    for (const z of world?.zones ?? []) {
-        if (!z.pack) continue;
-        const data = ARENA_PACK[z.pack];
-        for (const key of [`ground`, `fg`, ...data.occluders.map((_, i) => `o${i}`)]) if (scene.textures.exists(`arena_${z.pack}_${key}`)) scene.textures.remove(`arena_${z.pack}_${key}`);
-    }
 }

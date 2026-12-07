@@ -320,8 +320,8 @@ var PrepCityScene = class extends PhaserEngine.Scene {
         this.busy = false;
         this.target = null;
         let e = campaignState.ensureRun();
-        addCampaignSurface(this);
-        this.add.image(UI_WIDTH/2,UI_HEIGHT/2,'efb-city').setDisplaySize(UI_WIDTH,UI_HEIGHT).setTint(0xb9aa97);
+        addCampaignSurface(this).setDepth(-3);
+        drawModularCityBackdrop(this,e.seed);
         this.add.rectangle(0,0,UI_WIDTH,UI_HEIGHT,0x15120f,.22).setOrigin(0);
         const plaques=new Map();
         this.plaques=plaques;

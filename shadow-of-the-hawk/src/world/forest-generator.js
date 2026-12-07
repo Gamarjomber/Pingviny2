@@ -134,9 +134,10 @@ function createDarkForestArena(seed=1) {
     for(let i=hosts.length-1;i>0;i--){const j=Math.floor(rng.next()*(i+1));[hosts[i],hosts[j]]=[hosts[j],hosts[i]];}
     /** @type {Array<any>} */
     const zones=names.map((name,i)=>{
-        const theme=ARENA_THEMES[name],rect=rects[i],data=ARENA_PACK[name];
+        const theme=ARENA_THEMES[name],rect=rects[i],data=ZONE_BLUEPRINTS[name];
         const mark=kind=>{const m=data.marks.find(m=>m[0]===kind);return m?{x:Math.round(rect.x+m[1]*k),y:Math.round(rect.y+m[2]*k)}:null;};
         const z={id:name,pack:name,name:theme.name,place:theme.name,x:Math.round(rect.x+rect.w/2),y:Math.round(rect.y+rect.h/2),r:Math.round((rect.w+rect.h)/4),rect,
+            modules:instantiateZone(name,(seed^Math.imul(i+1,0x1e35a7bd))>>>0,rect.x,rect.y),
             color:0xbf604f,kind:`hostile`,pool:theme.pool,boss:theme.boss,bossAt:mark(`boss`),eventAt:mark(`event`)};
         if(i===0)Object.assign(z,{kind:`friendly`,color:0x66b36d,boss:undefined});
         if(i===names.length-1)Object.assign(z,{kind:`boss`,color:0x5f89c4,boss:bossVariant,final:true});
@@ -185,16 +186,14 @@ function createDarkForestArena(seed=1) {
     const routeLength=Math.min(...dp[full].map((d,i)=>d+distances[i][last]));
     /** @type {Array<any>} */
     const borders=[{kind:`rect`,x:-64,y:-64,w:width+128,h:64},{kind:`rect`,x:-64,y:height,w:width+128,h:64},{kind:`rect`,x:-64,y:0,w:64,h:height},{kind:`rect`,x:width,y:0,w:64,h:height}];
-    // Колізія арен (маска пака), зсунута в їхні місця на мапі.
-    /** @type {Array<any>} */
-    const arenaSolids=zones.flatMap(z=>ARENA_PACK[z.pack].solids.map(([x,y,w,h])=>({kind:`rect`,type:`arena`,zone:z.id,x:Math.round((z.rect.x+x*k)*100)/100,y:Math.round((z.rect.y+y*k)*100)/100,w:Math.round(w*k*100)/100,h:Math.round(h*k*100)/100})));
+    const arenaSolids=zones.flatMap(z=>z.modules.flatMap(object=>object.solid?[object.solid]:[]));
     // Старт: вільна земля біля центру селища, з запасом позаду для ланцюга загону; дивимось на перший прохід.
     const start=zones[0],firstRoad=roads.find(r=>r.from===start.id||r.to===start.id),gate=firstRoad.from===start.id?firstRoad.gates[0]:firstRoad.gates[1];
     let spawn={x:start.x,y:start.y,heading:0};
     for(let d=0,found=false;d<start.r&&!found;d+=8)for(let i=0,m=Math.max(1,Math.round(d/4));i<m&&!found;i++){
         const x=start.x+Math.cos(i/m*TAU)*d,y=start.y+Math.sin(i/m*TAU)*d,heading=Math.atan2(gate.y-y,gate.x-x);
         let ok=!solidContact(arenaSolids,x,y,24);
-        for(let s=20;s<=240&&ok;s+=20)ok=!solidContact(arenaSolids,x-Math.cos(heading)*s,y-Math.sin(heading)*s,16);
+        for(let s=14;s<=266&&ok;s+=14)ok=!solidContact(arenaSolids,x-Math.cos(heading)*s,y-Math.sin(heading)*s,16);
         if(ok){spawn={x:Math.round(x),y:Math.round(y),heading};found=true;}
     }
     // Ліс: дерева лише поза аренами й дорогами (колізія — стовбур r, крона vr — малюнок).

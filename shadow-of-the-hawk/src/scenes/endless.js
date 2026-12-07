@@ -93,7 +93,6 @@ var EndlessScene = class extends PhaserEngine.Scene {
         fadeInScene(this);
         let e = /** @type {any} */ (this.waveLab?createForestWaveArena():this.forest);
         drawArena(this, e);
-        if(this.forest){const world=this.forest;this.events.once(`shutdown`,()=>releasePackZones(this,world));}
         createEnemyTextures(this);
         loadEnemySettings();
         let t = loadMovementSettings();

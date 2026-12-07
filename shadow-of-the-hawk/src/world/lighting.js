@@ -17,15 +17,31 @@ function addWorldLight(scene,x,y,radius,color){
     }
     const point={x,y,radius2:radius*radius,color};
     const cell=WORLD_LIGHT_CELL,grid=scene.worldLightGrid;
-    for(let i=Math.floor((x-radius)/cell);i<=Math.floor((x+radius)/cell);i++){
-        for(let j=Math.floor((y-radius)/cell);j<=Math.floor((y+radius)/cell);j++){
-            const id=i*8192+j;
-            let nearby=grid.get(id);
-            if(!nearby){nearby=[];grid.set(id,nearby);}
-            nearby.push(point);
+    const sprite=scene.add.image(x,y,key).setDepth(.67).setTint(color).setAlpha(.23).setDisplaySize(radius*2,radius*2);
+    const buckets=[];
+    const attach=()=>{
+        for(let i=Math.floor((point.x-radius)/cell);i<=Math.floor((point.x+radius)/cell);i++){
+            for(let j=Math.floor((point.y-radius)/cell);j<=Math.floor((point.y+radius)/cell);j++){
+                const id=i*8192+j;
+                let nearby=grid.get(id);
+                if(!nearby){nearby=[];grid.set(id,nearby);}
+                nearby.push(point);buckets.push(id);
+            }
         }
-    }
-    scene.add.image(x,y,key).setDepth(.67).setTint(color).setAlpha(.23).setDisplaySize(radius*2,radius*2);
+    };
+    attach();
+    return (nextX,nextY)=>{
+        if(point.x===nextX&&point.y===nextY)return;
+        for(const id of buckets){
+            const nearby=grid.get(id);
+            nearby.splice(nearby.indexOf(point),1);
+            if(!nearby.length)grid.delete(id);
+        }
+        buckets.length=0;
+        point.x=nextX;point.y=nextY;
+        sprite.setPosition(nextX,nextY);
+        attach();
+    };
 }
 function worldActorTint(scene,x,y){
     if(!scene.worldGradeEnabled)return undefined;

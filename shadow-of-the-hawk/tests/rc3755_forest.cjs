@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {Fn,en,createDarkForestArena,createForestWaveArena,forestSegmentDistance,solidContact,ENEMY_DEFS}=require(process.argv[2]);
-const rows=[];const ARENA_PACK_SOLIDS=name=>require(process.argv[2]).ARENA_PACK?.[name]?.solids?.length??1;
+const rows=[];
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function sim(seed,party=4,tactical=false){const a=createDarkForestArena(seed),s=new Fn({...en,tacticalCommand:tactical},a,seed);for(let i=1;i<party;i++)s.squad.addUnit(['knight','warrior','mage','priest','archer','gunner','bard','rogue','swordsman'][i-1]);return s;}
 function at(s,x,y){s.squad.leader.x=x;s.squad.leader.y=y;s.setViewport({x:x-320,y:y-180,width:640,height:360});}
@@ -65,7 +65,7 @@ for(let seed=0;seed<100;seed++)test(`seed ${seed}: reproducible, connected full-
     for(const s of a.solids){assert(s.kind==='circle'?(Number.isFinite(s.r)&&s.r>0):(s.kind==='rect'&&Number.isFinite(s.w)&&Number.isFinite(s.h)&&s.w>0&&s.h>0),`malformed solid ${s.kind}`);if(s.type)typesSeen.add(s.type);}
     for(const t of ['tree','arena'])assert(a.solids.some(s=>s.type===t),`missing ${t}`);
     for(const s of a.solids){if(s.type==='tree'){assert(s.r<=10&&s.vr>s.r,'small trunk');assert(!inRect(s.x,s.y),'no forest trees inside arenas');}}
-    for(const z of a.zones)assert(a.solids.some(s=>s.type==='arena'&&s.zone===z.id)||!ARENA_PACK_SOLIDS(z.pack),z.id+' arena colliders');
+    for(const z of a.zones)assert(z.modules.every(o=>!o.solid||a.solids.includes(o.solid)),z.id+' shared module colliders');
     verifyClearance(a);
     const s=sim(seed,10);for(const u of [s.squad.leader,...s.squad.aliveUnits()])assert(!solidContact(a.solids,u.x,u.y,14));
 });

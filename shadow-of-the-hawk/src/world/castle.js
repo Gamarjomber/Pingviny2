@@ -356,7 +356,7 @@ var GLADE_LOOK = ({
     treeSets:[{set:`d`,n:6,w:3},{set:`g`,n:6,w:2},{set:`o`,n:6,w:1},{set:`a`,n:3,w:.35}],
     palisade:{stake:0x5c4430, light:0x7d5f40, dark:0x35261a, tip:0x8f6f4a}
 });
-function drawExpeditionForest(scene,arena){
+function drawExpeditionForest(scene,arena,zones=arena.zones){
     const L=GLADE_LOOK,rng=new SeededRandom((arena.seed^0x1717d0)>>>0),size=512,img=key=>scene.textures.get(`terrain_${key}`).getSourceImage();
     const has=key=>scene.textures.exists(`terrain_${key}`),pick=(prefix,n)=>`${prefix}${Math.floor(rng.next()*n)}`;
     const count=prefix=>Object.keys(TERRAIN_ART).filter(k=>new RegExp(`^${prefix}\\d+$`).test(k)).length;
@@ -371,7 +371,7 @@ function drawExpeditionForest(scene,arena){
     /** @type {Array<any>} */
     const decals=[];
     const wet=makeForestDensity((arena.seed^0x7a11e)>>>0),area=arena.width*arena.height/1e4;
-    const inBuilding=(x,y)=>arena.zones.some(z=>(z.building?.kind===`rect`&&x>z.building.x-6&&x<z.building.x+z.building.w+6&&y>z.building.y-6&&y<z.building.y+z.building.h+6)
+    const inBuilding=(x,y)=>zones.some(z=>(z.building?.kind===`rect`&&x>z.building.x-6&&x<z.building.x+z.building.w+6&&y>z.building.y-6&&y<z.building.y+z.building.h+6)
         ||(z.rect&&x>z.rect.x+20&&x<z.rect.x+z.rect.w-20&&y>z.rect.y+20&&y<z.rect.y+z.rect.h-20));
     const add=(kind,key,x,y,sc=L.scale)=>{if(!inBuilding(x,y))decals.push({kind,key,x,y,sc});};
     for(let i=0;i<area*L.per100.patch;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height);if(wet(x,y)<.12)add(`img`,pick(`patch`,N.patch),x,y,L.scale*rng.range(.7,1.2));}
@@ -383,7 +383,7 @@ function drawExpeditionForest(scene,arena){
     for(let i=0;i<area*L.per100.prop;i++){const x=rng.range(0,arena.width),y=rng.range(0,arena.height),r=rng.next();
         add(`img`,r<.45?pick(`bush_d`,N.bush):r<.7?pick(`rock`,N.rock):r<.85?pick(`stump`,N.stump):pick(`bush_g`,N.bush),x,y,L.scale*rng.range(.8,1.1));}
     const walled=new Set(arena.solids.filter(s=>s.type===`wall`).map(s=>s.zone));
-    for(const z of arena.zones){
+    for(const z of zones){
         if(z.pack)continue;
         // У кладовищі й руїнах — більше кам'яних плиток (як на пікчі-референсі).
         const extra=z.id===`cemetery`||z.id===`abandonedPost`?40:12;
@@ -410,7 +410,7 @@ function drawExpeditionForest(scene,arena){
             ctx.lineWidth=road.halfWidth*.68;
             ctx.stroke();
         }
-        for(const z of arena.zones){
+        for(const z of zones){
             if(z.pack)continue;
             ctx.fillStyle=L.zoneFloor[z.id]??`rgba(60,60,60,0.16)`;
             if(walled.has(z.id)){const S=Math.round(z.r*FOREST_GLADE.walls.half);ctx.fillRect(z.x-S,z.y-S,S*2,S*2);}
@@ -443,7 +443,7 @@ function drawExpeditionForest(scene,arena){
         im.setScale(s.vr*2.3/im.width);if(rng.next()<.5)im.setFlipX(true);
     }
     drawGladeWalls(scene,arena);
-    for(const z of arena.zones){
+    for(const z of zones){
         // RC37.96: арена пака — своя земля, оклюдери, вогонь і крони (world/arena-pack.js); інакше — процедурна споруда.
         if(z.pack)drawPackZone(scene,arena,z);else drawZoneStructure(scene,z,rng);
         const ty=z.rect?z.rect.y+28:z.y-z.r-18;

@@ -36,7 +36,7 @@ function restoreGameDisplayMode(event){
 document.addEventListener('click',restoreGameDisplayMode,true);
 document.addEventListener('keydown',restoreGameDisplayMode,true);
 
-window.__alphaVersion = "0.83.0-alpha";
+window.__alphaVersion = "0.83.1-alpha";
 window.__alphaReport = () => {
     const scene = gameInstance.scene.getScenes(true).find(s => s.sim?.squad);
     if (!scene)
