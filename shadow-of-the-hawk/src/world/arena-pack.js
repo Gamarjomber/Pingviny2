@@ -195,7 +195,7 @@ function drawZoneModules(scene,arena,modules,backdrop=false){
             size?scene.add.tileSprite(object.x,object.y,size[0],size[1],key).setOrigin(.5,1):
             scene.add.image(object.x,object.y,key).setOrigin(px/w,py/h);
         art.setScale(scale).setFlipX(flip).setAngle(object.turns*90).setData('zoneObject',object);
-        shadeWorldGround(scene,art,layer==='tile'?0xbcc9d4:0xd9e1eb);
+        shadeWorldGround(scene,art,layer==='tile'?0xd2d8de:0xe6eaf0);
         if(backdrop)art.setTint(0xa6a090);
         const [capId,baseId]=solid&&size?ZONE_STRIP_TRIM[id]??[]:[];
         const makeTrim=(tile,height)=>tile?shadeWorldGround(scene,
