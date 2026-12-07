@@ -20,6 +20,15 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
         <nav class="al-toolbar"><label>View <select data-al="view"><option value="roster">All 9 classes</option><option value="clips">All character clips</option><option value="effects">All VFX</option></select></label><label>Class <select data-al="class"><option value="all">All classes</option></select></label><label>Compare <select data-al="compare"><option value="custom">Individual clips</option><option value="walk">Walk</option><option value="idle">Idle</option><option value="basic_move">Attack moving</option><option value="basic_hold">Attack standing</option><option value="skill_move">Skill moving</option><option value="skill_hold">Skill standing</option><option value="down">Downed</option><option value="leader">Leader</option></select></label><label>Speed <select data-al="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><label>Scale <select data-al="scale"><option value="4">Game ×4</option><option value="6" selected>Game ×6</option><option value="1">Game ×1</option><option value="raw">Source fit</option></select></label><label>Ground <select data-al="ground"><option value="forest">Forest</option><option value="dark">Dark</option><option value="checker">Alpha grid</option></select></label><button data-al="flip">Face left</button><button data-al="pause">Pause</button><button data-al="prev" title="Previous frame">← Frame</button><button data-al="next" title="Next frame">Frame →</button><button data-al="restart">Restart</button></nav><div class="al-summary" aria-live="polite"></div><div class="al-grid"></div><footer>Space: play/pause · ←/→: frame step · Esc: menu. Clip IDs and frame counts match loaded assets. Character timing and VFX size are inspection defaults; VFX uses source frame timing. Compare uses available fallback art; the exact clip ID is always shown.</footer>`;
         document.body.append(root);
         const get=(key)=>/** @type {HTMLSelectElement} */(root.querySelector(`[data-al="${key}"]`));
+        const inspector=document.createElement('div');inspector.className='al-toolbar al-inspector';
+        inspector.innerHTML='<label>Override FPS <input data-al="fps" type="number" min="0" max="60" value="0" title="0 uses the source timing"></label><label>Loop <input data-al="loop" type="checkbox" checked></label><label>Pivot X % <input data-al="pivotx" type="number" min="0" max="100" value="50"></label><label>Pivot Y % <input data-al="pivoty" type="number" min="0" max="100" value="50"></label><label>VFX X <input data-al="anchorx" type="number" min="-180" max="180" value="0"></label><label>VFX Y <input data-al="anchory" type="number" min="-100" max="100" value="0"></label><label>VFX at contact <select data-al="contactfx"><option value="">None</option></select></label><button data-al="contact">Go to contact</button><button data-al="export">Export preview</button>';
+        root.querySelector('.al-toolbar').after(inspector);
+        const effects=get('contactfx');
+        for(const clip of catalog.effects)effects.add(new Option(clip.id,clip.id));
+        const field=key=>Number(get(key).value)||0;
+        const checked=key=>(/** @type {HTMLInputElement} */(root.querySelector('[data-al="'+key+'"]'))).checked;
+        const fps=()=>clamp(field('fps'),0,60);
+        const duration=d=>fps()?d.count*1000/fps():d.ms;
         const grid=root.querySelector('.al-grid'),summary=root.querySelector('.al-summary');
         for(const cls of rosterOrder){const opt=document.createElement('option');opt.value=cls;opt.textContent=HERO_CLASSES[cls].name;get('class').append(opt);}
         let paused=false,flip=false,active=true,raf=0,last=performance.now();
@@ -45,7 +54,20 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
                 const dw=Math.max(1,Math.round(w*factor)),dh=Math.max(1,Math.round(h*factor));
                 ctx.imageSmoothingEnabled=!!(d.vfx&&VFX_CLIPS[d.id]?.smooth);
                 ctx.save();ctx.translate(canvas.width/2,canvas.height/2);if(flip&&!d.vfx)ctx.scale(-1,1);
-                ctx.drawImage(im,Math.round(-dw/2),Math.round(-dh/2),dw,dh);ctx.restore();
+                ctx.drawImage(im,Math.round(-dw*field('pivotx')/100),Math.round(-dh*field('pivoty')/100),dw,dh);
+                const fxId=effects.value,fx=VFX_CLIPS[fxId],age=card.elapsed-frameTime(d,d.contact??0);
+                if(!d.vfx&&fx&&age>=0&&age<fx.ms){
+                    const index=fx.ends.findIndex(end=>age/fx.ms<end),k='vfx_'+fxId+'_'+index;
+                    if(this.textures.exists(k)){
+                        const image=this.textures.get(k).getSourceImage(),size=vfxLayout(fxId,54,54);
+                        ctx.drawImage(image,field('anchorx')-size.width/2,field('anchory')-size.height/2,size.width,size.height);
+                    }
+                }
+                ctx.strokeStyle='#c9a464';ctx.lineWidth=1;
+                for(const [x,y] of [[0,0],[field('anchorx'),field('anchory')]]){
+                    ctx.beginPath();ctx.moveTo(x-5,y+.5);ctx.lineTo(x+5,y+.5);ctx.moveTo(x+.5,y-5);ctx.lineTo(x+.5,y+5);ctx.stroke();
+                }
+                ctx.restore();
             }
             card.counter.textContent=`${frame+1} / ${d.count}${d.contact===frame?' · CONTACT':''}${tex?'':' · MISSING TEXTURE'}`;
             card.counter.classList.toggle('contact',d.contact===frame);card.slider.value=String(frame);
@@ -63,7 +85,7 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
             slider.oninput=()=>{pause(true);card.frame=Number(slider.value);card.elapsed=frameTime(card.d,card.frame);draw(card);};
             grid.append(el);cards.push(card);resetCard(card);
         };
-        const frameTime=(d,i)=>d.vfx?(i?VFX_CLIPS[d.id].ends[i-1]*d.ms:0):i*d.ms/d.count;
+        const frameTime=(d,i)=>d.vfx&&!fps()?(i?VFX_CLIPS[d.id].ends[i-1]*d.ms:0):i*duration(d)/d.count;
         const resetCard=(c)=>{c.maxW=1;c.maxH=1;for(let i=0;i<c.d.count;i++){const k=frameKey(c.d,i);if(this.textures.exists(k)){const im=this.textures.get(k).getSourceImage();c.maxW=Math.max(c.maxW,im.width);c.maxH=Math.max(c.maxH,im.height);}}c.frame=0;c.elapsed=0;c.label.textContent=c.d.id+(c.d.contact!==null?` · contact ${c.d.contact+1}`:'');c.slider.max=String(c.d.count-1);draw(c);};
         const render=()=>{
             cards=[];grid.replaceChildren();const mode=get('view').value,cls=get('class').value;
@@ -76,7 +98,25 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
             summary.textContent=`${cards.length} visible · ${catalog.heroes.length} character clips · ${catalog.effects.length} animated VFX`;
         };
         const step=(dir)=>{pause(true);for(const c of cards){c.frame=(c.frame+dir+c.d.count)%c.d.count;c.elapsed=frameTime(c.d,c.frame);draw(c);}};
-        const update=(now)=>{if(!active)return;const dt=Math.min(100,now-last);last=now;if(!paused){for(const c of cards){const d=c.d;c.elapsed=(c.elapsed+dt*Number(get('speed').value))%d.ms;const i=d.vfx?VFX_CLIPS[d.id].ends.findIndex(end=>c.elapsed/d.ms<end):Math.floor(c.elapsed/d.ms*d.count);const f=Math.max(0,i);if(f!==c.frame){c.frame=f;draw(c);}}}raf=requestAnimationFrame(update);};
+        const update=now=>{
+            if(!active)return;
+            const dt=Math.min(100,now-last);last=now;
+            if(!paused){
+                for(const c of cards){
+                    const d=c.d,ms=duration(d),next=c.elapsed+dt*Number(get('speed').value);
+                    c.elapsed=checked('loop')?next%ms:Math.min(ms-.001,next);
+                    const i=d.vfx&&!fps()?VFX_CLIPS[d.id].ends.findIndex(end=>c.elapsed/ms<end):Math.floor(c.elapsed/ms*d.count);
+                    const frame=clamp(i,0,d.count-1);
+                    if(frame!==c.frame||effects.value){c.frame=frame;draw(c);}
+                }
+            }
+            raf=requestAnimationFrame(update);
+        };
+        inspector.oninput=()=>{for(const card of cards){card.elapsed=frameTime(card.d,card.frame);draw(card);}};
+        get('contact').onclick=()=>{pause(true);for(const card of cards){card.frame=card.d.contact??0;card.elapsed=frameTime(card.d,card.frame);draw(card);}};
+        get('export').onclick=()=>exportLabSettings('efb-animation-preview.json',{version:1,fps:fps(),loop:checked('loop'),
+            pivot:[field('pivotx')/100,field('pivoty')/100],attachment:[field('anchorx'),field('anchory')],vfx:effects.value,
+            facing:flip?'left':'right',scale:get('scale').value,clips:cards.map(c=>({id:c.d.id,frame:c.frame,contact:c.d.contact,sourceDuration:c.d.ms}))});
         const exit=()=>this.scene.start('MainMenu');
         get('combat').onclick=()=>this.scene.restart({gallery:false});get('exit').onclick=exit;get('view').onchange=render;get('class').onchange=render;get('compare').onchange=render;
         get('scale').onchange=()=>cards.forEach(draw);get('ground').onchange=()=>cards.forEach(c=>c.canvas.dataset.ground=bg());
