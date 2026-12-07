@@ -28,8 +28,11 @@ function addPanel(scene,x,y,width,height,material=UI_COLORS.panel,edge=UI_COLORS
 function addHeroCard(e, t, n, r, i, a, o, s = {}) {
     let c = e.add.container(t, n), l = e.add.rectangle(0, 0, r, i, UI_COLORS.panel2).setOrigin(0, 0).setStrokeStyle(2, UI_COLORS.line), u = addLabel(e,s.left?23:r/2,i/2,a,s.size??28,UI_COLORS.text,s.left?0:.5,.5);
     const fitLabel = text => {
-        u.setText(text).setFontSize(s.size ?? 28);
-        if (u.width > r - 24) u.setFontSize(Math.max(12, Math.floor((s.size ?? 28) * (r - 24) / u.width)));
+        u.setText(text).setFontSize(s.size??28);
+        if(s.left){
+            u.setWordWrapWidth(r-48,true);
+            if(u.height>i-12)u.setFontSize(Math.max(13,Math.floor((s.size??28)*(i-12)/u.height)));
+        }else if(u.width>r-30)u.setFontSize(Math.max(12,Math.floor((s.size??28)*(r-30)/u.width)));
         return u;
     };
     fitLabel(a);
@@ -108,10 +111,10 @@ function renderList(e, t, n, r, i) {
         const shade=e.add.rectangle(0,0,UI_WIDTH,UI_HEIGHT,0x13100d,.72).setOrigin(0).setInteractive().setDepth(100);
         const panel=addPanel(e,u,d,span,l,UI_COLORS.panel,UI_COLORS.accent).setDepth(101);
         const title=addLabel(e,u+28,d+26,t,41,UI_COLORS.accentCss).setDepth(101);
-        const balance=addLabel(e,u+28,d+86,r(),24,UI_COLORS.dim).setDepth(101);
+        const balance=addLabel(e,u+28,d+83,r(),22,UI_COLORS.dim).setWordWrapWidth(span-56,true).setDepth(101);
         a.push(shade,panel,title,balance);
         c.forEach((entry,index)=>{
-            const x=u+28+index%columns*(cardWidth+14),y=d+128+Math.floor(index/columns)*rowHeight;
+            const x=u+28+index%columns*(cardWidth+14),y=d+146+Math.floor(index/columns)*rowHeight;
             const button=addHeroCard(e,x,y,cardWidth,54,entry.label,()=>{entry.onClick();s();},
                 {enabled:entry.enabled,size:23,left:true});
             button.c.setDepth(102);

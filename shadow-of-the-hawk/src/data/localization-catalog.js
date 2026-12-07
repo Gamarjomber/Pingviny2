@@ -4495,6 +4495,14 @@ var LOCALIZATION_CATALOG = {
     "Wyprawa zakończona",
     "Экспедиция завершена",
     "Експедицію завершено"
+  ],
+  "ui.noLearned": [
+    "No learned abilities in this category",
+    "この分類の習得済み能力はありません",
+    "Няма вывучаных здольнасцяў у гэтай катэгорыі",
+    "Brak poznanych zdolności w tej kategorii",
+    "В этой категории пока нет изученных способностей",
+    "У цій категорії ще немає вивчених здібностей"
   ]
 };
 var DEBUG_RUSSIAN = {

@@ -102,7 +102,7 @@ function renderDossierDetail(parent, entry, scene) {
     parent.replaceChildren();
     const profile = HERO_DOSSIERS[entry.classId], definition = HERO_CLASSES[entry.classId], unit = entry.unit;
     const art = dossierElement('div', 'dossier-art');
-    const img=efbPortrait('ornate',profile.portrait,profile.name);
+    const img=efbPortrait('ornate',profile.portrait,profile.name,'full-body');
     art.append(dossierElement('div', 'dossier-art-mark', entry.leader ? tr("451") : profile.role.toUpperCase()), img, dossierElement('p', 'dossier-quote', `«${profile.motto}»`));
     art.style.setProperty('--hero-accent', `#${definition.color.toString(16).padStart(6,'0')}`);
     const info = dossierElement('div', 'dossier-info');

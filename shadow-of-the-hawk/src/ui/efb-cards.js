@@ -80,15 +80,22 @@ function efbHideTooltip(owner=null){
 function efbBindTooltip(owner,build){
     const position=(x,y)=>{
         const t=efbTooltip?.node;if(!t||efbTooltip.owner!==owner)return;
-        t.style.left=`${Math.max(8,Math.min(innerWidth-t.offsetWidth-8,x+16))}px`;
-        t.style.top=`${Math.max(8,Math.min(innerHeight-t.offsetHeight-8,y+12))}px`;
+        const rect=owner.getBoundingClientRect(),width=t.offsetWidth,height=t.offsetHeight,margin=8,gap=12;
+        const right=rect.right+gap,left=rect.left-gap-width;
+        let tx=x+gap,ty=y+gap;
+        if(right+width<=innerWidth-margin)tx=right;
+        else if(left>=margin)tx=left;
+        else if(rect.bottom+gap+height<=innerHeight-margin)ty=rect.bottom+gap;
+        else ty=rect.top-gap-height;
+        t.style.left=`${Math.max(margin,Math.min(innerWidth-width-margin,tx))}px`;
+        t.style.top=`${Math.max(margin,Math.min(innerHeight-height-margin,ty))}px`;
     };
     const show=(x,y)=>{
         efbHideTooltip();const node=build();node.id='efb-tooltip';node.classList.add('efb-tooltip');node.setAttribute('role','tooltip');
         owner.setAttribute('aria-describedby',node.id);document.body.append(node);efbTooltip={owner,node};position(x,y);
     };
     owner.addEventListener('mouseenter',e=>show(e.clientX,e.clientY));
-    owner.addEventListener('mousemove',e=>position(e.clientX,e.clientY));
+
     owner.addEventListener('mouseleave',()=>efbHideTooltip(owner));
     owner.addEventListener('blur',()=>efbHideTooltip(owner));
     owner.addEventListener('focus',()=>{const r=owner.getBoundingClientRect();show(r.right,r.top);});

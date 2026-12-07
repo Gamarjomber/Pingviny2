@@ -7877,6 +7877,20 @@
       }
     },
     {
+      "key": "ui.noLearned",
+      "scope": "game",
+      "original": "No learned abilities in this category",
+      "context": "",
+      "translations": {
+        "en": "No learned abilities in this category",
+        "ja": "この分類の習得済み能力はありません",
+        "be": "Няма вывучаных здольнасцяў у гэтай катэгорыі",
+        "pl": "Brak poznanych zdolności w tej kategorii",
+        "ru": "В этой категории пока нет изученных способностей",
+        "uk": "У цій категорії ще немає вивчених здібностей"
+      }
+    },
+    {
       "key": "131",
       "scope": "debug (always Russian)",
       "original": "нема переходу {0} --{1}-->",

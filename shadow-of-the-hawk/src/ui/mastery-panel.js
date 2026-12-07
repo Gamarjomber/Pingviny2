@@ -195,22 +195,24 @@ function installMasteryPanel(scene){
     };
     const portraitColumn=u=>{
         const column=cx('section','efb-squad-portrait');
-        const frame=efbPortrait('ornate',HERO_DOSSIERS[unitCls(u)]?.portrait,catName(u));
+        const frame=efbPortrait('ornate',HERO_DOSSIERS[unitCls(u)]?.portrait,catName(u),'full-body');
         frame.classList.add('efb-portrait-frame');
         if (lootOn()) gearDrop(frame,u);
-        column.append(frame,upgradeButton(u),statsColumn(u));
+        column.append(frame);
         return column;
     };
     const perksColumn=u=>{
         const column=cx('section','efb-squad-detail');
-        const profile=HERO_DOSSIERS[unitCls(u)];
         const heading=cx('div','efb-hero-heading');
         heading.append(cx('h2','',catName(u)),cx('span','tag',`${HERO_CLASSES[unitCls(u)].name} · ${LT('level',u.perk?.level??1)}`));
-        column.append(heading,cx('p','efb-squad-motto m',profile?.motto??''));
-        const ranks=Object.entries(u.perk?.ranks??{}).filter(([id,level])=>level>0&&PERK_BY_ID[id]);
-        const offers = m.pending?.units.includes(u) ? [...perkPool(u),...perkPool(u,true),...(u.perk?.offer??[]).map(id=>PERK_BY_ID[id]).filter(Boolean)] : [];
-        const available=new Set(offers.map(def=>def.id));
-        const cards=[...new Set([...ranks.map(([id])=>id),...available])];
+        const vitals=cx('div','efb-hero-vitals');
+        const health=cx('div','efb-hero-health');
+        health.append(cx('small','',`${LT('stat.hp')} ${Math.ceil(u.hp)} / ${u.maxHp}`),progressBar(100*u.hp/Math.max(1,u.maxHp),u.hp/u.maxHp<.3?'#d16d58':'#a2bf85'));
+        const xp=cx('div','efb-hero-xp');
+        xp.append(cx('span','',`XP · ${Math.floor(m.xp).toLocaleString(GAME_NUMBER_LOCALE)}`),upgradeButton(u));
+        vitals.append(health,xp);
+        column.append(heading,vitals,statsColumn(u));
+        const cards=Object.keys(u.perk?.ranks??{}).filter(id=>perkRank(u,id)>0&&PERK_BY_ID[id]);
         const filters=cx('nav','efb-perk-filters');
         for(const kind of ['all','style','aa','perk','key']){
             const count=kind==='all'?cards.length:cards.filter(id=>PERK_BY_ID[id].kind===kind).length;
@@ -222,13 +224,14 @@ function installMasteryPanel(scene){
         for(const id of cards){
             const def=PERK_BY_ID[id],level=perkRank(u,id);
             if(perkFilter!=='all'&&def.kind!==perkFilter)continue;
-            const card=cx('article',`fx dk efb-ability-card ${level?'efb-learned-card':'efb-available-card'}`);
+            const card=cx('article','fx dk efb-ability-card efb-learned-card');
             card.tabIndex=0;card.dataset.perkId=id;card.style.setProperty('--p','4px 8px');
             const icon=perkIconElement(id,44);if(icon)card.append(icon);
             const copy=cx('div','efb-ability-info');
-            copy.append(cx('strong','',perkText(def.name)),efbPerkDetails(def,level,available.has(id)));
-            card.append(copy);efbBindTooltip(card,()=>efbPerkTooltip(def,level,available.has(id)));list.append(card);
+            copy.append(cx('strong','',perkText(def.name)),efbPerkDetails(def,level,false));
+            card.append(copy);efbBindTooltip(card,()=>efbPerkTooltip(def,level,false));list.append(card);
         }
+        if(!list.childElementCount)list.append(cx('p','efb-perks-empty m',tr('ui.noLearned')));
         column.append(list);
         return column;
     };
@@ -359,11 +362,9 @@ function installMasteryPanel(scene){
         panel.replaceChildren();panel.style.display='block';panel.hidden=false;panel.className='efb-squad-window';
         const screen=cx('div','scr efb-squad-surface');
         const top=cx('header','efb-squad-head');
-        const xp=cx('div','efb-squad-xp');
-        xp.append(cx('span','m','XP'),progressBar(100*m.xp/Math.max(1,m.cap),'#8fd0ef'),cx('strong','',String(Math.floor(m.xp))));
-        top.append(cx('h2','ttl',tr('470')),xp,cbtn('Esc · '+tr('589'),'hov efb-squad-close',closeSquad));
+        top.append(cx('h2','ttl',tr('470')),cbtn('Esc · '+tr('589'),'hov efb-squad-close',closeSquad));
         const columns=cx('div','efb-squad-columns');
-        columns.append(rosterColumn(heroes),portraitColumn(selected),perksColumn(selected));
+        columns.append(portraitColumn(selected),perksColumn(selected),rosterColumn(heroes));
         screen.append(top,columns);panel.append(screen);
         scrollPanes.forEach((pane,index)=>columns.querySelector(pane)?.scrollTo(0,previous[index]));
         if(showOffer){

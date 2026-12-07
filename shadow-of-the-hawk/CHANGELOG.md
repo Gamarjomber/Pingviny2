@@ -1,5 +1,10 @@
 # Changelog
 
+## Alpha 0.82.2 Final UI Corrections
+
+- Reorganized the character view around full-body artwork, current vitals, stats and learned abilities.
+- Refined pause controls, tooltip placement and town dialogs. The Animation Lab remains in the developer scene selector.
+
 ## Alpha 0.82.2 Game Feel Foundation
 
 - The camera follows the interpolated leader within the map bounds and uses a stable zoom.

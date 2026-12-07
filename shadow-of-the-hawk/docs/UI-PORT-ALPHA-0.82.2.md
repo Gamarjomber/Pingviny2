@@ -60,3 +60,7 @@ Browser captures use an isolated Chrome session in Belarusian at 1920 × 1080. T
 ## UI finalization
 
 The combat HUD shows only equipped effects with an actual activation cooldown. Phoenix currently supplies the only such clock. The indicator reads that hero’s `phoenixReadyAt` and the existing cooldown definition, including when both slots share the same owner clock. The city backdrop reuses the supplied village ground artwork. Defeat provides buttons for the existing restart, same map and main-menu actions. Campaign rewards and treasure retain their existing selection rules.
+
+## Final UI Corrections
+
+The character view puts full-body artwork in the tall left frame. The center column keeps the selected hero’s vitals, complete stat table and learned abilities. Party selection, gear and bag share the right column. Ability offers remain in level-up. Portrait thumbnails and dialogue still crop to their steel frames. Pause supports arrows, Home, End, Enter and Escape. Animation Lab remains reachable through the F2 developer scene selector.

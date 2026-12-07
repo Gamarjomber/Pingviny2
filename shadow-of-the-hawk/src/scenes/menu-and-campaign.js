@@ -415,7 +415,7 @@ var PrepCityScene = class extends PhaserEngine.Scene {
                 renderList(this, tr("529"), () => [{ label: tr("555"), enabled: hasInjuredHeroes(e) && e.gold >= 10, onClick: () => {
                             let t = buyHealing(e);
                             t.ok || showToast(this, t.reason);
-                        } }, { label: tr("556"), enabled: false, onClick: () => void 0 }], () => tr("548", e.gold), t);
+                        } }], () => tr("548", e.gold), t);
                 break;
             case `tower`:
                 renderList(this, tr("531"), () => [{ label: tr("557"), enabled: e.bonusSlots < 1 && e.gold >= 15, onClick: () => {

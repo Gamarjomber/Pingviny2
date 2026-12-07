@@ -22,9 +22,9 @@ function efbMount(scene, id = 'efb-stage') {
     });
     return stage;
 }
-function efbPortrait(kind,src='',alt=''){
+function efbPortrait(kind,src='',alt='',mode='portrait'){
     const frame=document.createElement('div');
-    frame.className='efb-portrait efb-portrait-'+kind;
+    frame.className='efb-portrait efb-portrait-'+kind+' efb-portrait-'+mode;
     const image=document.createElement('img');
     image.src=src;image.alt=alt;image.draggable=false;
     frame.append(image);
@@ -166,7 +166,7 @@ function efbShowMenu(scene) {
 <button class="menu-i" data-ui="newGame"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('menu.new'))}</button><button class="menu-i" data-ui="endless"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('menu.endless'))}</button></div>
 <div style="height:1px;background:#50463a;margin:26px 0"></div>
 <div style="display:flex;flex-direction:column;gap:14px;font-size:25px;color:#b9b2a8">
-<button class="menu-i" data-ui="encyclopedia"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('471'))}</button><button class="menu-i" data-ui="settings"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('143'))}</button><button class="menu-i" data-ui="credits"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('144'))}</button><button class="menu-i" data-ui="animationLab"><img src="@@EFB_UI:ui/p_arr_r.png@@" alt="">Animation Lab</button></div>
+<button class="menu-i" data-ui="encyclopedia"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('471'))}</button><button class="menu-i" data-ui="settings"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('143'))}</button><button class="menu-i" data-ui="credits"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('144'))}</button></div>
 <div style="flex:1"></div><div style="display:flex;justify-content:space-between;font-size:18px"><button class="m hov" data-ui="exit">${efbText(tr('menu.exit'))}</button><span class="dim">Alpha 0.82.2</span></div></div></div>`;
     stage.addEventListener('click', event => {
         const button = (event.target instanceof Element ? event.target : null)?.closest('button[data-ui]');
@@ -291,8 +291,10 @@ function efbOpenPause(scene) {
     }
     function renderPause() {
         settings = false;
-        const links = [['resume',tr('474')], ['squad',tr('470')], ['settings',tr('143')], ...(['Endless','SnakeDemo'].includes(scene.scene.key) ? [['menu',tr('472')]] : [])];
-        stage.innerHTML = `<div class="ov"><div class="fx" style="--p:30px 60px;width:560px;text-align:center"><img src="@@EFB_UI:img/logo.png@@" alt="" style="width:130px;opacity:.85;display:block;margin:0 auto 10px"><div class="ttl" style="margin-bottom:20px">${({en:'Pause',ja:'一時停止',be:'Паўза',pl:'Pauza',ru:'Пауза',uk:'Пауза'})[GAME_LANGUAGE]}</div><div class="serif" style="display:flex;flex-direction:column;gap:14px;font-size:28px;align-items:center">${links.map(([action,label])=>`<button class="menu-i" data-pause="${action}"><img src="@@EFB_UI:ui/p_arr_r.png@@" alt="">${efbText(label)}</button>`).join('')}</div></div></div>`;
+        const links = [['resume',tr('474').replace(/\s*[·・]\s*Esc$/,'')], ['squad',tr('470')], ['settings',tr('143')], ...(['Endless','SnakeDemo'].includes(scene.scene.key) ? [['menu',tr('472')]] : [])];
+        stage.innerHTML = `<div class="ov"><div class="efb-pause-card">
+<img src="@@EFB_UI:img/logo.png@@" alt=""><h1>${({en:'Pause',ja:'一時停止',be:'Паўза',pl:'Pauza',ru:'Пауза',uk:'Пауза'})[GAME_LANGUAGE]}</h1>
+<nav>${links.map(([action,label])=>`<button data-pause="${action}"><span>${efbText(label)}</span>${action==='resume'?'<kbd>Esc</kbd>':''}</button>`).join('')}</nav></div></div>`;
         stage.onclick = event => {
             const target = event.target instanceof Element ? event.target.closest('button[data-pause]') : null;
             const action = target instanceof HTMLButtonElement ? target.dataset.pause : undefined;
@@ -312,9 +314,9 @@ function efbOpenPause(scene) {
                 const button = target;
                 if (now - armedAt > 3000) {
                     armedAt = now;
-                    button.lastChild.textContent = tr('rc3747.menuConfirm');
+                    button.firstElementChild.textContent = tr('rc3747.menuConfirm');
                     const armed = armedAt;
-                    setTimeout(() => { if (armedAt === armed && button.isConnected) button.lastChild.textContent = tr('472'); }, 3000);
+                    setTimeout(() => { if (armedAt === armed && button.isConnected) button.firstElementChild.textContent = tr('472'); }, 3000);
                     return;
                 }
                 remove();
@@ -328,7 +330,17 @@ function efbOpenPause(scene) {
         if (settings) renderPause();
         else resume();
     });
-    for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, event => event.stopPropagation());
+    dialog.addEventListener('keydown',event=>{
+        event.stopPropagation();
+        if(settings||!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+        const buttons=Array.from(stage.querySelectorAll('button[data-pause]'));
+        const current=buttons.findIndex(button=>button===document.activeElement);
+        const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:
+            (current+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+        event.preventDefault();
+        /** @type {HTMLElement} */ (buttons[next])?.focus();
+    });
+    dialog.addEventListener('keyup',event=>event.stopPropagation());
     try { dialog.showModal(); }
     catch (error) { remove(); throw error; }
     renderPause();
