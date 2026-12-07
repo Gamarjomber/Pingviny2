@@ -1,5 +1,5 @@
 var CAMERA_CONFIG = {
-    followLerp: 7, cursorLook: .18, cursorLookMax: 60, zoomLerp: 3, zoomSteps: [{ fromUnits: 0, zoom: 3 }]
+    zoomSteps: [{ fromUnits: 0, zoom: 3 }]
 };
 var ENEMY_DEFS = {
     rat: {id:`rat`, sprite:`mouse`, name:tr("197"), maxHp:14,speed:30,radius:6,contactDamage:6,hitInterval:.6,selfKnockback:70,headBias:.67,spawnWeight:1,unlockTime:0},

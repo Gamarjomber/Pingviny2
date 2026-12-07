@@ -1,5 +1,12 @@
 # Changelog
 
+## Alpha 0.82.2 Game Feel Foundation
+
+- The camera follows the interpolated leader within the map bounds and uses a stable zoom.
+- Reserved local contact poses for stronger hits, added brief sprite feedback and reduced routine combat numbers.
+- Added event-bound visual cues, a shared surface lookup, world-grade comparison and restrained XP feedback.
+- Preserved reserve heroes in the existing campaign checkpoint when a location ends.
+
 ## Alpha 0.82.2 UI finalization
 
 - Restored the separate bottom HUD groups and connected the equipped Phoenix effect to the owner’s live cooldown.

@@ -285,15 +285,15 @@ function drawForestDecor(scene, arena) {
 // RC37.68 — twilight atmosphere: cool colour grade, screen vignette and ground mist,
 // all presentation-only and deterministic from the run seed.
 function drawForestAtmosphere(scene, arena){
+    if(new URLSearchParams(location.search).get('world-grade')==='off')return;
     const cam=scene.cameras.main, W=Math.max(2,cam.width||1366), H=Math.max(2,cam.height||768);
     const grade=scene.add.graphics().setDepth(188).setScrollFactor(0);
-    grade.fillStyle(0x0a1626,.16).fillRect(0,0,W,H);
-    grade.fillStyle(0x1a2f22,.10).fillRect(0,0,W,H);
+    grade.fillStyle(0x172b43,.09).fillRect(0,0,W,H);
     const vkey=`forest_vignette`;
     if(!scene.textures.exists(vkey)){
         const t=scene.textures.createCanvas(vkey,256,256),c=t.getContext();
         const g=c.createRadialGradient(128,128,30,128,128,190);
-        g.addColorStop(0,`rgba(4,7,12,0)`);g.addColorStop(.72,`rgba(4,7,12,0)`);g.addColorStop(1,`rgba(3,5,9,0.92)`);
+        g.addColorStop(0,`rgba(4,7,12,0)`);g.addColorStop(.72,`rgba(4,7,12,0)`);g.addColorStop(1,`rgba(3,5,9,0.66)`);
         c.fillStyle=g;c.fillRect(0,0,256,256);t.refresh();
     }
     scene.add.image(W/2,H/2,vkey).setScrollFactor(0).setDepth(189).setDisplaySize(W,H);

@@ -20,6 +20,7 @@ var LocationScene = class extends PhaserEngine.Scene {
     exitGfx;
     exitFound = false;
     seenZones = new Set;
+    reserve = [];
     msgEl;
     constructor() {
         super(`Location`);
@@ -44,6 +45,7 @@ var LocationScene = class extends PhaserEngine.Scene {
         this.doom = false;
         this.exitFound = false;
         this.seenZones.clear();
+        this.reserve=[];
         this.stepper = new FixedStepper(FIXED_DT);
         document.body.classList.add(`loc`);
         this.events.once(`shutdown`, () => {
@@ -65,8 +67,10 @@ var LocationScene = class extends PhaserEngine.Scene {
         ].map(e => ({ classId: e, hpFrac: 1 })) : n.roster;
         for (let e of s) {
             let t = this.sim.squad.addUnit(e.classId);
-            if (!t)
+            if (!t) {
+                if(!this.mode||this.mode==='location')this.reserve.push(e);
                 continue;
+            }
             t.hp = Math.max(1, Math.round(t.maxHp * e.hpFrac));
             if (!this.mode || this.mode !== `tutorial`) Object.assign(t, {name: e.name, reactionNew: e.reactionNew, hairColorId: validHairColorId(e.hairColorId)?e.hairColorId:(e.hairColorId=t.hairColorId)});
         }
@@ -85,7 +89,7 @@ var LocationScene = class extends PhaserEngine.Scene {
         this.view = new SquadView(this, this.sim.squad, this.sim.warrior);
         this.enemyView = new CombatView(this, this.sim);
         this.combatView = new EnemyView(this, this.sim);
-        this.rig = new CameraRig(this.cameras.main, CAMERA_CONFIG, this.sim.squad.leader);
+        this.rig = new CameraRig(this.cameras.main, CAMERA_CONFIG, this.sim.squad.leader,this.sim.arena);
         this.cameras.main.setBackgroundColor(`#0b0710`);
         spawnHitParticles(this, this.sim.bus, this.rig);
         bindCombatAudio(this,this.sim.bus);
@@ -139,7 +143,9 @@ var LocationScene = class extends PhaserEngine.Scene {
             return;
         this.ending = true;
         let t = this.sim.squad;
-        finishLocation(e, [...t.chain, ...t.groups.flatMap(e => e.units)].map(e => ({ classId: e.classId, hpFrac: Math.max(.05, e.hp / e.maxHp), name: e.name, hairColorId:e.hairColorId })), this.gold);
+        const deployed=[...t.chain,...t.groups.flatMap(group=>group.units)];
+        const survivors=deployed.map(unit=>({classId:unit.classId,hpFrac:Math.max(.05,unit.hp/unit.maxHp),name:unit.name,hairColorId:unit.hairColorId}));
+        finishLocation(e,[...survivors,...this.reserve],this.gold);
         transitionForAction(this, `Location`, `locationExit`, { gold: this.gold, kills: this.kills });
     }
     probeWorld() {
@@ -174,9 +180,8 @@ var LocationScene = class extends PhaserEngine.Scene {
         this.view.deployAlt = !!i.highlightDeployed;
         this.mode === `tutorial` && !this.ending && !this.sim.mastery.pending && this.tutorialDirector(n);
         this.probeWorld();
-        let o = this.input.activePointer, s = this.cameras.main.getWorldPoint(o.x, o.y), c = r.chain.length + r.groups.reduce((e, t) => e + t.units.length, 0);
-        this.rig.update(n, r.leader, s, c);
-        this.view.renderAlpha = clamp(this.stepper.acc / this.stepper.step, 0, 1);
+        this.view.renderAlpha=clamp(this.stepper.acc/this.stepper.step,0,1);
+        this.rig.update(this.view.interp(r.leader));
         this.view.draw();
         this.enemyView.draw();
         this.combatView.draw();

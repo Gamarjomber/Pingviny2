@@ -16,8 +16,7 @@ var EnemyView = class {
         this.sim = sim;
         this.scene = scene;
         this.g = scene.add.graphics().setDepth(12);
-        // Легка тряска камери лише за явним запитом (удар воїна-лідера); бойові події її не викликають.
-        sim.bus.on('screenShake', e => scene.cameras?.main?.shake(e.ms, e.power));
+        this.cues=new CombatVisualTrack(scene,sim,COMBAT_FOUNDATION_CUES);
         this.xpArt = scene.add.graphics().setDepth(8.0);
         this.xpSprites = new CombatArtPool(scene,512,8.05);
         this.ambientArt = new CombatArtPool(scene,16,8.1);
@@ -41,6 +40,7 @@ var EnemyView = class {
         this.art.end();
         this.drawProjectiles();
         this.drawExperience();
+        this.cues.draw();
         this.drawAmbient();
     }
     drawExperience() {
@@ -234,14 +234,23 @@ var CombatView = class {
             n.setAngle(fallen?t.fallDir*90:0);
             n.setAlpha(fade);
             if(corpse){if(fallen)n.setOrigin(.5,.5);n.setPosition(x,y);n.setFlipX(flip);n.setDepth(7.85+t.y/1e5);n.clearTint();n.__enemyTint=0;continue;}
-            if (n.x !== x || n.y !== y) n.setPosition(x,y);
+            const recoil=t.impact&&(this.sim.enemies.clock-t.impact.at)<.09
+                ? Math.min(1.7,t.impact.hold*24)*(1-clamp((this.sim.enemies.clock-t.impact.at)/.09,0,1)):0;
+            const rx=x+(t.impact?.dx??0)*recoil,ry=y+(t.impact?.dy??0)*recoil;
+            if(n.x!==rx||n.y!==ry)n.setPosition(rx,ry);
             if (n.flipX !== flip) n.setFlipX(flip);
             if(t.dropLeft>0){this.tele.lineStyle(.7,0xa8a39b,.8).lineBetween(t.x,t.y-90,x,y-4);this.tele.lineStyle(1,0x918d75,.65).strokeCircle(t.x,t.y,def.radius+3);}
             if (n.depth !== depth) n.setDepth(depth);
-            // Telegraphs and contact VFX carry information; don't paint the sprite white/red.
-            // Мітка самурая — червоний фільтр; інакше спрайт не фарбуємо.
-            if((t.samuraiMarkUntil??0)>this.sim.enemies.clock){if(n.__enemyTint!==1){n.tintMode=PhaserEngine.TintModes.MULTIPLY;n.setTint(0xff5050);n.__enemyTint=1;}}
-            else if(n.__enemyTint!==0){n.clearTint();n.__enemyTint=0;}
+            const hitAge=t.impact?this.sim.enemies.clock-t.impact.at:Infinity;
+            const tint=(t.samuraiMarkUntil??0)>this.sim.enemies.clock?0xff5050:hitAge<.075?0xffb5aa:0;
+            if(n.__enemyTint!==tint){
+                n.tintMode=PhaserEngine.TintModes.MULTIPLY;
+                if(tint)n.setTint(tint);else n.clearTint();
+                n.__enemyTint=tint;
+            }
+            if(t.elite&&!def.bossTier){
+                this.tele.fillStyle(0xd0ae70,.85).fillTriangle(x,y-def.radius-9,x-2,y-def.radius-6,x+2,y-def.radius-6);
+            }
             // One catalyst icon, plus an optional separate mark or active slow.
             const clock=this.sim.enemies.clock, iconY=t.y-Math.max(12,(visual?.height??24)*.5);
             const key=Object.keys(t.catalysts??{}).find(k=>t.catalysts[k].until>clock);
@@ -366,7 +375,7 @@ function spawnHitParticles(e, t, n) {
         const proc = e.kind === `enemy` && !DIRECT_HIT_SOURCES.has(e.source), textY = proc ? e.y - PROC_TEXT_RISE : e.y;
         // Нульові цифри (дрібні тіки) не показуємо.
         if (Math.round(e.amount) < 1) return;
-        e.kind === `enemy` ? ((e.crit || e.crossfire || bucket(recentEnemyText,e.x,textY,100,proc?'proc:'+e.source:'hit')) && i(e.x, textY, e.crossfire?`✦ ${t}`:t, e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?`#ffcf77`:`#ffffff`), e.crit ? (bucket(recentFlash,e.x,e.y,65,'crit') && flash('crit',e.x,e.y-3,28,420)) : ((e.crossfire||e.source==='melee'||e.source==='sweep') && bucket(recentFlash,e.x,e.y,65,'impact') && flash(e.crossfire?'crit':'hit',e.x,e.y-3,e.crossfire?26:19,200))) : e.kind === `unit` ? (i(e.x, e.y, t, `#ff6b6b`), flash('blood',e.x,e.y-2,11,170,0,.65)) : (i(e.x, e.y, t, `#ffb347`),flash('blood',e.x,e.y-2,14,170,0,.65));
+        e.kind === `enemy` ? ((e.crit || e.crossfire || (!proc && (e.lethal || e.amount>=18) && bucket(recentEnemyText,e.x,textY,100,'hit'))) && i(e.x, textY, e.crossfire?`✦ ${t}`:t, e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?`#ffcf77`:`#ffffff`), e.crit ? (bucket(recentFlash,e.x,e.y,65,'crit') && flash('crit',e.x,e.y-3,28,420)) : ((e.crossfire||e.source==='melee'||e.source==='sweep') && bucket(recentFlash,e.x,e.y,65,'impact') && flash(e.crossfire?'crit':'hit',e.x,e.y-3,e.crossfire?26:19,200))) : e.kind === `unit` ? (i(e.x, e.y, t, `#ff6b6b`), flash('hit',e.x,e.y-2,11,135,0,.65)) : (i(e.x, e.y, t, `#ffb347`),flash('hit',e.x,e.y-2,14,135,0,.65));
     });
     // Лікування за тік (медитація, регенерація) дає дробові «+0»: накопичуємо на кота й показуємо, коли набереться хоча б 1, не частіше HEAL_TEXT_FLUSH_MS.
     const pendingHeal=new Map();
@@ -386,7 +395,7 @@ function spawnHitParticles(e, t, n) {
     t.on('masteryUp',e=>{const q=eScene.sim?.squad;if(!q)return;const u=[q.leader,...q.aliveUnits()].find(u=>u.id===e.unitId);if(u)flash('levelup',u.x,u.y+6,30,450,0,.8);});
     // The corpse is the death cue; don't cover its silhouette with a generic flash.
     t.on(`unitDown`, e => {
-        flash('blood',e.x,e.y,19,290,0,.7);
+        flash('landing',e.x,e.y,16,200,0,.55);
     });
     t.on(`unitRevived`, e => {if(Number.isFinite(e.x)&&Number.isFinite(e.y))flash("revive",e.x,e.y+6,30,480,0,.8);});
     t.on(`unitDied`, e => a(e.x, e.y, 7829367, 8));

@@ -48,19 +48,19 @@ function wrapAngle(angle) {
 var CAMERA_USER_ZOOM = {mult:1, step:1.15, min:.4, max:3};
 var CameraRig = class {
     cam;
-    cfg;
+    world;
     cx = 0;
     cy = 0;
     zoom;
-    constructor(camera, config, origin) {
+    constructor(camera, config, origin, world = null) {
         this.cam = camera;
-        this.cfg = config;
+        this.world = world;
         this.cx = origin.x;
         this.cy = origin.y;
         this.zoom = config.zoomSteps[0]?.zoom ?? 1;
         camera.setZoom(this.zoom * CAMERA_USER_ZOOM.mult);
         camera.roundPixels = false;
-        camera.centerOn(this.cx, this.cy);
+        this.update(origin);
         // Ручний зум: Shift + Num+ (або Shift + =) — ближче, Shift + Num− (або Shift + −) — далі. Множник живе між сценами.
         const onKey = ev => {
             if (!ev.shiftKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(/** @type {HTMLElement} */ (ev.target)?.tagName)) return;
@@ -72,16 +72,17 @@ var CameraRig = class {
         globalThis.addEventListener?.('keydown', onKey);
         camera.scene?.events?.once('shutdown', () => globalThis.removeEventListener?.('keydown', onKey));
     }
-    update(dt, leader, cursor, unitCount) {
-        let i = this.cfg, a = clamp((cursor.x - leader.x) * i.cursorLook, -i.cursorLookMax, i.cursorLookMax), o = clamp((cursor.y - leader.y) * i.cursorLook, -i.cursorLookMax, i.cursorLookMax), s = 1 - Math.exp(-i.followLerp * dt);
-        this.cx = lerp(this.cx, leader.x + a, s);
-        this.cy = lerp(this.cy, leader.y + o, s);
-        let c = i.zoomSteps[0]?.zoom ?? 1;
-        for (let e of i.zoomSteps)
-            unitCount >= e.fromUnits && (c = e.zoom);
-        this.zoom = lerp(this.zoom, c, 1 - Math.exp(-i.zoomLerp * dt));
-        this.cam.setZoom(this.zoom * CAMERA_USER_ZOOM.mult);
-        this.cam.centerOn(this.cx, this.cy);
+    update(leader) {
+        const zoom=this.zoom*CAMERA_USER_ZOOM.mult;
+        if(this.cam.zoom!==zoom)this.cam.setZoom(zoom);
+        const center=(value,span,extent)=>{
+            if(!Number.isFinite(extent)||!Number.isFinite(span))return value;
+            const margin=Math.min(extent/2,span/(2*zoom));
+            return clamp(value,margin,extent-margin);
+        };
+        this.cx=center(leader.x,this.cam.width,this.world?.width);
+        this.cy=center(leader.y,this.cam.height,this.world?.height);
+        this.cam.centerOn(this.cx,this.cy);
     }
     // Legacy diagnostic hooks: deliberate no-ops. Camera never shakes for combat events.
     shake(duration, intensity) {}

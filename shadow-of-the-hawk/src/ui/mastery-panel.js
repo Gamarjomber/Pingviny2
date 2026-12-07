@@ -48,6 +48,13 @@ function installMasteryPanel(scene){
     openBtn.setAttribute('aria-controls',panel.id);
     openBtn.onclick=e=>{e.stopPropagation();openBtn.blur();toggle();};
     hud.append(barBox,openBtn);document.body.append(panel,hud);
+    let xpPulse=null;
+    const offXp=scene.sim.bus.on('xpCollected',()=>{
+        if(xpPulse?.playState==='running')return;
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+            xpPulse=track.animate([{filter:'brightness(1.43)'},{filter:'brightness(1)'}],{duration:225});
+    });
+    scene.events.once('shutdown',()=>{offXp();xpPulse?.cancel();});
     let sig='';
     // ─────────────── RC37.91: меню прокачки за концептом власника ───────────────
     // Ліворуч вертикальна шкала EXP; у центрі три колонки: герой на п'єдесталі зі слотами спорядження,

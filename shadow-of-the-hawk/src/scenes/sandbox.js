@@ -82,7 +82,7 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
         this.view = new SquadView(this, this.sim.squad, this.sim.warrior);
         this.enemyView = new CombatView(this, this.sim);
         this.combatView = new EnemyView(this, this.sim);
-        this.rig = new CameraRig(this.cameras.main, CAMERA_CONFIG, this.sim.squad.leader);
+        this.rig = new CameraRig(this.cameras.main, CAMERA_CONFIG, this.sim.squad.leader,this.sim.arena);
         this.cameras.main.setBackgroundColor(`#0b0710`);
         spawnHitParticles(this, this.sim.bus, this.rig);
         bindCombatAudio(this,this.sim.bus);
@@ -146,8 +146,9 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
         this.sim.setViewport(a);
         this.stepper.advance(n * (i.slowTime ? .2 : 1), e => this.sim.update(e, i));
         this.view.deployAlt = !!i.highlightDeployed;
-        let o = this.input.activePointer, s = this.cameras.main.getWorldPoint(o.x, o.y), c = r.chain.length + r.groups.reduce((e, t) => e + t.units.length, 0);
-        if (this.rig.update(n, r.leader, s, c), this.view.renderAlpha = clamp(this.stepper.acc / this.stepper.step, 0, 1), this.view.draw(), this.enemyView.draw(), this.combatView.draw(), this.chainBar.update(), this.reactions.update(n), this.statsTimer -= n, this.statsTimer <= 0) {
+        this.view.renderAlpha=clamp(this.stepper.acc/this.stepper.step,0,1);
+        this.rig.update(this.view.interp(r.leader));
+        if (this.view.draw(), this.enemyView.draw(), this.combatView.draw(), this.chainBar.update(), this.reactions.update(n), this.statsTimer -= n, this.statsTimer <= 0) {
             this.statsTimer = .15;
             let e = r.leader;
             this.panel.setStats(debugText("597", r.chain.length, r.groups.length, r.fallen.length, this.sim.enemies.list.length, this.sim.time.toFixed(0), Math.round(e.hp), e.maxHp, e.speed.toFixed(0), r.lazyRadius().toFixed(1), r.minTurnRadius().toFixed(1)) + warriorStatus(this.sim.warrior) + debugText("598", e.dashTimeLeft > 0 ? debugText("599") : e.dashCooldownLeft > 0 ? e.dashCooldownLeft.toFixed(1) + debugText("344") : debugText("600"), Math.round(this.game.loop.actualFps)));

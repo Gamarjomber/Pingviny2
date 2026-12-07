@@ -29,6 +29,7 @@
   "rendering/leader-arts-view.js",
   "rendering/class-passives-view.js",
   "rendering/combat-audio.js",
+  "rendering/combat-foundation.js",
   "rendering/combat-view.js",
   "rendering/loot-view.js",
   "data/squad-config.js",

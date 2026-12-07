@@ -25,7 +25,7 @@ function impactPresentation(m,clock){
     const hit=m.impact;
     if(!hit)return {angle:0,sx:1,sy:1,freeze:false};
     const age=Math.max(0,clock-hit.at);
-    return {angle:0,sx:1,sy:1,freeze:age<hit.hold};
+    return {angle:0,sx:1,sy:1,freeze:hit.strong!==false&&age<hit.hold};
 }
 var EnemySystem = class {
     squad;
@@ -140,8 +140,10 @@ var EnemySystem = class {
             if(k>cap){enemy.kx*=cap/k;enemy.ky*=cap/k;}
             // Cosmetic only: never pause AI, hit timers, input or the global step.
             const mass=def.bossTier?.35:1;
-            const hold=(enemy.impact&&this.clock-enemy.impact.at<.12)?0:profile.hold*mass;
-            enemy.impact={at:this.clock,hold,tilt:profile.tilt*mass,dx,dy,anim:enemy.anim,state:enemy.state,stateTime:enemy.stateTime};
+            const recent=enemy.impact&&this.clock-enemy.impact.at<.12;
+            const strong=crit||profile.hold>=.05||source==='leaderArt';
+            const hold=recent?0:Math.min(.065,profile.hold*mass);
+            enemy.impact={at:this.clock,hold,strong,tilt:profile.tilt*mass,dx,dy,anim:enemy.anim,state:enemy.state,stateTime:enemy.stateTime};
         }
         // Only a genuine heavy weapon hit can start a domino. Secondary damage never starts one.
         if(attacker?.classId && ['melee','ranged','classSkill','sweep','leaderArt'].includes(source) && knockback>=95 && !def.bossTier && enemy.hp>0){
