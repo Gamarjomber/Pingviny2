@@ -1,5 +1,10 @@
 # Changelog
 
+## Alpha 0.83 Display
+
+- Align the interface, pointer input and fixed 1920 × 1080 render surface to the same scaled canvas bounds.
+- Add windowed and fullscreen controls. Restore the selected browser mode on the first input after a restart.
+
 ## Alpha 0.82.2 Game Feel Polish
 
 - Replaced the forest screen overlays and pulsing lights with shaded terrain, local light at existing sources and warm tints on nearby units.

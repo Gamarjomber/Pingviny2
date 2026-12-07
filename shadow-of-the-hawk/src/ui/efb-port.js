@@ -3,13 +3,19 @@ function efbText(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 }
 function efbFit(stage) {
-    function fit() {
-        const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
-        stage.style.transform = `translate(${(innerWidth - 1920 * scale) / 2}px,${(innerHeight - 1080 * scale) / 2}px) scale(${scale})`;
+    const canvas=gameInstance.canvas;
+    function fit(){
+        const bounds=canvas.getBoundingClientRect();
+        stage.style.transform=`translate(${bounds.left}px,${bounds.top}px) scale(${bounds.width/SCREEN_WIDTH},${bounds.height/SCREEN_HEIGHT})`;
     }
-    window.addEventListener('resize', fit);
+    const observer=new ResizeObserver(fit);
+    observer.observe(canvas);
+    gameInstance.scale.on('resize',fit);
     fit();
-    return () => window.removeEventListener('resize', fit);
+    return ()=>{
+        observer.disconnect();
+        gameInstance.scale.off('resize',fit);
+    };
 }
 function efbMount(scene, id = 'efb-stage') {
     const stage = document.createElement('div');
@@ -199,6 +205,9 @@ const efbSettingsText = {
     slow: ['Slow time','時間を遅くする','Запаволіць час','Zwolnij czas','Замедлить время','Сповільнити час'],
     highlight: ['Highlight deployed cats','派遣した猫を強調','Падсвяціць высланых катоў','Podświetl wysłane koty','Подсветить высланных котов','Підсвітити висланих котів'],
     squad: ['Squad and upgrades','部隊と強化','Атрад і прапампоўка','Oddział i ulepszenia','Отряд и прокачка','Загін і прокачка'],
+    display: ['Display','画面','Экран','Ekran','Экран','Екран'],
+    windowed: ['Windowed','ウィンドウ','У акне','W oknie','В окне','У вікні'],
+    fullscreen: ['Fullscreen','全画面','На ўвесь экран','Pełny ekran','На весь экран','На весь екран'],
     pause: ['Pause / back','一時停止・戻る','Паўза / назад','Pauza / wstecz','Пауза / назад','Пауза / назад'],
 };
 function efbSettingText(key) {
@@ -222,6 +231,8 @@ function efbRenderSettings(stage, back, allowLanguageChange) {
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:22px;text-align:center">${LANGUAGE_ORDER.map(language=>`<button class="fx ${language===GAME_LANGUAGE?'gold':'dk'} hov" data-language="${language}" ${allowLanguageChange?'':'disabled'} style="--p:4px;${language===GAME_LANGUAGE?'color:#e3c25a':''}">${language===GAME_LANGUAGE?'✓ ':''}${efbText(GAME_LANGUAGES[language])}</button>`).join('')}</div></div>
 <div class="efb-settings-leather" style="padding:6px 30px 20px;height:fit-content"><div class="h">${efbText(efbSettingText('controls').toLocaleUpperCase(GAME_LANGUAGE))}</div>
 <div class="efb-control-list">${[['Mouse','move'],['LMB','deploy'],['RMB','detach'],['F','ability'],['Space','dash'],['Shift','slow'],['Alt','highlight'],['L','squad'],['Esc','pause']].map(([k,d])=>`<span><span class="kc">${k}</span></span><span style="color:#b9b2a8">${efbText(efbSettingText(d))}</span>`).join('')}</div>
+<div class="h" style="margin-top:22px">${efbText(efbSettingText('display'))}</div>
+<div style="display:flex;gap:12px">${['windowed','fullscreen'].map(mode=>`<button class="fx dk hov" data-display="${mode}" aria-pressed="${mode===(document.fullscreenElement?'fullscreen':'windowed')}" ${mode==='fullscreen'&&!document.fullscreenEnabled?'disabled':''}>${efbText(efbSettingText(mode))}</button>`).join('')}</div>
 <div class="dim" style="margin-top:26px;font-size:17px;border-top:1px solid #2b2927;padding-top:16px">${efbText(tr("588"))}</div></div></div>
 <button class="hov" data-ui="back" style="position:absolute;left:64px;bottom:40px;font-size:22px"><span class="kc">Esc</span> ${efbText(tr("589"))}</button></div>`;
     }
@@ -237,6 +248,13 @@ function efbRenderSettings(stage, back, allowLanguageChange) {
     stage.onclick = event => {
         const button = (event.target instanceof Element ? event.target : null)?.closest('button');
         if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+        if (button.dataset.display) {
+            void setGameDisplayMode(button.dataset.display).then(()=>{
+                if(!stage.querySelector('[data-display]'))return;
+                const current=document.fullscreenElement?'fullscreen':'windowed';
+                for(const option of stage.querySelectorAll('[data-display]'))option.setAttribute('aria-pressed',String(option.getAttribute('data-display')===current));
+            });
+        }
         if (button.dataset.language) chooseGameLanguage(button.dataset.language);
         if (button.dataset.ui === 'back') back();
         if (button.dataset.ui === 'hints') {

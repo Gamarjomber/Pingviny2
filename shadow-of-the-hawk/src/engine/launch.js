@@ -8,6 +8,34 @@ window.addEventListener(`keydown`, e => {
     e.key === `F2` && (e.preventDefault(), gameInstance.scene.isActive(`DebugNav`) ? gameInstance.scene.stop(`DebugNav`) : gameInstance.scene.start(`DebugNav`));
 });
 window.__game = gameInstance;
+const displayModeKey='efb.display.mode';
+function preferredDisplayMode(){
+    try{return localStorage.getItem(displayModeKey)==='fullscreen'?'fullscreen':'windowed';}
+    catch{return 'windowed';}
+}
+async function setGameDisplayMode(mode){
+    try{
+        if(mode==='fullscreen'&&!document.fullscreenElement){
+            if(!document.fullscreenEnabled)return;
+            await document.documentElement.requestFullscreen();
+        }else if(mode==='windowed'&&document.fullscreenElement){
+            await document.exitFullscreen();
+        }
+        localStorage.setItem(displayModeKey,mode);
+    }catch{}
+}
+document.addEventListener('fullscreenchange',()=>gameInstance.scale.refresh());
+// A browser requires a trusted input before restoring fullscreen after reload.
+function restoreGameDisplayMode(event){
+    if(!navigator.userActivation.isActive)return;
+    document.removeEventListener('click',restoreGameDisplayMode,true);
+    document.removeEventListener('keydown',restoreGameDisplayMode,true);
+    if(event.target instanceof Element&&event.target.closest('[data-display]'))return;
+    if(preferredDisplayMode()==='fullscreen')void setGameDisplayMode('fullscreen');
+}
+document.addEventListener('click',restoreGameDisplayMode,true);
+document.addEventListener('keydown',restoreGameDisplayMode,true);
+
 window.__alphaVersion = "0.82.2-alpha";
 window.__alphaReport = () => {
     const scene = gameInstance.scene.getScenes(true).find(s => s.sim?.squad);
