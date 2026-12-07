@@ -33,14 +33,32 @@ function installLoot(scene) {
     hud.append(goldEl);
     const overlay = lootEl('div', 'loot-overlay'); overlay.hidden = true;
     document.body.append(hud, feed, overlay);
-    let sig = '', hudSig = '', feedSig = '';
+    scene.lootFeed=feed;
+    scene.efbHudLeft?.append(feed);
+    const goldFormat=new Intl.NumberFormat(GAME_NUMBER_LOCALE);
+    let sig = '', hudSig = '', feedEntry = null, feedDeadline = -1;
     const close = () => { loot.modal = null; loot.rev++; scene.input.keyboard?.resetKeys(); render(true); };
     const updateHud = () => {
-        const s = `${loot.gold}|${loot.rev}`;
-        if (s === hudSig) return; hudSig = s;
-        goldEl.replaceChildren(lootEl('span', 'loot-coin'), lootEl('strong', '', String(loot.gold)), lootEl('small', '', LT('gold')));
-        const fs = loot.recent.map(r => r.at + r.text).join('|');
-        if (fs !== feedSig) { feedSig = fs; feed.replaceChildren(...loot.recent.filter(r => sim.time - r.at < 6).map(r => { const e = lootEl('div', 'loot-feed-row', r.text); e.style.color = r.color; return e; })); }
+        if (hudSig !== String(loot.gold)) {
+            hudSig = String(loot.gold);
+            goldEl.replaceChildren(lootEl('span','loot-coin'),lootEl('strong','',goldFormat.format(loot.gold)),lootEl('small','',LT('gold')));
+        }
+        const latest=loot.recent.at(-1);
+        if(latest===feedEntry&&sim.time<feedDeadline)return;
+        if(!latest||sim.time-latest.at>=6){
+            if(feed.childElementCount)feed.replaceChildren();
+            feedEntry=latest;
+            feedDeadline=Infinity;
+            return;
+        }
+        const current=loot.recent.filter(entry=>sim.time-entry.at<6).slice(-3);
+        feed.replaceChildren(...current.map(entry=>{
+            const row=lootEl('div','loot-feed-row',entry.text);
+            row.style.setProperty('--loot-notice',entry.color);
+            return row;
+        }));
+        feedEntry=latest;
+        feedDeadline=current[0].at+6;
     };
     // ─── Діалоги ───
     const panel = (title, subtitle = '') => {
@@ -48,7 +66,7 @@ function installLoot(scene) {
         head.append(lootEl('h2', '', title)); if (subtitle) head.append(lootEl('p', '', subtitle));
         box.append(head); return box;
     };
-    const goldLine = () => { const g = lootEl('div', 'loot-panel-gold'); g.append(lootEl('span', 'loot-coin'), lootEl('strong', '', String(loot.gold))); return g; };
+    const goldLine = () => { const g = lootEl('div', 'loot-panel-gold'); g.append(lootEl('span', 'loot-coin'), lootEl('strong', '', goldFormat.format(loot.gold))); return g; };
     // Предмет зі скрині можна одразу перетягнути на будь-кого із загону (портрети внизу по центру).
     let dragReveal = null;
     const giveItem = (u, item) => {
@@ -188,7 +206,7 @@ function installLoot(scene) {
     window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
     const onUpdate = () => { view.draw(); render(); };
     scene.events.on('postupdate', onUpdate);
-    scene.events.once('shutdown', () => { scene.events.off('postupdate', onUpdate); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onKey, true); hud.remove(); feed.remove(); overlay.remove(); view.destroy(); });
+    scene.events.once('shutdown', () => { scene.events.off('postupdate', onUpdate); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onKey, true); hud.remove(); feed.remove(); scene.lootFeed=null; overlay.remove(); view.destroy(); });
     scene.lootView = view;
     render(true);
     return view;

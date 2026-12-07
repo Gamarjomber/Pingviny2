@@ -34,6 +34,12 @@ function efbPortrait(kind,src='',alt='',mode='portrait'){
     const image=document.createElement('img');
     image.src=src;image.alt=alt;image.draggable=false;
     frame.append(image);
+    if(kind==='dialogue'){
+        const bezel=document.createElement('span');
+        bezel.className='efb-dialogue-bezel';
+        bezel.setAttribute('aria-hidden','true');
+        frame.append(bezel);
+    }
     return frame;
 }
 function efbInstallHud(scene, pauseButton) {
@@ -66,6 +72,8 @@ function efbInstallHud(scene, pauseButton) {
     const actions=document.createElement('div');actions.className='efb-hud-actions';
     const commandGroup=document.createElement('div');commandGroup.className='efb-hud-command';commandGroup.append(command);
     const left=document.createElement('div');left.className='efb-hud-left';left.append(commandGroup,gear);
+    scene.efbHudLeft=left;
+    if(scene.lootFeed)left.append(scene.lootFeed);
     actions.append(ability,dash);footer.append(left,xpGroup,actions);hud.append(clock,footer);
     command.setAttribute('aria-label',efbSettingText('deploy'));
     command.tabIndex=ability.tabIndex=dash.tabIndex=0;
@@ -77,6 +85,7 @@ function efbInstallHud(scene, pauseButton) {
     createTranceHud(scene, hud);
     gear.hidden = true;
     const gearSlots=new Map();
+    const secondsText=new Intl.NumberFormat(GAME_NUMBER_LOCALE,{style:'unit',unit:'second',unitDisplay:'short'});
     const readyText={en:'Ready',ja:'発動可能',be:'Гатова',pl:'Gotowe',ru:'Готово',uk:'Готово'};
     let gearRevision=-1,hasLoot=false;
     function syncGear(loot){
@@ -126,7 +135,7 @@ function efbInstallHud(scene, pauseButton) {
                 slot.lastOwner=hero;
                 slot.label.textContent=text;
                 slot.node.classList.toggle('ready',ready);
-                slot.node.setAttribute('aria-label',`${lootCatName(hero)} · ${lootItemName(item)} · ${ready?readyText[GAME_LANGUAGE]:text+' s'}`);
+                slot.node.setAttribute('aria-label',`${lootCatName(hero)} · ${lootItemName(item)} · ${ready?readyText[GAME_LANGUAGE]:secondsText.format(Math.ceil(remaining))}`);
             }
         }
     }
@@ -158,6 +167,7 @@ function efbInstallHud(scene, pauseButton) {
     scene.events.on('postupdate', render);
     scene.events.once('shutdown', () => {
         scene.events.off('postupdate', render);
+        scene.efbHudLeft=null;
         efbHideTooltip();
         originalParent.insertBefore(chain, originalNext?.parentNode === originalParent ? originalNext : null);
     });

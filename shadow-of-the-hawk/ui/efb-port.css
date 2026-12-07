@@ -102,7 +102,12 @@ body.efb-debug-nav :is(#efb-stage,#efb-hud,#trancehud){visibility:hidden}
 #mastery-xp .xp-track{height:16px;border-image:var(--ui-bar) 30 80 fill/4px 14px}
 #loot-hud{left:auto;right:84px;top:32px;bottom:auto;background:none;border:0;font:20px "PT Serif",Georgia,serif}
 #loot-hud + .loot-feed{left:32px;right:auto;top:auto;bottom:90px;max-width:min(320px,40vw);align-items:flex-start}
-#loot-hud + .loot-feed .loot-feed-row{border-right:0;border-left:3px solid currentColor;overflow-wrap:anywhere}
+#efb-hud .efb-hud-left{position:relative}
+#efb-hud .loot-feed{position:absolute;inset:auto auto calc(100% + 10px) 0;width:310px;align-items:flex-start}
+:is(#loot-hud + .loot-feed,#efb-hud .loot-feed) .loot-feed-row{
+    box-sizing:border-box;max-width:100%;border-right:0;border-left:3px solid var(--loot-notice,currentColor);
+    padding:4px 9px;overflow-wrap:anywhere;background:#161311ed;color:#e4dac7;font:15px/1.2 "PT Serif",Georgia,serif;
+}
 .efb-enc-tabs,.efb-enc-panel{grid-column:1/-1}
 .efb-enc-tabs{margin:0;align-items:stretch}
 .efb-enc-tabs button{align-self:stretch;padding:0 26px}
@@ -228,8 +233,8 @@ body:has(#efb-hud) #help{display:none}
 .loot-item-head .efb-item-tier{display:block;color:var(--item-tier);font:14px "PT Serif",Georgia,serif}
 .efb-catalog-properties{display:grid;grid-template-columns:1fr auto;gap:6px;border-top:1px solid #45423e;padding-top:16px}
 .efb-catalog-properties small{grid-column:1/-1;color:#b9b2a8}
-.efb-tooltip{max-height:calc(100dvh - 16px);overflow:auto;position:fixed;z-index:400;box-sizing:border-box;width:min(430px,calc(100vw - 16px));pointer-events:none;color:#eee6d6;font:clamp(14px,1.05vw,18px)/1.35 "PT Serif",Georgia,serif;border:16px solid transparent;border-image:var(--ui-frame) 48/20px stretch;background:url(@@EFB_UI:ui/leather.png@@) 0 0/920px 940px repeat padding-box;padding:12px;box-shadow:none;border-radius:0}
-.efb-tooltip .loot-item-head,.efb-perk-tooltip-head{display:flex;align-items:center;gap:12px;font-size:25px;margin-bottom:10px}
+.efb-tooltip{max-height:calc(100dvh - 20px);overflow:auto;position:fixed;z-index:400;box-sizing:border-box;width:min(414px,calc(100vw - 20px));overflow-wrap:anywhere;pointer-events:none;color:#eee6d6;font:clamp(14px,1.05vw,18px)/1.35 "PT Serif",Georgia,serif;border:16px solid transparent;border-image:var(--ui-frame) 48/20px stretch;background:url(@@EFB_UI:ui/leather.png@@) 0 0/920px 940px repeat padding-box;padding:12px;box-shadow:none;border-radius:0}
+.efb-tooltip .loot-item-head,.efb-perk-tooltip-head{display:flex;align-items:center;gap:10px;font-size:23px;margin-bottom:10px;line-height:1.2}
 .efb-tooltip strong{color:#eee6d6}
 .efb-tooltip .loot-item-stat{font-size:17px}
 .efb-tooltip .loot-item-passive,.efb-tooltip .loot-item-curse{font-size:16px;margin-top:8px}
@@ -256,9 +261,9 @@ body:has(#efb-hud) #help{display:none}
 .efb-rank-pips .filled{background:#e3c25a;border-color:#e3c25a}
 .efb-rank-pips .next{background:#8fd18f;border-color:#8fd18f}
 #mastery-panel .efb-stat-table{width:100%;border-collapse:separate;border-spacing:0;font:17px/1.2 "PT Serif",Georgia,serif;font-variant-numeric:tabular-nums}
-#mastery-panel .efb-stat-table :is(th,td){padding:5px 5px;border-bottom:1px solid #393630;text-align:right;font-weight:400}
+#mastery-panel .efb-stat-table :is(th,td){padding:6px;border-bottom:1px solid #393630;text-align:right;font-weight:400;color:#f1e8d9}
 #mastery-panel .efb-stat-table :is(th,td):first-child{text-align:left}
-#mastery-panel .efb-stat-table thead th{position:sticky;top:0;z-index:1;background:#1f1b18;color:#d0c7ba;font-size:14px}
+#mastery-panel .efb-stat-table thead th{position:sticky;top:0;z-index:1;background:#1f1b18;color:#e5dac8;font-size:15px;line-height:1.2}
 #mastery-panel .efb-stat-table .efb-stat-gear{color:#e3c25a}
 #mastery-panel .efb-stat-table .efb-stat-level{color:#8fd18f}
 #mastery-panel .efb-stat-table .efb-stat-buy{display:inline-block;white-space:nowrap;border:5px solid transparent;border-width:5px 10px;border-image:var(--ui-plate) 30 45 fill/5px 10px;padding:0 3px;background:none;color:#eee6d6;box-shadow:none;font:13px "PT Serif",Georgia,serif}
@@ -356,10 +361,47 @@ body:has(#efb-hud) #help{display:none}
 .efb-portrait-ornate img{box-sizing:border-box;padding:33px 6px 0;object-position:center top;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);clip-path:polygon(25px 0,calc(100% - 25px) 0,100% 25px,100% calc(100% - 25px),calc(100% - 25px) 100%,25px 100%,0 calc(100% - 25px),0 25px);background:#201c18 url(@@EFB_UI:ui/leather.png@@) center/920px 940px}
 .efb-portrait-small::after{border-width:8px;border-image:var(--ui-slot) 70/8px stretch}
 .efb-portrait-small img{clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%)}
-/* The opening follows the inner bevel of the 11px nine-slice frame. */
-.ui-skin .reaction-frame.efb-portrait-dialogue{background:transparent}
-.efb-portrait-dialogue.reaction-frame img{inset:0;width:100%;height:100%;clip-path:polygon(13px 6px,calc(100% - 13px) 6px,calc(100% - 6px) 13px,calc(100% - 6px) calc(100% - 13px),calc(100% - 13px) calc(100% - 6px),13px calc(100% - 6px),6px calc(100% - 13px),6px 13px)}
-.ui-skin .reaction-frame.efb-portrait-dialogue::after{inset:0;border-image-width:11px}
+/* Base, rectangular art slot, and an opaque steel bezel share this box. */
+.ui-skin .reaction-frame.efb-portrait-dialogue{
+    --portrait-inset:6px;
+    --portrait-chamfer:13px;
+    --portrait-steel:11px;
+    overflow:hidden;
+    background:#101013;
+}
+.ui-skin .reaction-frame.efb-portrait-dialogue::after{content:none}
+.efb-portrait-dialogue.reaction-frame img{
+    inset:var(--portrait-inset);
+    width:calc(100% - 2 * var(--portrait-inset));
+    height:calc(100% - 2 * var(--portrait-inset));
+    object-fit:cover;
+}
+.efb-dialogue-bezel{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:#121316;
+    /* Both the metal and its backing stop at the same opening. */
+    clip-path:polygon(evenodd,
+        0 0,100% 0,100% 100%,0 100%,0 0,
+        var(--portrait-chamfer) var(--portrait-inset),
+        calc(100% - var(--portrait-chamfer)) var(--portrait-inset),
+        calc(100% - var(--portrait-inset)) var(--portrait-chamfer),
+        calc(100% - var(--portrait-inset)) calc(100% - var(--portrait-chamfer)),
+        calc(100% - var(--portrait-chamfer)) calc(100% - var(--portrait-inset)),
+        var(--portrait-chamfer) calc(100% - var(--portrait-inset)),
+        var(--portrait-inset) calc(100% - var(--portrait-chamfer)),
+        var(--portrait-inset) var(--portrait-chamfer),
+        var(--portrait-chamfer) var(--portrait-inset),0 0);
+}
+.efb-dialogue-bezel::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border:var(--portrait-steel) solid transparent;
+    border-image:var(--ui-portrait) 34 / var(--portrait-steel) stretch;
+}
 .hero-dossier .dossier-art .efb-portrait{width:100%;flex:1;min-height:180px}
 .hero-dossier .dossier-art .efb-portrait img{object-position:center top}
 .hero-dossier .dossier-tab .efb-portrait{flex:none;width:34px;height:38px}

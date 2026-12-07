@@ -1,8 +1,13 @@
 # Changelog
 
+## Alpha 0.84.1 Final polish
+
+- Complete the three-layer dialogue bezel and update the full-body Warrior art.
+- Anchor loot notifications above the combat controls, expire them on the simulation clock and improve tooltip placement, localized cooldowns and stat legibility.
+
 ## Alpha 0.84 Expedition pacing
 
-- Clip dialogue portraits to the inner bevel of the existing frame.
+- Layer dialogue portraits between a solid base and the existing decorative frame with opaque corners.
 - Lighten the forest floor and add local landmarks with the existing modular atlas across all thirteen themes.
 - Stage territorial encounters beyond the camera, with short recoveries, a limited number of road patrols and planned local elites.
 

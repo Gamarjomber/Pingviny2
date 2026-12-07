@@ -74,31 +74,47 @@ function efbPerkDetails(def,rank,available,includeTags=false){
 let efbTooltip = null;
 function efbHideTooltip(owner=null){
     if(!efbTooltip || (owner && efbTooltip.owner!==owner))return;
-    efbTooltip.owner.removeAttribute('aria-describedby');
-    efbTooltip.node.remove();efbTooltip=null;
+    const {node, owner:anchor, events}=efbTooltip;
+    events.abort();
+    anchor.removeAttribute('aria-describedby');
+    node.remove();
+    efbTooltip=null;
 }
 function efbBindTooltip(owner,build){
-    const position=(x,y)=>{
-        const t=efbTooltip?.node;if(!t||efbTooltip.owner!==owner)return;
-        const rect=owner.getBoundingClientRect(),width=t.offsetWidth,height=t.offsetHeight,margin=8,gap=12;
-        const right=rect.right+gap,left=rect.left-gap-width;
-        let tx=x+gap,ty=y+gap;
-        if(right+width<=innerWidth-margin)tx=right;
-        else if(left>=margin)tx=left;
-        else if(rect.bottom+gap+height<=innerHeight-margin)ty=rect.bottom+gap;
-        else ty=rect.top-gap-height;
-        t.style.left=`${Math.max(margin,Math.min(innerWidth-width-margin,tx))}px`;
-        t.style.top=`${Math.max(margin,Math.min(innerHeight-height-margin,ty))}px`;
+    const show=()=>{
+        if(efbTooltip?.owner===owner)return;
+        efbHideTooltip();
+        const node=build(),events=new AbortController();
+        const {signal}=events;
+        node.id='efb-tooltip';node.classList.add('efb-tooltip');node.setAttribute('role','tooltip');
+        owner.setAttribute('aria-describedby',node.id);document.body.append(node);
+        efbTooltip={owner,node,events};
+        const position=()=>{
+            if(!owner.isConnected){efbHideTooltip(owner);return;}
+            const rect=owner.getBoundingClientRect(),width=node.offsetWidth,height=node.offsetHeight,margin=10,gap=12;
+            const x=clamp(rect.left+(rect.width-width)/2,margin,innerWidth-width-margin);
+            const y=clamp(rect.top+(rect.height-height)/2,margin,innerHeight-height-margin);
+            const placements=[
+                [rect.right+gap,y],
+                [rect.left-width-gap,y],
+                [x,rect.bottom+gap],
+                [x,rect.top-height-gap],
+            ];
+            const [tx,ty]=placements.find(([left,top])=>left>=margin&&top>=margin&&
+                left+width<=innerWidth-margin&&top+height<=innerHeight-margin)
+                ?? [x,clamp(rect.bottom+gap,margin,innerHeight-height-margin)];
+            node.style.left=tx+'px';
+            node.style.top=ty+'px';
+        };
+        position();
+        window.addEventListener('resize',position,{signal});
+        document.addEventListener('scroll',()=>efbHideTooltip(owner),{capture:true,signal});
+        document.addEventListener('keydown',e=>{if(e.key==='Escape')efbHideTooltip(owner);},{capture:true,signal});
     };
-    const show=(x,y)=>{
-        efbHideTooltip();const node=build();node.id='efb-tooltip';node.classList.add('efb-tooltip');node.setAttribute('role','tooltip');
-        owner.setAttribute('aria-describedby',node.id);document.body.append(node);efbTooltip={owner,node};position(x,y);
-    };
-    owner.addEventListener('mouseenter',e=>show(e.clientX,e.clientY));
-
-    owner.addEventListener('mouseleave',()=>efbHideTooltip(owner));
+    owner.addEventListener('mouseenter',show);
+    owner.addEventListener('mouseleave',()=>{if(document.activeElement!==owner)efbHideTooltip(owner);});
     owner.addEventListener('blur',()=>efbHideTooltip(owner));
-    owner.addEventListener('focus',()=>{const r=owner.getBoundingClientRect();show(r.right,r.top);});
+    owner.addEventListener('focus',show);
 }
 function efbPerkTooltip(def,rank,available){
     const tip=lootEl('div','efb-perk-tooltip');

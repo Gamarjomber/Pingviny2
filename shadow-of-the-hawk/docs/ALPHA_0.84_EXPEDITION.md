@@ -2,7 +2,7 @@
 
 ## Display and world
 
-The dialogue portrait clips to the inner bevel of the existing nine-slice frame. The portrait fills the opening and the metal stays above it. The forest floor uses a lighter cool soil palette. The 13 blueprints add a small number of local atlas props to make approaches and landmarks easier to read. The 6900 × 4350 map, five-zone topology, source art, controls and combat definitions carry over from Alpha 0.83.1.
+The dialogue portrait uses three layers in one rectangular box. A solid base sits behind the full rectangular portrait crop, and the original nine-slice metal sits over an opaque chamfered bezel at the front. The forest floor uses a lighter cool soil palette. The 13 blueprints add a small number of local atlas props to make approaches and landmarks easier to read. The 6900 × 4350 map, five-zone topology, source art, controls and combat definitions carry over from Alpha 0.83.1.
 
 ## Encounter Director
 
