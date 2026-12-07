@@ -234,15 +234,15 @@ var CombatView = class {
             n.setAngle(fallen?t.fallDir*90:0);
             n.setAlpha(fade);
             if(corpse){if(fallen)n.setOrigin(.5,.5);n.setPosition(x,y);n.setFlipX(flip);n.setDepth(7.85+t.y/1e5);n.clearTint();n.__enemyTint=0;continue;}
-            const recoil=t.impact&&(this.sim.enemies.clock-t.impact.at)<.09
-                ? Math.min(1.7,t.impact.hold*24)*(1-clamp((this.sim.enemies.clock-t.impact.at)/.09,0,1)):0;
+            const hitAge=t.impact?this.sim.enemies.clock-t.impact.at:Infinity;
+            const heavy=!!t.impact?.strong, settle=heavy?.14:.064;
+            const recoil=(heavy?1.7:.45)*Math.pow(1-clamp(hitAge/settle,0,1),2);
             const rx=x+(t.impact?.dx??0)*recoil,ry=y+(t.impact?.dy??0)*recoil;
             if(n.x!==rx||n.y!==ry)n.setPosition(rx,ry);
             if (n.flipX !== flip) n.setFlipX(flip);
             if(t.dropLeft>0){this.tele.lineStyle(.7,0xa8a39b,.8).lineBetween(t.x,t.y-90,x,y-4);this.tele.lineStyle(1,0x918d75,.65).strokeCircle(t.x,t.y,def.radius+3);}
             if (n.depth !== depth) n.setDepth(depth);
-            const hitAge=t.impact?this.sim.enemies.clock-t.impact.at:Infinity;
-            const tint=(t.samuraiMarkUntil??0)>this.sim.enemies.clock?0xff5050:hitAge<.075?0xffb5aa:worldActorTint(this.scene,t.x,t.y)??0;
+            const tint=(t.samuraiMarkUntil??0)>this.sim.enemies.clock?0xff5050:hitAge<(heavy?.075:.038)?(heavy?0xffb5aa:0xffe6dc):worldActorTint(this.scene,t.x,t.y)??0;
             if(n.__enemyTint!==tint){
                 n.tintMode=PhaserEngine.TintModes.MULTIPLY;
                 if(tint)n.setTint(tint);else n.clearTint();

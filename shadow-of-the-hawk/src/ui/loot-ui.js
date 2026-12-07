@@ -98,7 +98,7 @@ function installLoot(scene) {
     };
     // Скриня як у Vampire Survivors: ~1.3 с інтриги (скриня тремтить, промені), спалах і відкриття;
     // речі по центру, золото рахується внизу; потім «Далі». Enter під час інтриги — одразу відкрити.
-    const REVEAL_SUSPENSE_MS = 1300;
+    const REVEAL_SUSPENSE_MS = 1050;
     const renderReveal = r => {
         const wrap = lootEl('div', 'reveal-wrap vs-reveal kind-' + r.kind);
         r.t0 ??= performance.now();
