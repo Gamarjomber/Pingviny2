@@ -3209,12 +3209,12 @@ var LOCALIZATION_CATALOG = {
     "Швидкий найм (+)"
   ],
   "572": [
-    "Recruit this class at the tavern first;\nthen “+” will appear here.",
-    "まず酒場でこのクラスを雇うと、\nここに「＋」が表示される。",
-    "Спярша наймі гэты клас у карчме —\nпотым тут з'явіцца «+».",
-    "Najpierw zwerbuj tę klasę w karczmie,\na tutaj pojawi się „+”.",
-    "Сначала найми бойца этого класса в таверне —\nтогда здесь появится «+».",
-    "Спочатку найми бійця цього класу в таверні —\nтоді тут з'явиться «+»."
+    "Recruit fighters at the tavern.",
+    "酒場で仲間を雇う。",
+    "Наймі байцоў у карчме.",
+    "Zwerbuj wojowników w karczmie.",
+    "Наймите бойцов в таверне.",
+    "Найміть бійців у таверні."
   ],
   "573": [
     "+ {0}   {1} gold",
@@ -3361,12 +3361,12 @@ var LOCALIZATION_CATALOG = {
     "Esc — назад"
   ],
   "591": [
-    "SHADOW OF THE HAWK\n\nConcept & design: Fedir\nCharacter art: Fedir\nCode: Claude\n\nPhaser · JavaScript",
-    "SHADOW OF THE HAWK\n\n企画・デザイン：Fedir\nキャラクターアート：Fedir\nプログラム：Claude\n\nPhaser · JavaScript",
-    "SHADOW OF THE HAWK\n\nІдэя і дызайн: Fedir\nГрафіка персанажаў: Fedir\nКод: Claude\n\nPhaser · JavaScript",
-    "SHADOW OF THE HAWK\n\nPomysł i projekt: Fedir\nGrafika postaci: Fedir\nKod: Claude\n\nPhaser · JavaScript",
-    "SHADOW OF THE HAWK\n\nИдея и дизайн: Fedir\nАрт персонажей: Fedir\nКод: Claude\n\nPhaser · JavaScript",
-    "SHADOW OF THE HAWK\n\nІдея й дизайн: Fedir\nАрт персонажів: Fedir\nКод: Claude\n\nPhaser · JavaScript"
+    "Even Falcons Bleed\n\nConcept & design: Fedir\nCharacter art: Fedir\nCode: Claude\n\nPhaser · JavaScript",
+    "Even Falcons Bleed\n\n企画・デザイン：Fedir\nキャラクターアート：Fedir\nプログラム：Claude\n\nPhaser · JavaScript",
+    "Even Falcons Bleed\n\nІдэя і дызайн: Fedir\nГрафіка персанажаў: Fedir\nКод: Claude\n\nPhaser · JavaScript",
+    "Even Falcons Bleed\n\nPomysł i projekt: Fedir\nGrafika postaci: Fedir\nKod: Claude\n\nPhaser · JavaScript",
+    "Even Falcons Bleed\n\nИдея и дизайн: Fedir\nАрт персонажей: Fedir\nКод: Claude\n\nPhaser · JavaScript",
+    "Even Falcons Bleed\n\nІдея й дизайн: Fedir\nАрт персонажів: Fedir\nКод: Claude\n\nPhaser · JavaScript"
   ],
   "592": [
     "The princess is saved",
@@ -3937,12 +3937,12 @@ var LOCALIZATION_CATALOG = {
     "Класи можуть повторюватися"
   ],
   "wing.start": [
-    "Start Endless",
-    "エンドレス開始",
-    "Пачаць Endless",
-    "Rozpocznij Endless",
-    "Начать Endless",
-    "Почати Endless"
+    "Start Endless Mode",
+    "エンドレスモードを開始",
+    "Пачаць бясконцы рэжым",
+    "Rozpocznij tryb nieskończony",
+    "Начать бесконечный режим",
+    "Почати нескінченний режим"
   ],
   "rc30.crossfire": [
     "Crossfire",
@@ -4431,6 +4431,70 @@ var LOCALIZATION_CATALOG = {
     "Kliknij ponownie, aby wyjść",
     "Нажмите ещё раз для выхода",
     "Натисніть ще раз, щоб вийти"
+  ],
+  "ui.training": [
+    "Training",
+    "訓練",
+    "Трэніроўка",
+    "Trening",
+    "Тренировка",
+    "Тренування"
+  ],
+  "ui.expedition": [
+    "Dark Forest expedition",
+    "暗い森への遠征",
+    "Экспедыцыя ў Цёмны лес",
+    "Wyprawa do Mrocznego Lasu",
+    "Экспедиция в Тёмный лес",
+    "Експедиція до Темного лісу"
+  ],
+  "ui.defeat": [
+    "The leader has fallen",
+    "隊長が倒れた",
+    "Лідар паў",
+    "Dowódca poległ",
+    "Лидер пал",
+    "Лідер поліг"
+  ],
+  "ui.deadline": [
+    "The forest claimed the expedition",
+    "森が遠征隊を呑み込んだ",
+    "Лес паглынуў экспедыцыю",
+    "Las pochłonął wyprawę",
+    "Лес поглотил экспедицию",
+    "Ліс поглинув експедицію"
+  ],
+  "ui.retry": [
+    "Try again",
+    "再挑戦",
+    "Паўтарыць",
+    "Spróbuj ponownie",
+    "Повторить",
+    "Спробувати знову"
+  ],
+  "ui.retryMap": [
+    "Retry this map",
+    "同じマップに再挑戦",
+    "Паўтарыць на гэтай карце",
+    "Powtórz na tej mapie",
+    "Повторить на этой карте",
+    "Повторити на цій карті"
+  ],
+  "ui.takeReward": [
+    "Choose reward",
+    "報酬を選ぶ",
+    "Выбраць узнагароду",
+    "Wybierz nagrodę",
+    "Выбрать награду",
+    "Вибрати нагороду"
+  ],
+  "ui.complete": [
+    "Expedition complete",
+    "遠征完了",
+    "Экспедыцыя завершана",
+    "Wyprawa zakończona",
+    "Экспедиция завершена",
+    "Експедицію завершено"
   ]
 };
 var DEBUG_RUSSIAN = {

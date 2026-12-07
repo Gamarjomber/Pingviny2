@@ -1,5 +1,12 @@
 # Changelog
 
+## Alpha 0.82.2 UI finalization
+
+- Restored the separate bottom HUD groups and connected the equipped Phoenix effect to the owner’s live cooldown.
+- Added framed, clipped portraits to the squad, encyclopedia, dialogue and treasure views.
+- Refined the city, recruitment and trading dialogs, campaign rewards, defeat actions and treasure reveal.
+- Updated player-facing copy and the Even Falcons Bleed title.
+
 ## Alpha 0.82.2 UI art direction
 
 - Removed the outer combat HUD frame and contained health fills in the squad rows.

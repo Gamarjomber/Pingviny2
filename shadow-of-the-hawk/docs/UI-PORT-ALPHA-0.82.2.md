@@ -56,3 +56,7 @@ ImageGen prompt:
 HUD reference review used the public gameplay screenshots for [Hades II](https://store.steampowered.com/app/1145350/HADES_II/) and [Dead Cells](https://store.steampowered.com/app/588650/Dead_Cells/). Their combat views informed the amount of space reserved for the HUD. EFB uses its own materials and component layout.
 
 Browser captures use an isolated Chrome session in Belarusian at 1920 × 1080. The gallery includes campaign scenes opened through the built-in navigation and real in-game rewards from staged combat. The targeted checks cover offer selection, transferring items and cursed-slot restrictions, city dialogs, squad selection, choosing a zone and choosing a location reward. Scene navigation exercises the screens independently; it is not a full campaign playthrough.
+
+## UI finalization
+
+The combat HUD shows only equipped effects with an actual activation cooldown. Phoenix currently supplies the only such clock. The indicator reads that hero’s `phoenixReadyAt` and the existing cooldown definition, including when both slots share the same owner clock. The city backdrop reuses the supplied village ground artwork. Defeat provides buttons for the existing restart, same map and main-menu actions. Campaign rewards and treasure retain their existing selection rules.

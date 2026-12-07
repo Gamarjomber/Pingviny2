@@ -60,7 +60,10 @@ class LiveReactions {
         this.panel = document.createElement('div');
         this.panel.className = 'reaction-rx';
         this.panel.style.display = 'none';
-        this.panel.innerHTML = '<div class="reaction-frame"><img alt=""><i class="reaction-stud reaction-s1"></i><i class="reaction-stud reaction-s2"></i><i class="reaction-stud reaction-s3"></i><i class="reaction-stud reaction-s4"></i><i class="reaction-stripe"></i></div><div class="reaction-bubble"><div class="reaction-who"><span class="reaction-name"></span><span class="reaction-cls"></span></div><div class="reaction-line"></div><div class="reaction-timer"></div></div>';
+        this.panel.innerHTML = '<div class="reaction-bubble"><div class="reaction-who"><span class="reaction-name"></span><span class="reaction-cls"></span></div><div class="reaction-line"></div><div class="reaction-timer"></div></div>';
+        const portrait=efbPortrait('dialogue');
+        portrait.classList.add('reaction-frame');
+        this.panel.prepend(portrait);
         document.body.append(this.panel);
         const leader = this.squad.leader;
         const run = scene.scene.key === 'Location' && scene.mode !== 'tutorial' ? campaignState.run : null;

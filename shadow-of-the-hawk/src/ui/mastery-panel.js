@@ -188,9 +188,8 @@ function installMasteryPanel(scene){
     };
     const portraitColumn=u=>{
         const column=cx('section','efb-squad-portrait');
-        const frame=cx('div','spk efb-portrait-frame');
-        const portrait=cx('img');portrait.src=HERO_DOSSIERS[unitCls(u)]?.portrait??'';portrait.alt=catName(u);portrait.draggable=false;
-        frame.append(portrait);
+        const frame=efbPortrait('ornate',HERO_DOSSIERS[unitCls(u)]?.portrait,catName(u));
+        frame.classList.add('efb-portrait-frame');
         if (lootOn()) gearDrop(frame,u);
         column.append(frame,upgradeButton(u),statsColumn(u));
         return column;

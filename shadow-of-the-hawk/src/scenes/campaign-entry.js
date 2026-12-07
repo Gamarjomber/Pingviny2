@@ -9,6 +9,7 @@ var BootScene = class extends PhaserEngine.Scene {
         this.load.image('efb-button-gold','@@EFB_UI:ui/p_btn_gold.png@@');
         this.load.image('efb-frame','@@EFB_UI:ui/campaign-steel.png@@');
         this.load.image('efb-castle','@@EFB_UI:img/castle.png@@');
+        this.load.image('efb-city','__SHADOW_ASSET_arenas/village/ground.png__');
         this.load.image('efb-wood','@@EFB_UI:ui/campaign-oak.png@@');
     }
     create() {
@@ -137,7 +138,7 @@ var KingHallScene = class extends PhaserEngine.Scene {
     showInfo(e, t, n) {
         this.clearInfo();
         let r = UI_WIDTH - 700, i = t ? [
-            `${e.name} — ${e.className}`, ``, tr("185", e.ability), tr("186", e.abilityCost), tr("187", e.weakness), ``, e.quote, ...e.implemented ? [] : [``, tr("188")]
+            `${e.name} — ${e.className}`, ``, tr("185", e.ability), tr("186", e.abilityCost), tr("187", e.weakness), ``, e.quote
         ] : [`${e.name}`, ``, tr("189"), e.unlockHint], a = addPanel(this, r, 120, 640, 520, UI_COLORS.panel, n ? UI_COLORS.accent : UI_COLORS.line).setDepth(20), o = addLabel(this, r + 24, 144, wrapWords(i.join(`
 `), 40), 26).setDepth(21).setLineSpacing(8);
         if (this.info.push(a, o), n && t) {

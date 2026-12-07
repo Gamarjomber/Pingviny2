@@ -22,6 +22,14 @@ function efbMount(scene, id = 'efb-stage') {
     });
     return stage;
 }
+function efbPortrait(kind,src='',alt=''){
+    const frame=document.createElement('div');
+    frame.className='efb-portrait efb-portrait-'+kind;
+    const image=document.createElement('img');
+    image.src=src;image.alt=alt;image.draggable=false;
+    frame.append(image);
+    return frame;
+}
 function efbInstallHud(scene, pauseButton) {
     const hud = efbMount(scene, 'efb-hud');
     const chain = document.getElementById('chainbar');
@@ -46,7 +54,7 @@ function efbInstallHud(scene, pauseButton) {
     dash.append(lootEl('kbd','efb-hud-key','Space'));
     const gear = document.createElement('div');
     gear.className = 'efb-equipped-hud';
-    gear.innerHTML = `<span>${efbText(LT('invTitle'))}</span><div></div>`;
+    gear.append(lootEl('div'));
     const footer=document.createElement('div');footer.className='efb-hud-footer';
     const xpGroup=document.createElement('div');xpGroup.className='efb-hud-xp';
     const actions=document.createElement('div');actions.className='efb-hud-actions';
@@ -62,7 +70,49 @@ function efbInstallHud(scene, pauseButton) {
     });
     createTranceHud(scene, hud);
     gear.hidden = true;
-    let lastGear = null;
+    const gearSlots=new Map();
+    const readyText={en:'Ready',ja:'発動可能',be:'Гатова',pl:'Gotowe',ru:'Готово',uk:'Готово'};
+    function renderGear(loot,time){
+        const active=new Set();
+        for(const hero of loot.enabled?loot.heroes():[]){
+            for(const item of Object.values(hero.gear??{})){
+                // Phoenix is the equipped effect whose trigger has its own recovery clock.
+                if(item?.passive!=='phoenix')continue;
+                active.add(item);
+                let slot=gearSlots.get(item);
+                if(!slot){
+                    const node=lootEl('span','efb-trigger-item');
+                    const label=lootEl('small','efb-trigger-status');
+                    const progress=document.createElement('progress');
+                    progress.max=LOOT_PASSIVES.phoenix.cooldown;
+                    node.append(efbItemArt(item.base),label,progress);
+                    node.tabIndex=0;
+                    progress.setAttribute('aria-label',lootItemName(item));
+                    efbBindTooltip(node,()=>lootItemCard(item));
+                    gear.lastElementChild.append(node);
+                    slot={node,label,progress,owner:null};
+                    gearSlots.set(item,slot);
+                }
+                const remaining=Math.max(0,(hero.phoenixReadyAt??0)-time);
+                const ready=remaining===0;
+                slot.node.classList.toggle('ready',ready);
+                slot.progress.value=slot.progress.max-remaining;
+                const text=ready?'✓':Math.ceil(remaining).toLocaleString(GAME_NUMBER_LOCALE);
+                if(slot.label.textContent!==text||slot.owner!==hero){
+                    slot.owner=hero;
+                    slot.label.textContent=text;
+                    slot.node.setAttribute('aria-label',`${lootCatName(hero)} · ${lootItemName(item)} · ${ready?readyText[GAME_LANGUAGE]:text+' s'}`);
+                }
+            }
+        }
+        for(const [item,slot] of gearSlots){
+            if(active.has(item))continue;
+            efbHideTooltip(slot.node);
+            slot.node.remove();
+            gearSlots.delete(item);
+        }
+        gear.hidden=!gearSlots.size;
+    }
     let last = -1;
     function renderCooldown(slot, seconds, total) {
         const label = slot.firstElementChild;
@@ -81,21 +131,7 @@ function efbInstallHud(scene, pauseButton) {
         ability.setAttribute('aria-label', tr('rc30.f.' + warrior.leaderClass));
         renderCooldown(ability, warrior.abilityCooldownLeft, warrior.abilityCooldown);
         renderCooldown(dash, squad.leader.dashCooldownLeft, squad.cfg.dashCooldown);
-        const loot = scene.sim.loot;
-        const signature = loot.enabled ? String(loot.rev) : '';
-        if (signature !== lastGear) {
-            lastGear = signature;
-            const items = loot.allHeroes().flatMap(hero => Object.values(hero.gear ?? {})).filter(Boolean).slice(0,6);
-            gear.lastElementChild.replaceChildren(...items.map(item => {
-                const icon = document.createElement('span');
-                icon.append(efbItemArt(item.base));icon.tabIndex=0;
-                icon.setAttribute('aria-label',lootItemName(item));
-                efbBindTooltip(icon,()=>lootItemCard(item));
-                icon.style.color = LOOT_TIER_COLOR[item.tier];
-                return icon;
-            }));
-            gear.hidden = !items.length;
-        }
+        renderGear(scene.sim.loot,scene.sim.time);
         if (time === last) return;
         last = time;
         clock.textContent = `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`;
@@ -209,6 +245,25 @@ function efbShowSettings(scene) {
     scene.input.keyboard.once('keydown-ESC', back);
 }
 
+function efbShowDefeat(scene,title,retries){
+    const overlay=document.getElementById('gameover');
+    const card=lootEl('div','efb-defeat-card');
+    const art=lootEl('img');art.src='@@EFB_UI:img/logo.png@@';art.alt='';
+    const actions=lootEl('div','efb-defeat-actions');
+    const menu=[tr('595'),()=>transitionTo(scene,'MainMenu')];
+    for(const [label,action] of [...retries,menu]){
+        actions.append(lootButton(label,action,false,label===retries[0][0]?'primary':''));
+    }
+    card.append(art,lootEl('h1','',tr(title)),actions);
+    if(!overlay.classList.contains('show'))scene.events.once('shutdown',()=>{
+        overlay.classList.remove('show');
+        overlay.replaceChildren();
+    });
+    overlay.replaceChildren(card);
+    overlay.classList.add('show');
+    const focus=/** @type {HTMLElement} */ (actions.firstElementChild);
+    focus.focus();
+}
 function efbOpenPause(scene) {
     if (document.querySelector('#efb-pause-dialog') || dossierDialog || scene.sim.mastery.pending || scene.sim.loot.blocking || devPanelState.open || !scene.scene.isActive()) return;
     const dialog = document.createElement('dialog');
@@ -312,7 +367,7 @@ function efbEncyclopediaTabs(roster, detail) {
     const views = {
         runs, items,
         chron: () => { panel.innerHTML = '<figure class="efb-chronicle-art"><img alt="" src="@@EFB_UI:img/castle.png@@"></figure>'; },
-        best: () => { panel.innerHTML = `<div class="serif m" style="display:flex;align-items:center;justify-content:center;height:700px;font-size:40px">${local(['Bestiary coming later','怪物図鑑は今後追加予定','Бестыярый з’явіцца пазней','Bestiariusz pojawi się później','Бестиарий появится позже','Бестіарій з’явиться пізніше'])}</div>`; },
+        best: () => { panel.innerHTML = `<div class="serif m" style="display:flex;align-items:center;justify-content:center;height:700px;font-size:40px">${local(['No entries','記録なし','Запісаў няма','Brak wpisów','Нет записей','Записів немає'])}</div>`; },
     };
     function select(key) {
         tabs.dataset.active = key;

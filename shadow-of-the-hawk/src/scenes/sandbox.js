@@ -89,8 +89,7 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
         this.input_ = new InputController(this, () => this.sim.squad.leader);
         let t = document.getElementById(`gameover`);
         t.classList.remove(`show`);
-        t.innerHTML = tr("hud.gameover");
-        this.sim.bus.on(`gameOver`, () => t.classList.add(`show`));
+        this.sim.bus.on('gameOver',()=>efbShowDefeat(this,'ui.defeat',[[tr('ui.retry'),()=>this.scene.restart()]]));
         this.chainBar = new ChainBar(document.getElementById(`chainbar`), this.sim.squad);
         this.events.once(`shutdown`, () => this.chainBar.destroy());
         installLiveReactions(this);

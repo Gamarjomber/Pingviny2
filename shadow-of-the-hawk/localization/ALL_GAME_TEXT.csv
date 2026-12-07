@@ -394,13 +394,7 @@ Rola: {2}   Atak: {3} (obrażenia {4})","Ранг: I   Здоровье: {0}/{1}
 "570","game","scenes/menu-and-campaign.js:367","Бинтів: {0}","Bandages: {0}","包帯：{0}","Бінты: {0}","Bandaże: {0}","Бинтов: {0}","Бинтів: {0}"
 "571","game","scenes/menu-and-campaign.js:369","Швидкий найм (+)","Quick recruit (+)","簡易勧誘（＋）","Хуткі найм (+)","Szybka rekrutacja (+)","Быстрый найм (+)","Швидкий найм (+)"
 "572","game","scenes/menu-and-campaign.js:370","Спершу найми бійця цього класу
-в таверні — потім тут з'явиться «+».","Recruit this class at the tavern first;
-then “+” will appear here.","まず酒場でこのクラスを雇うと、
-ここに「＋」が表示される。","Спярша наймі гэты клас у карчме —
-потым тут з'явіцца «+».","Najpierw zwerbuj tę klasę w karczmie,
-a tutaj pojawi się „+”.","Сначала найми бойца этого класса в таверне —
-тогда здесь появится «+».","Спочатку найми бійця цього класу в таверні —
-тоді тут з'явиться «+»."
+в таверні — потім тут з'явиться «+».","Recruit fighters at the tavern.","酒場で仲間を雇う。","Наймі байцоў у карчме.","Zwerbuj wojowników w karczmie.","Наймите бойцов в таверне.","Найміть бійців у таверні."
 "573","game","scenes/menu-and-campaign.js:374","+ {0}   {1}з","+ {0}   {1} gold","＋ {0}　金貨{1}","+ {0}   {1} золата","+ {0}   {1} złota","+ {0}   {1} золота","+ {0}   {1} золота"
 "574","game","scenes/menu-and-campaign.js:379","У місто","To town","街へ","У горад","Do miasta","В город","У місто"
 "575","game","scenes/menu-and-campaign.js:379","У подорож →","Depart →","出発 →","У дарогу →","Wyrusz →","В путь →","У подорож →"
@@ -425,37 +419,37 @@ a tutaj pojawi się „+”.","Сначала найми бойца этого �
 Арт котів: Fedir
 Код: Claude
 
-Phaser 4 · TypeScript · Vite","SHADOW OF THE HAWK
+Phaser 4 · TypeScript · Vite","Even Falcons Bleed
 
 Concept & design: Fedir
 Character art: Fedir
 Code: Claude
 
-Phaser · JavaScript","SHADOW OF THE HAWK
+Phaser · JavaScript","Even Falcons Bleed
 
 企画・デザイン：Fedir
 キャラクターアート：Fedir
 プログラム：Claude
 
-Phaser · JavaScript","SHADOW OF THE HAWK
+Phaser · JavaScript","Even Falcons Bleed
 
 Ідэя і дызайн: Fedir
 Графіка персанажаў: Fedir
 Код: Claude
 
-Phaser · JavaScript","SHADOW OF THE HAWK
+Phaser · JavaScript","Even Falcons Bleed
 
 Pomysł i projekt: Fedir
 Grafika postaci: Fedir
 Kod: Claude
 
-Phaser · JavaScript","SHADOW OF THE HAWK
+Phaser · JavaScript","Even Falcons Bleed
 
 Идея и дизайн: Fedir
 Арт персонажей: Fedir
 Код: Claude
 
-Phaser · JavaScript","SHADOW OF THE HAWK
+Phaser · JavaScript","Even Falcons Bleed
 
 Ідея й дизайн: Fedir
 Арт персонажів: Fedir
@@ -554,7 +548,7 @@ Phaser · JavaScript"
 "wing.choose","game","","Choose class: {0}","Choose class: {0}","クラスを選択: {0}","Выберы клас: {0}","Wybierz klasę: {0}","Выбери класс: {0}","Обери клас: {0}"
 "wing.back","game","","Back","Back","戻る","Назад","Wstecz","Назад","Назад"
 "wing.repeat","game","","Duplicate classes allowed","Duplicate classes allowed","同じクラスも選択可","Класы могуць паўтарацца","Klasy mogą się powtarzać","Классы могут повторяться","Класи можуть повторюватися"
-"wing.start","game","","Start Endless","Start Endless","エンドレス開始","Пачаць Endless","Rozpocznij Endless","Начать Endless","Почати Endless"
+"wing.start","game","","Start Endless Mode","Start Endless Mode","エンドレスモードを開始","Пачаць бясконцы рэжым","Rozpocznij tryb nieskończony","Начать бесконечный режим","Почати нескінченний режим"
 "rc30.crossfire","game","","Crossfire","Crossfire","交差射撃","Перакрыжаваны агонь","Ogień krzyżowy","Перекрёстный огонь","Перехресний вогонь"
 "rc30.ready","game","","Ready","Ready","準備完了","Гатова","Gotowe","Готово","Готово"
 "rc30.f.knight","game","","Paladin guard","Paladin guard","聖騎士の守護","Абарона паладына","Osłona paladyna","Защита паладина","Захист паладина"
@@ -616,6 +610,14 @@ Phaser · JavaScript"
 "studio.startSound","game","","Click or press any key to enable sound","Click or press any key to enable sound","クリックまたは任意のキーで音声を有効化","Націсніце, каб уключыць гук","Kliknij lub naciśnij dowolny klawisz, aby włączyć dźwięk","Нажмите любую клавишу или щёлкните для включения звука","Натисніть будь-яку клавішу або клацніть для ввімкнення звуку"
 "studio.audioFailed","game","","Audio unavailable. Press any key or click to continue.","Audio unavailable. Press any key or click to continue.","音声を再生できません。クリックまたは任意のキーで続行。","Гук недаступны. Націсніце, каб працягнуць.","Dźwięk niedostępny. Kliknij lub naciśnij klawisz, aby kontynuować.","Звук недоступен. Нажмите клавишу или щёлкните, чтобы продолжить.","Звук недоступний. Натисніть клавішу або клацніть, щоб продовжити."
 "rc3747.menuConfirm","game","","Click again to leave","Click again to leave","もう一度クリックで終了","Націсніце яшчэ раз, каб выйсці","Kliknij ponownie, aby wyjść","Нажмите ещё раз для выхода","Натисніть ще раз, щоб вийти"
+"ui.training","game","","Training","Training","訓練","Трэніроўка","Trening","Тренировка","Тренування"
+"ui.expedition","game","","Dark Forest expedition","Dark Forest expedition","暗い森への遠征","Экспедыцыя ў Цёмны лес","Wyprawa do Mrocznego Lasu","Экспедиция в Тёмный лес","Експедиція до Темного лісу"
+"ui.defeat","game","","The leader has fallen","The leader has fallen","隊長が倒れた","Лідар паў","Dowódca poległ","Лидер пал","Лідер поліг"
+"ui.deadline","game","","The forest claimed the expedition","The forest claimed the expedition","森が遠征隊を呑み込んだ","Лес паглынуў экспедыцыю","Las pochłonął wyprawę","Лес поглотил экспедицию","Ліс поглинув експедицію"
+"ui.retry","game","","Try again","Try again","再挑戦","Паўтарыць","Spróbuj ponownie","Повторить","Спробувати знову"
+"ui.retryMap","game","","Retry this map","Retry this map","同じマップに再挑戦","Паўтарыць на гэтай карце","Powtórz na tej mapie","Повторить на этой карте","Повторити на цій карті"
+"ui.takeReward","game","","Choose reward","Choose reward","報酬を選ぶ","Выбраць узнагароду","Wybierz nagrodę","Выбрать награду","Вибрати нагороду"
+"ui.complete","game","","Expedition complete","Expedition complete","遠征完了","Экспедыцыя завершана","Wyprawa zakończona","Экспедиция завершена","Експедицію завершено"
 "131","debug (always Russian)","ui/campaign-components.js:47","нема переходу {0} --{1}-->","Нет перехода {0} --{1}-->","Нет перехода {0} --{1}-->","Нет перехода {0} --{1}-->","Нет перехода {0} --{1}-->","Нет перехода {0} --{1}-->","Нет перехода {0} --{1}-->"
 "147","debug (always Russian)","scenes/campaign-entry.js:23","DEBUG: перехід по сценах (F2 — закрити)","ОТЛАДКА: переход между сценами (F2 — закрыть)","ОТЛАДКА: переход между сценами (F2 — закрыть)","ОТЛАДКА: переход между сценами (F2 — закрыть)","ОТЛАДКА: переход между сценами (F2 — закрыть)","ОТЛАДКА: переход между сценами (F2 — закрыть)","ОТЛАДКА: переход между сценами (F2 — закрыть)"
 "199","debug (always Russian)","data/enemy-config.js:20","HP (для нових)","Здоровье (новые враги)","Здоровье (новые враги)","Здоровье (новые враги)","Здоровье (новые враги)","Здоровье (новые враги)","Здоровье (новые враги)"

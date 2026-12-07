@@ -5334,12 +5334,12 @@
       "original": "Спершу найми бійця цього класу\nв таверні — потім тут з'явиться «+».",
       "context": "scenes/menu-and-campaign.js:370",
       "translations": {
-        "en": "Recruit this class at the tavern first;\nthen “+” will appear here.",
-        "ja": "まず酒場でこのクラスを雇うと、\nここに「＋」が表示される。",
-        "be": "Спярша наймі гэты клас у карчме —\nпотым тут з'явіцца «+».",
-        "pl": "Najpierw zwerbuj tę klasę w karczmie,\na tutaj pojawi się „+”.",
-        "ru": "Сначала найми бойца этого класса в таверне —\nтогда здесь появится «+».",
-        "uk": "Спочатку найми бійця цього класу в таверні —\nтоді тут з'явиться «+»."
+        "en": "Recruit fighters at the tavern.",
+        "ja": "酒場で仲間を雇う。",
+        "be": "Наймі байцоў у карчме.",
+        "pl": "Zwerbuj wojowników w karczmie.",
+        "ru": "Наймите бойцов в таверне.",
+        "uk": "Найміть бійців у таверні."
       }
     },
     {
@@ -5600,12 +5600,12 @@
       "original": "GRA — кошача змійка\n\nІдея й дизайн: Fedir\nАрт котів: Fedir\nКод: Claude\n\nPhaser 4 · TypeScript · Vite",
       "context": "scenes/menu-and-campaign.js:434",
       "translations": {
-        "en": "SHADOW OF THE HAWK\n\nConcept & design: Fedir\nCharacter art: Fedir\nCode: Claude\n\nPhaser · JavaScript",
-        "ja": "SHADOW OF THE HAWK\n\n企画・デザイン：Fedir\nキャラクターアート：Fedir\nプログラム：Claude\n\nPhaser · JavaScript",
-        "be": "SHADOW OF THE HAWK\n\nІдэя і дызайн: Fedir\nГрафіка персанажаў: Fedir\nКод: Claude\n\nPhaser · JavaScript",
-        "pl": "SHADOW OF THE HAWK\n\nPomysł i projekt: Fedir\nGrafika postaci: Fedir\nKod: Claude\n\nPhaser · JavaScript",
-        "ru": "SHADOW OF THE HAWK\n\nИдея и дизайн: Fedir\nАрт персонажей: Fedir\nКод: Claude\n\nPhaser · JavaScript",
-        "uk": "SHADOW OF THE HAWK\n\nІдея й дизайн: Fedir\nАрт персонажів: Fedir\nКод: Claude\n\nPhaser · JavaScript"
+        "en": "Even Falcons Bleed\n\nConcept & design: Fedir\nCharacter art: Fedir\nCode: Claude\n\nPhaser · JavaScript",
+        "ja": "Even Falcons Bleed\n\n企画・デザイン：Fedir\nキャラクターアート：Fedir\nプログラム：Claude\n\nPhaser · JavaScript",
+        "be": "Even Falcons Bleed\n\nІдэя і дызайн: Fedir\nГрафіка персанажаў: Fedir\nКод: Claude\n\nPhaser · JavaScript",
+        "pl": "Even Falcons Bleed\n\nPomysł i projekt: Fedir\nGrafika postaci: Fedir\nKod: Claude\n\nPhaser · JavaScript",
+        "ru": "Even Falcons Bleed\n\nИдея и дизайн: Fedir\nАрт персонажей: Fedir\nКод: Claude\n\nPhaser · JavaScript",
+        "uk": "Even Falcons Bleed\n\nІдея й дизайн: Fedir\nАрт персонажів: Fedir\nКод: Claude\n\nPhaser · JavaScript"
       }
     },
     {
@@ -6899,15 +6899,15 @@
     {
       "key": "wing.start",
       "scope": "game",
-      "original": "Start Endless",
+      "original": "Start Endless Mode",
       "context": "",
       "translations": {
-        "en": "Start Endless",
-        "ja": "エンドレス開始",
-        "be": "Пачаць Endless",
-        "pl": "Rozpocznij Endless",
-        "ru": "Начать Endless",
-        "uk": "Почати Endless"
+        "en": "Start Endless Mode",
+        "ja": "エンドレスモードを開始",
+        "be": "Пачаць бясконцы рэжым",
+        "pl": "Rozpocznij tryb nieskończony",
+        "ru": "Начать бесконечный режим",
+        "uk": "Почати нескінченний режим"
       }
     },
     {
@@ -7762,6 +7762,118 @@
         "pl": "Kliknij ponownie, aby wyjść",
         "ru": "Нажмите ещё раз для выхода",
         "uk": "Натисніть ще раз, щоб вийти"
+      }
+    },
+    {
+      "key": "ui.training",
+      "scope": "game",
+      "original": "Training",
+      "context": "",
+      "translations": {
+        "en": "Training",
+        "ja": "訓練",
+        "be": "Трэніроўка",
+        "pl": "Trening",
+        "ru": "Тренировка",
+        "uk": "Тренування"
+      }
+    },
+    {
+      "key": "ui.expedition",
+      "scope": "game",
+      "original": "Dark Forest expedition",
+      "context": "",
+      "translations": {
+        "en": "Dark Forest expedition",
+        "ja": "暗い森への遠征",
+        "be": "Экспедыцыя ў Цёмны лес",
+        "pl": "Wyprawa do Mrocznego Lasu",
+        "ru": "Экспедиция в Тёмный лес",
+        "uk": "Експедиція до Темного лісу"
+      }
+    },
+    {
+      "key": "ui.defeat",
+      "scope": "game",
+      "original": "The leader has fallen",
+      "context": "",
+      "translations": {
+        "en": "The leader has fallen",
+        "ja": "隊長が倒れた",
+        "be": "Лідар паў",
+        "pl": "Dowódca poległ",
+        "ru": "Лидер пал",
+        "uk": "Лідер поліг"
+      }
+    },
+    {
+      "key": "ui.deadline",
+      "scope": "game",
+      "original": "The forest claimed the expedition",
+      "context": "",
+      "translations": {
+        "en": "The forest claimed the expedition",
+        "ja": "森が遠征隊を呑み込んだ",
+        "be": "Лес паглынуў экспедыцыю",
+        "pl": "Las pochłonął wyprawę",
+        "ru": "Лес поглотил экспедицию",
+        "uk": "Ліс поглинув експедицію"
+      }
+    },
+    {
+      "key": "ui.retry",
+      "scope": "game",
+      "original": "Try again",
+      "context": "",
+      "translations": {
+        "en": "Try again",
+        "ja": "再挑戦",
+        "be": "Паўтарыць",
+        "pl": "Spróbuj ponownie",
+        "ru": "Повторить",
+        "uk": "Спробувати знову"
+      }
+    },
+    {
+      "key": "ui.retryMap",
+      "scope": "game",
+      "original": "Retry this map",
+      "context": "",
+      "translations": {
+        "en": "Retry this map",
+        "ja": "同じマップに再挑戦",
+        "be": "Паўтарыць на гэтай карце",
+        "pl": "Powtórz na tej mapie",
+        "ru": "Повторить на этой карте",
+        "uk": "Повторити на цій карті"
+      }
+    },
+    {
+      "key": "ui.takeReward",
+      "scope": "game",
+      "original": "Choose reward",
+      "context": "",
+      "translations": {
+        "en": "Choose reward",
+        "ja": "報酬を選ぶ",
+        "be": "Выбраць узнагароду",
+        "pl": "Wybierz nagrodę",
+        "ru": "Выбрать награду",
+        "uk": "Вибрати нагороду"
+      }
+    },
+    {
+      "key": "ui.complete",
+      "scope": "game",
+      "original": "Expedition complete",
+      "context": "",
+      "translations": {
+        "en": "Expedition complete",
+        "ja": "遠征完了",
+        "be": "Экспедыцыя завершана",
+        "pl": "Wyprawa zakończona",
+        "ru": "Экспедиция завершена",
+        "uk": "Експедицію завершено"
       }
     },
     {

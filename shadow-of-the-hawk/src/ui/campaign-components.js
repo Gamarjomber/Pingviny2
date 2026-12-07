@@ -26,7 +26,7 @@ function addPanel(scene,x,y,width,height,material=UI_COLORS.panel,edge=UI_COLORS
     return panel;
 }
 function addHeroCard(e, t, n, r, i, a, o, s = {}) {
-    let c = e.add.container(t, n), l = e.add.rectangle(0, 0, r, i, UI_COLORS.panel2).setOrigin(0, 0).setStrokeStyle(2, UI_COLORS.line), u = addLabel(e, r / 2, i / 2, a, s.size ?? 28, UI_COLORS.text, .5, .5);
+    let c = e.add.container(t, n), l = e.add.rectangle(0, 0, r, i, UI_COLORS.panel2).setOrigin(0, 0).setStrokeStyle(2, UI_COLORS.line), u = addLabel(e,s.left?23:r/2,i/2,a,s.size??28,UI_COLORS.text,s.left?0:.5,.5);
     const fitLabel = text => {
         u.setText(text).setFontSize(s.size ?? 28);
         if (u.width > r - 24) u.setFontSize(Math.max(12, Math.floor((s.size ?? 28) * (r - 24) / u.width)));
@@ -102,15 +102,20 @@ function renderList(e, t, n, r, i) {
         a = [];
     }, s = () => {
         o();
-        let c = n(), l = 172 + c.length * 62 + 78, u = (UI_WIDTH - 900) / 2, d = Math.max(20, (UI_HEIGHT - l) / 2), f = e.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, 0, .65).setOrigin(0, 0).setInteractive().setDepth(100), p = addPanel(e, u, d, 900, l, UI_COLORS.panel, UI_COLORS.accent).setDepth(101), m = addLabel(e, u + 28, d + 22, t, 36, UI_COLORS.accentCss).setDepth(101), h = addLabel(e, u + 28, d + 86, r(), 24, UI_COLORS.dim).setDepth(101);
-        a.push(f, p, m, h);
-        c.forEach((t, n) => {
-            let r = addHeroCard(e, u + 28, d + 137 + n * 62, 844, 52, t.label, () => {
-                t.onClick();
-                s();
-            }, { enabled: t.enabled, size: 26 });
-            r.c.setDepth(102);
-            a.push(r.c);
+        const c=n(),columns=c.length>4?2:1,span=columns===2?1120:900;
+        const rowHeight=70,cardWidth=(span-56-(columns-1)*14)/columns;
+        const l=222+Math.ceil(c.length/columns)*rowHeight,u=(UI_WIDTH-span)/2,d=(UI_HEIGHT-l)/2;
+        const shade=e.add.rectangle(0,0,UI_WIDTH,UI_HEIGHT,0x13100d,.72).setOrigin(0).setInteractive().setDepth(100);
+        const panel=addPanel(e,u,d,span,l,UI_COLORS.panel,UI_COLORS.accent).setDepth(101);
+        const title=addLabel(e,u+28,d+26,t,41,UI_COLORS.accentCss).setDepth(101);
+        const balance=addLabel(e,u+28,d+86,r(),24,UI_COLORS.dim).setDepth(101);
+        a.push(shade,panel,title,balance);
+        c.forEach((entry,index)=>{
+            const x=u+28+index%columns*(cardWidth+14),y=d+128+Math.floor(index/columns)*rowHeight;
+            const button=addHeroCard(e,x,y,cardWidth,54,entry.label,()=>{entry.onClick();s();},
+                {enabled:entry.enabled,size:23,left:true});
+            button.c.setDepth(102);
+            a.push(button.c);
         });
         let g = addHeroCard(e, u + 28, d + l - 73, 260, 50, tr("132"), () => {
             o();

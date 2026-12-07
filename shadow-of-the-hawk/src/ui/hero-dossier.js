@@ -102,7 +102,7 @@ function renderDossierDetail(parent, entry, scene) {
     parent.replaceChildren();
     const profile = HERO_DOSSIERS[entry.classId], definition = HERO_CLASSES[entry.classId], unit = entry.unit;
     const art = dossierElement('div', 'dossier-art');
-    const img = dossierElement('img'); img.src = profile.portrait; img.alt = profile.name;
+    const img=efbPortrait('ornate',profile.portrait,profile.name);
     art.append(dossierElement('div', 'dossier-art-mark', entry.leader ? tr("451") : profile.role.toUpperCase()), img, dossierElement('p', 'dossier-quote', `«${profile.motto}»`));
     art.style.setProperty('--hero-accent', `#${definition.color.toString(16).padStart(6,'0')}`);
     const info = dossierElement('div', 'dossier-info');
@@ -193,7 +193,7 @@ function openHeroDossier(scene) {
     entries.forEach((entry, index) => {
         const p = HERO_DOSSIERS[entry.classId];
         const button = dossierButton('', () => select(index), 'dossier-tab');
-        const thumb = dossierElement('img'); thumb.src = p.portrait; thumb.alt = '';
+        const thumb=efbPortrait('small',p.portrait);
         const labels = dossierElement('div'); labels.append(dossierElement('strong', '', displayReactionName(entry.unit) || (entry.leader ? tr("401") : p.name)), dossierElement('small', '', entry.state));
         button.append(thumb, labels);
         button.dataset.hero = entry.key; roster.append(button);

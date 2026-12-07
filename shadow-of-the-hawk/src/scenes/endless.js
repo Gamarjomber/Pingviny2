@@ -42,7 +42,7 @@ var EndlessWingScene = class extends PhaserEngine.Scene {
         });
         addCampaignRail(this,0,916,UI_WIDTH,164);
         addHeroCard(this,48,938,360,84,tr(`wing.back`),()=>transitionTo(this,`MainMenu`));
-        addHeroCard(this,UI_WIDTH/2-210,938,420,84,`Wave laboratory`,()=>transitionTo(this,`Endless`,{wing:[...this.slots],hair:[...this.slotHair],waveLab:true}));
+        addHeroCard(this,UI_WIDTH/2-210,938,420,84,tr("ui.training"),()=>transitionTo(this,`Endless`,{wing:[...this.slots],hair:[...this.slotHair],waveLab:true}));
         addHeroCard(this,UI_WIDTH-488,938,440,84,tr(`wing.start`),()=>{endlessWing=[...this.slots];endlessWingHair=[...this.slotHair];transitionTo(this,`Endless`,{wing:[...endlessWing],hair:[...endlessWingHair]});});
     }
 };
@@ -126,8 +126,9 @@ var EndlessScene = class extends PhaserEngine.Scene {
         installCombatHud(this);
         let n = document.getElementById(`gameover`);
         n.classList.remove(`show`);
-        n.innerHTML = tr("613");
-        this.sim.bus.on(`gameOver`, (event) => {if(event?.reason===`forestDeadline`)n.innerHTML=`<div><b>THE FOREST HAS CLAIMED YOU</b><p>10:00 · Expedition ended</p><p>R — New expedition · Shift+R — Retry seed</p></div>`;n.classList.add(`show`);});
+        this.sim.bus.on('gameOver',event=>efbShowDefeat(this,
+            event?.reason==='forestDeadline'?'ui.deadline':'ui.defeat',
+            [[tr('ui.retry'),()=>this.restartRun()],[tr('ui.retryMap'),()=>this.restartRun(true)]]));
         // Спідометр і зведення забігу живуть у дев-панелі (Tab), а не посеред екрану.
         this.hud = document.createElement(`div`);
         this.hud.id = `velohud`;
@@ -163,7 +164,7 @@ var EndlessScene = class extends PhaserEngine.Scene {
         });
         r.on(`keydown-R`, e => this.restartRun(e.shiftKey));
         r.on(`keydown-B`,()=>{if(!this.waveLab)return this.say(`Boss fixed by run seed`,1500);if(this.sim.forestBosses.has(`ancientTree`))return this.say(`Ancient Tree encounter already spawned`,2000);this.sim.forestBossVariant=this.sim.forestBossVariant===`forestSerpent`?`guardianBeast`:`forestSerpent`;this.say(`Ancient Tree: ${ENEMY_DEFS[this.sim.forestBossVariant].name}`,2000);});
-        this.say(this.waveLab?`Wave laboratory`:`Dark Forest expedition`, 2600);
+        this.say(tr(this.waveLab?"ui.training":"ui.expedition"),2600);
 
         r.on(`keydown-OPEN_BRACKET`, () => this.sim.squad.removeLastUnit());
         r.on(`keydown-CLOSED_BRACKET`, () => this.addCat());

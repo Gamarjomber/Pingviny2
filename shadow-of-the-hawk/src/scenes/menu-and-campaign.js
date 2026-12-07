@@ -321,14 +321,19 @@ var PrepCityScene = class extends PhaserEngine.Scene {
         this.target = null;
         let e = campaignState.ensureRun();
         addCampaignSurface(this);
+        this.add.image(UI_WIDTH/2,UI_HEIGHT/2,'efb-city').setDisplaySize(UI_WIDTH,UI_HEIGHT).setTint(0xb9aa97);
+        this.add.rectangle(0,0,UI_WIDTH,UI_HEIGHT,0x15120f,.22).setOrigin(0);
+        const plaques=new Map();
+        this.plaques=plaques;
         const square=cityZones[0];
-        const map=this.add.graphics().lineStyle(14,0x544736,.87);
+        const map=this.add.graphics().lineStyle(4,0xb8a27a,.65);
         for(const place of cityZones.slice(1)){
             map.lineBetween(square.x+square.w/2,square.y+square.h/2,place.x+place.w/2,place.y+place.h/2);
         }
         map.lineBetween(square.x+square.w/2,square.y+square.h/2,cityExit.x+cityExit.w/2,cityExit.y);
         for(const place of cityZones){
-            addPanel(this,place.x,place.y,place.w,place.h,place===square?UI_COLORS.panel2:UI_COLORS.panel);
+            const panel=addPanel(this,place.x,place.y,place.w,place.h,place===square?UI_COLORS.panel2:UI_COLORS.panel);
+            plaques.set(place.id,sceneDistrictMarker(this,place,panel));
             this.add.rectangle(place.x+20,place.y+30,4,place.h-60,place.color).setOrigin(0);
             addLabel(this,place.x+40,place.y+35,place.name,30,UI_COLORS.accentCss).setWordWrapWidth(place.w-60,true);
             addLabel(this,place.x+40,place.y+88,place.role,21,UI_COLORS.dim).setWordWrapWidth(place.w-60,true);
@@ -376,6 +381,7 @@ var PrepCityScene = class extends PhaserEngine.Scene {
         i && this.me.setFlipX(i < 0);
         this.nearPlace = cityZones.find(e => e.id !== `square` && this.me.x > e.x - 60 && this.me.x < e.x + e.w + 60 && this.me.y > e.y - 60 && this.me.y < e.y + e.h + 60) ?? null;
         let s = cityZones.find(e => e.id === `square`), c = this.me.x > s.x && this.me.x < s.x + s.w && this.me.y > s.y && this.me.y < s.y + s.h;
+        for(const [id,marker] of this.plaques)marker.setVisible(this.nearPlace?.id===id);
         this.prompt.setText(this.nearPlace ? `E — ${this.nearPlace.name}` : c ? tr("545") : ``);
         this.me.x > cityExit.x - 20 && Math.abs(this.me.y - cityExit.y) < cityExit.h / 2 && this.gate();
     }
@@ -428,6 +434,11 @@ var PrepCityScene = class extends PhaserEngine.Scene {
         }
     }
 };
+function sceneDistrictMarker(scene,place,panel){
+    const marker=scene.add.rectangle(0,place.h/2-13,place.w-42,2,UI_COLORS.accent);
+    panel.add(marker);
+    return marker.setVisible(false);
+}
 var PrepSquadScene = class extends PhaserEngine.Scene {
     sel = 0;
     layer = [];
@@ -469,8 +480,6 @@ var PrepSquadScene = class extends PhaserEngine.Scene {
             let n = HERO_CLASSES[r.classId];
             t(addLabel(this,54,430,`${r.name ? displayReactionName(r) + " · " : ""}${n?.name ?? r.classId}`,36,UI_COLORS.accentCss).setWordWrapWidth(712,true));
             t(addLabel(this, 54, 490, tr("564", Math.round(r.hpFrac * (n?.maxHp ?? 0)), n?.maxHp ?? 0, tr("role."+n?.role), tr("attack."+n?.attack.kind), n?.attack.damage), 26).setLineSpacing(10));
-            t(addLabel(this,54,625,tr("565"),24,UI_COLORS.dim));
-            t(addLabel(this,54,667,tr("566"),20,UI_COLORS.dim).setWordWrapWidth(396,true));
             t(addHeroCard(this,480,555,130,56,`◀`,()=>this.move(-1),{enabled:this.sel>0}).c);
             t(addHeroCard(this,630,555,130,56,`▶`,()=>this.move(1),{enabled:this.sel<e.roster.length-1}).c);
             t(addHeroCard(this, 480, 700, 280, 56, tr("567"), () => this.dismiss(e), { size: 24, enabled: e.roster.length > 1 }).c);
@@ -530,7 +539,7 @@ var CreditsScene = class extends PhaserEngine.Scene {
     create() {
         fadeInScene(this);
         this.add.rectangle(0, 0, UI_WIDTH, UI_HEIGHT, UI_COLORS.bg).setOrigin(0, 0);
-        drawHeader(this, tr("144"), tr("580"));
+        drawHeader(this,tr("144"));
         let e = addLabel(this, UI_WIDTH / 2, UI_HEIGHT + 40, tr("591"), 40, UI_COLORS.text, .5, 0).setLineSpacing(18);
         this.tweens.add({
             targets: e, y: 140, duration: 9e3, ease: `Sine.easeOut`
@@ -554,7 +563,7 @@ var EndingScene = class extends PhaserEngine.Scene {
         campaignState.saveMeta();
         campaignState.storage.clearRun();
         addLabel(this, UI_WIDTH / 2, 330, tr("592"), 80, UI_COLORS.accentCss, .5, .5);
-        addLabel(this, UI_WIDTH / 2, 440, tr("593"), 30, UI_COLORS.dim, .5, .5);
+        addLabel(this,UI_WIDTH/2,440,tr("ui.complete"),30,UI_COLORS.dim,.5,.5);
         addLabel(this, UI_WIDTH / 2, 520, tr("594"), 28, UI_COLORS.good, .5, .5);
         addHeroCard(this, UI_WIDTH / 2 - 200, 640, 400, 80, tr("595"), () => transitionForAction(this, `Ending`, `endingDone`), {primary:true});
     }

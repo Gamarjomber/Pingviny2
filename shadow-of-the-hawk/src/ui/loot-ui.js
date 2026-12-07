@@ -65,7 +65,7 @@ function installLoot(scene) {
             const fits = items.filter(i => lootCompatible(u, i));
             const card = lootEl('div', 'reveal-hero' + (fits.length ? ' fits' : ' nofit'));
             card.style.setProperty('--cls', color);
-            const img = lootEl('img'); img.src = HERO_DOSSIERS[cls]?.portrait ?? ''; img.alt = ''; img.draggable = false;
+            const img=efbPortrait('small',HERO_DOSSIERS[cls]?.portrait);
             const gear = lootEl('div', 'reveal-hero-gear');
             for (const slot of LOOT_GEAR_SLOTS) { const it = u.gear?.[slot]; const s = lootEl('span', 'tier-' + (it?.tier ?? 'common'), it ? '' : '＋'); if(it)s.append(efbItemArt(it.base)); s.title = it ? lootItemName(it) : LT('itemSlot', LOOT_GEAR_SLOTS.indexOf(slot) + 1); if (items.includes(it)) s.classList.add('new'); gear.append(s); }
             card.append(img, lootEl('strong', '', lootCatName(u)), lootEl('small', '', HERO_CLASSES[cls].name), gear);
