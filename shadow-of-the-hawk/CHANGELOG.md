@@ -4,6 +4,8 @@
 
 - Complete the three-layer dialogue bezel and update the full-body Warrior art.
 - Anchor loot notifications above the combat controls, expire them on the simulation clock and improve tooltip placement, localized cooldowns and stat legibility.
+- Raise forest surface visibility, keep the color treatment in the world layer and sharpen contact shadows and local warm light.
+- Distinguish damage and transfer on the squad silhouettes. Document the audio mix and asset integration without changing existing sound levels.
 
 ## Alpha 0.84 Expedition pacing
 

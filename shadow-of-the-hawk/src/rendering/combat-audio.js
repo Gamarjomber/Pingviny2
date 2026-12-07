@@ -179,13 +179,32 @@ function setCombatEffectsVolume(value){combatEffectsVolume=clamp(value,0,1);try{
 var EFB_AUDIO_BANKS={"knight":["metal_blunt_tap","metal_clang","harsh_thud"],"warrior":["sword_slice","sword_light","swipe"],"swordsman":["sword_light","sword_slice","swipe"],"rogue":["swipe","whoosh_1","sword_light"],"archer":["elastic_twang","snap"],"gunner":["shot_muffled"],"mage":["fire_lighting","air_burst"],"priest":["air_burst","sweep_quick_2","whoosh_1"],"bard":["sweep_quick_1","sweep_quick_3","whoosh_1"],"heal":["sweep_slow_1","sweep_slow_2"],"steel":["sword_clash","sword_clash_2","metal_clang"],"flesh":["impact_wet","crunch_quick","punch_2","punch_3","impact_wet_big"],"lightHit":["kick","punch_2","slap","hit_muffled"],"heavyHit":["impact_heavy_dull","impact_heavy_dull_2","harsh_thud","hit_muffled_2"],"wall":["stone_on_stone","brick_on_brick","wood_on_stone"],"blast":["air_burst","stone_rumble","impact_heavy_dull_2"],"block":["sword_clash","sword_clash_2","metal_blunt_tap"],"chest":["chest_open"],"levelup":["harpsichord_level_start"],"dash":["whoosh_1","whoosh_2"],"deploy":["land_in_dirt","land_in_grass","grass_shuffle"],"rejoin":["clothing_1","clothing_2"],"down":["clothing_thud","drop_muffled"],"revive":["clothing_1","sweep_slow_1"],"skill_knight":["stone_on_stone","impact_heavy_dull","bricks_crunchy"],"hold_knight":["stone_rumble","impact_heavy_dull_2","stone_scrape"],"skill_warrior":["sword_slice","whoosh_2","sword_unsheath"],"hold_warrior":["sword_slice","harsh_thud","impact_heavy_dull_2"],"skill_swordsman":["sword_clash_2","sword_slice"],"hold_swordsman":["sword_clash","sword_light"],"skill_rogue":["swipe","whoosh_1"],"hold_rogue":["crunch_quick","sword_light"],"skill_archer":["elastic_twang","snap"],"hold_archer":["wood_small_hollow","elastic_twang"],"skill_mage":["fire_lighting","air_burst"],"hold_mage":["fire_lighting","stone_rumble"],"skill_priest":["air_burst","sweep_slow_2","whoosh_2"],"hold_priest":["sweep_slow_1","air_burst","sweep_slow_2"],"skill_gunner":["shot_muffled"],"hold_gunner":["shot_muffled"],"skill_bard":["sweep_slow_2","whoosh_2"],"hold_bard":["air_burst","sweep_slow_1"],"death":["drop_muffled","clothing_thud"],"wind":["ambient_wind"],"step_dirt_walk":["FSPDirt_Walk_01","FSPDirt_Walk_02","FSPDirt_Walk_03","FSPDirt_Walk_04","FSPDirt_Walk_05","FSPDirt_Walk_06"],"step_dirt_run":["FSPDirt_Run_01","FSPDirt_Run_02","FSPDirt_Run_03","FSPDirt_Run_04","FSPDirt_Run_05","FSPDirt_Run_06"],"step_grass_walk":["FSPGras_Walk_01","FSPGras_Walk_02","FSPGras_Walk_03","FSPGras_Walk_04","FSPGras_Walk_05","FSPGras_Walk_06"],"step_grass_run":["FSPGras_Run_01","FSPGras_Run_02","FSPGras_Run_03","FSPGras_Run_04","FSPGras_Run_05","FSPGras_Run_06"],"step_leaves_walk":["FSPLeav_Walk_01","FSPLeav_Walk_02","FSPLeav_Walk_03","FSPLeav_Walk_04","FSPLeav_Walk_05","FSPLeav_Walk_06"],"step_leaves_run":["FSPLeav_Run_01","FSPLeav_Run_02","FSPLeav_Run_03","FSPLeav_Run_04","FSPLeav_Run_05","FSPLeav_Run_06"],"step_stone_walk":["FSPSton_Walk_01","FSPSton_Walk_02","FSPSton_Walk_03","FSPSton_Walk_04","FSPSton_Walk_05","FSPSton_Walk_06"],"step_stone_run":["FSPSton_Run_01","FSPSton_Run_02","FSPSton_Run_03","FSPSton_Run_04","FSPSton_Run_05","FSPSton_Run_06"],"step_wood_walk":["FSPWood_Walk_01","FSPWood_Walk_02","FSPWood_Walk_03","FSPWood_Walk_04","FSPWood_Walk_05","FSPWood_Walk_06"],"step_wood_run":["FSPWood_Run_01","FSPWood_Run_02","FSPWood_Run_03","FSPWood_Run_04","FSPWood_Run_05","FSPWood_Run_06"],"step_mud_walk":["FSPMudd_Walk_01","FSPMudd_Walk_02","FSPMudd_Walk_03","FSPMudd_Walk_04","FSPMudd_Walk_05","FSPMudd_Walk_06"],"step_mud_run":["FSPMudd_Run_01","FSPMudd_Run_02","FSPMudd_Run_03","FSPMudd_Run_04","FSPMudd_Run_05","FSPMudd_Run_06"],"step_beast_walk":["FSPBeas_Walk_01","FSPBeas_Walk_02","FSPBeas_Walk_03","FSPBeas_Walk_04","FSPBeas_Walk_05","FSPBeas_Walk_06"],"step_beast_run":["FSPBeas_Run_01","FSPBeas_Run_02","FSPBeas_Run_03","FSPBeas_Run_04","FSPBeas_Run_05","FSPBeas_Run_06"],"step_creature_walk":["FSPCrea_Walk_01","FSPCrea_Walk_02","FSPCrea_Walk_03","FSPCrea_Walk_04","FSPCrea_Walk_05","FSPCrea_Walk_06"],"step_creature_run":["FSPCrea_Run_01","FSPCrea_Run_02","FSPCrea_Run_03","FSPCrea_Run_04","FSPCrea_Run_05","FSPCrea_Run_06"],"step_insect_walk":["FSPInsc_Walk_01","FSPInsc_Walk_02","FSPInsc_Walk_03","FSPInsc_Walk_04","FSPInsc_Walk_05","FSPInsc_Walk_06"],"step_insect_run":["FSPInsc_Run_01","FSPInsc_Run_02","FSPInsc_Run_03","FSPInsc_Run_04","FSPInsc_Run_05","FSPInsc_Run_06"],"step_golem_walk":["FSPGole_Walk_01","FSPGole_Walk_02","FSPGole_Walk_03","FSPGole_Walk_04","FSPGole_Walk_05","FSPGole_Walk_06"],"step_golem_run":["FSPGole_Run_01","FSPGole_Run_02","FSPGole_Run_03","FSPGole_Run_04","FSPGole_Run_05","FSPGole_Run_06"],"xp":["xp_original"],"coin":["metal_blunt_tap"],"forge":["metal_clang","sword_clash"],"item":["clothing_1","clothing_2"],"plate":["stone_scrape","stone_on_stone"],"ruins":["stone_rumble","harpsichord_level_start"],"seal":["bricks_crunchy","stone_rumble"],"stat":["sweep_quick_2"],"phoenix":["fire_lighting","air_burst"]};
 // RC37.82. Full-length native audio, bank shuffle, reserved polyphony, soft peak protection.
 var EFB_AUDIO_CACHE=new WeakMap();
+const EFB_AUDIO_MIX={
+    categories:{
+        combat:{gain:.82,voices:12},impact:{gain:.63,voices:14},
+        skill:{gain:.91,voices:10},steps:{gain:.29,voices:9},
+        foley:{gain:.54,voices:6},reward:{gain:.82,voices:7},ambient:{gain:.18,voices:1},
+    },
+    master:.72,
+    voiceLimit:52,
+    reserveAt:{background:28,ordinary:40},
+    limiter:{threshold:-2,knee:2,ratio:12,attack:.002,release:.13},
+};
 function bindCombatAudio(scene,bus){
     const ctx=scene.sound?.context;if(!ctx?.createBuffer||!ctx?.createDynamicsCompressor)return;
     const master=ctx.createGain(),limiter=ctx.createDynamicsCompressor(),voices=new Set(),recent=new Map(),shuffle=new Map(),steps=new Map();
-    const mixes={combat:.82,impact:.63,skill:.91,steps:.29,foley:.54,reward:.82,ambient:.18};
-    const limits={combat:12,impact:14,skill:10,steps:9,foley:6,reward:7,ambient:1};
-    const channels={},voiceCount={};for(const [k,v] of Object.entries(mixes)){const g=ctx.createGain();g.gain.value=v;g.connect(master);channels[k]=g;voiceCount[k]=0;}
-    master.gain.value=getCombatEffectsVolume()*.72;master.connect(limiter);limiter.threshold.value=-2;limiter.knee.value=2;limiter.ratio.value=12;limiter.attack.value=.002;limiter.release.value=.13;limiter.connect(ctx.destination);
+    const mix=EFB_AUDIO_MIX,channels={},voiceCount={};
+    for(const [key,category] of Object.entries(mix.categories)){
+        const channel=ctx.createGain();
+        channel.gain.value=category.gain;
+        channel.connect(master);
+        channels[key]=channel;
+        voiceCount[key]=0;
+    }
+    master.gain.value=getCombatEffectsVolume()*mix.master;
+    master.connect(limiter);
+    for(const [key,value] of Object.entries(mix.limiter))limiter[key].value=value;
+    limiter.connect(ctx.destination);
     let cache=EFB_AUDIO_CACHE.get(ctx);if(!cache){cache=new Map();EFB_AUDIO_CACHE.set(ctx,cache);}
     let volume=combatEffectsVolume,closed=false,suspended=false,serial=0,lastXp=-Infinity,lastWind=-Infinity,lastClock=null;
     const buffers=new Map();
@@ -198,7 +217,7 @@ function bindCombatAudio(scene,bus){
         const cam=scene.cameras.main.worldView,dx=x-cam.centerX,dy=y-cam.centerY,d=Math.hypot(dx/(cam.width*.55||1),dy/(cam.height*.55||1));if(category!=='reward'&&d>1.55)return false;
         const now=ctx.currentTime,tag=e.audioGroup??(key+':'+(e.unitId??(Math.floor(x/34)+':'+Math.floor(y/34))));
         if(now-(recent.get(tag)??-Infinity)<interval)return false;
-        if(voices.size>=52||(priority<2&&voices.size>=40)||(priority===0&&voices.size>=28)||voiceCount[category]>=limits[category])return false;
+        if(voices.size>=mix.voiceLimit||(priority<2&&voices.size>=mix.reserveAt.ordinary)||(priority===0&&voices.size>=mix.reserveAt.background)||voiceCount[category]>=mix.categories[category].voices)return false;
         const name=choose(key),buffer=buffers.get(name);if(!buffer)return false;
         if(recent.size>512){for(const [k,v] of recent)if(now-v>3)recent.delete(k);if(recent.size>512)recent.clear();}recent.set(tag,now);
         const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();source.buffer=buffer;
@@ -242,7 +261,7 @@ function bindCombatAudio(scene,bus){
         bus.on('statPoint',e=>play('stat',e,.7,'reward',3,.05)),
         bus.on('masteryUp',()=>{const u=scene.sim?.squad?.leader;if(u)play('levelup',u,.9,'reward',3,.4);})
     ];
-    const update=()=>{if(closed||suspended)return;const now=ctx.currentTime;if(volume!==combatEffectsVolume){volume=combatEffectsVolume;master.gain.setTargetAtTime(volume*.72,now,.05);}const sim=scene.sim,q=sim?.squad;if(!q)return;const clock=sim.time??sim.enemies?.clock;if(clock===lastClock)return;const dt=lastClock===null?.016:Math.max(0,Math.min(.2,clock-lastClock));lastClock=clock;if(!(dt>0))return;const h=q.leader;if(!h||h.dead)return;
+    const update=()=>{if(closed||suspended)return;const now=ctx.currentTime;if(volume!==combatEffectsVolume){volume=combatEffectsVolume;master.gain.setTargetAtTime(volume*mix.master,now,.05);}const sim=scene.sim,q=sim?.squad;if(!q)return;const clock=sim.time??sim.enemies?.clock;if(clock===lastClock)return;const dt=lastClock===null?.016:Math.max(0,Math.min(.2,clock-lastClock));lastClock=clock;if(!(dt>0))return;const h=q.leader;if(!h||h.dead)return;
         const candidates=[h,...q.chain,...q.groups.flatMap(g=>g.units.filter(u=>u.mode==='travel'))];const mobs=(sim.enemies?.list??[]).filter(e=>!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<70).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)).slice(0,3);
         const alive=new Set();const foot=(u,enemy)=>{const id=(enemy?'e:':'u:')+(u.id??'leader');alive.add(id);let st=steps.get(id);if(!st){steps.set(id,{x:u.x,y:u.y,dist:Math.random()*7,serial:u.transferSerial});return;}const distance=Math.hypot(u.x-st.x,u.y-st.y);st.x=u.x;st.y=u.y;if(st.serial!==u.transferSerial||distance>42){st.serial=u.transferSerial;st.dist=0;return;}if(distance<.04)return;const speed=distance/dt,run=speed>48;st.dist+=distance;const stride=enemy?15:run?17:12;if(st.dist<stride)return;st.dist%=stride;let ground=worldSurfaceAt(sim.arena,u.x,u.y);if(enemy){const def=String(u.defId);ground=/wolf|boar|bear|beast/i.test(def)?'beast':/spider|insect/i.test(def)?'insect':/golem|guardian/i.test(def)?'golem':'creature';}play('step_'+ground+'_'+(run?'run':'walk'),u,enemy?.45:u===h?.85:.56,'steps',0,.14);};
         for(const u of candidates)if(!u.dead&&u.hp>0&&u.mode!=='down'&&u.mode!=='hold')foot(u,false);for(const e of mobs)foot(e,true);for(const id of steps.keys())if(!alive.has(id))steps.delete(id);
@@ -252,5 +271,5 @@ function bindCombatAudio(scene,bus){
     const stop=()=>{suspended=true;steps.clear();lastClock=null;if(scene.efbChestPause&&!closed)return;const now=ctx.currentTime;for(const v of voices){try{v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(0,now,.012);v.source.stop(now+.065);}catch{}}};const unpause=()=>{suspended=false;lastClock=null;};
     scene.events.on('postupdate',update);scene.events.on('pause',stop);scene.events.on('sleep',stop);scene.events.on('resume',unpause);scene.events.on('wake',unpause);
     scene.events.once('shutdown',()=>{closed=true;off.forEach(f=>f());stop();scene.input.off('pointerdown',resume);scene.input.keyboard?.off('keydown',resume);for(const [key,fn] of [['postupdate',update],['pause',stop],['sleep',stop],['resume',unpause],['wake',unpause]])scene.events.off(key,fn);for(const g of Object.values(channels))g.disconnect();master.disconnect();limiter.disconnect();});
-    scene.combatAudio={stats:()=>({state:ctx.state,voices:voices.size,buffers:buffers.size,serial,closed,banks:Object.keys(EFB_AUDIO_BANKS).length}),play};
+    scene.combatAudio={stats:()=>({state:ctx.state,voices:voices.size,buffers:buffers.size,serial,closed,banks:Object.keys(EFB_AUDIO_BANKS).length,limiterReduction:limiter.reduction}),play};
 }

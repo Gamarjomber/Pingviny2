@@ -23,26 +23,36 @@ var ChainBar = class {
             this.el.style.setProperty(`--hp-mask-${classId}`, `url("${spriteFrames[classId][0]}")`);
         }
         this.offDamage = squad.bus.on('damage', event => {
-            if(event.kind === 'leader' || event.kind === 'unit') this.shake(String(event.kind === 'leader' ? 'leader' : event.unitId));
+            if(event.kind === 'leader' || event.kind === 'unit') this.pulse(String(event.kind === 'leader' ? 'leader' : event.unitId),'damage');
         });
         this.offTransfer = squad.bus.on('transfer', event => {
-            if(event.kind === 'split' || event.kind === 'rejoin') this.shake(String(event.unitId));
+            if(event.kind === 'split' || event.kind === 'rejoin') this.pulse(String(event.unitId),'transfer');
         });
         this.unsubscribe = squad.bus.on('split', event => {
             for (const groupId of event.groupIds ?? [event.groupId])
                 this.cohorts.set(groupId, event.groupId);
         });
     }
-    shake(key) {
-        this.shakeUntil.set(key, performance.now()+260);
-        const cell = this.cells.get(key)?.cell;
-        if(cell) this.animateShake(cell);
+    pulse(key,kind) {
+        const previous=this.shakeUntil.get(key),now=performance.now();
+        if(kind==='transfer'&&previous?.kind==='damage'&&previous.until>now)return;
+        this.shakeUntil.set(key,{kind,until:now+210});
+        const cell=this.cells.get(key)?.cell;
+        if(cell)this.animatePulse(cell,kind);
     }
-    animateShake(cell) {
-        const icon = cell.querySelector('.hp-silhouette');
-        if (!icon) return;
-        for (const animation of icon.getAnimations()) animation.cancel();
-        icon.animate([{transform:'translateX(0)'},{transform:'translateX(-2px)'},{transform:'translateX(2px)'},{transform:'translateX(-1px)'},{transform:'translateX(0)'}],{duration:240,easing:'ease-out'});
+    animatePulse(cell,kind) {
+        const icon=cell.querySelector('.hp-silhouette');
+        if(!icon)return;
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        for(const animation of icon.getAnimations())animation.cancel();
+        if(kind==='damage'){
+            icon.animate([
+                {filter:'brightness(1.7) saturate(.62)',transform:reduced?'none':'translateX(-1px)'},
+                {filter:'brightness(1)',transform:'none'},
+            ],{duration:190,easing:'ease-out'});
+        }else if(!reduced){
+            icon.animate([{transform:'translateY(-2px)'},{transform:'none'}],{duration:160,easing:'ease-out'});
+        }
     }
     destroy() {
         this.unsubscribe?.();
@@ -105,7 +115,8 @@ var ChainBar = class {
         cell.innerHTML = '<div class="hp-outline"><div class="hp-silhouette"></div></div><span class="hp-timer"></span><span class="hp-perks"></span><span class="mastery-level" style="position:absolute;left:0;top:0;font:10px monospace;color:#e8cf94;text-shadow:1px 1px #000;pointer-events:none"></span>';
         const timer = /** @type {HTMLElement} */ (cell.querySelector('.hp-timer'));
         this.cells.set(entry.key, {cell,timer,last:'',perks:''});
-        if((this.shakeUntil.get(entry.key) ?? 0)>performance.now()) this.animateShake(cell);
+        const pulse=this.shakeUntil.get(entry.key);
+        if(pulse&&pulse.until>performance.now())this.animatePulse(cell,pulse.kind);
         return cell;
     }
     updateCell(entry) {

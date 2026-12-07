@@ -195,15 +195,15 @@ function drawZoneModules(scene,arena,modules,backdrop=false){
             size?scene.add.tileSprite(object.x,object.y,size[0],size[1],key).setOrigin(.5,1):
             scene.add.image(object.x,object.y,key).setOrigin(px/w,py/h);
         art.setScale(scale).setFlipX(flip).setAngle(object.turns*90).setData('zoneObject',object);
-        shadeWorldGround(scene,art,layer==='tile'?0xd2d8de:0xe6eaf0);
+        shadeWorldGround(scene,art,layer==='tile'?0xd9e1e8:0xf0f0ef);
         if(backdrop)art.setTint(0xa6a090);
         const [capId,baseId]=solid&&size?ZONE_STRIP_TRIM[id]??[]:[];
         const makeTrim=(tile,height)=>tile?shadeWorldGround(scene,
-            scene.add.tileSprite(object.x,object.y,size[0],height,'zone_'+tile).setOrigin(.5,1).setScale(scale),0xd9e1eb):null;
+            scene.add.tileSprite(object.x,object.y,size[0],height,'zone_'+tile).setOrigin(.5,1).setScale(scale),0xe2e7ec):null;
         const cap=makeTrim(capId,15),base=makeTrim(baseId,Math.min(18,size?.[1]*.28));
         const physicalShadow=solid&&prop&&!size?scene.add.ellipse(
             solid.x+solid.w*.5,solid.y+solid.h*.70,Math.max(7,solid.w*1.14),
-            Math.max(4,solid.h*.88),0x08090c,.43).setDepth(3):null;
+            Math.max(4,solid.h*.82),0x0c1110,.50).setDepth(3):null;
         const [lightY,radius,[r,g,b]]=asset.light??[0,0,[0,0,0]];
         const [lx,ly]=[[0,lightY],[-lightY,0],[0,-lightY],[lightY,0]][object.turns];
         const moveLight=radius?addWorldLight(scene,object.x+lx*scale,object.y+ly*scale,radius*scale,r<<16|g<<8|b):null;

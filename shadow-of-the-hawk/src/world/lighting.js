@@ -1,6 +1,8 @@
 // Authored light positions affect local surfaces and actor tints only.
 const WORLD_LIGHT_CELL=96;
-function shadeWorldGround(scene,image,tint=0xbcc9d4){
+const WORLD_GROUND_TINT=0xc9d2dc;
+const WORLD_LIGHT_STRENGTH=.14;
+function shadeWorldGround(scene,image,tint=WORLD_GROUND_TINT){
     if(scene.worldGradeEnabled)image.setTint(tint);
     return image;
 }
@@ -11,13 +13,13 @@ function addWorldLight(scene,x,y,radius,color){
         const tex=scene.textures.createCanvas(key,64,64),ctx=tex.getContext();
         const gradient=ctx.createRadialGradient(32,32,1,32,32,32);
         gradient.addColorStop(0,'rgba(255,255,255,1)');
-        gradient.addColorStop(.54,'rgba(255,255,255,.62)');
+        gradient.addColorStop(.46,'rgba(255,255,255,.54)');
         gradient.addColorStop(1,'rgba(255,255,255,0)');
         ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);tex.refresh();
     }
     const point={x,y,radius2:radius*radius,color};
     const cell=WORLD_LIGHT_CELL,grid=scene.worldLightGrid;
-    const sprite=scene.add.image(x,y,key).setDepth(.67).setTint(color).setAlpha(.23).setDisplaySize(radius*2,radius*2);
+    const sprite=scene.add.image(x,y,key).setDepth(.67).setTint(color).setBlendMode(PhaserEngine.BlendModes.ADD).setAlpha(WORLD_LIGHT_STRENGTH).setDisplaySize(radius*2,radius*2);
     const buckets=[];
     const attach=()=>{
         for(let i=Math.floor((point.x-radius)/cell);i<=Math.floor((point.x+radius)/cell);i++){
