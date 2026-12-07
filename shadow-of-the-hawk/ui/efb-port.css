@@ -431,3 +431,17 @@ body:has(#efb-hud) #help{display:none}
 .loot-overlay .loot-item{overflow-wrap:anywhere;min-width:0}
 .loot-overlay .loot-panel-head{padding-inline:6px;overflow-wrap:anywhere}
 .loot-overlay .loot-shop-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,274px),1fr))}
+
+/* Shared microinteractions leave panel and control geometry intact. */
+:is(#efb-stage,#mastery-panel,.efb-encyclopedia,.efb-pause-card,.loot-overlay) button:enabled{
+    transition:background-color 130ms ease-out,border-color 130ms ease-out,filter 100ms ease-out;
+}
+:is(#efb-stage,#mastery-panel,.efb-encyclopedia,.efb-pause-card,.loot-overlay) button:enabled:active{filter:brightness(.88)}
+:is(#efb-stage,#mastery-panel,.efb-encyclopedia,.efb-pause-card,.loot-overlay) button:focus-visible{outline:2px solid #d5b77b;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+    :is(.efb-tooltip,.efb-pause-card,#mastery-panel:not([hidden]),.loot-overlay:not([hidden])){transition:opacity 130ms ease-out}
+    @starting-style{:is(.efb-tooltip,.efb-pause-card,#mastery-panel:not([hidden]),.loot-overlay:not([hidden])){opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){
+    :is(#efb-stage,#mastery-panel,.efb-encyclopedia,.efb-pause-card,.loot-overlay) button:enabled{transition:none}
+}

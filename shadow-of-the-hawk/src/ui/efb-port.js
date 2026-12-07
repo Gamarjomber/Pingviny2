@@ -435,6 +435,7 @@ function efbEncyclopediaTabs(roster, detail) {
         for (const button of tabs.children) {
             button.classList.toggle('on',button.dataset.enc===key);
             button.setAttribute('aria-selected',String(button.dataset.enc===key));
+            button.tabIndex=button.dataset.enc===key?0:-1;
         }
         roster.hidden = detail.hidden = key !== 'classes';
         panel.hidden = key === 'classes';
@@ -447,6 +448,14 @@ function efbEncyclopediaTabs(roster, detail) {
         button.setAttribute('role','tab');
         tabs.append(button);
     }
+    tabs.addEventListener('keydown',event=>{
+        const keys=Object.keys(names),i=keys.indexOf(tabs.dataset.active);
+        const next=event.key==='Home'?0:event.key==='End'?keys.length-1:
+            event.key==='ArrowRight'?(i+1)%keys.length:event.key==='ArrowLeft'?(i+keys.length-1)%keys.length:-1;
+        if(next<0)return;
+        event.preventDefault();select(keys[next]);
+        (/** @type {HTMLElement} */ (tabs.children[next])).focus();
+    });
     panel.onclick = event => {
         const button = (event.target instanceof Element ? event.target : null)?.closest('button');
         if (!(button instanceof HTMLButtonElement)) return;
