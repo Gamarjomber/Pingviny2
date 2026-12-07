@@ -1,5 +1,12 @@
 # Changelog
 
+## Alpha 0.84.2 Master polish
+
+- Add Filter Lab with live world grading, three presets, A/B comparison, saved settings and JSON export.
+- Distinguish light and heavy directional hits and shorten the visual delay between opening a chest and revealing loot.
+- Add peripheral HUD cues for healing, readiness, style rank and currency. Unify interaction states and support keyboard navigation of encyclopedia tabs.
+- Add Sound Lab for the existing combat mixer and expand Animation Lab with frame timing, pivot, attachment and contact-effect previews.
+
 ## Alpha 0.84.1 Final polish
 
 - Complete the three-layer dialogue bezel and update the full-body Warrior art.

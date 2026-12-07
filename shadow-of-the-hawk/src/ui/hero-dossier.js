@@ -252,6 +252,9 @@ for (const type of ['keydown', 'keyup']) window.addEventListener(type, (/** @typ
         event.preventDefault(); event.stopImmediatePropagation();
         if (type === 'keydown' && !event.repeat) closeHeroDossier(true);
     } else if (!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(event.key)) {
+        const tabBoundary = (event.key === 'Home' || event.key === 'End') &&
+            event.target instanceof Element && event.target.matches('.efb-enc-tabs button');
+        if (tabBoundary) return;
         event.preventDefault(); event.stopImmediatePropagation();
     }
 }, true);

@@ -65,7 +65,7 @@ function worldActorTint(scene,x,y){
 const EFB_GRADE_PRESETS={
     RAW:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:0,contact:1,vignette:0},
     NATURAL:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:1,contact:1,vignette:0},
-    CHIAROSCURO:{exposure:.07,contrast:1.07,saturation:.91,temperature:.1,depth:.18,shadow:'#253044',light:1.25,contact:1.18,vignette:.12},
+    CHIAROSCURO:{exposure:.28,contrast:1.025,saturation:.94,temperature:.1,depth:.12,shadow:'#253044',light:1.25,contact:1.18,vignette:.12},
 };
 function exportLabSettings(name,value){
     const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
@@ -95,8 +95,8 @@ function installWorldFilterLab(scene,root){
         const tint=parseInt(g.shadow.slice(1),16);
         [...svg.querySelectorAll('feComponentTransfer > *')].forEach((fn,i)=>{
             const color=(tint>>((2-i)*8)&255)/255, warmth=(1-i)*g.temperature*.17;
-            const dark=clamp(.24*(1-g.depth*.65+warmth)+color*g.depth*.12,0,1);
-            fn.setAttribute('tableValues',`0 ${dark} ${clamp(.54+warmth*.5,0,1)} 1`);
+            const dark=clamp((1-g.depth*.55+warmth)/3+color*g.depth*.12,0,1);
+            fn.setAttribute('tableValues',`0 ${dark} ${clamp(2/3+warmth*.5,0,1)} 1`);
         });
         const chroma=g.temperature!==0||g.depth!==0?' url(#efb-grade)':'';
         canvas.style.filter=raw||(g.exposure===0&&g.contrast===1&&g.saturation===1&&!chroma)?'none':`brightness(${2**g.exposure}) contrast(${g.contrast}) saturate(${g.saturation})${chroma}`;

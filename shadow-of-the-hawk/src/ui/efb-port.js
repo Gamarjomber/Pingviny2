@@ -453,7 +453,7 @@ function efbEncyclopediaTabs(roster, detail) {
         const next=event.key==='Home'?0:event.key==='End'?keys.length-1:
             event.key==='ArrowRight'?(i+1)%keys.length:event.key==='ArrowLeft'?(i+keys.length-1)%keys.length:-1;
         if(next<0)return;
-        event.preventDefault();select(keys[next]);
+        event.preventDefault();event.stopPropagation();select(keys[next]);
         (/** @type {HTMLElement} */ (tabs.children[next])).focus();
     });
     panel.onclick = event => {
