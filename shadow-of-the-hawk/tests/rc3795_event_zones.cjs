@@ -33,12 +33,12 @@ test('300 seeds: pack arenas land in random places, apart, inside the map; start
     for (let seed = 0; seed < 300; seed++) {
         const a = createDarkForestArena(seed);
         assert.deepEqual(a, createDarkForestArena(seed), 'deterministic');
-        assert.equal(a.zones.length, 8); sets.add(a.zones.map(z => z.id).sort().join());
+        assert.equal(a.zones.length, 5); sets.add(a.zones.map(z => z.id).sort().join());
         for (const z of a.zones) { const r = z.rect; assert(z.pack && ARENA_PACK[z.pack], z.id + ' is a pack arena');
             assert(r.x >= 0 && r.y >= 0 && r.x + r.w <= a.width && r.y + r.h <= a.height, `${seed} ${z.id} inside`); }
-        for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const p = a.zones[i].rect, q = a.zones[j].rect;
+        for (let i = 0; i < a.zones.length; i++) for (let j = i + 1; j < a.zones.length; j++) { const p = a.zones[i].rect, q = a.zones[j].rect;
             minGap = Math.min(minGap, Math.max(q.x - p.x - p.w, p.x - q.x - q.w, q.y - p.y - p.h, p.y - q.y - q.h)); }
-        const v = a.zones[0], t = a.zones[7];
+        const v = a.zones[0], t = a.zones.at(-1);
         assert.equal(v.id, 'village'); assert.equal(v.kind, 'friendly'); assert.equal(t.id, 'oldtree'); assert(t.final && t.boss);
         assert(Math.min(v.rect.x, v.rect.y, a.width - v.rect.x - v.rect.w, a.height - v.rect.y - v.rect.h) <= FOREST_LAYOUT.start + 1, `${seed} start near an edge`);
         assert(Math.hypot(v.x - t.x, v.y - t.y) >= diag * FOREST_LAYOUT.boss * .5, `${seed} boss far`);
@@ -47,8 +47,8 @@ test('300 seeds: pack arenas land in random places, apart, inside the map; start
         assert(ev.every(z => z !== v && z !== t && z.kind === 'neutral'));
         // Ліс не росте в аренах; усі арени з'єднані дорогами; старт вільний.
         for (const s of a.solids) if (s.type === 'tree') for (const z of a.zones) assert(!(s.x > z.rect.x && s.x < z.rect.x + z.rect.w && s.y > z.rect.y && s.y < z.rect.y + z.rect.h), `${seed} tree in ${z.id}`);
-        const reached = new Set(['village']); for (let k = 0; k < 8; k++) for (const r of a.roads) { if (reached.has(r.from)) reached.add(r.to); if (reached.has(r.to)) reached.add(r.from); }
-        assert.equal(reached.size, 8, `${seed} roads`);
+        const reached = new Set(['village']); for (let k = 0; k < a.zones.length; k++) for (const r of a.roads) { if (reached.has(r.from)) reached.add(r.to); if (reached.has(r.to)) reached.add(r.from); }
+        assert.equal(reached.size, 5, `${seed} roads`);
         assert(!solidContact(a.solids, a.spawn.x, a.spawn.y, 14), `${seed} spawn free`);
         villages.add(`${Math.round(v.x / 400)},${Math.round(v.y / 400)}`);
         const w = ev.find(z => z.event === 'elfWish'); wishes.add(w.id + `@${Math.round(w.x / 600)},${Math.round(w.y / 600)}`);

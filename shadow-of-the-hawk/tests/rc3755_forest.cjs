@@ -5,21 +5,59 @@ const rows=[];const ARENA_PACK_SOLIDS=name=>require(process.argv[2]).ARENA_PACK?
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
 function sim(seed,party=4,tactical=false){const a=createDarkForestArena(seed),s=new Fn({...en,tacticalCommand:tactical},a,seed);for(let i=1;i<party;i++)s.squad.addUnit(['knight','warrior','mage','priest','archer','gunner','bard','rogue','swordsman'][i-1]);return s;}
 function at(s,x,y){s.squad.leader.x=x;s.squad.leader.y=y;s.setViewport({x:x-320,y:y-180,width:640,height:360});}
+function verifyClearance(arena) {
+    const step=16,radius=16,w=Math.floor(arena.width/step),h=Math.floor(arena.height/step);
+    const cells=new Uint8Array(w*h),queue=new Int32Array(w*h);
+    for(const solid of arena.solids){
+        const left=solid.kind==='circle'?solid.x-solid.r:solid.x;
+        const top=solid.kind==='circle'?solid.y-solid.r:solid.y;
+        const width=solid.kind==='circle'?solid.r*2:solid.w;
+        const height=solid.kind==='circle'?solid.r*2:solid.h;
+        for(let y=Math.max(0,Math.floor((top-radius)/step));y<=Math.min(h-1,Math.floor((top+height+radius)/step));y++){
+            for(let x=Math.max(0,Math.floor((left-radius)/step));x<=Math.min(w-1,Math.floor((left+width+radius)/step));x++){
+                if(solidContact([solid],(x+.5)*step,(y+.5)*step,radius))cells[y*w+x]=1;
+            }
+        }
+    }
+    const start=Math.floor(arena.spawn.y/step)*w+Math.floor(arena.spawn.x/step);
+    assert.equal(cells[start],0,'spawn connects to clearance grid');
+    queue[0]=start;cells[start]=2;
+    let tail=1;
+    const add=(i)=>{if(cells[i]===0){cells[i]=2;queue[tail++]=i;}};
+    for(let head=0;head<tail;head++){
+        const i=queue[head],x=i%w;
+        if(x>0)add(i-1);
+        if(x<w-1)add(i+1);
+        if(i>=w)add(i-w);
+        if(i+w<cells.length)add(i+w);
+    }
+    assert(tail>cells.length*.85,'open connected landscape');
+    for(const zone of arena.zones){
+        const target=zone.bossAt??zone.eventAt??zone;
+        let found=false;
+        for(let y=Math.floor((target.y-64)/step);y<=Math.floor((target.y+64)/step);y++){
+            for(let x=Math.floor((target.x-64)/step);x<=Math.floor((target.x+64)/step);x++){
+                if(cells[y*w+x]===2)found=true;
+            }
+        }
+        assert(found,'reachable landmark '+zone.id);
+    }
+}
 let variants=new Set(),layouts=new Set(),typesSeen=new Set();
 for(let seed=0;seed<100;seed++)test(`seed ${seed}: reproducible, connected full-width paths and clear POIs`,()=>{
     const a=createDarkForestArena(seed);assert.deepEqual(a,createDarkForestArena(seed));variants.add(a.bossVariant);layouts.add(a.zones.map(z=>`${z.x},${z.y}`).join(';'));
-    assert.equal(a.zones.length,8);assert.equal(new Set(a.zones.map(z=>z.id)).size,8);assert.equal(a.zones[7].boss,a.bossVariant);
-    assert.equal(a.zones[0].kind,'friendly');assert.equal(a.zones[0].id,'village');assert(a.zones[7].final);assert.equal(a.zones[7].id,'oldtree');
+    assert.equal(a.zones.length,5);assert.equal(new Set(a.zones.map(z=>z.id)).size,5);assert.equal(a.zones.at(-1).boss,a.bossVariant);
+    assert.equal(a.zones[0].kind,'friendly');assert.equal(a.zones[0].id,'village');assert(a.zones.at(-1).final);assert.equal(a.zones.at(-1).id,'oldtree');
     // RC37.96: зони — арени пака у випадкових прямокутниках; старт біля краю, Прадавнє дерево далеко від старту.
-    {const v=a.zones[0].rect;assert(Math.min(v.x,v.y,a.width-v.x-v.w,a.height-v.y-v.h)<=300,'village by an edge');assert(a.spawn.x>v.x-80&&a.spawn.x<v.x+v.w+80&&a.spawn.y>v.y-80&&a.spawn.y<v.y+v.h+80,'spawn in village');}assert(Math.hypot(a.zones[7].x-a.spawn.x,a.zones[7].y-a.spawn.y)>Math.hypot(a.width,a.height)*.4);
+    {const v=a.zones[0].rect;assert(Math.min(v.x,v.y,a.width-v.x-v.w,a.height-v.y-v.h)<=300,'village by an edge');assert(a.spawn.x>v.x-80&&a.spawn.x<v.x+v.w+80&&a.spawn.y>v.y-80&&a.spawn.y<v.y+v.h+80,'spawn in village');}assert(Math.hypot(a.zones.at(-1).x-a.spawn.x,a.zones.at(-1).y-a.spawn.y)>Math.hypot(a.width,a.height)*.4);
     assert.deepEqual(a.zones.filter(z=>z.event).map(z=>z.event).sort(),['elfWish','witchesHut']);
     const inRect=(x,y)=>a.zones.some(z=>x>z.rect.x&&x<z.rect.x+z.rect.w&&y>z.rect.y&&y<z.rect.y+z.rect.h);
     for(const z of a.zones){assert(z.pack&&z.rect.x>=0&&z.rect.y>=0&&z.rect.x+z.rect.w<=a.width&&z.rect.y+z.rect.h<=a.height,z.id+' inside map');
-        for(const p of a.zones)if(p!==z)assert(Math.max(p.rect.x-(z.rect.x+z.rect.w),z.rect.x-(p.rect.x+p.rect.w),p.rect.y-(z.rect.y+z.rect.h),z.rect.y-(p.rect.y+p.rect.h))>150,'arenas apart');}
+        for(const p of a.zones)if(p!==z)assert(Math.max(p.rect.x-(z.rect.x+z.rect.w),z.rect.x-(p.rect.x+p.rect.w),p.rect.y-(z.rect.y+z.rect.h),z.rect.y-(p.rect.y+p.rect.h))>=520,'arenas apart');}
     // Дороги: зв'язний граф; поза аренами — без дерев; кінці дороги — на відкритому краю арени.
     const trees=a.solids.filter(s=>s.type==='tree');
-    const reached=new Set(['village']);for(let i=0;i<8;i++)for(const r of a.roads){if(reached.has(r.from))reached.add(r.to);if(reached.has(r.to))reached.add(r.from);}
-    assert.equal(reached.size,8);assert(a.roads.length>=7);
+    const reached=new Set(['village']);for(let i=0;i<a.zones.length;i++)for(const r of a.roads){if(reached.has(r.from))reached.add(r.to);if(reached.has(r.to))reached.add(r.from);}
+    assert.equal(reached.size,5);assert(a.roads.length>=4);
     for(const road of a.roads){assert(road.halfWidth>=112);assert.equal(road.gates.length,2);for(let i=1;i<road.points.length;i++){
         const p=road.points[i-1],q=road.points[i],n=Math.ceil(Math.hypot(p.x-q.x,p.y-q.y)/25);
         for(let k=0;k<=n;k++){const t=k/n,x=p.x+(q.x-p.x)*t,y=p.y+(q.y-p.y)*t;if(!inRect(x,y))assert(!solidContact(trees,x,y,100),`tree on road at ${Math.round(x)},${Math.round(y)}`);}
@@ -28,6 +66,7 @@ for(let seed=0;seed<100;seed++)test(`seed ${seed}: reproducible, connected full-
     for(const t of ['tree','arena'])assert(a.solids.some(s=>s.type===t),`missing ${t}`);
     for(const s of a.solids){if(s.type==='tree'){assert(s.r<=10&&s.vr>s.r,'small trunk');assert(!inRect(s.x,s.y),'no forest trees inside arenas');}}
     for(const z of a.zones)assert(a.solids.some(s=>s.type==='arena'&&s.zone===z.id)||!ARENA_PACK_SOLIDS(z.pack),z.id+' arena colliders');
+    verifyClearance(a);
     const s=sim(seed,10);for(const u of [s.squad.leader,...s.squad.aliveUnits()])assert(!solidContact(a.solids,u.x,u.y,14));
 });
 test('100 unique layouts, both boss variants',()=>{assert.equal(layouts.size,100);assert.equal(variants.size,2);});

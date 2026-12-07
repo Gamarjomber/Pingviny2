@@ -1,5 +1,11 @@
 # Changelog
 
+## Alpha 0.83 Dark Forest
+
+- Generate five spaced landmarks in an open, seeded forest. Preserve the village, both events and the final arena.
+- Group sparse trees around clearings, connect roads to entrances and reuse the collision and lighting of each themed arena.
+- Validate reproducibility, geometry, landmark reachability, encounter entry points and the ten-minute time limit.
+
 ## Alpha 0.83 Display
 
 - Align the interface, pointer input and fixed 1920 × 1080 render surface to the same scaled canvas bounds.

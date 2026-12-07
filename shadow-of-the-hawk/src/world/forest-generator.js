@@ -22,7 +22,7 @@ function makeForestDensity(seed) {
 }
 // Галявина (RC37.73): числа дерев і стін.
 var FOREST_GLADE = ({
-    trees:{step:110, jitter:48, base:.07, grove:.65, crownMin:24, crownMax:42, trunkMin:7, trunkMax:10, gap:10},
+    trees:{step:142, jitter:62, base:.018, grove:.45, crownMin:24, crownMax:42, trunkMin:7, trunkMax:10, gap:54},
     // half — частка радіуса зони під половину сторони квадрата; gap — півширина проходу; thick — товщина стіни.
     walls:{half:.8, gap:58, thick:14, minPiece:14, ruinBreaks:2, graze:36, roadClear:28,
         style:{village:`wood`, banditCamp:`wood`, cemetery:`stone`, abandonedPost:`ruin`}}
@@ -85,7 +85,7 @@ function forestZoneWalls(z,roads,style,rng,backAngle=null){
 // заходять в арени через їхні відкриті краї (packArenaPorts).
 // margin — відступ арени від краю мапи; gap — мінімальна смуга лісу між двома аренами; start — найбільша відстань
 // стартової арени від краю мапи; boss — фінальна арена не ближче цієї частки діагоналі від старту.
-var FOREST_LAYOUT = ({width:6400, height:4000, margin:180, gap:340, start:260, boss:.5, tries:900, random:6, treeClear:34});
+var FOREST_LAYOUT = ({width:6900, height:4350, margin:220, gap:520, start:300, boss:.53, tries:140, random:3, treeClear:34});
 var FOREST_ROLES = Object.freeze({start:`village`, final:`oldtree`, events:[`witchesHut`, `elfWish`]});
 var FOREST_EVENT_NAMES = Object.freeze({witchesHut:`Witches Hut`, elfWish:`Elf Wish`});
 /** Найменший проміжок між двома прямокутниками (від'ємний — перетин). */
@@ -97,7 +97,7 @@ function forestRectGap(a, b) { return Math.max(b.x - (a.x + a.w), a.x - (b.x + b
  */
 function forestZoneSlots(rng, sizes, width, height) {
     const L = FOREST_LAYOUT, n = sizes.length, diag = Math.hypot(width, height);
-    for (let gap = L.gap; ; gap *= .9) {
+    for (let attempt=0;attempt<24;attempt++) {
         const out = [];
         for (let i = 0; i < n; i++) {
             const {w, h} = sizes[i]; let spot = null;
@@ -105,13 +105,20 @@ function forestZoneSlots(rng, sizes, width, height) {
                 const r = {x: Math.round(rng.range(L.margin, width - L.margin - w)), y: Math.round(rng.range(L.margin, height - L.margin - h)), w, h};
                 if (i === 0 && Math.min(r.x, width - r.x - w, r.y, height - r.y - h) > L.start) continue;
                 if (i === n - 1 && Math.hypot(r.x + w / 2 - out[0].x - out[0].w / 2, r.y + h / 2 - out[0].y - out[0].h / 2) < diag * L.boss) continue;
-                if (out.every(o => forestRectGap(o, r) >= gap)) spot = r;
+                if (out.every(o => forestRectGap(o, r) >= L.gap)) spot = r;
             }
             if (!spot) break;
             out.push(spot);
         }
         if (out.length === n) return out;
     }
+    // Reserve five clear regions if rejection sampling exhausts its budget.
+    const flipX=rng.next()<.5,flipY=rng.next()<.5;
+    const anchors=[[.11,.12],[.52,.23],[.28,.72],[.65,.58],[.89,.85]];
+    return sizes.map(({w,h},i)=>{
+        const [u,v]=anchors[i];
+        return {x:Math.round((flipX?1-u:u)*width-w/2),y:Math.round((flipY?1-v:v)*height-h/2),w,h};
+    });
 }
 function createDarkForestArena(seed=1) {
     const L=FOREST_LAYOUT,width=L.width,height=L.height,rng=new SeededRandom(seed),bossRng=new SeededRandom(seed^0x2e6bf91);
@@ -163,7 +170,7 @@ function createDarkForestArena(seed=1) {
         const d=Math.hypot(zones[i].x-zones[j].x,zones[i].y-zones[j].y);
         // Додаткова дорога не пролягає крізь третю арену.
         const crosses=zones.some((z,q)=>q!==i&&q!==j&&Array.from({length:21},(_,t)=>t/20).some(t=>{const x=zones[i].x+(zones[j].x-zones[i].x)*t,y=zones[i].y+(zones[j].y-zones[i].y)*t;return x>z.rect.x-60&&x<z.rect.x+z.rect.w+60&&y>z.rect.y-60&&y<z.rect.y+z.rect.h+60;}));
-        if(d<2200&&!crosses)extras.push({i,j,score:d*rng.range(.65,1.35)});
+        if(d<4000&&!crosses)extras.push({i,j,score:d*rng.range(.65,1.35)});
     }
     extras.sort((a,b)=>a.score-b.score).slice(0,3).forEach(e=>addRoad(e.i,e.j));
     // Найкоротший маршрут через усі арени: від старту до фінальної (дорога + шлях усередині арени до центру).

@@ -348,7 +348,7 @@ function drawZoneStructure(scene, z, rng){
 // Над землею: рідкі дерева (колізія — лише стовбур), стіни «забудованих» зон, споруди зон. Арт — world/terrain-art.js.
 var GLADE_LOOK = ({
     ground:`#121318`, grain:[`#15161c`,`#0f1014`,`#17181e`,`#13151a`], grainShare:.10,
-    road:`rgba(64,52,40,0.13)`,
+    road:`rgba(64,52,40,0.28)`,
     zoneFloor:{village:`rgba(70,54,38,0.22)`, banditCamp:`rgba(74,52,36,0.22)`, cemetery:`rgba(58,58,68,0.18)`, abandonedPost:`rgba(60,60,54,0.18)`,
         wolfPit:`rgba(58,46,36,0.20)`, witchesHut:`rgba(52,40,62,0.18)`, elfWish:`rgba(40,64,56,0.18)`, ancientTree:`rgba(36,54,64,0.18)`},
     // Скільки клаптиків на 100×100 одиниць поля; scale — пікселі арту → одиниці поля.
@@ -389,15 +389,27 @@ function drawExpeditionForest(scene,arena){
         const extra=z.id===`cemetery`||z.id===`abandonedPost`?40:12;
         for(let i=0;i<extra;i++){const a=rng.range(0,TAU),d=Math.sqrt(rng.next())*z.r*.75;add(`img`,pick(`flake`,N.flake),z.x+Math.cos(a)*d,z.y+Math.sin(a)*d);}
     }
+    const groundKeys=[];
+    scene.events.once('shutdown',()=>{
+        for(const key of groundKeys)scene.textures.remove(key);
+    });
     for(let y=0;y<arena.height;y+=size)for(let x=0;x<arena.width;x+=size){
         const w=Math.min(size,arena.width-x),h=Math.min(size,arena.height-y),key=`forest_ground_${x}_${y}`;
         if(scene.textures.exists(key))scene.textures.remove(key);
         const tex=scene.textures.createCanvas(key,w,h),ctx=tex.getContext();
+        groundKeys.push(key);
         ctx.imageSmoothingEnabled=false;ctx.translate(-x,-y);
         ctx.fillStyle=ctx.createPattern(scene.textures.get(grainKey).getSourceImage(),`repeat`);ctx.fillRect(x,y,w,h);
         // Стежки: ледь темніший витоптаний ґрунт, щоб читався шлях між зонами.
         ctx.lineJoin=`round`;ctx.lineCap=`round`;ctx.strokeStyle=L.road;
-        for(const road of arena.roads){ctx.beginPath();road.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineWidth=road.halfWidth*.7;ctx.stroke();}
+        for(const road of arena.roads){
+            ctx.beginPath();
+            ctx.moveTo(road.gates[0].x,road.gates[0].y);
+            for(const p of road.points)ctx.lineTo(p.x,p.y);
+            ctx.lineTo(road.gates[1].x,road.gates[1].y);
+            ctx.lineWidth=road.halfWidth*.68;
+            ctx.stroke();
+        }
         for(const z of arena.zones){
             if(z.pack)continue;
             ctx.fillStyle=L.zoneFloor[z.id]??`rgba(60,60,60,0.16)`;
@@ -412,13 +424,12 @@ function drawExpeditionForest(scene,arena){
                 ctx.fillStyle=`rgba(90,120,130,0.10)`;ctx.beginPath();ctx.ellipse(d.x-d.rx*.25,d.y-d.ry*.3,d.rx*.45,d.ry*.3,0,0,TAU);ctx.fill();
                 continue;
             }
-            if(!has(d.key))continue;
+            if(d.x<x-128||d.x>x+w+128||d.y<y-128||d.y>y+h+128||!has(d.key))continue;
             const s=img(d.key),dw=Math.round(s.width*d.sc),dh=Math.round(s.height*d.sc);
             if(d.x+dw<x||d.x-dw>x+w||d.y+dh<y||d.y-dh>y+h)continue;
             ctx.drawImage(s,Math.round(d.x-dw/2),Math.round(d.y-dh*.8),dw,dh);
         }
         ctx.resetTransform();tex.refresh();shadeWorldGround(scene,scene.add.image(x,y,key).setOrigin(0).setDepth(.5));
-        scene.events.once(`shutdown`,()=>{if(scene.textures.exists(key))scene.textures.remove(key);});
     }
     // Дерева: колізія — лише стовбур (s.r), крона (s.vr) — малюнок над землею.
     const shadow=scene.add.graphics().setDepth(2),weights=L.treeSets.reduce((n,t)=>n+t.w,0);
