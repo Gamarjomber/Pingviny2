@@ -211,8 +211,8 @@ function bindCombatAudio(scene,bus){
     const load=name=>{if(!cache.has(name)){const p=Promise.resolve().then(()=>{const uri=COMBAT_AUDIO_FILES[name];if(!uri)throw new Error('Missing audio '+name);const b64=uri.slice(uri.indexOf(',')+1);const str=atob(b64),raw=new Uint8Array(str.length);for(let i=0;i<str.length;i++)raw[i]=str.charCodeAt(i);return ctx.decodeAudioData(raw.buffer);});cache.set(name,p);p.catch(()=>cache.delete(name));}return cache.get(name).then(b=>{if(!closed)buffers.set(name,b);});};
     const eager=[...new Set(Object.entries(EFB_AUDIO_BANKS).filter(([k])=>!k.startsWith('step_')||/step_(dirt|grass|stone|beast)_/.test(k)).flatMap(([,a])=>a)),...Object.keys(COMBAT_AUDIO_FILES)];let next=0;const queue=[...new Set(eager)];for(let i=0;i<4;i++)(async()=>{while(!closed&&next<queue.length){try{await load(queue[next++]);}catch{}}})();
     const choose=key=>{const bank=EFB_AUDIO_BANKS[key];if(!bank)return null;let state=shuffle.get(key);if(!state||!state.deck.length){const deck=bank.slice();for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}if(deck.length>1&&deck[deck.length-1]===state?.last)[deck[0],deck[deck.length-1]]=[deck[deck.length-1],deck[0]];state={deck,last:state?.last};shuffle.set(key,state);}let n=state.deck.pop();if(!buffers.has(n)){const ready=bank.filter(x=>buffers.has(x)&&x!==state.last);if(ready.length)n=ready[Math.floor(Math.random()*ready.length)];else if(!buffers.has(n)){n=bank.find(x=>buffers.has(x));if(!n)return null;}}state.last=n;return n;};
-    const play=(key,e,weight=1,category='combat',priority=1,interval=.065)=>{
-        if(closed||suspended||ctx.state!=='running'||combatEffectsVolume===0)return false;
+    const play=(key,e,weight=1,category='combat',priority=1,interval=.065,preview=null)=>{
+        if(closed||(suspended&&!preview)||ctx.state!=='running'||combatEffectsVolume===0)return false;
         const x=e?.x,y=e?.y;if(!Number.isFinite(x)||!Number.isFinite(y))return false;
         const cam=scene.cameras.main.worldView,dx=x-cam.centerX,dy=y-cam.centerY,d=Math.hypot(dx/(cam.width*.55||1),dy/(cam.height*.55||1));if(category!=='reward'&&d>1.55)return false;
         const now=ctx.currentTime,tag=e.audioGroup??(key+':'+(e.unitId??(Math.floor(x/34)+':'+Math.floor(y/34))));
@@ -222,9 +222,9 @@ function bindCombatAudio(scene,bus){
         if(recent.size>512){for(const [k,v] of recent)if(now-v>3)recent.delete(k);if(recent.size>512)recent.clear();}recent.set(tag,now);
         const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();source.buffer=buffer;
         const variation=key==='xp'?.055:category==='steps'?.045:category==='reward'||/priest|bard|heal/.test(key)?.012:.035;
-        source.playbackRate.value=1+(Math.random()*2-1)*variation;
+        source.playbackRate.value=(preview?.pitch??1)+(Math.random()*2-1)*(preview?.variation??variation);
         const distance=category==='reward'?1:1/(1+1.8*d*d);gain.gain.value=Math.min(1.25,weight)*distance*(.94+Math.random()*.12);source.connect(gain);
-        if(pan){pan.pan.value=category==='reward'?0:clamp(dx/(cam.width*.75||1),-.72,.72);gain.connect(pan);pan.connect(channels[category]);}else gain.connect(channels[category]);
+        if(pan){pan.pan.value=preview?.pan??(category==='reward'?0:clamp(dx/(cam.width*.75||1),-.72,.72));gain.connect(pan);pan.connect(channels[category]);}else gain.connect(channels[category]);
         const v={source,gain,pan,category};voices.add(v);voiceCount[category]++;source.onended=()=>{if(voices.delete(v))voiceCount[category]--;source.disconnect();gain.disconnect();pan?.disconnect();};source.start();serial++;return true;
     };
     const off=[
@@ -271,5 +271,52 @@ function bindCombatAudio(scene,bus){
     const stop=()=>{suspended=true;steps.clear();lastClock=null;if(scene.efbChestPause&&!closed)return;const now=ctx.currentTime;for(const v of voices){try{v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(0,now,.012);v.source.stop(now+.065);}catch{}}};const unpause=()=>{suspended=false;lastClock=null;};
     scene.events.on('postupdate',update);scene.events.on('pause',stop);scene.events.on('sleep',stop);scene.events.on('resume',unpause);scene.events.on('wake',unpause);
     scene.events.once('shutdown',()=>{closed=true;off.forEach(f=>f());stop();scene.input.off('pointerdown',resume);scene.input.keyboard?.off('keydown',resume);for(const [key,fn] of [['postupdate',update],['pause',stop],['sleep',stop],['resume',unpause],['wake',unpause]])scene.events.off(key,fn);for(const g of Object.values(channels))g.disconnect();master.disconnect();limiter.disconnect();});
-    scene.combatAudio={stats:()=>({state:ctx.state,voices:voices.size,buffers:buffers.size,serial,closed,banks:Object.keys(EFB_AUDIO_BANKS).length,limiterReduction:limiter.reduction}),play};
+    let previewSerial=0;
+    const preview=async config=>{
+        if(ctx.state!=='running')await ctx.resume().catch(()=>{});
+        const cam=scene.cameras.main.worldView;
+        let count=0;
+        for(let i=0;i<config.count;i++){
+            const event={x:cam.centerX,y:cam.centerY+cam.height*.55*config.distance,audioGroup:'lab:'+ ++previewSerial};
+            if(play(config.bank,event,config.gain,config.category,config.priority,0,config))count++;
+        }
+        return count;
+    };
+    scene.combatAudio={preview,stats:()=>({state:ctx.state,voices:voices.size,buffers:buffers.size,serial,closed,banks:Object.keys(EFB_AUDIO_BANKS).length,limiterReduction:limiter.reduction}),play};
+}
+
+function installSoundLab(scene,root){
+    const block=document.createElement('section');block.className='sound-dev';block.lang='en';
+    const config={bank:'steel',category:'impact',gain:.85,pitch:1,variation:.035,pan:0,distance:.25,priority:2,count:1};
+    for(const [key,choices] of [['bank',Object.keys(EFB_AUDIO_BANKS).sort()],['category',Object.keys(EFB_AUDIO_MIX.categories)]]){
+        const label=document.createElement('label'),select=document.createElement('select');
+        label.append(String(key),select);block.append(label);
+        for(const value of choices)select.add(new Option(value,value));
+        select.value=config[key];select.name=String(key);
+        select.onchange=()=>{config[key]=select.value;detail.textContent=EFB_AUDIO_BANKS[config.bank].join(' · ');};
+    }
+    for(const [key,label,min,max,step] of [
+        ['gain','Gain',0,1.25,.01],['pitch','Pitch ratio',.5,2,.01],['variation','Pitch variation',0,.25,.005],
+        ['pan','Stereo pan',-1,1,.05],['distance','Distance',0,1.5,.05],['priority','Priority',0,3,1],['count','Voices',1,12,1],
+    ]){
+        const field=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+        field.append(String(label),input,out);block.append(field);
+        input.type='range';input.name=String(key);input.min=String(min);input.max=String(max);input.step=String(step);
+        input.value=String(config[key]);out.textContent=input.value;
+        input.oninput=()=>{config[key]=Number(input.value);out.textContent=input.value;};
+    }
+    const detail=document.createElement('small');detail.textContent=EFB_AUDIO_BANKS[config.bank].join(' · ');block.append(detail);
+    const actions=document.createElement('div');actions.className='lab-actions';block.append(actions);
+    const status=document.createElement('output');status.setAttribute('aria-live','polite');
+    const play=document.createElement('button');play.type='button';play.textContent='Play batch';actions.append(play);
+    play.onclick=async()=>{
+        const audio=scene.combatAudio;
+        if(!audio){status.textContent='Web Audio unavailable';return;}
+        const count=await audio.preview({...config});
+        status.textContent=`Started ${count}/${config.count} · ${audio.stats().voices} active`;
+    };
+    const exportButton=document.createElement('button');exportButton.type='button';exportButton.textContent='Export';
+    exportButton.onclick=()=>exportLabSettings('efb-audio-preview.json',{version:1,...config,variants:EFB_AUDIO_BANKS[config.bank]});
+    actions.append(exportButton,status);root.append(block);
+    scene.events.once('shutdown',()=>block.remove());
 }

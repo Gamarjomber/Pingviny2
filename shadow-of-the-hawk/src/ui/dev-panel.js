@@ -8,6 +8,7 @@ var DEV_PANEL_TABS = Object.freeze([
     {id:'enemies', label:'Вороги'},
     {id:'stats',   label:'Стати класів'},
     {id:'perks',   label:'Прокачка'},
+    {id:'sound',   label:'Sound Lab'},
     {id:'filter',  label:'Filter Lab'},
     {id:'lab',     label:'Лаба'},
     {id:'tuning',  label:debugText('Скиллы и бафы')}
@@ -28,6 +29,7 @@ function devPanelTabOf(el) {
     if (c.contains('presets') || c.contains('preset-note')) return 'move';
     if (c.contains('hold-box')) return 'squad';
     if (c.contains('perk-dev')) return 'perks';
+    if (c.contains('sound-dev')) return 'sound';
     if (c.contains('filter-dev')) return 'filter';
     if (c.contains('lab-dev')) return 'lab';
     if (c.contains('dev-stats')) return 'stats';
@@ -49,6 +51,7 @@ function installDevPanel(scene, panel) {
     const tuningBox = document.createElement('div'); tuningBox.className = 'skill-tuning'; root.append(tuningBox);
     const showTuning = () => { if (!tuningBox.childElementCount) renderSkillTuning(tuningBox); };
     installWorldFilterLab(scene, root);
+    installSoundLab(scene, root);
     let active = 'main', tagging = false;
     // Розмічає кожен елемент панелі вкладкою й ховає чужі. Викликається й після перебудови вмісту панелі.
     const retag = () => {
@@ -70,7 +73,7 @@ function installDevPanel(scene, panel) {
         for (const b of bar.querySelectorAll('[data-devtab-btn]')) b.classList.toggle('on', /** @type {HTMLElement} */ (b).dataset.devtabBtn === active);
         tagging = false;
     };
-    const select = id => { active = id; root.classList.toggle('dev-side',id==='filter'); if (id === 'stats') renderClassStats(statsBox, cfg); if (id === 'tuning') showTuning(); retag(); };
+    const select = id => { active = id; root.classList.toggle('dev-side',id==='filter'||id==='sound'); if (id === 'stats') renderClassStats(statsBox, cfg); if (id === 'tuning') showTuning(); retag(); };
     bar.addEventListener('click', ev => {
         const id = /** @type {HTMLElement} */ (ev.target).closest?.('[data-devtab-btn]')?.getAttribute('data-devtab-btn');
         if (id) { ev.stopPropagation(); select(id); }
