@@ -703,3 +703,10 @@ body:has(#combat-animation-lab) #trancehud{display:none!important;}
 .vs-reveal{max-height:none;}
 .vs-stage{height:140px;}
 .loot-overlay:has(.reveal-squad) .vs-reveal{padding-bottom:180px;}
+
+#panel.dev-modal.dev-side{left:auto;right:20px;top:20px;transform:none;width:min(460px,calc(100vw - 40px));max-height:calc(100vh - 40px)}
+body:has(#panel.dev-side:not(.hidden)) #dev-backdrop{background:transparent}
+.filter-dev,.sound-dev{display:grid;gap:8px;padding:12px}
+.filter-dev label,.sound-dev label{display:grid;grid-template-columns:9em minmax(0,1fr) auto;align-items:center;gap:8px}
+.filter-dev output,.sound-dev output{min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+.lab-actions{display:flex;gap:6px;flex-wrap:wrap}
