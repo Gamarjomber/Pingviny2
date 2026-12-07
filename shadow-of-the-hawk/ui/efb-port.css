@@ -355,8 +355,10 @@ body:has(#efb-hud) #help{display:none}
 .efb-portrait-ornate::after{filter:brightness(.80) saturate(.70);border-width:var(--edge);border-image:url(@@EFB_UI:ui/f_spike_joined.png@@) 290 282 291 282/var(--edge) stretch}
 .efb-portrait-ornate img{box-sizing:border-box;padding:33px 6px 0;object-position:center top;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);clip-path:polygon(25px 0,calc(100% - 25px) 0,100% 25px,100% calc(100% - 25px),calc(100% - 25px) 100%,25px 100%,0 calc(100% - 25px),0 25px);background:#201c18 url(@@EFB_UI:ui/leather.png@@) center/920px 940px}
 .efb-portrait-small::after{border-width:8px;border-image:var(--ui-slot) 70/8px stretch}
-.efb-portrait-small img,.efb-portrait-dialogue img{clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%)}
-.efb-portrait-dialogue.reaction-frame img{inset:0;width:100%;height:100%}
+.efb-portrait-small img{clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%)}
+/* The opening follows the inner bevel of the 11px nine-slice frame. */
+.ui-skin .reaction-frame.efb-portrait-dialogue{background:transparent}
+.efb-portrait-dialogue.reaction-frame img{inset:0;width:100%;height:100%;clip-path:polygon(13px 6px,calc(100% - 13px) 6px,calc(100% - 6px) 13px,calc(100% - 6px) calc(100% - 13px),calc(100% - 13px) calc(100% - 6px),13px calc(100% - 6px),6px calc(100% - 13px),6px 13px)}
 .ui-skin .reaction-frame.efb-portrait-dialogue::after{inset:0;border-image-width:11px}
 .hero-dossier .dossier-art .efb-portrait{width:100%;flex:1;min-height:180px}
 .hero-dossier .dossier-art .efb-portrait img{object-position:center top}
