@@ -1,5 +1,10 @@
 # Changelog
 
+## Alpha 0.82.2 UI acceptance fixes
+
+- Moved loot notifications clear of the Style Meter and moved the class and level tag next to the hero name in L.
+- Aligned the displayed style gauge with the exact rank thresholds.
+
 ## Alpha 0.82.2 UI recomposition
 
 - Reorganized L around the roster, selected equipment and bag, character portrait and stats, and compact ability cards with live rank changes.

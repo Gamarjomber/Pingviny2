@@ -20,7 +20,8 @@ function createTranceHud(scene, hud) {
     let lastScore = -1;
     function render() {
         const rank = trance.rank;
-        const value = Math.round(trance.value);
+        // Keep the displayed gauge below the next threshold until the live rank changes.
+        const value = Math.floor(trance.value);
         if (rank.name !== lastRank) {
             lastRank = rank.name;
             const next = TRANCE_RANKS[TRANCE_RANKS.indexOf(rank) + 1];

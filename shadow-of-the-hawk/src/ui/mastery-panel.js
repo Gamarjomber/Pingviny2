@@ -190,7 +190,7 @@ function installMasteryPanel(scene){
         const column=cx('section','efb-squad-portrait');
         const frame=cx('div','spk efb-portrait-frame');
         const portrait=cx('img');portrait.src=HERO_DOSSIERS[unitCls(u)]?.portrait??'';portrait.alt=catName(u);portrait.draggable=false;
-        frame.append(portrait,cx('span','tag',`${HERO_CLASSES[unitCls(u)].name} · ${LT('level',u.perk?.level??1)}`));
+        frame.append(portrait);
         if (lootOn()) gearDrop(frame,u);
         column.append(frame,upgradeButton(u),statsColumn(u));
         return column;
@@ -198,7 +198,9 @@ function installMasteryPanel(scene){
     const perksColumn=u=>{
         const column=cx('section','efb-squad-detail');
         const profile=HERO_DOSSIERS[unitCls(u)];
-        column.append(cx('h2','',catName(u)),cx('p','efb-squad-motto m',profile?.motto??''));
+        const heading=cx('div','efb-hero-heading');
+        heading.append(cx('h2','',catName(u)),cx('span','tag',`${HERO_CLASSES[unitCls(u)].name} · ${LT('level',u.perk?.level??1)}`));
+        column.append(heading,cx('p','efb-squad-motto m',profile?.motto??''));
         const ranks=Object.entries(u.perk?.ranks??{}).filter(([id,level])=>level>0&&PERK_BY_ID[id]);
         const offers = m.pending?.units.includes(u) ? [...perkPool(u),...perkPool(u,true),...(u.perk?.offer??[]).map(id=>PERK_BY_ID[id]).filter(Boolean)] : [];
         const available=new Set(offers.map(def=>def.id));

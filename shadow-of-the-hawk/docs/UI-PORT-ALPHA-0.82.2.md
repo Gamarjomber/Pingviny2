@@ -38,3 +38,7 @@ The original HTML serves as an art reference. The L screen groups the roster, se
 The lower HUD presents the deploy command, equipment, XP, the L shortcut, the leader ability and dash in one strip. The timer and Style Meter keep their existing positions and behavior. The dialogue preserves its original speaker anchor and gives lines more width.
 
 An isolated Chrome run through Endless captured all changed views at 1920 × 1080 in Belarusian. The capture staged combat through the existing enemy and damage handlers and opened actual boss treasure. Browser verification also exercised inventory transfers and cursed slot restrictions, keyboard offer confirmation, independently scrolling abilities, the integrated L button, 1280 × 720 scaling and cleanup on return to the menu.
+
+## Acceptance fixes
+
+Loot notifications anchor at the lower left. In L the class and level tag sits beside the hero name, outside the portrait. The style gauge uses the integer part of the current style value, so it displays a threshold only after the actual value reaches it. The score is a cumulative total. The current rank multiplier applies to newly earned points, while rank depends on the live style value and can decay.
