@@ -1,5 +1,11 @@
 # Changelog
 
+## Alpha 0.82.2 Game Feel Polish
+
+- Replaced the forest screen overlays and pulsing lights with shaded terrain, local light at existing sources and warm tints on nearby units.
+- Kept burning and slow cues visible together and guarded the boss telegraph when the attack has no lunge phase.
+- Reduced repeat work in the effect pool, combat audio and the HUD while retaining live item cooldowns.
+
 ## Alpha 0.82.2 Final UI Corrections
 
 - Reorganized the character view around full-body artwork, current vitals, stats and learned abilities.

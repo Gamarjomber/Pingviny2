@@ -184,10 +184,10 @@ function bindCombatAudio(scene,bus){
     const master=ctx.createGain(),limiter=ctx.createDynamicsCompressor(),voices=new Set(),recent=new Map(),shuffle=new Map(),steps=new Map();
     const mixes={combat:.82,impact:.63,skill:.91,steps:.29,foley:.54,reward:.82,ambient:.18};
     const limits={combat:12,impact:14,skill:10,steps:9,foley:6,reward:7,ambient:1};
-    const channels={};for(const [k,v] of Object.entries(mixes)){const g=ctx.createGain();g.gain.value=v;g.connect(master);channels[k]=g;}
+    const channels={},voiceCount={};for(const [k,v] of Object.entries(mixes)){const g=ctx.createGain();g.gain.value=v;g.connect(master);channels[k]=g;voiceCount[k]=0;}
     master.gain.value=getCombatEffectsVolume()*.72;master.connect(limiter);limiter.threshold.value=-2;limiter.knee.value=2;limiter.ratio.value=12;limiter.attack.value=.002;limiter.release.value=.13;limiter.connect(ctx.destination);
     let cache=EFB_AUDIO_CACHE.get(ctx);if(!cache){cache=new Map();EFB_AUDIO_CACHE.set(ctx,cache);}
-    let closed=false,suspended=false,serial=0,lastXp=-Infinity,lastWind=-Infinity,lastClock=null;
+    let volume=combatEffectsVolume,closed=false,suspended=false,serial=0,lastXp=-Infinity,lastWind=-Infinity,lastClock=null;
     const buffers=new Map();
     const load=name=>{if(!cache.has(name)){const p=Promise.resolve().then(()=>{const uri=COMBAT_AUDIO_FILES[name];if(!uri)throw new Error('Missing audio '+name);const b64=uri.slice(uri.indexOf(',')+1);const str=atob(b64),raw=new Uint8Array(str.length);for(let i=0;i<str.length;i++)raw[i]=str.charCodeAt(i);return ctx.decodeAudioData(raw.buffer);});cache.set(name,p);p.catch(()=>cache.delete(name));}return cache.get(name).then(b=>{if(!closed)buffers.set(name,b);});};
     const eager=[...new Set(Object.entries(EFB_AUDIO_BANKS).filter(([k])=>!k.startsWith('step_')||/step_(dirt|grass|stone|beast)_/.test(k)).flatMap(([,a])=>a)),...Object.keys(COMBAT_AUDIO_FILES)];let next=0;const queue=[...new Set(eager)];for(let i=0;i<4;i++)(async()=>{while(!closed&&next<queue.length){try{await load(queue[next++]);}catch{}}})();
@@ -198,7 +198,7 @@ function bindCombatAudio(scene,bus){
         const cam=scene.cameras.main.worldView,dx=x-cam.centerX,dy=y-cam.centerY,d=Math.hypot(dx/(cam.width*.55||1),dy/(cam.height*.55||1));if(category!=='reward'&&d>1.55)return false;
         const now=ctx.currentTime,tag=e.audioGroup??(key+':'+(e.unitId??(Math.floor(x/34)+':'+Math.floor(y/34))));
         if(now-(recent.get(tag)??-Infinity)<interval)return false;
-        const active=[...voices];if(active.length>=52||(priority<2&&active.length>=40)||(priority===0&&active.length>=28)||active.filter(v=>v.category===category).length>=limits[category])return false;
+        if(voices.size>=52||(priority<2&&voices.size>=40)||(priority===0&&voices.size>=28)||voiceCount[category]>=limits[category])return false;
         const name=choose(key),buffer=buffers.get(name);if(!buffer)return false;
         if(recent.size>512){for(const [k,v] of recent)if(now-v>3)recent.delete(k);if(recent.size>512)recent.clear();}recent.set(tag,now);
         const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();source.buffer=buffer;
@@ -206,7 +206,7 @@ function bindCombatAudio(scene,bus){
         source.playbackRate.value=1+(Math.random()*2-1)*variation;
         const distance=category==='reward'?1:1/(1+1.8*d*d);gain.gain.value=Math.min(1.25,weight)*distance*(.94+Math.random()*.12);source.connect(gain);
         if(pan){pan.pan.value=category==='reward'?0:clamp(dx/(cam.width*.75||1),-.72,.72);gain.connect(pan);pan.connect(channels[category]);}else gain.connect(channels[category]);
-        const v={source,gain,pan,category};voices.add(v);source.onended=()=>{voices.delete(v);source.disconnect();gain.disconnect();pan?.disconnect();};source.start();serial++;return true;
+        const v={source,gain,pan,category};voices.add(v);voiceCount[category]++;source.onended=()=>{if(voices.delete(v))voiceCount[category]--;source.disconnect();gain.disconnect();pan?.disconnect();};source.start();serial++;return true;
     };
     const off=[
         bus.on('attack',e=>{if(e.kind==='heal'||e.leaderShot)return;play(e.classId,e,e.kind==='melee'?.63:.90,'combat',1,.07);}),
@@ -242,7 +242,7 @@ function bindCombatAudio(scene,bus){
         bus.on('statPoint',e=>play('stat',e,.7,'reward',3,.05)),
         bus.on('masteryUp',()=>{const u=scene.sim?.squad?.leader;if(u)play('levelup',u,.9,'reward',3,.4);})
     ];
-    const update=()=>{if(closed||suspended)return;const now=ctx.currentTime;master.gain.setTargetAtTime(combatEffectsVolume*.72,now,.05);const sim=scene.sim,q=sim?.squad;if(!q)return;const clock=sim.time??sim.enemies?.clock;if(clock===lastClock)return;const dt=lastClock===null?.016:Math.max(0,Math.min(.2,clock-lastClock));lastClock=clock;if(!(dt>0))return;const h=q.leader;if(!h||h.dead)return;
+    const update=()=>{if(closed||suspended)return;const now=ctx.currentTime;if(volume!==combatEffectsVolume){volume=combatEffectsVolume;master.gain.setTargetAtTime(volume*.72,now,.05);}const sim=scene.sim,q=sim?.squad;if(!q)return;const clock=sim.time??sim.enemies?.clock;if(clock===lastClock)return;const dt=lastClock===null?.016:Math.max(0,Math.min(.2,clock-lastClock));lastClock=clock;if(!(dt>0))return;const h=q.leader;if(!h||h.dead)return;
         const candidates=[h,...q.chain,...q.groups.flatMap(g=>g.units.filter(u=>u.mode==='travel'))];const mobs=(sim.enemies?.list??[]).filter(e=>!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<70).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)).slice(0,3);
         const alive=new Set();const foot=(u,enemy)=>{const id=(enemy?'e:':'u:')+(u.id??'leader');alive.add(id);let st=steps.get(id);if(!st){steps.set(id,{x:u.x,y:u.y,dist:Math.random()*7,serial:u.transferSerial});return;}const distance=Math.hypot(u.x-st.x,u.y-st.y);st.x=u.x;st.y=u.y;if(st.serial!==u.transferSerial||distance>42){st.serial=u.transferSerial;st.dist=0;return;}if(distance<.04)return;const speed=distance/dt,run=speed>48;st.dist+=distance;const stride=enemy?15:run?17:12;if(st.dist<stride)return;st.dist%=stride;let ground=worldSurfaceAt(sim.arena,u.x,u.y);if(enemy){const def=String(u.defId);ground=/wolf|boar|bear|beast/i.test(def)?'beast':/spider|insect/i.test(def)?'insect':/golem|guardian/i.test(def)?'golem':'creature';}play('step_'+ground+'_'+(run?'run':'walk'),u,enemy?.45:u===h?.85:.56,'steps',0,.14);};
         for(const u of candidates)if(!u.dead&&u.hp>0&&u.mode!=='down'&&u.mode!=='hold')foot(u,false);for(const e of mobs)foot(e,true);for(const id of steps.keys())if(!alive.has(id))steps.delete(id);

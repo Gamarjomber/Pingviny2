@@ -72,7 +72,10 @@ function efbInstallHud(scene, pauseButton) {
     gear.hidden = true;
     const gearSlots=new Map();
     const readyText={en:'Ready',ja:'発動可能',be:'Гатова',pl:'Gotowe',ru:'Готово',uk:'Готово'};
-    function renderGear(loot,time){
+    let gearRevision=-1,hasLoot=false;
+    function syncGear(loot){
+        if(gearRevision===loot.rev&&hasLoot===loot.enabled)return;
+        gearRevision=loot.rev;hasLoot=loot.enabled;
         const active=new Set();
         for(const hero of loot.enabled?loot.heroes():[]){
             for(const item of Object.values(hero.gear??{})){
@@ -90,19 +93,10 @@ function efbInstallHud(scene, pauseButton) {
                     progress.setAttribute('aria-label',lootItemName(item));
                     efbBindTooltip(node,()=>lootItemCard(item));
                     gear.lastElementChild.append(node);
-                    slot={node,label,progress,owner:null};
+                    slot={node,label,progress,owner:null,lastOwner:null};
                     gearSlots.set(item,slot);
                 }
-                const remaining=Math.max(0,(hero.phoenixReadyAt??0)-time);
-                const ready=remaining===0;
-                slot.node.classList.toggle('ready',ready);
-                slot.progress.value=slot.progress.max-remaining;
-                const text=ready?'✓':Math.ceil(remaining).toLocaleString(GAME_NUMBER_LOCALE);
-                if(slot.label.textContent!==text||slot.owner!==hero){
-                    slot.owner=hero;
-                    slot.label.textContent=text;
-                    slot.node.setAttribute('aria-label',`${lootCatName(hero)} · ${lootItemName(item)} · ${ready?readyText[GAME_LANGUAGE]:text+' s'}`);
-                }
+                slot.owner=hero;
             }
         }
         for(const [item,slot] of gearSlots){
@@ -113,6 +107,24 @@ function efbInstallHud(scene, pauseButton) {
         }
         gear.hidden=!gearSlots.size;
     }
+    function renderGear(loot,time){
+        syncGear(loot);
+        for(const [item,slot] of gearSlots){
+            const hero=slot.owner;
+            const remaining=Math.max(0,(hero.phoenixReadyAt??0)-time);
+            const ready=remaining===0;
+            const value=slot.progress.max-remaining;
+            if(slot.progress.value!==value)slot.progress.value=value;
+            const text=ready?'✓':Math.ceil(remaining).toLocaleString(GAME_NUMBER_LOCALE);
+            if(slot.label.textContent!==text||slot.lastOwner!==hero){
+                slot.lastOwner=hero;
+                slot.label.textContent=text;
+                slot.node.classList.toggle('ready',ready);
+                slot.node.setAttribute('aria-label',`${lootCatName(hero)} · ${lootItemName(item)} · ${ready?readyText[GAME_LANGUAGE]:text+' s'}`);
+            }
+        }
+    }
+    let abilityClass='';
     let last = -1;
     function renderCooldown(slot, seconds, total) {
         const label = slot.firstElementChild;
@@ -128,7 +140,7 @@ function efbInstallHud(scene, pauseButton) {
         command.hidden = !squad.tactical;
         renderCooldown(command, squad.sendCd, COMMAND_SEND_COOLDOWN);
         ability.hidden = !warrior.enabled;
-        ability.setAttribute('aria-label', tr('rc30.f.' + warrior.leaderClass));
+        if(abilityClass!==warrior.leaderClass){abilityClass=warrior.leaderClass;ability.setAttribute('aria-label',tr('rc30.f.'+abilityClass));}
         renderCooldown(ability, warrior.abilityCooldownLeft, warrior.abilityCooldown);
         renderCooldown(dash, squad.leader.dashCooldownLeft, squad.cfg.dashCooldown);
         renderGear(scene.sim.loot,scene.sim.time);

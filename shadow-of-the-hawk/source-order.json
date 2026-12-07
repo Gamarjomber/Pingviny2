@@ -38,6 +38,7 @@
   "world/castle.js",
   "world/forest-generator.js",
   "data/arena-pack.js",
+  "world/lighting.js",
   "world/arena-pack.js",
   "engine/event-bus.js",
   "gameplay/formation-skills.js",

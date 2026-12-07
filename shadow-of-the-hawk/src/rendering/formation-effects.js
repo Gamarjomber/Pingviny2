@@ -110,9 +110,9 @@ function vfxPresentationPhase(key,p){
 }
 var FORMATION_EFFECT_TEXTURE = Object.freeze({hawkCleave:"hawk_cleave",hawkWhirl:"hawk_whirl",hawkExcalCall:"hawk_excal_call",bossStomp:"landing",bossWall:"landing",guardArc:"knight_bash",shield:"knight_bash",cleave:"cleave",impact:"hit",duel:"samurai_arc",cross:"cross",shadow:"rogue_flurry",warriorSpin:"warrior_spin",samuraiF:"samurai_arc",volley:"hunter_volley",inferno:"mage_tornado",flameJet:"mage_breath",holyPillar:"holy_pillar",bardBurst:"bard_burst",rifleHit:"bullet_impact",snare:"snare",fire:"fire",holy:"holy",shot:"shot",pierce:"shot",arrow:"arrow",song:"field_song",meteor:"meteor",smoke:"smoke",aegis:"aegis",quickdraw:"quickdraw",perkLevel:"levelup",perkArc:"electric",perkExposed:"exposed",perkStun:"stun",perkFracture:"fracture",perkRage:"heat",perkWave:"landing"});
 var CombatArtPool = class {
-    constructor(scene, limit=48, depth=13){this.scene=scene;this.images=[];this.used=0;this.limit=limit;this.depth=depth;}
+    constructor(scene, limit=48, depth=13){this.scene=scene;this.images=[];this.used=0;this.visibleCount=0;this.limit=limit;this.depth=depth;}
     begin(){this.used=0;}
-    end(){for(let i=this.used;i<this.images.length;i++)this.images[i].setVisible(false);}
+    end(){for(let i=this.used;i<this.visibleCount;i++)this.images[i].setVisible(false);this.visibleCount=this.used;}
     inView(x,y,margin){
         const v=this.scene.cameras.main.worldView;
         return !v || v.width<=0 || (x>=v.x-margin&&x<=v.right+margin&&y>=v.y-margin&&y<=v.bottom+margin);
@@ -127,7 +127,11 @@ var CombatArtPool = class {
         const img=this.images[idx]??(this.images[idx]=this.scene.add.image(x,y,texture).setDepth(this.depth));
         if(img.texture.key!==texture)img.setTexture(texture);
         img.setPosition(x,y).setRotation(angle).setAlpha(alpha).setVisible(true).setFlipY(!!flipY);
-        applyVfxSprite(img,key,width,height);
+        const shape=img.__vfxShape;
+        if(!shape||shape.key!==key||shape.width!==width||shape.height!==height||shape.texture!==texture){
+            applyVfxSprite(img,key,width,height);
+            img.__vfxShape={key,width,height,texture};
+        }
         return true;
     }
     paint(f,p,visibility=1){

@@ -297,7 +297,14 @@ var SquadView = class {
             else
                 s.setFlipX(a.flip);
         }
-        return s.setAlpha(a.alpha).setDepth(a.depth ?? 10).setAngle(a.angle ?? 0).setScale(d), a.flash ? (s.tintMode = PhaserEngine.TintModes.FILL, s.setTint(16777215)) : a.tint === void 0 ? (s.tintMode = PhaserEngine.TintModes.MULTIPLY, s.clearTint()) : (s.tintMode = PhaserEngine.TintModes.MULTIPLY, s.setTint(a.tint)), true;
+        s.setAlpha(a.alpha).setDepth(a.depth??10).setAngle(a.angle??0).setScale(d);
+        const tint=a.tint??worldActorTint(this.scene,n,r);
+        if(s.__worldTint!==tint){
+            s.tintMode=PhaserEngine.TintModes.MULTIPLY;
+            if(tint===undefined)s.clearTint();else s.setTint(tint);
+            s.__worldTint=tint;
+        }
+        return true;
     }
     // Копія мага: напівпрозорий вогняний двійник лідера.
     drawClone(c) {

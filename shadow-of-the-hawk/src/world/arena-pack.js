@@ -89,7 +89,7 @@ function preloadPackArena(scene, name) {
 /** Малює арену: земля → оклюдери з Y-сортуванням → анімований вогонь → крони поверх усього → віньєтка. */
 function drawPackArena(scene, arena) {
     const name = arena.pack, data = ARENA_PACK[name], k = ARENA_ART_SCALE, key = suffix => `arena_${name}_${suffix}`;
-    scene.add.image(0, 0, key(`ground`)).setOrigin(0, 0).setScale(k).setDepth(0);
+    shadeWorldGround(scene,scene.add.image(0,0,key('ground')).setOrigin(0).setScale(k).setDepth(0));
     data.occluders.forEach(([, x, y, sortY], i) => {
         scene.add.image(x * k, y * k, key(`o${i}`)).setOrigin(0, 0).setScale(k).setDepth(arenaSortDepth(arena, sortY * k) - 1e-6);
     });
@@ -105,29 +105,12 @@ function drawPackArena(scene, arena) {
         sprite.setDepth(arenaSortDepth(arena, pivot[2] * k) + 1e-6);
         sprite.play({key: animKey, startFrame: Math.floor(Math.random() * fx.frames)});
     }
-    // Мерехтіння світла ±10 % поверх запеченого (адитивне сяйво кольору вогню арени).
-    if (!scene.textures.exists(`arena_glow`)) {
-        const t = scene.textures.createCanvas(`arena_glow`, 128, 128), c = t.getContext(), g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-        g.addColorStop(0, `rgba(255,255,255,1)`); g.addColorStop(1, `rgba(255,255,255,0)`);
-        c.fillStyle = g; c.fillRect(0, 0, 128, 128); t.refresh();
-    }
-    for (const [x, y, radius, color] of data.lights) {
-        const glow = scene.add.image(x * k, y * k, `arena_glow`).setDepth(10.85).setBlendMode(PhaserEngine.BlendModes.ADD)
-            .setTint((color[0] << 16) | (color[1] << 8) | color[2]).setAlpha(.07).setDisplaySize(radius * k * 2, radius * k * 2);
-        scene.tweens.add({targets: glow, scale: glow.scale * 1.1, alpha: .1, duration: 380 + Math.random() * 260, yoyo: true, repeat: -1, ease: `Sine.easeInOut`});
-    }
+    for(const [x,y,radius,color] of data.lights)addWorldLight(scene,x*k,y*k,radius*k,color[0]<<16|color[1]<<8|color[2]);
     // Крони над краями арени: поверх персонажів, легкий паралакс ×1.1 (вирівняно по центру арени).
     const view = {w: scene.cameras.main.width / 3, h: scene.cameras.main.height / 3};
     scene.add.image(-.1 * (arena.width / 2 - view.w / 2), -.1 * (arena.height / 2 - view.h / 2), key(`fg`)).setOrigin(0, 0).setScale(k)
         .setScrollFactor(1.1).setDepth(10.9);
-    // Віньєтка: затемнення до ×0.45 від 55 % радіуса.
-    const vkey = `arena_vignette`, cam = scene.cameras.main;
-    if (!scene.textures.exists(vkey)) {
-        const t = scene.textures.createCanvas(vkey, 256, 256), c = t.getContext(), g = c.createRadialGradient(128, 128, 0, 128, 128, 181);
-        g.addColorStop(0, `rgba(0,0,0,0)`); g.addColorStop(.55, `rgba(0,0,0,0)`); g.addColorStop(1, `rgba(0,0,0,0.55)`);
-        c.fillStyle = g; c.fillRect(0, 0, 256, 256); t.refresh();
-    }
-    scene.add.image(cam.width / 2, cam.height / 2, vkey).setScrollFactor(0).setDepth(189).setDisplaySize(cam.width, cam.height);
+
 }
 // RC37.95: Endless більше не перемикає арени — одна велика локація (процедурний ліс). Арени пака — для кампанії.
 var ENDLESS_ARENA_CYCLE = [`forest`];
@@ -187,7 +170,7 @@ function preloadPackZones(scene, world) { for (const z of world?.zones ?? []) if
 function drawPackZone(scene, world, z) {
     const name = z.pack, data = ARENA_PACK[name], k = ARENA_ART_SCALE, key = suffix => `arena_${name}_${suffix}`, ox = z.rect.x, oy = z.rect.y;
     if (!data || !scene.textures.exists(key('ground'))) return;
-    scene.add.image(ox, oy, key('ground')).setOrigin(0, 0).setScale(k).setDepth(.55);
+    shadeWorldGround(scene,scene.add.image(ox,oy,key('ground')).setOrigin(0).setScale(k).setDepth(.55));
     // Краї арени м'яко тонуть у землі лісу (колір GLADE_LOOK.ground).
     const F = ARENA_ZONE.feather, c = 0x121318, w = z.rect.w, h = z.rect.h, fade = scene.add.graphics().setDepth(.56);
     fade.fillGradientStyle(c, c, c, c, 1, 1, 0, 0).fillRect(ox, oy, w, F);
@@ -208,16 +191,7 @@ function drawPackZone(scene, world, z) {
         sprite.setDepth(arenaSortDepth(world, oy + pivot[2] * k) + 1e-6);
         sprite.play({key: animKey, startFrame: Math.floor(Math.random() * fx.frames)});
     }
-    if (!scene.textures.exists(`arena_glow`)) {
-        const t = scene.textures.createCanvas(`arena_glow`, 128, 128), cx = t.getContext(), g = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
-        g.addColorStop(0, `rgba(255,255,255,1)`); g.addColorStop(1, `rgba(255,255,255,0)`);
-        cx.fillStyle = g; cx.fillRect(0, 0, 128, 128); t.refresh();
-    }
-    for (const [x, y, radius, color] of data.lights) {
-        const glow = scene.add.image(ox + x * k, oy + y * k, `arena_glow`).setDepth(10.85).setBlendMode(PhaserEngine.BlendModes.ADD)
-            .setTint((color[0] << 16) | (color[1] << 8) | color[2]).setAlpha(.07).setDisplaySize(radius * k * 2, radius * k * 2);
-        scene.tweens.add({targets: glow, scale: glow.scale * 1.1, alpha: .1, duration: 380 + Math.random() * 260, yoyo: true, repeat: -1, ease: `Sine.easeInOut`});
-    }
+    for(const [x,y,radius,color] of data.lights)addWorldLight(scene,ox+x*k,oy+y*k,radius*k,color[0]<<16|color[1]<<8|color[2]);
     if (scene.textures.exists(key('fg'))) scene.add.image(ox, oy, key('fg')).setOrigin(0, 0).setScale(k).setDepth(10.9);
 }
 /** Після забігу — звільнити великі текстури арен (на наступний забіг арени інші). */

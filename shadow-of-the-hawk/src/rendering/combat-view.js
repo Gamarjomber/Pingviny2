@@ -242,7 +242,7 @@ var CombatView = class {
             if(t.dropLeft>0){this.tele.lineStyle(.7,0xa8a39b,.8).lineBetween(t.x,t.y-90,x,y-4);this.tele.lineStyle(1,0x918d75,.65).strokeCircle(t.x,t.y,def.radius+3);}
             if (n.depth !== depth) n.setDepth(depth);
             const hitAge=t.impact?this.sim.enemies.clock-t.impact.at:Infinity;
-            const tint=(t.samuraiMarkUntil??0)>this.sim.enemies.clock?0xff5050:hitAge<.075?0xffb5aa:0;
+            const tint=(t.samuraiMarkUntil??0)>this.sim.enemies.clock?0xff5050:hitAge<.075?0xffb5aa:worldActorTint(this.scene,t.x,t.y)??0;
             if(n.__enemyTint!==tint){
                 n.tintMode=PhaserEngine.TintModes.MULTIPLY;
                 if(tint)n.setTint(tint);else n.clearTint();
@@ -262,10 +262,10 @@ var CombatView = class {
             if((t.leaderVulnUntil??0)>clock)this.statusArt.stamp('fracture',t.x+6,iconY-1,0,8,8,.9);
             // Мітка мушкетерки: червоний приціл.
             if(t.gunMark){const r=def.radius+4,p=.5+.5*Math.sin(clock*6+t.id);this.tele.lineStyle(1.2,0xff3b3b,.65+.3*p).strokeCircle(t.x,t.y,r).lineBetween(t.x-r-3,t.y,t.x-r+3,t.y).lineBetween(t.x+r-3,t.y,t.x+r+3,t.y).lineBetween(t.x,t.y-r-3,t.x,t.y-r+3).lineBetween(t.x,t.y+r-3,t.x,t.y+r+3);}
-            if((t.burnUntil??0)>clock && key!=='heat')this.statusArt.stamp('heat',t.x,iconY+5,0,8,8,.85);
-            if(t.slowTime>0 && key!=='pin')this.statusArt.stamp('pin',t.x,t.y+4,0,10,6,.65);
+            if((t.burnUntil??0)>clock&&key!=='heat')this.statusArt.stamp('heat',t.x-def.radius*.45,t.y-4,0,9,10,.88);
+            if(t.slowTime>0&&key!=='pin')this.statusArt.stamp('pin',t.x+def.radius*.44,t.y+4,0,9,6,.72);
             if (t.state === `windup`) {
-                let e = ENEMY_DEFS[t.defId], n = e.lunge, r = e.ranged?n.triggerRange:e.speed * n.speedMult * n.duration, i = t.stateTime / n.windup;
+                const i=t.stateTime/(t.bossAttack?.windup??def.lunge?.windup??.3);
                 const a=t.bossAttack;
                 if(a){
                     const progress=Math.min(1,t.stateTime/a.windup), angle=Math.atan2(t.diry,t.dirx),g=this.bossTele;

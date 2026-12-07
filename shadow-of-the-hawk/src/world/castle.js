@@ -282,28 +282,6 @@ function drawForestDecor(scene, arena) {
         fontFamily: `monospace`, fontSize: `18px`, color: `#d9e5cd`, stroke: `#111`, strokeThickness: 3
     }).setOrigin(.5, 0).setDepth(3).setResolution(4).setAlpha(.9);
 }
-// RC37.68 — twilight atmosphere: cool colour grade, screen vignette and ground mist,
-// all presentation-only and deterministic from the run seed.
-function drawForestAtmosphere(scene, arena){
-    if(new URLSearchParams(location.search).get('world-grade')==='off')return;
-    const cam=scene.cameras.main, W=Math.max(2,cam.width||1366), H=Math.max(2,cam.height||768);
-    const grade=scene.add.graphics().setDepth(188).setScrollFactor(0);
-    grade.fillStyle(0x172b43,.09).fillRect(0,0,W,H);
-    const vkey=`forest_vignette`;
-    if(!scene.textures.exists(vkey)){
-        const t=scene.textures.createCanvas(vkey,256,256),c=t.getContext();
-        const g=c.createRadialGradient(128,128,30,128,128,190);
-        g.addColorStop(0,`rgba(4,7,12,0)`);g.addColorStop(.72,`rgba(4,7,12,0)`);g.addColorStop(1,`rgba(3,5,9,0.66)`);
-        c.fillStyle=g;c.fillRect(0,0,256,256);t.refresh();
-    }
-    scene.add.image(W/2,H/2,vkey).setScrollFactor(0).setDepth(189).setDisplaySize(W,H);
-    const fog=scene.add.graphics().setDepth(1.4);
-    const frng=new SeededRandom((arena.seed^0x0d5c2e)>>>0);
-    for(let i=0;i<46;i++){
-        const x=frng.range(0,arena.width),y=frng.range(0,arena.height),r=frng.range(80,230);
-        fog.fillStyle(frng.next()<.5?0x1c2f22:0x24362a,frng.range(.05,.12)).fillEllipse(x,y,r*2,r*.62);
-    }
-}
 // RC37.68 — each POI is a real location: the main structure is drawn exactly on its
 // collider (z.building), with matching props and a ground accent. Props stay non-blocking.
 function drawZoneStructure(scene, z, rng){
@@ -343,7 +321,7 @@ function drawZoneStructure(scene, z, rng){
             for(let i=0;i<8;i++){const a=i*Math.PI/4;P(i%2?`rubble`:`stone`,cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.45,.9);}
             break;
         case `banditCamp`:
-            {const fire=(x,y)=>{glow.fillStyle(0xffa03a,.16).fillCircle(x,y,26);glow.fillStyle(0xff7a22,.30).fillCircle(x,y,15);g.fillStyle(0x5a2a10,1).fillTriangle(x-4,y+3,x+4,y+3,x,y-10);g.fillStyle(0xffd45a,1).fillTriangle(x-2,y+2,x+2,y+2,x,y-6);};
+            {const fire=(x,y)=>{addWorldLight(scene,x,y,53,0xcd8c4c);g.fillStyle(0x5a2a10,1).fillTriangle(x-4,y+3,x+4,y+3,x,y-10);g.fillStyle(0xffd45a,1).fillTriangle(x-2,y+2,x+2,y+2,x,y-6);};
             fire(cx+14,cy+24); P(`crate`,cx-24,cy+28); P(`barrel`,cx+26,cy-30); P(`chest`,cx+14,cy+34);}
             break;
         case `witchesHut`:
@@ -439,7 +417,7 @@ function drawExpeditionForest(scene,arena){
             if(d.x+dw<x||d.x-dw>x+w||d.y+dh<y||d.y-dh>y+h)continue;
             ctx.drawImage(s,Math.round(d.x-dw/2),Math.round(d.y-dh*.8),dw,dh);
         }
-        ctx.resetTransform();tex.refresh();scene.add.image(x,y,key).setOrigin(0).setDepth(.5);
+        ctx.resetTransform();tex.refresh();shadeWorldGround(scene,scene.add.image(x,y,key).setOrigin(0).setDepth(.5));
         scene.events.once(`shutdown`,()=>{if(scene.textures.exists(key))scene.textures.remove(key);});
     }
     // Дерева: колізія — лише стовбур (s.r), крона (s.vr) — малюнок над землею.
@@ -450,7 +428,7 @@ function drawExpeditionForest(scene,arena){
         const key=s.vr<29&&rng.next()<.35?pick(`pine`,4):`tree_${set.set}${Math.floor(rng.next()*set.n)}`;
         shadow.fillStyle(0x050608,.5).fillEllipse(s.x+3,s.y+2,s.vr*1.6,s.vr*.55);
         if(!has(key)){shadow.fillStyle(0x1d2a22,1).fillCircle(s.x,s.y-s.vr,s.vr);continue;}
-        const im=scene.add.image(s.x,s.y,`terrain_${key}`).setOrigin(.5,.94).setDepth(5);
+        const im=shadeWorldGround(scene,scene.add.image(s.x,s.y,`terrain_${key}`).setOrigin(.5,.94).setDepth(5),0xd6e0e9);
         im.setScale(s.vr*2.3/im.width);if(rng.next()<.5)im.setFlipX(true);
     }
     drawGladeWalls(scene,arena);
@@ -461,7 +439,6 @@ function drawExpeditionForest(scene,arena){
         scene.add.text(z.x,ty,z.name,{fontFamily:`monospace`,fontSize:`16px`,color:z.event?`#e8d58a`:`#d4c9ac`,stroke:`#171a13`,strokeThickness:3}).setOrigin(.5).setDepth(11).setResolution(2);
         if(z.event&&z.place)scene.add.text(z.x,ty+15,z.place,{fontFamily:`monospace`,fontSize:`11px`,color:`#a89f86`,stroke:`#171a13`,strokeThickness:3}).setOrigin(.5).setDepth(11).setResolution(2);
     }
-    drawForestAtmosphere(scene,arena);
 }
 // Стіни зон: камінь (аркова стіна з паку; бокові — кам'яний парапет), руїна (те саме, місцями нижче й з уламками), частокіл.
 function drawGladeWalls(scene,arena){
@@ -493,6 +470,8 @@ function drawGladeWalls(scene,arena){
 }
 
 function drawArena(scene, arena) {
+    scene.worldLightGrid=new Map();
+    scene.worldGradeEnabled=new URLSearchParams(location.search).get('world-grade')!=='off';
     if(arena.pack){drawPackArena(scene,arena);return;}
     if(arena.procedural){drawExpeditionForest(scene,arena);return;}
     createFloorTexture(scene);
