@@ -94,7 +94,7 @@ var SnakeDemoScene = class extends PhaserEngine.Scene {
         this.chainBar = new ChainBar(document.getElementById(`chainbar`), this.sim.squad);
         this.events.once(`shutdown`, () => this.chainBar.destroy());
         installLiveReactions(this);
-        installSquadDossier(this);
+        installCombatHud(this);
         installMasteryPanel(this);
         installLoot(this);
         this.panel = new SettingsPanel(document.getElementById(`panel`), this.cfg, {

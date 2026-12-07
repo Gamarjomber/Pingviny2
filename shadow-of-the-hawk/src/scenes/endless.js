@@ -122,7 +122,7 @@ var EndlessScene = class extends PhaserEngine.Scene {
         this.chainBar = new ChainBar(document.getElementById(`chainbar`), this.sim.squad, this.wing?.[0]??`knight`);
         this.events.once(`shutdown`, () => this.chainBar.destroy());
         installLiveReactions(this);
-        installSquadDossier(this);
+        installCombatHud(this);
         let n = document.getElementById(`gameover`);
         n.classList.remove(`show`);
         n.innerHTML = tr("613");

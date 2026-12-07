@@ -102,9 +102,9 @@ var ChainBar = class {
         cell.style.setProperty('--shape-ratio',String(width/height));
         cell.style.setProperty('--shape-size',`${480/width*100}% ${400/height*100}%`);
         cell.style.setProperty('--shape-pos',`${left/(480-width)*100}% ${top/(400-height)*100}%`);
-        cell.innerHTML = '<div class="hp-outline"><div class="hp-silhouette"></div></div><span class="hp-timer"></span><span class="hp-skill"></span><span class="mastery-level" style="position:absolute;left:0;top:0;font:10px monospace;color:#e8cf94;text-shadow:1px 1px #000;pointer-events:none"></span>';
+        cell.innerHTML = '<div class="hp-outline"><div class="hp-silhouette"></div></div><span class="hp-timer"></span><span class="hp-perks"></span><span class="mastery-level" style="position:absolute;left:0;top:0;font:10px monospace;color:#e8cf94;text-shadow:1px 1px #000;pointer-events:none"></span>';
         const timer = /** @type {HTMLElement} */ (cell.querySelector('.hp-timer'));
-        this.cells.set(entry.key, {cell,timer,last:''});
+        this.cells.set(entry.key, {cell,timer,last:'',perks:''});
         if((this.shakeUntil.get(entry.key) ?? 0)>performance.now()) this.animateShake(cell);
         return cell;
     }
@@ -114,10 +114,26 @@ var ChainBar = class {
         const hp = entry.fallen ? 0 : Math.max(0, Math.min(100, unit.hp / Math.max(1,unit.maxHp)*100));
         const pct = Math.round(hp*100)/100;
         const time = entry.fallen ? Math.ceil(unit.downTimeLeft) : group ? (group.pendingJoin ? '↪' : group.transit ? '➜' : this.squad.tactical ? '' : Math.ceil(group.timeLeft)+tr("344")) : '';
-        const title = `${entry.leader ? tr("345") : ''}${unit.name ? displayReactionName(unit) + ' · ' : ''}${HERO_CLASSES[entry.classId]?.name ?? entry.classId} ${Math.ceil(unit.hp)}/${unit.maxHp} · Lv ${unit.mastery?.level??1}`;
-        const ready = !entry.leader && !entry.fallen && (unit.skillCd ?? 2) <= 0;
-        const cast = !entry.leader && !entry.fallen && (unit.skillPose ?? 0)>0;
-        const key = `${pct}|${time}|${title}|${ready}|${cast}`;
+        const title = `${entry.leader ? tr("345") : ''}${unit.name ? displayReactionName(unit) + ' · ' : ''}${HERO_CLASSES[entry.classId]?.name ?? entry.classId} ${Math.ceil(unit.hp)}/${unit.maxHp} · Lv ${unit.perk?.level??1}`;
+        const learned = entry.fallen ? [] : Object.entries(unit.perk?.ranks??{}).filter(([id,level])=>level>0&&PERK_BY_ID[id]);
+        const perkKey = JSON.stringify(learned);
+        if(perkKey!==record.perks){
+            record.perks=perkKey;
+            const tray=record.cell.querySelector('.hp-perks');
+            const arc=Math.min(160,(learned.length-1)*24);
+            const icons=learned.map(([id,level],index)=>{
+                const icon=perkIconElement(id,12) ?? document.createElement('span');
+                if(!icon.className)icon.className='hp-perk-mark';
+                const angle=(-90-arc/2+(learned.length>1?index*arc/(learned.length-1):0))*Math.PI/180;
+                icon.style.setProperty('--perk-x',`${26+35*Math.cos(angle)}px`);
+                icon.style.setProperty('--perk-y',`${31+35*Math.sin(angle)}px`);
+                icon.title=`${perkText(PERK_BY_ID[id].name)} · ${level}`;
+                icon.dataset.learnedPerk=id;
+                return icon;
+            });
+            tray.replaceChildren(...icons);
+        }
+        const key = `${pct}|${time}|${title}`;
         if (record.last === key) return;
         record.last = key;
         record.cell.style.setProperty('--hp',`${pct}%`);
@@ -125,8 +141,6 @@ var ChainBar = class {
         record.cell.title = title;
         record.cell.setAttribute('aria-label',title);
         record.cell.classList.toggle('hp-pending',!!group?.pendingJoin);
-        record.cell.classList.toggle('hp-skill-ready',ready);
-        record.cell.classList.toggle('hp-skill-cast',cast);
         record.timer.textContent = String(time);
         record.cell.querySelector('.mastery-level').textContent=unit.perk&&unit.perk.level>1?`Lv${unit.perk.level}`:'';
     }

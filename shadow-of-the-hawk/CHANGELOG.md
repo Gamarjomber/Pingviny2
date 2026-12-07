@@ -1,5 +1,11 @@
 # Changelog
 
+## Alpha 0.82.2 UI final polish
+
+- Combined squad, inventory and upgrade actions in L and removed the standalone I screen.
+- Restored the reference offer layout and keyboard selection. The HUD renders learned perk icons and separates command, leader ability and dash readiness.
+- Rejoined the portrait frame cuts, tiled the original leather, and restored the settings slider handle and class stat cards.
+
 ## Alpha 0.82.2 UI port
 
 - Ported the supplied EFB menu, settings, pause, five encyclopedia tabs and combat HUD.

@@ -33,7 +33,8 @@ function perkStyleName(u){const id=Object.keys(u.perk?.ranks??{}).find(id=>PERK_
 function installMasteryPanel(scene){
     const m=scene.sim.mastery;m.enabled=true;
     const el=(tag,css='',text='')=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(text)e.textContent=text;return e;};
-    const panel=el('div','display:none;');panel.id='mastery-panel';
+    const panel=el('div','display:none;');panel.id='mastery-panel';panel.hidden=true;
+    const stopFit=efbFit(panel);
     // Шкала EXP і кнопка меню (внизу зліва).
     // RC37.90: шкала EXP — сегментована, з переливом; позначки — ціни наступних рівнів котів; світиться, коли можна прокачатись.
     const hud=el('div');hud.id='mastery-xp';hud.className='xp-hud';
@@ -51,65 +52,160 @@ function installMasteryPanel(scene){
     // три бафи стовпчиком, пергамент зі статами; внизу — вкладки котів кольором класу;
     // справа внизу — сумка: інвентар у правій нижній чверті екрана, речі перетягуються на героя.
     const kindColor={style:'#c58cff',aa:'#7fb8e8',perk:'#a9c98c',key:'#ffb04a'};
-    const unitCls=u=>u.classId||(u.lootLeader?'knight':'knight');
+    const unitCls=u=>lootClassOf(u);
     const catName=u=>u.name?displayReactionName(u):HERO_CLASSES[unitCls(u)].name;
     const hex=c=>'#'+c.toString(16).padStart(6,'0');
     const cx=(tag,cls='',text='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=='')e.textContent=text;return e;};
     const cbtn=(text,cls,onClick,disabled=false)=>{const b=cx('button',cls,text);b.type='button';b.disabled=disabled;b.onclick=e=>{e.stopPropagation();b.blur();if(!b.disabled){onClick();render(true);}};return b;};
-    let bagOpen=false,dragItem=null,tip=null;
+    let squadOpen=false,showOffer=false,ownsPause=false,selected=null,selectedOffer=null,dragItem=null,tip=null;
     const lootOn=()=>!!scene.sim.loot?.enabled;
     // Підказка-картка предмета біля курсора.
     const showTip=(item,ev)=>{hideTip();if(!item||typeof lootItemCard!=='function')return;tip=lootItemCard(item);tip.classList.add('lvl-tip');document.body.append(tip);moveTip(ev);};
     const moveTip=ev=>{if(!tip)return;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,ev.clientX+16)+'px';tip.style.top=Math.max(8,Math.min(innerHeight-h-8,ev.clientY-h/2))+'px';};
     const hideTip=()=>{tip?.remove();tip=null;};
-    // Плитка предмета: значок слоту в рамці кольору тиру; перетягується.
-    const itemTile=(item,{owner=null,slot=null}={})=>{
-        const t=cx('div','lvl-item'+(item?' tier-'+item.tier:' empty'));
-        if(!item){t.append(cx('span','lvl-item-icon','＋'),cx('small','',LT('itemSlot',LOOT_GEAR_SLOTS.indexOf(slot)+1)));return t;}
-        t.append(cx('span','lvl-item-icon',lootItemIcon(item)),cx('small','',lootItemName(item)));
-        if(item.up)t.append(cx('b','lvl-item-up','+'+item.up));
-        if(item.curse)t.append(cx('b','lvl-item-lock','🔒'));
-        t.onmouseenter=e=>showTip(item,e);t.onmousemove=moveTip;t.onmouseleave=hideTip;
-        const movable=!owner||(!item.curse&&item.tier!=='common');
-        if(movable){
-            t.draggable=true;
-            t.ondragstart=e=>{dragItem={item,owner};hideTip();e.dataTransfer.setData('text/plain',String(item.uid));e.dataTransfer.effectAllowed='move';panel.classList.add('dragging');markTargets(item);};
-            t.ondragend=()=>{dragItem=null;panel.classList.remove('dragging');markTargets(null);};
-        }
-        // Клік по речі в сумці — вдягнути на поточного кота (якщо пасує).
-        if(!owner)t.onclick=e=>{e.stopPropagation();const u=m.pending?.unit;if(u&&lootCompatible(u,item)&&scene.sim.loot.equip(u,item)){hideTip();render(true);}};
-        return t;
+    // Equipment and the shared bag use the same commands as the loot system.
+    const roster = () => lootOn() ? scene.sim.loot.allHeroes() : [scene.sim.squad.leader, ...scene.sim.squad.aliveUnits(), ...scene.sim.squad.fallen];
+    const selectHero = u => {
+        selected = u;
+        if (m.pending?.units.includes(u)) m.select(u);
+        showOffer = false;
+        render(true);
     };
-    // Під час перетягування підсвічуються слоти, куди річ пасує.
-    const markTargets=item=>{for(const s of panel.querySelectorAll('[data-drop-slot]')){const u=m.pending?.unit;s.classList.toggle('drop-ok',!!item&&!!u&&!u.gear?.[s.dataset.dropSlot]?.curse&&u.gear?.[s.dataset.dropSlot]!==item);}panel.querySelector('.lvl-hero')?.classList.toggle('drop-ok',!!item&&!!m.pending?.unit&&lootCompatible(m.pending.unit,item));};
-    const dropOnHero=(e,u,key=null)=>{e.preventDefault();e.stopPropagation();const d=dragItem;dragItem=null;panel.classList.remove('dragging');markTargets(null);if(!d||!u)return;const L=scene.sim.loot;if(d.owner){if(d.owner===u)return;if(!L.unequip(d.owner,d.item))return;}if(lootCompatible(u,d.item))L.equip(u,d.item,false,key);render(true);};
-    const acceptDrop=(el,fn)=>{el.ondragover=e=>{if(dragItem){e.preventDefault();e.dataTransfer.dropEffect='move';}};el.ondrop=fn;};
-    // ── Колонка героя ──
-    const heroColumn=u=>{
-        const col=cx('section','lvl-hero'),cls=unitCls(u),color=hex(HERO_CLASSES[cls].color);col.style.setProperty('--cls',color);
-        const head=cx('header','lvl-hero-head');
-        head.append(cx('strong','',catName(u)),cx('small','',`${HERO_CLASSES[cls].name}${u===scene.sim.squad.leader?' · '+perkUi('leader'):''}`),cx('span','lvl-hero-level',LT('level',u.perk?.level??1)));
-        const stage=cx('div','lvl-stage');const img=cx('img','lvl-portrait');img.src=HERO_DOSSIERS[cls]?.portrait??'';img.alt='';img.draggable=false;
-        stage.append(cx('div','lvl-glow'),img,cx('div','lvl-pedestal'));
-        col.append(head,stage);
-        if(lootOn()){
-            const slots=cx('div','lvl-slots');
-            for(const slot of LOOT_GEAR_SLOTS){const item=u.gear?.[slot]??null,cell=itemTile(item,{owner:u,slot});cell.dataset.dropSlot=slot;acceptDrop(cell,e=>dropOnHero(e,u,slot));slots.append(cell);}
-            col.append(slots);
-            acceptDrop(col,e=>dropOnHero(e,u));
-        }
-        // Уже взяті картки: компактні значки під героєм.
-        const owned=cx('div','lvl-owned');
-        owned.append(cx('span','lvl-owned-style',`${perkUi('style')}: ${perkStyleName(u)}`));
-        for(const id of Object.keys(u.perk?.ranks??{}).filter(id=>PERK_BY_ID[id]&&PERK_BY_ID[id].kind!=='style')){const d=PERK_BY_ID[id],chip=cx('span','lvl-chip'),icon=perkIconElement(id,18);chip.style.borderColor=kindColor[d.kind];if(icon)chip.append(icon);chip.append(d.max>1?String(u.perk.ranks[id]):'');chip.title=`${perkText(d.name)}${d.max>1?` ${u.perk.ranks[id]}/${d.max}`:''}`;owned.append(chip);}
-        col.append(owned);
-        return col;
+    const stopDrag = () => {
+        dragItem = null;
+        for (const target of panel.querySelectorAll('.drop')) target.classList.remove('drop');
     };
+    const targetSlot = (u, key) => {
+        const L = scene.sim.loot;
+        if (!dragItem || !lootCompatible(u, dragItem)) return null;
+        const owner = L.ownerOf(dragItem);
+        if (owner === u && !key) return null;
+        const slot = L.pickSlot(u, key);
+        return slot && u.gear?.[slot] !== dragItem ? slot : null;
+    };
+    const acceptDrop = (el, allowed, action) => {
+        el.ondragover = event => {
+            if (!dragItem) return;
+            event.stopPropagation();
+            if (!allowed()) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            el.classList.add('drop');
+        };
+        el.ondragleave = () => el.classList.remove('drop');
+        el.ondrop = event => {
+            if (!dragItem) return;
+            event.preventDefault();event.stopPropagation();
+            if (allowed()) action();
+            stopDrag();render(true);
+        };
+    };
+    const gearDrop = (el,u,key=null) => acceptDrop(el,()=>!!targetSlot(u,key),()=>{
+        const L=scene.sim.loot,item=dragItem,slot=targetSlot(u,key);
+        const owner=L.ownerOf(item);
+        if (owner && !L.unequip(owner,item)) return;
+        if (L.equip(u,item,false,slot)) selected=u;
+    });
+    const itemTile = (item, owner=null, slot=null) => {
+        const tile=cx('button','slot hov'+(item?'':' empty'),item?lootItemIcon(item):'+');
+        tile.type='button';
+        if (owner) {tile.dataset.dropSlot=slot;gearDrop(tile,owner,slot);}
+        if (!item) {tile.setAttribute('aria-label',LT('itemSlot',LOOT_GEAR_SLOTS.indexOf(slot)+1));return tile;}
+        tile.dataset.itemId=String(item.uid);
+        tile.style.setProperty('--item-color',LOOT_TIER_COLOR[item.tier]);
+        tile.setAttribute('aria-label',lootItemName(item));
+        if (item.up) tile.append(cx('small','lvl-item-up','+'+item.up));
+        if (item.curse) tile.append(cx('small','lvl-item-lock','🔒'));
+        tile.onmouseenter=event=>showTip(item,event);tile.onmousemove=moveTip;tile.onmouseleave=hideTip;
+        tile.draggable=!owner||(!item.curse&&item.tier!=='common');
+        if (tile.draggable) {
+            tile.ondragstart=event=>{dragItem=item;hideTip();event.dataTransfer.setData('text/plain',String(item.uid));event.dataTransfer.effectAllowed='move';};
+            tile.ondragend=stopDrag;
+        }
+        if (owner) tile.oncontextmenu=event=>{event.preventDefault();event.stopPropagation();if(scene.sim.loot.unequip(owner,item))render(true);};
+        else tile.onclick=()=>{if(selected&&scene.sim.loot.equip(selected,item))render(true);};
+        return tile;
+    };
+    const progressBar=(value,color)=>{
+        const bar=cx('div','bar'),fill=cx('i');
+        fill.style.width=`${Math.max(0,Math.min(100,value))}%`;fill.style.setProperty('--t',color);
+        bar.append(fill);return bar;
+    };
+    const silhouette=(u,width,height)=>{
+        const cls=unitCls(u),icon=cx('div','cat'),mask=cx('div');
+        icon.style.width=`${width}px`;icon.style.height=`${height}px`;
+        mask.style.backgroundColor=hex(HERO_CLASSES[cls].color);
+        mask.style.maskImage=`url("${spriteFrames[cls][0]}")`;
+        icon.append(mask);return icon;
+    };
+    const canUpgrade=u=>m.pending?.units.includes(u)&&m.affordable(u);
+    const upgradeButton=u=>cbtn(`▲ ${m.costFor(u)} XP`,'efb-upgrade hov'+(canUpgrade(u)?' ok':''),()=>{
+        selected=u;m.select(u);selectedOffer=null;showOffer=true;
+    },!m.pending?.units.includes(u));
+    const rosterColumn = heroes => {
+        const left=cx('section','efb-squad-roster');
+        for (const u of heroes) {
+            const row=cx('div',`fx ${u===selected?'gold':'dk'} efb-roster-row`);
+            row.dataset.unit=String(u.id);
+            row.style.setProperty('--p','4px 6px');
+            const pick=cbtn('','efb-hero-pick hov',()=>selectHero(u));
+            pick.setAttribute('aria-pressed',String(u===selected));
+            const meta=cx('div','efb-hero-meta'),name=cx('div','efb-hero-name');
+            name.append(cx('span','',catName(u)),cx('small','m',LT('level',u.perk?.level??1)));
+            meta.append(name,progressBar(100*u.hp/Math.max(1,u.maxHp),u.hp/u.maxHp<.3?'#e0453a':hex(HERO_CLASSES[unitCls(u)].color)));
+            pick.append(silhouette(u,46,54),meta);row.append(pick);
+            if(lootOn()){
+                for(const slot of LOOT_GEAR_SLOTS)row.append(itemTile(u.gear?.[slot],u,slot));
+                gearDrop(row,u);
+            }
+            row.append(upgradeButton(u));left.append(row);
+        }
+        if (lootOn()) left.append(bagPanel());
+        return left;
+    };
+    const portraitColumn=u=>{
+        const column=cx('section','efb-squad-portrait');
+        const frame=cx('div','spk efb-portrait-frame');
+        const portrait=cx('img');portrait.src=HERO_DOSSIERS[unitCls(u)]?.portrait??'';portrait.alt=catName(u);portrait.draggable=false;
+        frame.append(portrait,cx('span','tag',`${HERO_CLASSES[unitCls(u)].name} · ${LT('level',u.perk?.level??1)}`));
+        if (lootOn()) gearDrop(frame,u);
+        column.append(frame,upgradeButton(u),statsColumn(u));
+        return column;
+    };
+    const perksColumn=u=>{
+        const column=cx('section','efb-squad-detail');
+        const profile=HERO_DOSSIERS[unitCls(u)];
+        column.append(cx('h2','',catName(u)),cx('p','efb-squad-motto m',profile?.motto??''));
+        if (lootOn()) {
+            const equipment=cx('div','efb-squad-equipment');
+            for (const slot of LOOT_GEAR_SLOTS) {
+                const item=u.gear?.[slot],card=cx('article','fx dk efb-equipment-card');
+                card.style.setProperty('--p','4px 8px');
+                const body=item?lootItemCard(item):cx('p','m',LT('none'));
+                card.append(itemTile(item,u,slot),body);gearDrop(card,u,slot);equipment.append(card);
+            }
+            column.append(equipment);
+        }
+        const head=cx('div','h',tr('408'));
+        const learned=Object.entries(u.perk?.ranks??{}).filter(([id,level])=>level>0&&PERK_BY_ID[id]);
+        head.append(cx('span','m',String(learned.length)));column.append(head);
+        const list=cx('div','list efb-learned-perks');
+        for(const [id,level] of learned){
+            const def=PERK_BY_ID[id],card=cx('article','fx dk efb-learned-card');
+            card.style.setProperty('--p','8px 12px');
+            const icon=perkIconElement(id,54);if(icon)card.append(icon);
+            const text=cx('div');text.append(cx('strong','',perkText(def.name)),cx('small','m',`${level} / ${def.max}`),cx('p','',perkDescribe(def,level)));
+            card.append(text);list.append(card);
+        }
+        column.append(list);
+        return column;
+    };
+
     // ── Три бафи ──
     const offerCard=(u,id,i)=>{
         const d=PERK_BY_ID[id],rank=perkRank(u,id),can=m.affordable(u);
-        const c=cx('div','lvl-card kind-'+d.kind+(can?'':' locked'));c.setAttribute('data-perk',id);
-        const pick=cx('button','lvl-card-pick');pick.type='button';pick.disabled=!can;
+        const c=cx('div','lvl-card kind-'+d.kind+(can?'':' locked')+(id===selectedOffer?' selected':''));c.setAttribute('data-perk',id);c.style.setProperty('--perk-kind',kindColor[d.kind]);
+        const pick=cx('button','lvl-card-pick');pick.type='button';pick.disabled=!can;pick.setAttribute('aria-pressed',String(id===selectedOffer));
         const icon=perkIconElement(id,56);if(icon)pick.append(icon);
         const body=cx('div','lvl-card-body');
         const top=cx('div','lvl-card-top');top.append(cx('span','lvl-card-kind',perkUi(d.kind)),cx('span','lvl-card-tags',d.tags.map(t=>PERK_TAGS[t].icon).join(' ')),cx('kbd','',String(i+1)));
@@ -119,23 +215,34 @@ function installMasteryPanel(scene){
         body.append(cx('p','lvl-card-desc',perkDescribe(d,rank+1)));
         if(d.cost)body.append(cx('small','lvl-card-cost',`${perkUi('cost')}: ${perkText(d.cost)}`));
         pick.append(body);
-        pick.onclick=e=>{e.stopPropagation();pick.blur();if(m.choose(u,id))render(true);};
+        pick.onclick=e=>{
+            e.stopPropagation();
+            if(selectedOffer===id){chooseOffer(u,id);return;}
+            selectOffer(id,true);
+        };
         const ban=cbtn('✕','lvl-card-ban',()=>m.banish(u,id),!m.canBanish());ban.title=perkUi('banish');
         c.append(pick,ban);return c;
     };
+    const selectOffer=(id,focus=false)=>{
+        selectedOffer=id;render(true);
+        if(focus)(/** @type {HTMLElement} */ (panel.querySelector('.lvl-card.selected .lvl-card-pick')))?.focus();
+    };
+    function chooseOffer(u,id){
+        if(m.choose(u,id)){selectedOffer=null;render(true);}
+    }
     const cardsColumn=u=>{
         const col=cx('section','lvl-cards'),offer=u.perk?.offer??[];
+        if(!offer.includes(selectedOffer))selectedOffer=offer[0]??null;
         const head=cx('header','lvl-cards-head');
         head.append(cx('span',m.affordable(u)?'ok':'need',m.affordable(u)?perkUi('next',u.perk?.level??1,(u.perk?.level??1)+1,m.costFor(u)):perkUi('need',m.costFor(u),Math.floor(m.xp))));
         if(u.perk?.free)head.append(cx('span','ok',`free ×${u.perk.free}`));
         const heading=cx('div','efb-level-heading');
-        const face=cx('img');face.src=HERO_DOSSIERS[unitCls(u)]?.portrait??'';face.alt='';
-        heading.append(face,cx('strong','',catName(u)),cx('span','',`${u.perk?.level??1} →`),cx('span','ok',String((u.perk?.level??1)+1)));
+        heading.append(silhouette(u,70,80),cx('strong','',catName(u)),cx('span','',`${u.perk?.level??1} →`),cx('span','ok',String((u.perk?.level??1)+1)));
         col.append(heading,head);
         if(!offer.length)col.append(cx('p','lvl-empty',perkUi('noCards')));
         offer.forEach((id,i)=>col.append(offerCard(u,id,i)));
         const foot=cx('footer','lvl-cards-foot');
-        foot.append(cx('small','',m.safe?perkUi('safe',m.freeAnywhere?'∞':m.safeRerolls,m.freeAnywhere?'∞':m.safeBanishes):perkUi('unsafe')),cbtn('⟳ '+perkUi('reroll')+((m.bonusRerolls??0)>0?' ✦'+m.bonusRerolls:''),'lvl-btn',()=>m.reroll(u),!m.canReroll()));
+        foot.append(cbtn('⟳ '+perkUi('reroll')+((m.bonusRerolls??0)>0?' ✦'+m.bonusRerolls:''),'lvl-btn',()=>m.reroll(u),!m.canReroll()),cx('small','m',m.safe?perkUi('safe',m.freeAnywhere?'∞':m.safeRerolls,m.freeAnywhere?'∞':m.safeBanishes):perkUi('unsafe')),cbtn('Esc · '+tr('589'),'hov',()=>{showOffer=false;}),cbtn(({en:'Take',ja:'取得',be:'Узяць',pl:'Weź',ru:'Взять',uk:'Взяти'})[GAME_LANGUAGE]+' · Enter','fx gold hov',()=>chooseOffer(u,selectedOffer),!selectedOffer||!m.affordable(u)));
         col.append(foot);return col;
     };
     // ── Стати (пергамент) ──
@@ -153,7 +260,7 @@ function installMasteryPanel(scene){
                 row.title=LT('statFrom',fmt(lvl),fmt(fromPts),fmt(gear));
                 const ctl=cx('div','lvl-stat-ctl'),pips=cx('span','stat-pips');
                 for(let i=0;i<STAT_POINT_MAX;i++){const d=cx('i');if(i<pts)d.className='on';pips.append(d);}
-                const plus=cbtn(pts>=STAT_POINT_MAX?LT('statMax'):`+${fmt(STAT_POINT_VALUE[k])} · ${statPointCost(u,k)}`,'lvl-plus',()=>loot.buyStat(u,k),!loot.canBuyStat(u,k));plus.setAttribute('data-stat',k);plus.title=LT('statPlus',fmt(STAT_POINT_VALUE[k]),statPointCost(u,k));
+                const plus=cbtn(pts>=STAT_POINT_MAX?LT('statMax'):`+${fmt(STAT_POINT_VALUE[k])} · ${statPointCost(u,k)}`,'lvl-plus',()=>loot.buyStat(u,k),!m.heroes().includes(u)||!loot.canBuyStat(u,k));plus.setAttribute('data-stat',k);plus.title=LT('statPlus',fmt(STAT_POINT_VALUE[k]),statPointCost(u,k));
                 ctl.append(pips,plus);row.append(ctl);
             }
             list.append(row);
@@ -162,41 +269,17 @@ function installMasteryPanel(scene){
         if(lootOn())col.append(cx('p','lvl-stats-note',LT('levelGrowth')),cx('p','lvl-stats-note dim',LT('statsHint')));
         return col;
     };
-    // ── Вертикальна шкала EXP ──
-    const xpColumn=()=>{
-        const cap=Math.max(1,m.cap),pct=Math.min(100,m.xp/cap*100),u=m.pending?.unit,next=u?m.costFor(u):m.cost;
-        const col=cx('aside','lvl-xp'+(u&&m.affordable(u)?' ready':''));
-        const tube=cx('div','lvl-xp-tube'),fillEl=cx('div','lvl-xp-fill');fillEl.style.height=pct+'%';
-        const mark=cx('div','lvl-xp-mark');mark.style.bottom=Math.min(100,next/cap*100)+'%';mark.title=`${next} EXP`;
-        tube.append(fillEl,mark);
-        col.append(cx('strong','lvl-xp-num',String(Math.floor(m.xp))),cx('small','',`/ ${cap}`),tube,cx('span','lvl-xp-bolt','⚡'),cx('small','lvl-xp-label','EXP'));
-        return col;
-    };
-    // ── Вкладки котів ──
-    const tabsRow=p=>{
-        const row=cx('nav','lvl-tabs');
-        for(const u of p.units){
-            const cls=unitCls(u),t=cx('button','lvl-tab'+(p.unit===u?' active':'')+(m.affordable(u)?' can':''));t.type='button';t.style.setProperty('--cls',hex(HERO_CLASSES[cls].color));t.setAttribute('data-unit',String(u.id));
-            const face=cx('img');face.src=HERO_DOSSIERS[cls]?.portrait??'';face.alt='';face.draggable=false;
-            t.append(face,cx('strong','',catName(u)),cx('small','',`${LT('level',u.perk?.level??1)} · ${u.perk?.free?`free ×${u.perk.free}`:m.costFor(u)+' EXP'}`));
-            t.onclick=e=>{e.stopPropagation();t.blur();m.select(u);render(true);};
-            if(lootOn())acceptDrop(t,e=>{m.select(u);dropOnHero(e,u);});
-            row.append(t);
-        }
-        return row;
-    };
-    // ── Сумка: інвентар у правій нижній чверті ──
     const bagPanel=()=>{
-        const L=scene.sim.loot,box=cx('section','lvl-bag');
-        const head=cx('header','');head.append(cx('h3','',`🎒 ${LT('bag')}`),cx('span','lvl-bag-gold',`🪙 ${L.gold}`),cbtn('✕','lvl-bag-close',()=>{bagOpen=false;}));
-        box.append(head,cx('p','lvl-bag-hint',LT('bagHint')));
-        const grid=cx('div','lvl-bag-grid');
-        if(!L.bag.length)grid.append(cx('p','lvl-empty',LT('none')));
-        for(const item of L.bag){const t=itemTile(item);if(m.pending?.unit&&!lootCompatible(m.pending.unit,item))t.classList.add('dim');grid.append(t);}
-        box.append(grid);
-        // Скинути річ із героя назад у сумку.
-        acceptDrop(box,e=>{e.preventDefault();const d=dragItem;dragItem=null;panel.classList.remove('dragging');markTargets(null);if(d?.owner)L.unequip(d.owner,d.item);render(true);});
-        return box;
+        const L=scene.sim.loot,box=cx('section','efb-shared-bag');
+        box.append(cx('h3','h',`${LT('bag')} · ${L.bag.length}`));
+        const grid=cx('div','efb-bag-grid');
+        for(const item of L.bag)grid.append(itemTile(item));
+        for(let i=L.bag.length;i<12;i++)grid.append(cx('span','slot empty','+'));
+        acceptDrop(grid,()=>!!L.ownerOf(dragItem),()=>{
+            const owner=L.ownerOf(dragItem);
+            if(owner)L.unequip(owner,dragItem);
+        });
+        box.append(grid);return box;
     };
     const updateHud=()=>{
         const cap=Math.max(1,m.cap),pct=Math.min(100,m.xp/cap*100),cheapest=m.cost;
@@ -206,32 +289,52 @@ function installMasteryPanel(scene){
         hud.classList.toggle('ready',ready);
         const costs=[...new Set(m.eligible().map(u=>m.costFor(u)))].filter(c=>c!==cheapest&&c<cap).sort((a,b)=>a-b);
         const tsig=costs.join(',')+'/'+cap;if(ticks.dataset.sig!==tsig){ticks.dataset.sig=tsig;ticks.replaceChildren(...costs.map(c=>{const t=el('div');t.className='xp-tick';t.style.left=(c/cap*100)+'%';t.title=`${c} EXP`;return t;}));}
-        openBtn.textContent=m.pending?perkUi('close'):perkUi('open');
+        openBtn.textContent=`L · ${tr('470')}`;
     };
     const render=(force=false)=>{
         m.refresh();updateHud();installDev();
-        const p=scene.sim.gameOver?null:m.pending;
-        const next=p?JSON.stringify([scene.sim.loot?.rev,scene.sim.loot?.gold,bagOpen,p.units.map(u=>[u.id,u.perk?.level]),p.unit?.id,p.unit?.perk?.offer,Math.floor(m.xp),m.canReroll(),m.canBanish(),m.safeRerolls,m.safeBanishes,m.bonusRerolls]):'';
-        if(next===sig&&!force)return;
-        if(dragItem&&!force)return; // не перебудовувати DOM посеред перетягування
-        sig=next;hideTip();
-        panel.replaceChildren();panel.style.display=p?'flex':'none';panel.className=p?'lvl-menu':'';if(!p){bagOpen=false;return;}
-        const board=cx('div','lvl-board');
-        const u=p.unit;
-        const top=cx('header','lvl-top');top.append(cx('h2','',perkUi('title')),cx('small','',perkUi('hint')),cbtn('✕','lvl-close',()=>m.close()));top.lastChild.title=perkUi('close');
-        board.append(top);
-        const cols=cx('div','lvl-cols');
-        if(u)cols.append(heroColumn(u),cardsColumn(u),statsColumn(u));
-        board.append(cols,tabsRow(p));
-        panel.append(xpColumn(),board);
-        if(lootOn()){
-            const bagBtn=cbtn('🎒','lvl-bag-btn'+(bagOpen?' open':''),()=>{bagOpen=!bagOpen;});bagBtn.title=LT('bag');
-            if(scene.sim.loot.bag.length)bagBtn.append(cx('b','',String(scene.sim.loot.bag.length)));
-            panel.append(bagBtn);
-            if(bagOpen)panel.append(bagPanel());
+        if (scene.sim.gameOver && squadOpen) closeSquad();
+        if (m.pending && !squadOpen) {squadOpen=true;showOffer=true;selected=m.pending.unit;}
+        if (!squadOpen) {
+            if (panel.childElementCount) panel.replaceChildren();
+            panel.style.display='none';panel.hidden=true;sig='';return;
+        }
+        const heroes=roster();
+        if (!heroes.includes(selected)) selected=m.pending?.unit??heroes[0];
+        if (!selected) return;
+        if (showOffer && m.pending?.unit!==selected) showOffer=false;
+        const next=JSON.stringify([scene.sim.loot?.rev,showOffer,selectedOffer,heroes.map(u=>[u.id,u.hp,u.perk?.level]),selected.id,selected.perk?.offer,Math.floor(m.xp),m.canReroll(),m.canBanish(),m.safeRerolls,m.safeBanishes,m.bonusRerolls]);
+        if((next===sig&&!force)||(dragItem&&!force))return;
+        const previous=panel.querySelector('.efb-squad-columns')?.scrollTop??0;
+        sig=next;hideTip();stopDrag();
+        panel.replaceChildren();panel.style.display='block';panel.hidden=false;panel.className='efb-squad-window';
+        const screen=cx('div','scr efb-squad-surface');
+        const top=cx('header','efb-squad-head');
+        const xp=cx('div','efb-squad-xp');
+        xp.append(cx('span','m','XP'),progressBar(100*m.xp/Math.max(1,m.cap),'#8fd0ef'),cx('strong','',String(Math.floor(m.xp))));
+        top.append(cx('h2','ttl',tr('470')),xp,cbtn('Esc · '+tr('589'),'hov efb-squad-close',closeSquad));
+        const columns=cx('div','efb-squad-columns');
+        columns.append(rosterColumn(heroes),portraitColumn(selected),perksColumn(selected));
+        screen.append(top,columns);panel.append(screen);columns.scrollTop=previous;
+        if(showOffer){
+            const overlay=cx('div','ov efb-offer-overlay');
+            overlay.append(cardsColumn(selected));panel.append(overlay);
         }
     };
-    const toggle=()=>{if(m.pending)m.close();else m.open();render(true);};
+    function openSquad(){
+        if (scene.sim.gameOver || scene.sim.loot?.blocking || squadOpen) return;
+        if (!m.pending) m.open();
+        squadOpen=true;showOffer=false;selected=m.pending?.unit??roster()[0];
+        if (!m.pending) {ownsPause=true;scene.scene.pause();}
+        scene.input.keyboard?.resetKeys();render(true);
+    }
+    function closeSquad(){
+        m.close();squadOpen=false;showOffer=false;selected=null;hideTip();stopDrag();
+        if (ownsPause) {ownsPause=false;scene.scene.resume();}
+        scene.input.keyboard?.resetKeys();
+    }
+    const toggle=()=>{if(squadOpen){closeSquad();render(true);}else openSquad();};
+    scene.events.on('efb-open-squad',openSquad);
     // Кнопки відлагодження в дев-панелі (клавіша ', вкладка «Прокачка»).
     function installDev(){
         const root=document.getElementById('panel');if(!root||root.querySelector('.perk-dev'))return;
@@ -268,15 +371,27 @@ function installMasteryPanel(scene){
         (root.querySelector('.btns')??root.lastChild)?.after(box);
     }
     const onKey=e=>{
+        if (e.repeat && !squadOpen) return;
+        if(e.code==='KeyL'||e.key==='д'||e.key==='Д'){
+            if (dossierDialog || document.querySelector('#efb-pause-dialog') || devPanelState.open || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+            e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)toggle();return;
+        }
+        if (!squadOpen) return;
+        if (!['Tab','Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.stopImmediatePropagation();
         if(e.repeat)return;
-        if(e.key==='l'||e.key==='L'||e.key==='д'||e.key==='Д'){toggle();return;}
-        const p=m.pending;if(!p?.unit)return;
-        if(e.key==='Escape'){e.preventDefault();toggle();return;}
+        if(e.key==='Escape'){
+            e.preventDefault();
+            if (showOffer) {showOffer=false;render(true);} else toggle();
+            return;
+        }
+        const p=m.pending;if(!showOffer||!p?.unit)return;
         const i=Number(e.key)-1,offer=p.unit.perk?.offer??[];
-        if(i>=0&&i<offer.length){m.choose(p.unit,offer[i]);render(true);}
+        if(i>=0&&i<offer.length){e.preventDefault();selectOffer(offer[i]);}
+        if(e.key==='Enter'&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();chooseOffer(p.unit,selectedOffer);}
+        if(e.code==='KeyR'&&m.canReroll()){e.preventDefault();m.reroll(p.unit);selectedOffer=null;render(true);}
     };
-    window.addEventListener('keydown',onKey);
+    window.addEventListener('keydown',onKey,true);
     const onUpdate=()=>render();scene.events.on('postupdate',onUpdate);
-    scene.events.once('shutdown',()=>{document.querySelector('.lvl-tip')?.remove();scene.events.off('postupdate',onUpdate);window.removeEventListener('keydown',onKey);panel.remove();hud.remove();document.querySelector('#panel .perk-dev')?.remove();});
+    scene.events.once('shutdown',()=>{hideTip();stopFit();scene.events.off('efb-open-squad',openSquad);scene.events.off('postupdate',onUpdate);window.removeEventListener('keydown',onKey,true);panel.remove();hud.remove();document.querySelector('#panel .perk-dev')?.remove();});
     render(true);
 }

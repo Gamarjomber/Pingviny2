@@ -165,7 +165,7 @@ var MainMenuScene = class extends PhaserEngine.Scene {
     }
     activate(e) {
         if(e==='animationLab'){transitionTo(this,'AnimationLab');return;}
-        if(e==='encyclopedia'){openHeroDossier(this,'encyclopedia');return;}
+        if(e==='encyclopedia'){openHeroDossier(this);return;}
         if(e==='exit')showToast(this,tr('500'));
         else {if(e==='continue'){const run=campaignState.storage.loadRun();if(!run)return;campaignState.run=run;}transitionForAction(this,'MainMenu',e);}
     }

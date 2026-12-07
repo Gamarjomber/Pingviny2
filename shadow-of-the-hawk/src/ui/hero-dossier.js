@@ -107,8 +107,25 @@ function renderDossierDetail(parent, entry, scene) {
     art.style.setProperty('--hero-accent', `#${definition.color.toString(16).padStart(6,'0')}`);
     const info = dossierElement('div', 'dossier-info');
     info.append(dossierElement('div', 'dossier-eyebrow', entry.state), dossierElement('h2', '', unit?.name ? `${displayReactionName(unit)} · ${profile.name}` : entry.leader ? tr("452") : profile.name), dossierElement('div', 'dossier-role', entry.leader ? tr("453") : profile.role));
-    dossierText(info, entry.leader ? tr("454") : profile.description);
+    if (!unit) {
+        const statsGrid=dossierElement('div','efb-class-stats');
+        const attack=definition.attack;
+        for (const [label,value,asset] of [
+            [LT('stat.hp'),dossierNumber(definition.maxHp),'@@EFB_UI:ui/p_i_hp.png@@'],
+            [LT('stat.damage'),dossierNumber(attack.damage ?? attack.healAmount),'@@EFB_UI:ui/p_i_dmg.png@@'],
+            [tr('435'),dossierSeconds(attack.interval),'@@EFB_UI:ui/p_i_spd.png@@'],
+            [tr('434'),dossierNumber(attack.range),'@@EFB_UI:ui/p_i_def.png@@']
+        ]) {
+            const tile=dossierElement('div');
+            const name=dossierElement('div','m');
+            const icon=dossierElement('img');icon.src=asset;icon.alt='';
+            name.append(icon,document.createTextNode(label));
+            tile.append(name,dossierElement('div','',value));statsGrid.append(tile);
+        }
+        info.append(statsGrid);
+    }
     const stats = dossierSection(info, tr("455"));
+    stats.classList.toggle('efb-overview-stats',!unit);
     dossierClassStats(stats, scene, entry);
     dossierStat(stats, unit ? tr("456") : tr("457"), unit ? `${dossierNumber(unit.hp)} / ${unit.maxHp}` : definition.maxHp);
     if (unit) {
@@ -143,49 +160,29 @@ function renderDossierDetail(parent, entry, scene) {
     }
     dossierAttack(info, entry, scene);
     dossierBuffs(info, scene, entry);
+    dossierText(info, entry.leader ? tr('454') : profile.description);
     parent.append(art, info);
 }
-function openHeroDossier(scene, mode) {
+function openHeroDossier(scene) {
     if (dossierDialog) return;
     const entries = dossierEntries(scene);
     if (!entries.length) return;
-    const isPause = mode === 'squad';
-    const dialog = dossierElement('dialog', 'hero-dossier');
-    dialog.classList.add(isPause ? 'efb-squad' : 'efb-encyclopedia');
-    dialog.setAttribute('aria-label', isPause ? tr("468") : tr("469"));
+    const dialog = dossierElement('dialog', 'hero-dossier efb-encyclopedia');
+    dialog.setAttribute('aria-label', tr('469'));
     const header = dossierElement('header', 'dossier-header');
     const heading = dossierElement('div');
-    if (!isPause) {
-        const logo = dossierElement('img', 'efb-encyclopedia-logo');
-        logo.src = '@@EFB_UI:img/logo.png@@';
-        logo.alt = '';
-        heading.append(logo);
-    }
-    heading.append(dossierElement('h1', '', isPause ? tr('470') : tr('471')));
+    const logo = dossierElement('img', 'efb-encyclopedia-logo');
+    logo.src = '@@EFB_UI:img/logo.png@@';
+    logo.alt = '';
+    heading.append(logo,dossierElement('h1', '', tr('471')));
     const close = () => closeHeroDossier(true);
     const actions = dossierElement('div', 'dossier-actions');
-    // Підтвердження в самій грі: window.confirm() блокується у вбудованих браузерах і мовчки повертає false.
-    if (isPause && ['Endless', 'SnakeDemo'].includes(scene.scene.key)) {
-        let armedAt = -Infinity;
-        const menuButton = dossierButton(tr("472"), () => {
-            const now = performance.now();
-            if (now - armedAt > 3000) {
-                armedAt = now; menuButton.textContent = tr("rc3747.menuConfirm"); menuButton.title = tr("473");
-                setTimeout(() => { if (performance.now() - armedAt >= 2990) menuButton.textContent = tr("472"); }, 3000);
-                return;
-            }
-            closeHeroDossier(false); scene.scene.start('MainMenu');
-        }, 'dossier-close');
-        actions.append(menuButton);
-    }
-    actions.append(dossierButton(isPause ? tr("474") : tr("475"), close, 'dossier-close'));
+    const back = dossierButton('', close, 'hov efb-dossier-back');
+    back.append(dossierElement('span','kc','Esc'),document.createTextNode(' '+tr('589')));
+    actions.append(back);
     header.append(heading, actions);
-    const summary = dossierElement('div', 'dossier-summary');
-    if (isPause) {
-        const t = scene.sim.trance.snapshot();
-        summary.textContent = tr("476", entries.length, dossierSeconds(scene.sim.time), t.rank, t.multiplier, t.score.toLocaleString(GAME_NUMBER_LOCALE));
-    } else summary.textContent = tr("477");
-    const roster = dossierElement('nav', 'dossier-roster'); roster.setAttribute('aria-label', tr("478"));
+    const roster = dossierElement('nav', 'dossier-roster');
+    roster.setAttribute('aria-label', tr('478'));
     const detail = dossierElement('main', 'dossier-detail');
     let selected = 0;
     const select = index => {
@@ -199,26 +196,10 @@ function openHeroDossier(scene, mode) {
         const thumb = dossierElement('img'); thumb.src = p.portrait; thumb.alt = '';
         const labels = dossierElement('div'); labels.append(dossierElement('strong', '', displayReactionName(entry.unit) || (entry.leader ? tr("401") : p.name)), dossierElement('small', '', entry.state));
         button.append(thumb, labels);
-        if (isPause && entry.unit) {
-            const health = dossierElement('div','bar');
-            const fill = dossierElement('i');
-            fill.style.width = `${100 * entry.unit.hp / Math.max(1,entry.unit.maxHp)}%`;
-            fill.style.setProperty('--t','#8fd18f');
-            health.append(fill);labels.append(health);
-            for (const slot of LOOT_GEAR_SLOTS) {
-                const item = entry.unit.gear?.[slot];
-                const icon = dossierElement('span','slot',item ? lootItemIcon(item) : '+');
-                if (item) icon.title = lootItemName(item);
-                button.append(icon);
-            }
-        }
         button.dataset.hero = entry.key; roster.append(button);
     });
-    if (isPause) dialog.append(header, summary, roster, detail);
-    else {
-        const [tabs, panel] = efbEncyclopediaTabs(roster, detail);
-        dialog.append(header, tabs, roster, detail, panel);
-    }
+    const [tabs, panel] = efbEncyclopediaTabs(roster, detail);
+    dialog.append(header, tabs, roster, detail, panel);
     // Build the initial detail before pausing: a rendering failure must not strand a run.
     select(0);
     const previousFocus = document.activeElement;
@@ -252,14 +233,14 @@ function closeHeroDossier(resume) {
         if (previousFocus instanceof HTMLElement) previousFocus.focus();
     }
 }
-function installSquadDossier(scene) {
+function installCombatHud(scene) {
     const button = dossierButton(tr("479"), () => efbOpenPause(scene), 'squad-pause-button');
     efbInstallHud(scene, button);
     scene.events.once('shutdown', () => button.remove());
     // Capture before Phaser: no game shortcuts, including restart or F, leak into the modal.
     const onKey = event => {
-        if (event.key !== 'Escape' || event.repeat || dossierDialog || document.querySelector('#efb-pause-dialog') || scene.sim.mastery.pending || scene.sim.loot.blocking || devPanelState.open || !scene.scene.isActive()) return;
-        event.preventDefault(); event.stopImmediatePropagation(); openHeroDossier(scene, 'squad');
+        if (event.key !== 'Escape' || event.repeat || dossierDialog || document.querySelector('#efb-pause-dialog') || scene.sim.mastery.pending || document.querySelector('#mastery-panel.efb-squad-window:not([hidden])') || scene.sim.loot.blocking || devPanelState.open || !scene.scene.isActive()) return;
+        event.preventDefault(); event.stopImmediatePropagation(); efbOpenPause(scene);
     };
     window.addEventListener('keydown', onKey, true);
     scene.events.once('shutdown', () => window.removeEventListener('keydown', onKey, true));

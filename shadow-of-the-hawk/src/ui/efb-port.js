@@ -36,10 +36,11 @@ function efbInstallHud(scene, pauseButton) {
     clock.className = 'efb-clock';
     const cooldowns = document.createElement('div');
     cooldowns.className = 'efb-cooldowns';
-    cooldowns.innerHTML = '<div>⚑<span></span></div><div>✦<span></span></div><div>»<span></span></div>';
+    cooldowns.innerHTML = '<div class="efb-command">⚑<span></span></div><div>✦<span></span></div><div>»<span></span></div>';
     const command = /** @type {HTMLElement} */ (cooldowns.children[0]);
     const ability = /** @type {HTMLElement} */ (cooldowns.children[1]);
     const dash = /** @type {HTMLElement} */ (cooldowns.children[2]);
+    command.title = 'Tactical';
     dash.setAttribute('aria-label', tr('414'));
     const gear = document.createElement('div');
     gear.className = 'efb-equipped-hud';
@@ -60,7 +61,6 @@ function efbInstallHud(scene, pauseButton) {
         const time = Math.max(0, Math.floor(scene.sim.time));
         const { squad, warrior } = scene.sim;
         command.hidden = !squad.tactical;
-        command.title = 'Tactical';
         renderCooldown(command, squad.sendCd, COMMAND_SEND_COOLDOWN);
         ability.hidden = !warrior.enabled;
         ability.setAttribute('aria-label', tr('rc30.f.' + warrior.leaderClass));
@@ -122,28 +122,51 @@ function efbShowMenu(scene) {
     });
 }
 
+const efbSettingsText = {
+    sound: ['Sound','サウンド','Гук','Dźwięk','Звук','Звук'],
+    gameplay: ['Gameplay','ゲームプレイ','Гульня','Rozgrywka','Игра','Гра'],
+    controls: ['Controls','操作','Кіраванне','Sterowanie','Управление','Керування'],
+    move: ['Move / aim','移動・照準','Рух і прыцэльванне','Ruch i celowanie','Движение и прицел','Рух і приціл'],
+    deploy: ['Deploy a cat','猫を送り出す','Адправіць ката','Wyślij kota','Выслать кота','Вислати кота'],
+    detach: ['Detach the tail','最後尾を分離','Адчапіць апошняга','Odłącz ostatniego','Отцепить последнего','Відчепити останнього'],
+    ability: ['Leader ability','リーダーの能力','Здольнасць лідара','Zdolność dowódcy','Способность лидера','Здібність лідера'],
+    dash: ['Dash','ダッシュ','Рывок','Zryw','Рывок','Ривок'],
+    slow: ['Slow time','時間を遅くする','Запаволіць час','Zwolnij czas','Замедлить время','Сповільнити час'],
+    highlight: ['Highlight deployed cats','派遣した猫を強調','Падсвяціць высланых катоў','Podświetl wysłane koty','Подсветить высланных котов','Підсвітити висланих котів'],
+    squad: ['Squad and upgrades','部隊と強化','Атрад і прапампоўка','Oddział i ulepszenia','Отряд и прокачка','Загін і прокачка'],
+    pause: ['Pause / back','一時停止・戻る','Паўза / назад','Pauza / wstecz','Пауза / назад','Пауза / назад'],
+};
+function efbSettingText(key) {
+    return efbSettingsText[key][LANGUAGE_ORDER.indexOf(GAME_LANGUAGE)];
+}
 function efbDisplaySlider(label, value) {
-    return `<div style="display:grid;grid-template-columns:280px 1fr 100px;align-items:center;gap:30px;margin-top:24px"><span>${efbText(label)}</span>${value === undefined ? '<div class="bar" aria-disabled="true"></div>' : `<div class="bar"><i style="width:${value}%;--t:#e3c25a"></i><input aria-label="${efbText(label)}" data-ui="effects-volume" type="range" min="0" max="100" value="${value}"></div>`}<span class="g" style="text-align:right">${value === undefined ? '—' : value+'%'}</span></div>`;
+    const control = value === undefined
+        ? '<div class="bar" aria-disabled="true"></div>'
+        : `<div class="bar efb-slider" style="--position:${value}%"><i style="width:${value}%;--t:#e3c25a"></i><img class="efb-slider-thumb" src="@@EFB_UI:ui/p_diamond.png@@" alt=""><input aria-label="${efbText(label)}" data-ui="effects-volume" type="range" min="0" max="100" value="${value}"></div>`;
+    return `<div style="display:grid;grid-template-columns:280px 1fr 100px;align-items:center;gap:30px;margin-top:24px"><span>${efbText(label)}</span>${control}<span class="g" style="text-align:right">${value === undefined ? '—' : value+'%'}</span></div>`;
 }
 function efbRenderSettings(stage, back, allowLanguageChange) {
     function render() {
         stage.innerHTML = `<div class="scr"><div class="top"><span class="ttl">${efbText(tr("143"))}</span><span></span></div>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:40px;padding:10px 140px 0">
-<div class="fx" style="--p:6px 36px 30px"><div class="h">ГУК</div>${efbDisplaySlider(tr("581"))}${efbDisplaySlider(tr("582"), Math.round(getCombatEffectsVolume()*100))}${efbDisplaySlider(tr("583"))}
-<div class="h" style="margin-top:40px">ГУЛЬНЯ</div>
+<div class="fx" style="--p:6px 36px 30px"><div class="h">${efbText(efbSettingText('sound').toLocaleUpperCase(GAME_LANGUAGE))}</div>${efbDisplaySlider(tr("581"))}${efbDisplaySlider(tr("582"), Math.round(getCombatEffectsVolume()*100))}
+<div class="h" style="margin-top:40px">${efbText(efbSettingText('gameplay').toLocaleUpperCase(GAME_LANGUAGE))}</div>
+<div style="display:grid;grid-template-columns:280px 1fr;align-items:center;margin-top:20px"><span>${efbText(tr('583'))}</span><button disabled aria-label="${efbText(tr('583'))}" style="display:flex;align-items:center;gap:18px"><img src="@@EFB_UI:ui/p_tg_off.png@@" alt="" style="height:54px"><span class="m">${efbText(tr('587'))}</span></button></div>
 <div style="display:grid;grid-template-columns:280px 1fr;align-items:center;margin-top:16px"><span>${efbText(tr("585", "").trim())}</span><button data-ui="hints" style="display:flex;align-items:center;gap:18px"><img src="${campaignState.meta.hints?'@@EFB_UI:ui/p_tg_on.png@@':'@@EFB_UI:ui/p_tg_off.png@@'}" style="height:54px"><span class="${campaignState.meta.hints?'g':'m'}">${campaignState.meta.hints?efbText(tr('586')):efbText(tr('587'))}</span></button></div>
 <div class="h" style="margin-top:40px">${efbText(tr('menu.language'))}</div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:22px;text-align:center">${LANGUAGE_ORDER.map(language=>`<button class="fx ${language===GAME_LANGUAGE?'gold':'dk'} hov" data-language="${language}" ${allowLanguageChange?'':'disabled'} style="--p:4px;${language===GAME_LANGUAGE?'color:#e3c25a':''}">${language===GAME_LANGUAGE?'✓ ':''}${efbText(GAME_LANGUAGES[language])}</button>`).join('')}</div></div>
-<div class="fx" style="--p:6px 30px 20px;height:fit-content"><div class="h">КІРАВАННЕ</div>
-<div style="display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center;margin-top:16px">${[['Mouse', 'Move / aim'],['LMB', 'Deploy in Tactical'],['RMB', 'Detach tail'],['F','Leader ability'],['Space','Dash'],['Shift','Slow time'],['Alt','Highlight deployed cats'],['L','Upgrades'],['I','Inventory'],['Esc','Squad']].map(([k,d])=>`<span><span class="kc">${k}</span></span><span style="color:#b9b2a8">${d}</span>`).join('')}</div>
-<div class="dim" style="margin-top:26px;font-size:17px;border-top:1px solid #2b2927;padding-top:16px">Перапрызначэнне клавіш з'явіцца пазней</div></div></div>
+<div class="fx" style="--p:6px 30px 20px;height:fit-content"><div class="h">${efbText(efbSettingText('controls').toLocaleUpperCase(GAME_LANGUAGE))}</div>
+<div class="efb-control-list">${[['Mouse','move'],['LMB','deploy'],['RMB','detach'],['F','ability'],['Space','dash'],['Shift','slow'],['Alt','highlight'],['L','squad'],['Esc','pause']].map(([k,d])=>`<span><span class="kc">${k}</span></span><span style="color:#b9b2a8">${efbText(efbSettingText(d))}</span>`).join('')}</div>
+<div class="dim" style="margin-top:26px;font-size:17px;border-top:1px solid #2b2927;padding-top:16px">${efbText(tr("588"))}</div></div></div>
 <button class="hov" data-ui="back" style="position:absolute;left:64px;bottom:40px;font-size:22px"><span class="kc">Esc</span> ${efbText(tr("589"))}</button></div>`;
     }
     stage.oninput = event => {
         if (event.target.dataset.ui !== 'effects-volume') return;
         const control = event.target;
         setCombatEffectsVolume(Number(control.value)/100);
-        control.previousElementSibling.style.width = control.value + '%';
+        const fill = /** @type {HTMLElement} */ (control.parentElement.firstElementChild);
+        fill.style.width = control.value + '%';
+        control.parentElement.style.setProperty('--position',control.value+'%');
         control.parentElement.nextElementSibling.textContent = control.value + '%';
     };
     stage.onclick = event => {
@@ -197,14 +220,15 @@ function efbOpenPause(scene) {
     function renderPause() {
         settings = false;
         const links = [['resume',tr('474')], ['squad',tr('470')], ['settings',tr('143')], ...(['Endless','SnakeDemo'].includes(scene.scene.key) ? [['menu',tr('472')]] : [])];
-        stage.innerHTML = `<div class="ov"><div class="fx" style="--p:30px 60px;width:560px;text-align:center"><img src="@@EFB_UI:img/logo.png@@" alt="" style="width:130px;opacity:.85;display:block;margin:0 auto 10px"><div class="ttl" style="margin-bottom:20px">${GAME_LANGUAGE==='be'?'Паўза':GAME_LANGUAGE==='ru'?'Пауза':'Pause'}</div><div class="serif" style="display:flex;flex-direction:column;gap:14px;font-size:28px;align-items:center">${links.map(([action,label])=>`<button class="menu-i" data-pause="${action}"><img src="@@EFB_UI:ui/p_arr_r.png@@" alt="">${efbText(label)}</button>`).join('')}</div></div></div>`;
+        stage.innerHTML = `<div class="ov"><div class="fx" style="--p:30px 60px;width:560px;text-align:center"><img src="@@EFB_UI:img/logo.png@@" alt="" style="width:130px;opacity:.85;display:block;margin:0 auto 10px"><div class="ttl" style="margin-bottom:20px">${({en:'Pause',ja:'一時停止',be:'Паўза',pl:'Pauza',ru:'Пауза',uk:'Пауза'})[GAME_LANGUAGE]}</div><div class="serif" style="display:flex;flex-direction:column;gap:14px;font-size:28px;align-items:center">${links.map(([action,label])=>`<button class="menu-i" data-pause="${action}"><img src="@@EFB_UI:ui/p_arr_r.png@@" alt="">${efbText(label)}</button>`).join('')}</div></div></div>`;
         stage.onclick = event => {
             const target = event.target instanceof Element ? event.target.closest('button[data-pause]') : null;
             const action = target instanceof HTMLButtonElement ? target.dataset.pause : undefined;
             if (action === 'resume') resume();
             if (action === 'squad') {
                 remove();
-                openHeroDossier(scene, 'squad');
+                scene.scene.resume();
+                scene.events.emit('efb-open-squad');
             }
             if (action === 'settings') {
                 settings = true;
@@ -245,30 +269,30 @@ function efbEncyclopediaTabs(roster, detail) {
     const tabs = dossierElement('nav', 'tabs efb-enc-tabs');
     const panel = dossierElement('section', 'efb-enc-panel');
     const names = {
-        classes: ['Classes','Классы','Класы'], runs: ['Runs','Забеги','Забегі'],
-        chron: ['Chronicle','Хроника','Хроніка'], items: ['Items','Предметы','Прадметы'], best: ['Bestiary','Бестиарий','Бестыярый']
+        classes: ['Classes','クラス','Класы','Klasy','Классы','Класи'], runs: ['Runs','ラン','Забегі','Rozgrywki','Забеги','Забіги'],
+        chron: ['Chronicle','年代記','Хроніка','Kronika','Хроника','Хроніка'], items: ['Items','アイテム','Прадметы','Przedmioty','Предметы','Предмети'], best: ['Bestiary','怪物図鑑','Бестыярый','Bestiariusz','Бестиарий','Бестіарій']
     };
-    const local = words => words[GAME_LANGUAGE === 'ru' ? 1 : GAME_LANGUAGE === 'be' ? 2 : 0];
-    const label = key => local(names[key]);
+    const local = words => words[LANGUAGE_ORDER.indexOf(GAME_LANGUAGE)];
+    const label = key => names[key][LANGUAGE_ORDER.indexOf(GAME_LANGUAGE)];
     let runFilter = 'all';
     let opened = false;
     let selectedItem = Object.keys(LOOT_ITEM_BASES)[0];
     const runGrid = 'grid-template-columns:80px 150px 170px 1fr 120px 80px 150px';
     function runs() {
         const checkpoint = campaignState.storage.loadRun();
-        const filter = [['all',local(['All','Все','Усе'])],['story',local(['Story','Сюжет','Сюжэт'])],['endless',tr('menu.endless')]];
-        const summaries = [filter[1][1],filter[2][1],label('runs'),local(['Favorite class','Любимый класс','Улюбёны клас'])];
-        panel.innerHTML = `<div style="padding:28px 0"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">${summaries.map(name => `<div class="fx dk" style="--p:10px 22px"><div class="m" style="font-size:16px">${efbText(name)}</div><div class="serif" style="font-size:44px">—</div></div>`).join('')}</div><div style="display:flex;gap:10px;margin:24px 0 8px;font-size:19px">${filter.map(([key,name]) => `<button class="fx ${runFilter===key?'gold':'dk'} hov" data-run-filter="${key}" style="--p:2px 14px">${efbText(name)}</button>`).join('')}</div><div class="row m" style="${runGrid};font-size:14px;letter-spacing:2px;padding:10px 22px">${['#',local(['Mode','Режим','Рэжым']),tr('470'),local(['Result','Итог','Вынік']),local(['Time','Время','Час']),local(['Level','Ур.','Ур.']),local(['Style rank','Ранг стиля','Ранг стылю'])].map(value=>`<span>${efbText(value)}</span>`).join('')}</div>${checkpoint && runFilter!=='endless' ? `<button data-checkpoint class="row hov" style="width:100%;text-align:left;${runGrid};padding:14px 22px"><span>—</span><span>${efbText(filter[1][1])}</span><span style="display:flex;gap:4px">${[checkpoint.leaderId,...checkpoint.roster].filter(Boolean).map(efbSavedSilhouette).join('')}</span><span>${efbText(tr('menu.continue'))}</span><span>—</span><span>—</span><span>${opened?'▾':'▸'}</span></button>${opened?`<div class="fx dk" style="--p:14px 22px">${checkpoint.locationIndex+1} / ${checkpoint.route.length}</div>`:''}`:''}</div>`;
+        const filter = [['all',local(['All','すべて','Усе','Wszystkie','Все','Усі'])],['story',local(['Story','ストーリー','Сюжэт','Fabuła','Сюжет','Сюжет'])],['endless',tr('menu.endless')]];
+        const summaries = [filter[1][1],filter[2][1],label('runs'),local(['Favorite class','お気に入りのクラス','Улюбёны клас','Ulubiona klasa','Любимый класс','Улюблений клас'])];
+        panel.innerHTML = `<div style="padding:28px 0"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">${summaries.map(name => `<div class="fx dk" style="--p:10px 22px"><div class="m" style="font-size:16px">${efbText(name)}</div><div class="serif" style="font-size:44px">—</div></div>`).join('')}</div><div style="display:flex;gap:10px;margin:24px 0 8px;font-size:19px">${filter.map(([key,name]) => `<button class="fx ${runFilter===key?'gold':'dk'} hov" data-run-filter="${key}" style="--p:2px 14px">${efbText(name)}</button>`).join('')}</div><div class="row m" style="${runGrid};font-size:14px;letter-spacing:2px;padding:10px 22px">${['#',local(['Mode','モード','Рэжым','Tryb','Режим','Режим']),tr('470'),local(['Result','結果','Вынік','Wynik','Итог','Підсумок']),local(['Time','時間','Час','Czas','Время','Час']),local(['Level','レベル','Ур.','Poz.','Ур.','Рів.']),local(['Style rank','スタイルランク','Ранг стылю','Ranga stylu','Ранг стиля','Ранг стилю'])].map(value=>`<span>${efbText(value)}</span>`).join('')}</div>${checkpoint && runFilter!=='endless' ? `<button data-checkpoint class="row hov" style="width:100%;text-align:left;${runGrid};padding:14px 22px"><span>—</span><span>${efbText(filter[1][1])}</span><span style="display:flex;gap:4px">${[checkpoint.leaderId,...checkpoint.roster].filter(Boolean).map(efbSavedSilhouette).join('')}</span><span>${efbText(tr('menu.continue'))}</span><span>—</span><span>—</span><span>${opened?'▾':'▸'}</span></button>${opened?`<div class="fx dk" style="--p:14px 22px">${checkpoint.locationIndex+1} / ${checkpoint.route.length}</div>`:''}`:''}</div>`;
     }
     function items() {
         const keys = [...Object.keys(LOOT_ITEM_BASES), ...Object.keys(LOOT_ARTIFACTS)];
         const cells = [...keys,...Array(Math.max(0,50-keys.length)).fill(null)];
-        panel.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:50px;padding:30px 0"><div><div style="display:flex;justify-content:flex-end;margin-bottom:20px"><div style="width:300px"><div class="m" style="display:flex;justify-content:space-between;font-size:18px"><span>${local(['Collected','Собрано','Сабрана'])}</span><span>—</span></div><div class="bar" style="height:22px;border-width:5px 16px;margin-top:6px"></div></div></div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:10px">${cells.map(key => key ? `<button class="slot hov" data-item="${key}" aria-label="${efbText(LT('item.'+key))}" style="font-size:34px;${key===selectedItem?'outline:3px solid #e3c25a;outline-offset:-3px':''}">${efbText(lootBase(key).icon)}</button>` : '<div class="slot empty" aria-hidden="true">?</div>').join('')}</div></div><div class="fx" style="--p:30px;height:fit-content"><div style="display:flex;flex-direction:column;align-items:center;text-align:center"><div class="slot" style="width:150px;font-size:76px">${efbText(lootBase(selectedItem).icon)}</div><div class="serif" style="font-size:44px;margin-top:20px">${efbText(LT('item.'+selectedItem))}</div></div><div style="margin:28px 0;padding:16px 20px;background:#0006;border-left:4px solid #8fd18f;font-size:24px">${efbText(LT('itemDesc.'+selectedItem))}</div></div></div>`;
+        panel.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:50px;padding:30px 0"><div><div style="display:flex;justify-content:flex-end;margin-bottom:20px"><div style="width:300px"><div class="m" style="display:flex;justify-content:space-between;font-size:18px"><span>${local(['Collected','収集済み','Сабрана','Zebrano','Собрано','Зібрано'])}</span><span>—</span></div><div class="bar" style="height:22px;border-width:5px 16px;margin-top:6px"></div></div></div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:10px">${cells.map(key => key ? `<button class="slot hov" data-item="${key}" aria-label="${efbText(LT('item.'+key))}" style="font-size:34px;${key===selectedItem?'outline:3px solid #e3c25a;outline-offset:-3px':''}">${efbText(lootBase(key).icon)}</button>` : '<div class="slot empty" aria-hidden="true">?</div>').join('')}</div></div><div class="fx" style="--p:30px;height:fit-content"><div style="display:flex;flex-direction:column;align-items:center;text-align:center"><div class="slot" style="width:150px;font-size:76px">${efbText(lootBase(selectedItem).icon)}</div><div class="serif" style="font-size:44px;margin-top:20px">${efbText(LT('item.'+selectedItem))}</div></div><div style="margin:28px 0;padding:16px 20px;background:#0006;border-left:4px solid #8fd18f;font-size:24px">${efbText(LT('itemDesc.'+selectedItem))}</div></div></div>`;
     }
     const views = {
         runs, items,
         chron: () => { panel.innerHTML = '<div style="display:grid;grid-template-columns:600px minmax(0,1fr);gap:50px;padding:34px 0"><div></div><div class="fx" style="--p:26px;height:810px"><img alt="" src="@@EFB_UI:img/castle.png@@" style="width:100%;height:420px;object-fit:cover"></div></div>'; },
-        best: () => { panel.innerHTML = `<div class="serif m" style="display:flex;align-items:center;justify-content:center;height:700px;font-size:40px">${local(['Bestiary coming later','Бестиарий появится позже','Бестыярый з’явіцца пазней'])}</div>`; },
+        best: () => { panel.innerHTML = `<div class="serif m" style="display:flex;align-items:center;justify-content:center;height:700px;font-size:40px">${local(['Bestiary coming later','怪物図鑑は今後追加予定','Бестыярый з’явіцца пазней','Bestiariusz pojawi się później','Бестиарий появится позже','Бестіарій з’явиться пізніше'])}</div>`; },
     };
     function select(key) {
         tabs.dataset.active = key;
