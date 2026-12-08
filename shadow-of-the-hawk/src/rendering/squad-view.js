@@ -96,7 +96,7 @@ var SquadView = class {
     }
     shadowAt(x,y,opacity=1,fallen=false) {
         const scale=rosterVisual.scale;
-        drawGroundShadow(this.shadow,x,y+(fallen?2:9*scale),(fallen?22:17)*scale,(fallen?7:6)*scale,opacity);
+        drawGroundShadow(this.shadow,x,y+(fallen?2:9*scale),(fallen?22:17)*scale,(fallen?7:6)*scale,opacity*(this.scene.worldLabGrade?.contact??1));
     }
     draw() {
         let { squad: e, g: t } = this, n = e.cfg;
@@ -206,7 +206,7 @@ var SquadView = class {
         s || (s = this.scene.add.image(0, 0, spriteTextureKey(t, 0)), this.sprites.set(e, s));
         let c = this.scene.time.now / 1e3, l = a.fps ?? 7, u = Math.floor(c * l + e * .37);
         let d = spriteScale(t), f = o === 1 && a.bob !== false && l > 0 && u % 2 == 1 ? d < 1 ? -2 * d : -1 : 0;
-        let wm = walkInfo[t], active = false, frame = 0, desiredKey = spriteTextureKey(t,0);
+        let wm = walkInfo[t], active = false, frame = 0, desiredClip = t, desiredFrame = 0;
         if (wm && rosterVisual.walk) {
             f = 0;
             if (a.walkX !== void 0) {
@@ -246,19 +246,19 @@ var SquadView = class {
             if(a.gait&&rosterVisual.walkRate===1){active=a.gait.moving;frame=Math.floor(a.gait.phase)%wm.times.length;}
             if (active && this.scene.textures.exists(spriteTextureKey(`walk_` + t, frame))) {
                 const key = spriteTextureKey(`walk_` + t, frame);
-                desiredKey=key;
+                desiredClip="walk_"+t;desiredFrame=frame;
                 s.setOrigin(wm.ox, wm.oy);
                 d *= wm.ratio;
             }
             else {
-                const key = t==='knight'?spriteTextureKey('idle_knight',Math.floor(c*6+e*.37)%8):spriteTextureKey(t, 0);
-                if(this.scene.textures.exists(key))desiredKey=key;
+                const idleClip=t==='knight'?'idle_knight':t, idleFrame=t==='knight'?Math.floor(c*6+e*.37)%8:0;
+                if(this.scene.textures.exists(spriteTextureKey(idleClip,idleFrame))){desiredClip=idleClip;desiredFrame=idleFrame;}
                 s.setOrigin(.5, .5);
             }
         }
         else {
             s.__walk = null;
-            desiredKey=spriteTextureKey(t, o > 1 ? (a.frame ?? u) % o : 0);
+            desiredFrame=o > 1 ? (a.frame ?? u) % o : 0;
             s.setOrigin(.5, .5);
         }
         if (a.attack) {
@@ -266,7 +266,7 @@ var SquadView = class {
             const art=guardWalking?'walk_':(a.attack.art??'attack_');
             const key=spriteTextureKey(art+t,guardWalking?frame:a.attack.frame);
             if(this.scene.textures.exists(key)) {
-                desiredKey=key;s.setOrigin(guardWalking?wm.ox:.5,guardWalking?wm.oy:.5);d=spriteScale(t)*(guardWalking?wm.ratio:1);f=0;
+                desiredClip=art+t;desiredFrame=guardWalking?frame:a.attack.frame;s.setOrigin(guardWalking?wm.ox:.5,guardWalking?wm.oy:.5);d=spriteScale(t)*(guardWalking?wm.ratio:1);f=0;
                 // RC37.23 native 128px attack art. Preserve the standing footprint and match the PixelLab body scale.
                 if(t==='warrior' && (a.attack.art??'attack_')==='attack_') { d*=3.65; s.setOrigin(.5,(125-186/3.65)/128); }
                 // Original 128px cells have the same centered pivot as the existing 3x walk art.
@@ -274,6 +274,12 @@ var SquadView = class {
                 i=a.attack.aim;a.flip=undefined;
             }
         }
+        const visual=animationLabProfile.current().clips[desiredClip];
+        const shown=visual?.fps?heroPresentationFrame(desiredClip,desiredFrame,spriteFrames[desiredClip]?.length??0):desiredFrame;
+        let desiredKey=spriteTextureKey(desiredClip,shown);
+        if(shown!==desiredFrame&&!this.scene.textures.exists(desiredKey))desiredKey=spriteTextureKey(desiredClip,desiredFrame);
+        if(visual?.pivot)s.setOrigin(visual.pivot[0],visual.pivot[1]);
+        d*=visual?.scale??1;
         const renderKey=hairTexture(this.scene,desiredKey,a.hairColorId);
         if(s.texture.key!==renderKey)s.setTexture(renderKey);
         if(renderKey!==desiredKey)d*=this.scene.textures.get(desiredKey).getSourceImage().width / this.scene.textures.get(renderKey).getSourceImage().width;

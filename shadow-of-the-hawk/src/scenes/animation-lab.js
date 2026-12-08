@@ -1,4 +1,4 @@
-// Isolated inspector of the actual loaded game textures. Never changes combat or saves.
+// Loaded game textures and presentation profiles. Combat simulation and run saves remain independent.
 var LAB_EFFECTS = {
  knight:'knight_bash shield control parry barrier field_bastion cast_knight aegis hammer_spin plasma_barrier paladin_barrier', warrior:'warrior_spin cleave cast_warrior stagger', swordsman:'samurai_arc cross parry dash cast_swordsman', rogue:'rogue_flurry dagger shadow smoke wound cast_rogue bomb_black bomb_red bomb_green bomb_blue bomb_blast', archer:'hunter_volley arrow fire_arrow arrow_impact snare field_trap pin cast_archer signal_flare', mage:'mage_tornado mage_breath orb fire fire_impact field_fire meteor heat cast_fire flame_pillar meteor_strike wax_pentagram fire_shield', priest:'holy_pillar holy holy_bolt holy_impact field_holy heal_plus revive aegis cast_holy light_dome priest_barrier', gunner:'rifle_skill bullet fire_bullet tracer shot bullet_impact quickdraw cast_gunner', bard:'bard_burst sound song song_impact field_song song_buff cast_song'
 };
@@ -9,6 +9,11 @@ function animationLabCatalog(){
     }));
     const effects=Object.entries(VFX_CLIPS).map(([id,c])=>({id,cls:'',kind:'effect',count:c.ends.length,contact:null,ms:c.ms,vfx:true}));
     return {heroes,effects};
+}
+function heroLabPivot(key){
+    if(key==='attack_warrior')return [.5,(125-186/3.65)/128];
+    const walk=key.startsWith('walk_')?walkInfo[key.slice(5)]:null;
+    return walk?[walk.ox,walk.oy]:[.5,.5];
 }
 var AnimationLabScene = class extends PhaserEngine.Scene {
     constructor(){super('AnimationLab');}
@@ -21,14 +26,29 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
         document.body.append(root);
         const get=(key)=>/** @type {HTMLSelectElement} */(root.querySelector(`[data-al="${key}"]`));
         const inspector=document.createElement('div');inspector.className='al-toolbar al-inspector';
-        inspector.innerHTML='<label>Override FPS <input data-al="fps" type="number" min="0" max="60" value="0" title="0 uses the source timing"></label><label>Loop <input data-al="loop" type="checkbox" checked></label><label>Pivot X % <input data-al="pivotx" type="number" min="0" max="100" value="50"></label><label>Pivot Y % <input data-al="pivoty" type="number" min="0" max="100" value="50"></label><label>VFX X <input data-al="anchorx" type="number" min="-180" max="180" value="0"></label><label>VFX Y <input data-al="anchory" type="number" min="-100" max="100" value="0"></label><label>VFX at contact <select data-al="contactfx"><option value="">None</option></select></label><button data-al="contact">Go to contact</button><button data-al="export">Export preview</button>';
+        inspector.innerHTML='<label>Edit clip <select data-al="target"></select></label><label>Preview loop <input data-al="loop" type="checkbox" checked></label><label>FPS <input data-al="fps" type="number" min="0" max="60" value="0" title="0 uses the source timing"></label><label>Custom pivot <input data-al="pivot" type="checkbox"></label><label>Pivot X % <input data-al="pivotx" type="number" min="0" max="100" value="50"></label><label>Pivot Y % <input data-al="pivoty" type="number" min="0" max="100" value="50"></label><label>Scale × <input data-al="size" type="number" min=".25" max="3" step=".05" value="1"></label><label>VFX X <input data-al="anchorx" type="number" min="-180" max="180" value="0"></label><label>VFX Y <input data-al="anchory" type="number" min="-180" max="180" value="0"></label><label>Preview contact VFX <select data-al="contactfx"><option value="">None</option></select></label><button data-al="contact">Go to contact</button>';
         root.querySelector('.al-toolbar').after(inspector);
-        const effects=get('contactfx');
-        for(const clip of catalog.effects)effects.add(new Option(clip.id,clip.id));
+        const effects=get('contactfx'),target=get('target');
+        for(const [type,clips] of Object.entries(catalog)){
+            const group=document.createElement('optgroup');group.label=type==='heroes'?'Character clips':'Effects';
+            for(const clip of clips){
+                group.append(new Option(clip.id,type+':'+clip.id));
+                if(clip.vfx)effects.add(new Option(clip.id,clip.id));
+            }
+            target.append(group);
+        }
+        let draft=structuredClone(animationLabProfile.current());
         const field=key=>Number(get(key).value)||0;
-        const checked=key=>(/** @type {HTMLInputElement} */(root.querySelector('[data-al="'+key+'"]'))).checked;
-        const fps=()=>clamp(field('fps'),0,60);
-        const duration=d=>fps()?d.count*1000/fps():d.ms;
+        const checkbox=key=>/** @type {HTMLInputElement} */(inspector.querySelector(`[data-al="${key}"]`));
+        const checked=key=>checkbox(key).checked;
+        const mapFor=d=>d.vfx?draft.effects:draft.clips;
+        const profileFor=d=>mapFor(d)[d.id];
+        const targetClip=()=>{
+            const [type,id]=target.value.split(':');
+            return catalog[type].find(d=>d.id===id);
+        };
+        const fps=d=>profileFor(d)?.fps??0;
+        const duration=d=>fps(d)?d.count*1000/fps(d):d.ms;
         const grid=root.querySelector('.al-grid'),summary=root.querySelector('.al-summary');
         for(const cls of rosterOrder){const opt=document.createElement('option');opt.value=cls;opt.textContent=HERO_CLASSES[cls].name;get('class').append(opt);}
         let paused=false,flip=false,active=true,raf=0,last=performance.now();
@@ -45,26 +65,31 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
             if(tex){
                 const im=tex.getSourceImage(),w=im.width,h=im.height,zoom=get('scale').value;
                 let factor=zoom==='raw'?Math.min((canvas.width-14)/w,(canvas.height-14)/h,1):Number(zoom);
+                const profile=profileFor(d);
                 if(zoom!=='raw'){
-                    if(d.vfx){const l=vfxLayout(d.id,54,54);factor*=l.width/w;}
-                    else {factor*=spriteScale(d.cls)*(d.id.startsWith('pl_')?3:d.id==='attack_warrior'?3.65:1);}
+                    if(d.vfx){const l=vfxLayout(d.id,54,54,profile??null);factor*=l.width/w;}
+                    else {factor*=(profile?.scale??1)*spriteScale(d.cls)*(d.id.startsWith('pl_')?3:d.id==='attack_warrior'?3.65:1);}
                 }
                 // A constant fit cap per clip preserves frame-to-frame scale and avoids clipped art.
                 factor=Math.min(factor,(canvas.width-6)/card.maxW,(canvas.height-6)/card.maxH);
                 const dw=Math.max(1,Math.round(w*factor)),dh=Math.max(1,Math.round(h*factor));
                 ctx.imageSmoothingEnabled=!!(d.vfx&&VFX_CLIPS[d.id]?.smooth);
                 ctx.save();ctx.translate(canvas.width/2,canvas.height/2);if(flip&&!d.vfx)ctx.scale(-1,1);
-                ctx.drawImage(im,Math.round(-dw*field('pivotx')/100),Math.round(-dh*field('pivoty')/100),dw,dh);
+                const layout=d.vfx?vfxLayout(d.id,54,54,profile??null):null;
+                const origin=profile?.pivot??(layout?[layout.ox,layout.oy]:heroLabPivot(d.id));
+                const anchor=d.vfx?profile?.attachment??[0,0]:[0,0];
+                ctx.drawImage(im,Math.round(anchor[0]-dw*origin[0]),Math.round(anchor[1]-dh*origin[1]),dw,dh);
                 const fxId=effects.value,fx=VFX_CLIPS[fxId],age=card.elapsed-frameTime(d,d.contact??0);
                 if(!d.vfx&&fx&&age>=0&&age<fx.ms){
                     const index=fx.ends.findIndex(end=>age/fx.ms<end),k='vfx_'+fxId+'_'+index;
                     if(this.textures.exists(k)){
-                        const image=this.textures.get(k).getSourceImage(),size=vfxLayout(fxId,54,54);
-                        ctx.drawImage(image,field('anchorx')-size.width/2,field('anchory')-size.height/2,size.width,size.height);
+                        const image=this.textures.get(k).getSourceImage(),fxProfile=draft.effects[fxId];
+                        const size=vfxLayout(fxId,54,54,fxProfile??null),[x,y]=fxProfile?.attachment??[0,0];
+                        ctx.drawImage(image,x-size.width*size.ox,y-size.height*size.oy,size.width,size.height);
                     }
                 }
                 ctx.strokeStyle='#c9a464';ctx.lineWidth=1;
-                for(const [x,y] of [[0,0],[field('anchorx'),field('anchory')]]){
+                for(const [x,y] of [[0,0],anchor]){
                     ctx.beginPath();ctx.moveTo(x-5,y+.5);ctx.lineTo(x+5,y+.5);ctx.moveTo(x+.5,y-5);ctx.lineTo(x+.5,y+5);ctx.stroke();
                 }
                 ctx.restore();
@@ -79,13 +104,15 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
             const title=document.createElement('h2');title.textContent=d.cls?HERO_CLASSES[d.cls].name:d.id;el.append(title);
             if(choices){const sel=document.createElement('select');sel.setAttribute('aria-label',`${d.cls} clip`);for(const entry of choices){const opt=document.createElement('option');opt.value=entry.id;opt.textContent=entry.kind+' ('+entry.count+')';sel.append(opt);}sel.value=d.id;el.append(sel);sel.onchange=()=>{selected.set(d.cls,sel.value);get('compare').value='custom';card.d=choices.find(e=>e.id===sel.value);resetCard(card);};}
             const label=document.createElement('div');label.className='al-id';el.append(label);
+            const edit=document.createElement('button');edit.type='button';edit.textContent='Edit this clip';el.append(edit);
+            edit.onclick=()=>{target.value=(card.d.vfx?'effects:':'heroes:')+card.d.id;syncTarget();target.focus();};
             const canvas=document.createElement('canvas');canvas.width=440;canvas.height=224;canvas.dataset.ground=bg();el.append(canvas);
             const meta=document.createElement('div');meta.className='al-meta';const counter=document.createElement('span');const slider=document.createElement('input');slider.type='range';slider.min='0';slider.setAttribute('aria-label','Frame');meta.append(counter,slider);el.append(meta);
             const card={d,canvas,ctx:canvas.getContext('2d'),counter,slider,label,frame:0,elapsed:0};
             slider.oninput=()=>{pause(true);card.frame=Number(slider.value);card.elapsed=frameTime(card.d,card.frame);draw(card);};
             grid.append(el);cards.push(card);resetCard(card);
         };
-        const frameTime=(d,i)=>d.vfx&&!fps()?(i?VFX_CLIPS[d.id].ends[i-1]*d.ms:0):i*duration(d)/d.count;
+        const frameTime=(d,i)=>d.vfx&&!fps(d)?(i?VFX_CLIPS[d.id].ends[i-1]*d.ms:0):i*duration(d)/d.count;
         const resetCard=(c)=>{c.maxW=1;c.maxH=1;for(let i=0;i<c.d.count;i++){const k=frameKey(c.d,i);if(this.textures.exists(k)){const im=this.textures.get(k).getSourceImage();c.maxW=Math.max(c.maxW,im.width);c.maxH=Math.max(c.maxH,im.height);}}c.frame=0;c.elapsed=0;c.label.textContent=c.d.id+(c.d.contact!==null?` · contact ${c.d.contact+1}`:'');c.slider.max=String(c.d.count-1);draw(c);};
         const render=()=>{
             cards=[];grid.replaceChildren();const mode=get('view').value,cls=get('class').value;
@@ -105,18 +132,45 @@ var AnimationLabScene = class extends PhaserEngine.Scene {
                 for(const c of cards){
                     const d=c.d,ms=duration(d),next=c.elapsed+dt*Number(get('speed').value);
                     c.elapsed=checked('loop')?next%ms:Math.min(ms-.001,next);
-                    const i=d.vfx&&!fps()?VFX_CLIPS[d.id].ends.findIndex(end=>c.elapsed/ms<end):Math.floor(c.elapsed/ms*d.count);
+                    const i=d.vfx&&!fps(d)?VFX_CLIPS[d.id].ends.findIndex(end=>c.elapsed/ms<end):Math.floor(c.elapsed/ms*d.count);
                     const frame=clamp(i,0,d.count-1);
                     if(frame!==c.frame||effects.value){c.frame=frame;draw(c);}
                 }
             }
             raf=requestAnimationFrame(update);
         };
-        inspector.oninput=()=>{for(const card of cards){card.elapsed=frameTime(card.d,card.frame);draw(card);}};
+        const refresh=()=>{for(const card of cards){card.elapsed=frameTime(card.d,card.frame);draw(card);}};
+        const syncTarget=()=>{
+            const clip=targetClip(),profile=profileFor(clip);
+            const defaultPivot=clip.vfx?vfxLayout(clip.id,54,54,null):null;
+            const pivot=profile?.pivot??(defaultPivot?[defaultPivot.ox,defaultPivot.oy]:heroLabPivot(clip.id));
+            get('fps').value=String(profile?.fps??0);get('size').value=String(profile?.scale??1);
+            checkbox('pivot').checked=!!profile?.pivot;
+            for(const [key,value] of [['pivotx',pivot[0]*100],['pivoty',pivot[1]*100],
+                ['anchorx',profile?.attachment?.[0]??0],['anchory',profile?.attachment?.[1]??0]]){
+                get(key).value=String(value);
+                get(key).disabled=key.startsWith('pivot')?!checked('pivot'):!clip.vfx;
+            }
+        };
+        target.onchange=syncTarget;
+        inspector.oninput=event=>{
+            const key=/** @type {HTMLElement} */(event.target)?.dataset.al;
+            if(['fps','size','pivot','pivotx','pivoty','anchorx','anchory'].includes(key)){
+                const clip=targetClip(),pivot=checked('pivot');
+                mapFor(clip)[clip.id]={fps:clamp(field('fps'),0,60),scale:clamp(field('size'),.25,3),
+                    pivot:pivot?[clamp(field('pivotx')/100,0,1),clamp(field('pivoty')/100,0,1)]:null,
+                    attachment:clip.vfx?[clamp(field('anchorx'),-180,180),clamp(field('anchory'),-180,180)]:null};
+                if(key==='pivot')syncTarget();
+            }
+            refresh();
+        };
         get('contact').onclick=()=>{pause(true);for(const card of cards){card.frame=card.d.contact??0;card.elapsed=frameTime(card.d,card.frame);draw(card);}};
-        get('export').onclick=()=>exportLabSettings('efb-animation-preview.json',{version:1,fps:fps(),loop:checked('loop'),
-            pivot:[field('pivotx')/100,field('pivoty')/100],attachment:[field('anchorx'),field('anchory')],vfx:effects.value,
-            facing:flip?'left':'right',scale:get('scale').value,clips:cards.map(c=>({id:c.d.id,frame:c.frame,contact:c.d.contact,sourceDuration:c.d.ms}))});
+        const actions=document.createElement('div');actions.className='al-toolbar lab-actions';inspector.after(actions);
+        labAction(actions,'Preview',()=>{cards.forEach(resetCard);pause(false);});
+        installLabProfileActions(actions,animationLabProfile,'efb-animation-presentation.json',()=>draft,value=>{
+            draft=structuredClone(value);syncTarget();refresh();
+        });
+        syncTarget();
         const exit=()=>this.scene.start('MainMenu');
         get('combat').onclick=()=>this.scene.restart({gallery:false});get('exit').onclick=exit;get('view').onchange=render;get('class').onchange=render;get('compare').onchange=render;
         get('scale').onchange=()=>cards.forEach(draw);get('ground').onchange=()=>cards.forEach(c=>c.canvas.dataset.ground=bg());

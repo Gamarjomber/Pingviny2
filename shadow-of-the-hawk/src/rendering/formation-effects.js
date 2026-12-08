@@ -5,11 +5,13 @@ function drawGroundShadow(graphics,x,y,width,height,opacity=1) {
 }
 
 // All sizes are world-space visible-content bounds, not PNG canvas sizes.
-function vfxLayout(key,width,height) {
+function vfxLayout(key,width,height,override=undefined) {
     const m=VFX_LAYOUT[key];
-    if(!m)return {width,height,ox:.5,oy:.5};
-    const scale=Math.min(width/m.w,height/m.h);
-    return {width:m.tw*scale,height:m.th*scale,ox:m.ox,oy:m.oy};
+    const art=override===undefined?(typeof animationLabProfile==='undefined'?null:animationLabProfile.current().effects[key]):override;
+    const scale=art?.scale??1, pivot=art?.pivot;
+    if(!m)return {width:width*scale,height:height*scale,ox:pivot?.[0]??.5,oy:pivot?.[1]??.5};
+    const fit=Math.min(width/m.w,height/m.h)*scale;
+    return {width:m.tw*fit,height:m.th*fit,ox:pivot?.[0]??m.ox,oy:pivot?.[1]??m.oy};
 }
 function applyVfxSprite(img,key,width,height){
     const l=vfxLayout(key,width,height);
@@ -94,7 +96,8 @@ function vfxFrame(key, phase=null, now=0) {
     if(!clip)return 'vfx_'+key;
     if(phase===null){if(!clip.loop||key==='xp')return 'vfx_'+key;phase=((now%clip.ms)+clip.ms)%clip.ms/clip.ms;if(key==='song_buff')phase=clip.peak;else if(['field_holy','field_fire'].includes(key))phase=.20+phase*.16;else if(key==='barrier')phase=.25+phase*.5;}
     const p=clamp(phase,0,.999999), i=clip.ends.findIndex(end=>p<end);
-    return 'vfx_'+key+'_'+(i<0?clip.ends.length-1:i);
+    const source=i<0?clip.ends.length-1:i;
+    return 'vfx_'+key+'_'+(typeof vfxPresentationFrame==='undefined'?source:vfxPresentationFrame(key,p,clip,source));
 }
 // Preserve the readable contact pose before the source's long particle-only tail.
 // Monotone mapping: no backward frames, no skipped impact when p crosses the peak.
@@ -122,15 +125,21 @@ var CombatArtPool = class {
         return this.stampTexture(vfxFrame(key,phase,this.scene.time.now),x,y,angle,width,height,alpha,key,flipY);
     }
     stampTexture(texture,x,y,angle,width,height,alpha,key=null,flipY=false){
+        const profile=typeof animationLabProfile==='undefined'?null:animationLabProfile.current();
+        const attachment=profile?.effects[key]?.attachment;
+        if(attachment){
+            const [dx,dy]=attachment, localY=flipY?-dy:dy, cos=Math.cos(angle), sin=Math.sin(angle);
+            x+=dx*cos-localY*sin;y+=dx*sin+localY*cos;
+        }
         if(!this.inView(x,y,Math.max(width,height)+32) || this.used>=this.limit || !this.scene.textures.exists(texture))return false;
         const idx=this.used++;
         const img=this.images[idx]??(this.images[idx]=this.scene.add.image(x,y,texture).setDepth(this.depth));
         if(img.texture.key!==texture)img.setTexture(texture);
         img.setPosition(x,y).setRotation(angle).setAlpha(alpha).setVisible(true).setFlipY(!!flipY);
         const shape=img.__vfxShape;
-        if(!shape||shape.key!==key||shape.width!==width||shape.height!==height||shape.texture!==texture){
+        if(!shape||shape.key!==key||shape.width!==width||shape.height!==height||shape.texture!==texture||shape.profile!==profile){
             applyVfxSprite(img,key,width,height);
-            img.__vfxShape={key,width,height,texture};
+            img.__vfxShape={key,width,height,texture,profile};
         }
         return true;
     }

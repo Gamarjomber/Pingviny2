@@ -1,4 +1,5 @@
 [
+  "data/lab-profile.js",
   "data/localization-catalog.js",
   "data/localization.js",
   "data/loot-text.js",
@@ -21,6 +22,7 @@
   "data/enemy-config.js",
   "data/level-scaling.js",
   "engine/input-and-geometry.js",
+  "data/animation-presentation.js",
   "gameplay/enemy-system.js",
   "gameplay/warrior-system.js",
   "gameplay/leader-arts.js",

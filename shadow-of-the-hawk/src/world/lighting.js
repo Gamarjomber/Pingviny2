@@ -63,62 +63,77 @@ function worldActorTint(scene,x,y){
 }
 
 const EFB_GRADE_PRESETS={
-    RAW:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:0,contact:1,vignette:0},
-    NATURAL:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:1,contact:1,vignette:0},
-    CHIAROSCURO:{exposure:.28,contrast:1.025,saturation:.94,temperature:.1,depth:.12,shadow:'#253044',light:1.25,contact:1.18,vignette:.12},
+    RAW:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:0,contact:1},
+    NATURAL:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:1,contact:1},
+    CHIAROSCURO:{exposure:.28,contrast:1.025,saturation:.94,temperature:.1,depth:.12,shadow:'#253044',light:1.25,contact:1.18},
 };
-function exportLabSettings(name,value){
-    const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
-    const link=document.createElement('a');link.href=url;link.download=name;link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function installWorldFilterLab(scene,root){
-    const settingsKey='efb.world-grade.v1', canvas=scene.game.canvas;
-    const fields=[['exposure','Exposure (EV)',-.65,.65,.01],['contrast','Contrast',.75,1.3,.01],
-        ['saturation','Saturation',0,1.4,.01],['temperature','Temperature',-1,1,.01],
-        ['depth','Shadow depth',0,.6,.01],['light','Local light',0,2,.01],
-        ['contact','Contact shadows',0,2,.01],['vignette','Vignette',0,.28,.01]];
-    let saved={};try{saved=JSON.parse(localStorage.getItem(settingsKey))??{};}catch{}
-    let grade={...EFB_GRADE_PRESETS.NATURAL};
-    for(const [key,,min,max] of fields)if(Number.isFinite(saved[key]))grade[key]=clamp(saved[key],min,max);
-    if(/^#[0-9a-f]{6}$/i.test(saved.shadow))grade.shadow=saved.shadow;
-    const block=document.createElement('section');block.className='filter-dev';block.lang='en';
-    const row=document.createElement('div');row.className='lab-actions';block.append(row);
-    const inputs=new Map(),event=new AbortController();let raw=false;
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.style.cssText='position:absolute;width:0;height:0';
+const EFB_GRADE_FIELDS=[
+    ['exposure','Exposure (EV)',-.65,.65,.01],['contrast','Contrast',.75,1.3,.01],
+    ['saturation','Saturation',0,1.4,.01],['temperature','Temperature',-1,1,.01],
+    ['depth','Shadow depth',0,.6,.01],['light','Local light',0,2,.01],['contact','Contact shadows',0,2,.01],
+];
+const worldGradeProfile=createLabProfile('world-grade','efb.world-grade.v1',value=>{
+    const grade={...EFB_GRADE_PRESETS.NATURAL};
+    for(const [key,,min,max] of EFB_GRADE_FIELDS)grade[key]=labNumber(value[key],min,max,grade[key]);
+    if(typeof value.shadow==='string'&&/^#[0-9a-f]{6}$/i.test(value.shadow))grade.shadow=value.shadow;
+    return grade;
+}, value=>[...EFB_GRADE_FIELDS.map(([key])=>key),'shadow'].some(key=>Object.hasOwn(value,key)));
+
+function installWorldGrade(scene){
+    const canvas=scene.game.canvas;
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.style.cssText='position:absolute;width:0;height:0';
     svg.innerHTML='<filter id="efb-grade" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table"/><feFuncG type="table"/><feFuncB type="table"/></feComponentTransfer></filter>';
     document.body.append(svg);
-    const vignette=document.createElement('div');vignette.style.cssText='position:fixed;pointer-events:none;z-index:1';document.body.append(vignette);
-    const box=()=>{const r=canvas.getBoundingClientRect();Object.assign(vignette.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});};
-    const apply=()=>{
-        const g=raw?EFB_GRADE_PRESETS.RAW:grade;scene.worldLabGrade=g;
+    const channels=[...svg.querySelectorAll('feComponentTransfer > *')];
+    const render=grade=>{
+        const g=scene.worldGradeEnabled?grade:EFB_GRADE_PRESETS.NATURAL;
+        scene.worldLabGrade=g;
         const tint=parseInt(g.shadow.slice(1),16);
-        [...svg.querySelectorAll('feComponentTransfer > *')].forEach((fn,i)=>{
+        channels.forEach((fn,i)=>{
             const color=(tint>>((2-i)*8)&255)/255, warmth=(1-i)*g.temperature*.17;
             const dark=clamp((1-g.depth*.55+warmth)/3+color*g.depth*.12,0,1);
             fn.setAttribute('tableValues',`0 ${dark} ${clamp(2/3+warmth*.5,0,1)} 1`);
         });
         const chroma=g.temperature!==0||g.depth!==0?' url(#efb-grade)':'';
-        canvas.style.filter=raw||(g.exposure===0&&g.contrast===1&&g.saturation===1&&!chroma)?'none':`brightness(${2**g.exposure}) contrast(${g.contrast}) saturate(${g.saturation})${chroma}`;
-        vignette.style.background=g.vignette?`radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,${g.vignette}) 100%)`:'none';box();
+        canvas.style.filter=g.exposure===0&&g.contrast===1&&g.saturation===1&&!chroma?'none':`brightness(${2**g.exposure}) contrast(${g.contrast}) saturate(${g.saturation})${chroma}`;
         for(const light of scene.worldLabLights??[])light.setAlpha(WORLD_LIGHT_STRENGTH*g.light);
-        for(const shadow of scene.worldLabShadows??[])shadow.setAlpha(g.contact);
-        for(const view of [scene.view,scene.combatView])view?.shadow?.setAlpha(g.contact);
+        for(const shadow of scene.worldLabShadows??[])shadow.setFillStyle(shadow.fillColor,Math.min(1,.50*g.contact));
     };
-    const sync=()=>{for(const [key,{input,output}] of inputs){input.value=String(grade[key]);output.textContent=input.value;}apply();};
-    const button=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;row.append(b);return b;};
-    for(const name of Object.keys(EFB_GRADE_PRESETS))button(name,()=>{raw=false;compare.setAttribute('aria-pressed','false');grade={...EFB_GRADE_PRESETS[name]};sync();});
-    const compare=button('A/B RAW',()=>{raw=!raw;compare.setAttribute('aria-pressed',String(raw));apply();});compare.setAttribute('aria-pressed','false');
-    const status=document.createElement('output');status.setAttribute('aria-live','polite');
-    button('Save',()=>{try{localStorage.setItem(settingsKey,JSON.stringify(grade));status.textContent='Saved';}catch{status.textContent='Storage unavailable';}});
-    button('Export',()=>exportLabSettings('efb-world-grade.json',{version:1,...grade}));row.append(status);
-    for(const [key,label,min,max,step] of [...fields,['shadow','Shadow color',0,0,0]]){
+    scene.renderWorldGrade=render;
+    render(worldGradeProfile.current());
+    scene.events.once('shutdown',()=>{
+        svg.remove();canvas.style.filter='';scene.renderWorldGrade=null;scene.worldLabGrade=null;
+        scene.worldLabLights=null;scene.worldLabShadows=null;
+    });
+}
+function installWorldFilterLab(scene,root){
+    let grade={...worldGradeProfile.current()},raw=false;
+    const block=document.createElement('section');block.className='filter-dev';block.lang='en';
+    const row=document.createElement('div');row.className='lab-actions';block.append(row);
+    const inputs=new Map();
+    const render=()=>scene.renderWorldGrade?.(raw?EFB_GRADE_PRESETS.RAW:grade);
+    const sync=value=>{
+        raw=false;compare.setAttribute('aria-pressed','false');grade={...value};
+        for(const [key,{input,output}] of inputs){input.value=String(grade[key]);output.textContent=input.value;}
+        render();
+    };
+    for(const [name,value] of Object.entries(EFB_GRADE_PRESETS))labAction(row,name,()=>sync(value));
+    const compare=labAction(row,'A/B RAW',()=>{raw=!raw;compare.setAttribute('aria-pressed',String(raw));render();});
+    const actions=document.createElement('div');actions.className='lab-actions';block.append(actions);
+    installLabProfileActions(actions,worldGradeProfile,'efb-world-grade.json',()=>grade,sync);
+    for(const [key,label,min,max,step] of [...EFB_GRADE_FIELDS,['shadow','Shadow color',0,0,0]]){
         const wrap=document.createElement('label'),input=document.createElement('input'),output=document.createElement('output');
         wrap.append(String(label),input,output);block.append(wrap);inputs.set(key,{input,output});input.name=String(key);
         input.type=key==='shadow'?'color':'range';if(input.type==='range'){input.min=String(min);input.max=String(max);input.step=String(step);}
-        input.oninput=()=>{grade[key]=key==='shadow'?input.value:Number(input.value);output.textContent=input.value;apply();};
+        input.oninput=()=>{grade[key]=key==='shadow'?input.value:Number(input.value);output.textContent=input.value;render();};
     }
-    window.addEventListener('resize',box,{signal:event.signal});
-    root.append(block);sync();
-    scene.events.once('shutdown',()=>{event.abort();block.remove();vignette.remove();svg.remove();canvas.style.filter='';scene.worldLabGrade=null;scene.worldLabLights=null;scene.worldLabShadows=null;});
+    const observer=new MutationObserver(()=>{
+        if(block.hidden||root.classList.contains('hidden'))scene.renderWorldGrade?.(worldGradeProfile.current());
+        else render();
+    });
+    observer.observe(root,{attributes:true,attributeFilter:['class']});
+    observer.observe(block,{attributes:true,attributeFilter:['hidden']});
+    root.append(block);sync(grade);
+    scene.events.once('shutdown',()=>{observer.disconnect();block.remove();});
 }

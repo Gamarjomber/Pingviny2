@@ -203,7 +203,7 @@ function drawZoneModules(scene,arena,modules,backdrop=false){
         const cap=makeTrim(capId,15),base=makeTrim(baseId,Math.min(18,size?.[1]*.28));
         const physicalShadow=solid&&prop&&!size?scene.add.ellipse(
             solid.x+solid.w*.5,solid.y+solid.h*.70,Math.max(7,solid.w*1.14),
-            Math.max(4,solid.h*.82),0x0c1110,.50).setDepth(3):null;
+            Math.max(4,solid.h*.82),0x0c1110,Math.min(1,.50*(scene.worldLabGrade?.contact??1))).setDepth(3):null;
         if(physicalShadow)(scene.worldLabShadows??=new Set()).add(physicalShadow);
         const [lightY,radius,[r,g,b]]=asset.light??[0,0,[0,0,0]];
         const [lx,ly]=[[0,lightY],[-lightY,0],[0,-lightY],[lightY,0]][object.turns];

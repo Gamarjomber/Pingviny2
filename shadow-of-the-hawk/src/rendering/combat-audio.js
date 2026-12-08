@@ -190,6 +190,27 @@ const EFB_AUDIO_MIX={
     reserveAt:{background:28,ordinary:40},
     limiter:{threshold:-2,knee:2,ratio:12,attack:.002,release:.13},
 };
+const EFB_SOUND_FIELDS=[
+    ['gain','Event gain',0,1.25,1,.01],['pitch','Pitch ratio',.5,2,1,.01],
+    ['variation','Pitch variation',-1,.25,-1,.005],
+    ['pan','Pan offset',-1,1,0,.05],['spread','Stereo width',0,2,1,.05],
+    ['rolloff','Distance rolloff',0,2,1,.05],
+];
+const soundLabProfile=createLabProfile('combat-audio','efb.combat-audio.v1',value=>{
+    const mix=labRecord(value.mix)??{}, categories=labRecord(mix.categories)??{}, banks=labRecord(value.banks)??{};
+    const tuning={mix:{master:labNumber(mix.master,0,1,EFB_AUDIO_MIX.master),categories:{}},banks:{}};
+    for(const [key,original] of Object.entries(EFB_AUDIO_MIX.categories)){
+        tuning.mix.categories[key]=labNumber(categories[key],0,1,original.gain);
+    }
+    for(const [key,files] of Object.entries(EFB_AUDIO_BANKS)){
+        const bank=labRecord(banks[key]);if(!bank)continue;
+        const entry={sample:files.includes(bank.sample)?bank.sample:''};
+        for(const [field,,min,max,fallback] of EFB_SOUND_FIELDS)entry[field]=labNumber(bank[field],min,max,fallback);
+        if(entry.variation<0)entry.variation=-1;
+        tuning.banks[key]=entry;
+    }
+    return tuning;
+});
 function bindCombatAudio(scene,bus){
     const ctx=scene.sound?.context;if(!ctx?.createBuffer||!ctx?.createDynamicsCompressor)return;
     const master=ctx.createGain(),limiter=ctx.createDynamicsCompressor(),voices=new Set(),recent=new Map(),shuffle=new Map(),steps=new Map();
@@ -201,12 +222,22 @@ function bindCombatAudio(scene,bus){
         channels[key]=channel;
         voiceCount[key]=0;
     }
-    master.gain.value=getCombatEffectsVolume()*mix.master;
+    getCombatEffectsVolume();
+    let lastProfile=soundLabProfile.current();
+    const syncMix=()=>{
+        const profile=soundLabProfile.current();
+        if(lastProfile===profile&&volume===combatEffectsVolume)return;
+        volume=combatEffectsVolume;lastProfile=profile;
+        master.gain.setTargetAtTime(volume*profile.mix.master,ctx.currentTime,.025);
+        for(const [key,channel] of Object.entries(channels))channel.gain.setTargetAtTime(profile.mix.categories[key],ctx.currentTime,.025);
+    };
     master.connect(limiter);
     for(const [key,value] of Object.entries(mix.limiter))limiter[key].value=value;
     limiter.connect(ctx.destination);
     let cache=EFB_AUDIO_CACHE.get(ctx);if(!cache){cache=new Map();EFB_AUDIO_CACHE.set(ctx,cache);}
     let volume=combatEffectsVolume,closed=false,suspended=false,serial=0,lastXp=-Infinity,lastWind=-Infinity,lastClock=null;
+    master.gain.value=volume*lastProfile.mix.master;
+    for(const [key,channel] of Object.entries(channels))channel.gain.value=lastProfile.mix.categories[key];
     const buffers=new Map();
     const load=name=>{if(!cache.has(name)){const p=Promise.resolve().then(()=>{const uri=COMBAT_AUDIO_FILES[name];if(!uri)throw new Error('Missing audio '+name);const b64=uri.slice(uri.indexOf(',')+1);const str=atob(b64),raw=new Uint8Array(str.length);for(let i=0;i<str.length;i++)raw[i]=str.charCodeAt(i);return ctx.decodeAudioData(raw.buffer);});cache.set(name,p);p.catch(()=>cache.delete(name));}return cache.get(name).then(b=>{if(!closed)buffers.set(name,b);});};
     const eager=[...new Set(Object.entries(EFB_AUDIO_BANKS).filter(([k])=>!k.startsWith('step_')||/step_(dirt|grass|stone|beast)_/.test(k)).flatMap(([,a])=>a)),...Object.keys(COMBAT_AUDIO_FILES)];let next=0;const queue=[...new Set(eager)];for(let i=0;i<4;i++)(async()=>{while(!closed&&next<queue.length){try{await load(queue[next++]);}catch{}}})();
@@ -218,13 +249,22 @@ function bindCombatAudio(scene,bus){
         const now=ctx.currentTime,tag=e.audioGroup??(key+':'+(e.unitId??(Math.floor(x/34)+':'+Math.floor(y/34))));
         if(now-(recent.get(tag)??-Infinity)<interval)return false;
         if(voices.size>=mix.voiceLimit||(priority<2&&voices.size>=mix.reserveAt.ordinary)||(priority===0&&voices.size>=mix.reserveAt.background)||voiceCount[category]>=mix.categories[category].voices)return false;
-        const name=choose(key),buffer=buffers.get(name);if(!buffer)return false;
+        syncMix();
+        const bank=(preview?.profile??lastProfile).banks[key];
+        const name=bank?.sample||choose(key),buffer=buffers.get(name);if(!buffer)return false;
         if(recent.size>512){for(const [k,v] of recent)if(now-v>3)recent.delete(k);if(recent.size>512)recent.clear();}recent.set(tag,now);
         const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();source.buffer=buffer;
         const variation=key==='xp'?.055:category==='steps'?.045:category==='reward'||/priest|bard|heal/.test(key)?.012:.035;
-        source.playbackRate.value=(preview?.pitch??1)+(Math.random()*2-1)*(preview?.variation??variation);
-        const distance=category==='reward'?1:1/(1+1.8*d*d);gain.gain.value=Math.min(1.25,weight)*distance*(.94+Math.random()*.12);source.connect(gain);
-        if(pan){pan.pan.value=preview?.pan??(category==='reward'?0:clamp(dx/(cam.width*.75||1),-.72,.72));gain.connect(pan);pan.connect(channels[category]);}else gain.connect(channels[category]);
+        source.playbackRate.value=(bank?.pitch??1)+(Math.random()*2-1)*(bank?.variation>=0?bank.variation:variation);
+        const distance=category==='reward'?1:1/(1+1.8*d*d*(bank?.rolloff??1));
+        const previewMix=preview?preview.profile.mix.master*preview.profile.mix.categories[category]*combatEffectsVolume:1;
+        gain.gain.value=Math.min(1.25,weight*(bank?.gain??1))*distance*(.94+Math.random()*.12)*previewMix;
+        const channel=preview?limiter:channels[category];source.connect(gain);
+        if(pan){
+            const position=category==='reward'?0:clamp(dx/(cam.width*.75||1),-.72,.72);
+            pan.pan.value=clamp(position*(bank?.spread??1)+(bank?.pan??0),-1,1);
+            gain.connect(pan);pan.connect(channel);
+        }else gain.connect(channel);
         const v={source,gain,pan,category};voices.add(v);voiceCount[category]++;source.onended=()=>{if(voices.delete(v))voiceCount[category]--;source.disconnect();gain.disconnect();pan?.disconnect();};source.start();serial++;return true;
     };
     const off=[
@@ -261,7 +301,7 @@ function bindCombatAudio(scene,bus){
         bus.on('statPoint',e=>play('stat',e,.7,'reward',3,.05)),
         bus.on('masteryUp',()=>{const u=scene.sim?.squad?.leader;if(u)play('levelup',u,.9,'reward',3,.4);})
     ];
-    const update=()=>{if(closed||suspended)return;const now=ctx.currentTime;if(volume!==combatEffectsVolume){volume=combatEffectsVolume;master.gain.setTargetAtTime(volume*mix.master,now,.05);}const sim=scene.sim,q=sim?.squad;if(!q)return;const clock=sim.time??sim.enemies?.clock;if(clock===lastClock)return;const dt=lastClock===null?.016:Math.max(0,Math.min(.2,clock-lastClock));lastClock=clock;if(!(dt>0))return;const h=q.leader;if(!h||h.dead)return;
+    const update=()=>{if(closed||suspended)return;const now=ctx.currentTime;syncMix();const sim=scene.sim,q=sim?.squad;if(!q)return;const clock=sim.time??sim.enemies?.clock;if(clock===lastClock)return;const dt=lastClock===null?.016:Math.max(0,Math.min(.2,clock-lastClock));lastClock=clock;if(!(dt>0))return;const h=q.leader;if(!h||h.dead)return;
         const candidates=[h,...q.chain,...q.groups.flatMap(g=>g.units.filter(u=>u.mode==='travel'))];const mobs=(sim.enemies?.list??[]).filter(e=>!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<70).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)).slice(0,3);
         const alive=new Set();const foot=(u,enemy)=>{const id=(enemy?'e:':'u:')+(u.id??'leader');alive.add(id);let st=steps.get(id);if(!st){steps.set(id,{x:u.x,y:u.y,dist:Math.random()*7,serial:u.transferSerial});return;}const distance=Math.hypot(u.x-st.x,u.y-st.y);st.x=u.x;st.y=u.y;if(st.serial!==u.transferSerial||distance>42){st.serial=u.transferSerial;st.dist=0;return;}if(distance<.04)return;const speed=distance/dt,run=speed>48;st.dist+=distance;const stride=enemy?15:run?17:12;if(st.dist<stride)return;st.dist%=stride;let ground=worldSurfaceAt(sim.arena,u.x,u.y);if(enemy){const def=String(u.defId);ground=/wolf|boar|bear|beast/i.test(def)?'beast':/spider|insect/i.test(def)?'insect':/golem|guardian/i.test(def)?'golem':'creature';}play('step_'+ground+'_'+(run?'run':'walk'),u,enemy?.45:u===h?.85:.56,'steps',0,.14);};
         for(const u of candidates)if(!u.dead&&u.hp>0&&u.mode!=='down'&&u.mode!=='hold')foot(u,false);for(const e of mobs)foot(e,true);for(const id of steps.keys())if(!alive.has(id))steps.delete(id);
@@ -278,7 +318,7 @@ function bindCombatAudio(scene,bus){
         let count=0;
         for(let i=0;i<config.count;i++){
             const event={x:cam.centerX,y:cam.centerY+cam.height*.55*config.distance,audioGroup:'lab:'+ ++previewSerial};
-            if(play(config.bank,event,config.gain,config.category,config.priority,0,config))count++;
+            if(play(config.bank,event,1,config.category,config.priority,0,config))count++;
         }
         return count;
     };
@@ -287,36 +327,66 @@ function bindCombatAudio(scene,bus){
 
 function installSoundLab(scene,root){
     const block=document.createElement('section');block.className='sound-dev';block.lang='en';
-    const config={bank:'steel',category:'impact',gain:.85,pitch:1,variation:.035,pan:0,distance:.25,priority:2,count:1};
-    for(const [key,choices] of [['bank',Object.keys(EFB_AUDIO_BANKS).sort()],['category',Object.keys(EFB_AUDIO_MIX.categories)]]){
-        const label=document.createElement('label'),select=document.createElement('select');
-        label.append(String(key),select);block.append(label);
-        for(const value of choices)select.add(new Option(value,value));
-        select.value=config[key];select.name=String(key);
-        select.onchange=()=>{config[key]=select.value;detail.textContent=EFB_AUDIO_BANKS[config.bank].join(' · ');};
+    let draft=structuredClone(soundLabProfile.current());
+    const config={bank:'steel',category:'impact',distance:.25,priority:2,count:1};
+    const select=(title,choices,name)=>{
+        const label=document.createElement('label'),input=document.createElement('select');
+        label.append(title,input);block.append(label);input.name=name;
+        for(const value of choices)input.add(new Option(value,value));
+        return input;
+    };
+    const bank=select('Sound bank',Object.keys(EFB_AUDIO_BANKS).sort(),'bank');
+    const category=select('Mixer bus',Object.keys(EFB_AUDIO_MIX.categories),'category');
+    const sample=select('Sound variant',[],'sample');
+    bank.value=config.bank;category.value=config.category;
+    const bankValue=()=>draft.banks[config.bank]??(draft.banks[config.bank]={});
+    sample.onchange=()=>{bankValue().sample=sample.value;};
+    const fields=[];
+    const slider=(key,label,min,max,step,get,set)=>{
+        const wrap=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+        wrap.append(label,input,out);block.append(wrap);
+        Object.assign(input,{type:'range',name:key,min:String(min),max:String(max),step:String(step)});
+        const sync=()=>{input.value=String(get());out.textContent=input.value;};fields.push(sync);
+        input.oninput=()=>{set(Number(input.value));sync();};
+        return input;
+    };
+    slider('master','Master gain',0,1,.01,()=>draft.mix.master,v=>draft.mix.master=v);
+    slider('busGain','Bus gain',0,1,.01,()=>draft.mix.categories[config.category],v=>draft.mix.categories[config.category]=v);
+    const varianceLabel=document.createElement('label'),sourceVariance=document.createElement('input');
+    sourceVariance.type='checkbox';sourceVariance.name='sourceVariation';
+    varianceLabel.append('Source pitch variation',sourceVariance);block.append(varianceLabel);
+    for(const [key,label,min,max,fallback,step] of EFB_SOUND_FIELDS){
+        const inherit=key==='variation';
+        const value=()=>draft.banks[config.bank]?.[key]??fallback;
+        const input=slider(key,label,inherit?0:min,max,step,()=>inherit?Math.max(0,value()):value(),v=>bankValue()[key]=v);
+        if(inherit){
+            const syncVariance=()=>{sourceVariance.checked=value()<0;input.disabled=sourceVariance.checked;};
+            sourceVariance.onchange=()=>{bankValue()[key]=sourceVariance.checked?-1:Number(input.value);syncVariance();};
+            fields.push(syncVariance);
+        }
     }
-    for(const [key,label,min,max,step] of [
-        ['gain','Gain',0,1.25,.01],['pitch','Pitch ratio',.5,2,.01],['variation','Pitch variation',0,.25,.005],
-        ['pan','Stereo pan',-1,1,.05],['distance','Distance',0,1.5,.05],['priority','Priority',0,3,1],['count','Voices',1,12,1],
-    ]){
-        const field=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
-        field.append(String(label),input,out);block.append(field);
-        input.type='range';input.name=String(key);input.min=String(min);input.max=String(max);input.step=String(step);
-        input.value=String(config[key]);out.textContent=input.value;
-        input.oninput=()=>{config[key]=Number(input.value);out.textContent=input.value;};
+    for(const [key,label,min,max,step] of [['distance','Preview distance',0,1.5,.05],
+        ['priority','Preview priority',0,3,1],['count','Preview voices',1,12,1]]){
+        slider(key,label,min,max,step,()=>config[key],v=>config[key]=v);
     }
-    const detail=document.createElement('small');detail.textContent=EFB_AUDIO_BANKS[config.bank].join(' · ');block.append(detail);
+    const sync=()=>{
+        sample.replaceChildren(new Option('Shuffle bank',''));
+        for(const key of EFB_AUDIO_BANKS[config.bank])sample.add(new Option(key,key));
+        sample.value=draft.banks[config.bank]?.sample??'';
+        fields.forEach(update=>update());
+    };
+    bank.onchange=()=>{config.bank=bank.value;sync();};
+    category.onchange=()=>{config.category=category.value;sync();};
     const actions=document.createElement('div');actions.className='lab-actions';block.append(actions);
     const status=document.createElement('output');status.setAttribute('aria-live','polite');
-    const play=document.createElement('button');play.type='button';play.textContent='Play batch';actions.append(play);
-    play.onclick=async()=>{
+    labAction(actions,'Preview / Play batch',async()=>{
         const audio=scene.combatAudio;
         if(!audio){status.textContent='Web Audio unavailable';return;}
-        const count=await audio.preview({...config});
-        status.textContent=`Started ${count}/${config.count} · ${audio.stats().voices} active`;
-    };
-    const exportButton=document.createElement('button');exportButton.type='button';exportButton.textContent='Export';
-    exportButton.onclick=()=>exportLabSettings('efb-audio-preview.json',{version:1,...config,variants:EFB_AUDIO_BANKS[config.bank]});
-    actions.append(exportButton,status);root.append(block);
+        const request={...config,profile:soundLabProfile.export(draft).settings};
+        const count=await audio.preview(request);
+        status.textContent=`Started ${count}/${request.count} · ${audio.stats().voices} active`;
+    });
+    installLabProfileActions(actions,soundLabProfile,'efb-combat-audio.json',()=>draft,value=>{draft=structuredClone(value);sync();});
+    block.append(status);root.append(block);sync();
     scene.events.once('shutdown',()=>block.remove());
 }

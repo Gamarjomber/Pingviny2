@@ -197,7 +197,7 @@ var CombatView = class {
                 continue;
             }
             const flying=def.sprite==='eagle';
-            drawGroundShadow(this.shadow,t.x,t.y+(flying?11:Math.max(3,def.radius*.6)),def.radius*(flying?2.5:2.15),def.radius*.72,(flying?.78:1)*fade);
+            drawGroundShadow(this.shadow,t.x,t.y+(flying?11:Math.max(3,def.radius*.6)),def.radius*(flying?2.5:2.15),def.radius*.72,(flying?.78:1)*fade*(this.scene.worldLabGrade?.contact??1));
             if (!n) {
                 let e = ENEMY_DEFS[t.defId]?.sprite;
                 n = e && countSpriteFrames(this.scene, e) > 0 ? this.scene.add.image(0, 0, spriteTextureKey(e, 0)) : this.scene.add.image(0, 0, `enemy_${t.defId}`, 0);

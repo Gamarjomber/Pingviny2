@@ -483,6 +483,7 @@ function drawGladeWalls(scene,arena){
 function drawArena(scene, arena) {
     scene.worldLightGrid=new Map();
     scene.worldGradeEnabled=new URLSearchParams(location.search).get('world-grade')!=='off';
+    installWorldGrade(scene);
     if(arena.pack){drawPackArena(scene,arena);return;}
     if(arena.procedural){drawExpeditionForest(scene,arena);return;}
     createFloorTexture(scene);
