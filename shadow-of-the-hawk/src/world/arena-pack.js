@@ -185,35 +185,53 @@ function zoneEarthTexture(scene,key,width,height){
     return patch;
 }
 
+// Project the existing module's alpha onto the ground. Work in source pixels so
+// rotated or mirrored props still cast away from the same world-space light.
+function zoneCastShadow(scene,object,asset){
+    const base=Math.round((object.solid.y+object.solid.h*.66-object.y)/object.scale);
+    const key=['zoneShade',object.id,object.turns,Number(object.flip),base].join('_');
+    const [w,h]=asset.size,[px,py]=asset.pivot;
+    const project=new DOMMatrix([1,0,-.52,-.30,.52*base,1.30*base])
+        .rotate(object.turns*90).translate(-px,-py);
+    if(object.flip)project.translateSelf(w,0).scaleSelf(-1,1);
+    const corners=[[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>project.transformPoint({x,y}));
+    const left=Math.floor(Math.min(...corners.map(p=>p.x))),top=Math.floor(Math.min(...corners.map(p=>p.y)));
+    if(!scene.textures.exists(key)){
+        const width=Math.ceil(Math.max(...corners.map(p=>p.x)))-left+1;
+        const height=Math.ceil(Math.max(...corners.map(p=>p.y)))-top+1;
+        const texture=scene.textures.createCanvas(key,width,height),ctx=texture.getContext();
+        ctx.imageSmoothingEnabled=false;
+        ctx.setTransform(project.a,project.b,project.c,project.d,project.e-left,project.f-top);
+        ctx.drawImage(scene.textures.get('zone_'+object.id).getSourceImage(),0,0,w,h);
+        ctx.resetTransform();ctx.globalCompositeOperation='source-in';
+        ctx.fillStyle='#0c1015';ctx.fillRect(0,0,width,height);
+        texture.refresh();texture.setFilter(PhaserEngine.Textures.FilterMode.NEAREST);
+    }
+    const sprite=scene.add.image(0,0,key).setOrigin(0);
+    return {sprite,left,top};
+}
 function mountZoneShadow(scene,object,asset,backdrop){
-    const footprint=object.solid;
-    const floor=scene.add.graphics().setDepth(backdrop?-.995:3);
-    const strength=()=>Math.min(1,.58*(scene.worldLabGrade?.contact??1));
-    floor.setAlpha(strength());
-    (scene.worldLabShadows??=new Set()).add(floor);
+    // Backdrop soil sits at -0.969. Both shadows belong above it and below the props.
+    const depth=backdrop?-.95:3;
+    const cast=zoneCastShadow(scene,object,asset);
+    cast.sprite.setScale(object.scale).setDepth(depth);
+    const contact=scene.add.graphics().setDepth(depth+.0001);
+    const shadows=(scene.worldLabShadows??=new Set());
+    for(const node of [cast.sprite,contact]){
+        shadows.add(node);node.setAlpha(Math.min(1,.58*(scene.worldLabGrade?.contact??1)));
+    }
     return ()=>{
-        const {id,scale,turns}=object;
-        const {x,y,w,h}=footprint;
-        const height=asset.size[1]*scale;
-        const reach=Math.min(w*.82,height*.13,24);
-        const x0=x+w*.08,x1=x+w*.92,base=y+h*.66;
-        floor.clear();
-        // One projection direction, from the common upper-left ambient light.
-        floor.fillStyle(0x171a20,.35).fillPoints([
-            {x:x0,y:base},{x:x1,y:base},{x:x1+reach,y:base+reach*.41},{x:x0+reach*.74,y:base+reach*.41}
-        ],true);
-        floor.fillStyle(0x13151a,.48);
-        if(/wagon|cart/.test(id)){
-            const horizontal=turns%2===0;
-            const padWidth=Math.max(2,(horizontal?w:h)*.11),padHeight=Math.max(2,Math.min(w,h)*.15);
+        cast.sprite.setPosition(object.x+cast.left*object.scale,object.y+cast.top*object.scale);
+        const {x,y,w,h}=object.solid;
+        contact.clear().fillStyle(0x101217,.58);
+        if(/wagon|cart/.test(object.id)){
             for(const fraction of [.24,.76]){
-                const px=horizontal?x+w*fraction:x+w*.5;
-                const py=horizontal?base:y+h*fraction;
-                floor.fillRoundedRect(px-padWidth,py-padHeight*.5,padWidth*2,padHeight,1);
+                const horizontal=object.turns%2===0;
+                const cx=x+w*(horizontal?fraction:.5),cy=y+h*(horizontal?.9:fraction);
+                contact.fillEllipse(cx,cy,Math.max(3,Math.min(w,h)*.42),Math.max(1.5,Math.min(w,h)*.15));
             }
         }else{
-            const depth=Math.max(1.5,Math.min(h*.18,5));
-            floor.fillRoundedRect(x0,base-depth*.65,x1-x0,depth,Math.min(1,depth*.5));
+            contact.fillEllipse(x+w*.5,y+h*.86,w*.82,Math.max(1.5,Math.min(h*.28,6)));
         }
     };
 }
