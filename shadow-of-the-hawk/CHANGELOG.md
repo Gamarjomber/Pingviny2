@@ -1,5 +1,11 @@
 # Changelog
 
+## Alpha 0.84.3 Integration readiness
+
+- Keep world grading inside the world canvas and migrate saved settings to the supported fields.
+- Add draft preview, runtime application, local persistence, JSON exchange and reset to the three developer laboratories.
+- Route sound profiles through the combat mixer and animation profiles through hero and VFX rendering, preserving simulation timing.
+
 ## Alpha 0.84.2 Master polish
 
 - Add Filter Lab with live world grading, three presets, A/B comparison, saved settings and JSON export.
