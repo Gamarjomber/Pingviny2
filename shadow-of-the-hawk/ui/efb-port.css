@@ -452,6 +452,11 @@ body:has(#efb-hud) #help{display:none}
 .loot-overlay .vs-reveal .vs-title{font-size:clamp(26px,4vw,36px)}
 
 .efb-portrait-full-body.efb-portrait-ornate img{object-fit:contain;object-position:center;padding:clamp(20px,3.2vh,35px) clamp(20px,2.2vw,38px);clip-path:polygon(25px 0,calc(100% - 25px) 0,100% 25px,100% calc(100% - 25px),calc(100% - 25px) 100%,25px 100%,0 calc(100% - 25px),0 25px)}
+/* The nine-slice edge is opaque up to its inner boundary. The image is inset 12px already. */
+#mastery-panel .efb-portrait-frame.efb-portrait-full-body img{
+    padding:calc(var(--edge) - 8px);
+    object-position:center bottom;
+}
 .hero-dossier .dossier-art .efb-portrait-full-body img{object-position:center}
 .efb-pause-card{width:412px;padding:25px 28px 30px;border:16px solid transparent;border-image:var(--ui-frame) 48/12px stretch;background:#24201b;text-align:center}
 .efb-pause-card>img{display:block;width:77px;opacity:.82;margin:0 auto 12px}
