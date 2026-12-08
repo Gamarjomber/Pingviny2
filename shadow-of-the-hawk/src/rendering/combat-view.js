@@ -334,6 +334,7 @@ var DIRECT_HIT_SOURCES = new Set([`melee`,`ranged`,`sweep`,`classSkill`,`leaderA
 var PROC_TEXT_RISE = 9;
 var HEAL_TEXT_FLUSH_MS = 450;
 var CRIT_DAMAGE_TEXT_COLOR = `#ff2a2a`;
+const combatNumberFormat=new Intl.NumberFormat(GAME_NUMBER_LOCALE,{maximumFractionDigits:1,useGrouping:false});
 var COMBAT_TEXT_STYLE = {
     fontFamily: `monospace`, fontSize: `9px`, stroke: `#120d1a`, strokeThickness: 2
 };
@@ -343,7 +344,7 @@ function spawnHitParticles(e, t, n) {
     const reserve = () => { if (active >= 120)
         return false; active++; return true; };
     const release = obj => { active = Math.max(0, active - 1); obj.destroy(); };
-    let hitActive=0;
+    let hitActive=0,numberActive=0;
     const recentEnemyText=new Map(),recentFlash=new Map();
     const bucket=(map,x,y,ms,channel='generic')=>{
         const now=e.time.now,key=channel+':'+Math.floor(x/18)+':'+Math.floor(y/18);
@@ -364,13 +365,22 @@ function spawnHitParticles(e, t, n) {
     };
     let r = (x, y, color, startRadius, radius, ms) => {
         flash([6737151,9425407,16733559].includes(color)?'control':color===8257456?'holy':'hit',x,y,Math.min(84,radius*2),ms);
-    }, i = (t, n, r, i) => {
-        if (!reserve())
-            return;
-        let a = e.add.text(t, n - 8, r, { ...COMBAT_TEXT_STYLE, color: i }).setOrigin(.5).setDepth(40);
-        e.tweens.add({
-            targets: a, y: n - 24, alpha: 0, duration: 650, ease: `Quad.easeOut`, onComplete: () => release(a)
+    }, i = (x,y,text,color,accent=0) => {
+        // Keep room for critical and other high-priority feedback in crowded fights.
+        if(numberActive>=(accent>=.7?42:32)||!reserve())return;
+        numberActive++;
+        const fontSize=9+Math.round(6*accent);
+        const rise=15+7*accent;
+        const node=e.add.text(x,y-9,text,{
+            ...COMBAT_TEXT_STYLE,color,fontSize:fontSize+'px',fontStyle:accent>=.7?'bold':'normal',
+        }).setOrigin(.5).setDepth(40).setScale(accent>0?.80:1);
+        const duration=530+Math.round(90*accent);
+        if(accent>0)e.tweens.add({
+            targets:node,scale:1,duration:135,ease:'Back.easeOut',
         });
+        e.tweens.add({targets:node,y:y-9-rise,duration,ease:'Sine.easeOut'});
+        e.tweens.add({targets:node,alpha:0,delay:260,duration:duration-260,
+            ease:'Quad.easeIn',onComplete:()=>{numberActive--;release(node);}});
     }, a = (x,y,color,count) => {
         if(bucket(recentFlash,x,y,90))flash('death',x,y,count>5?24:18,280,0,.7);
     }, o = (x,y,tx,ty,cls=null,style=null) => {
@@ -402,14 +412,16 @@ function spawnHitParticles(e, t, n) {
     t.on(`holdExpired`, e => r(e.x, e.y, 7829367, 10, 40, 500));
     t.on(`dash`, e => flash("dash",e.x,e.y+4,24,150,e.heading??0,.63));
     t.on(`damage`, e => {
-        let t = String(Math.round(e.amount));
+        const t=combatNumberFormat.format(e.amount);
         // Цифри проків (Надріз, Кат, ефекти бафів) мають свій канал обмеження і зсув угору, щоб не ховатися за цифрою удару, який їх викликав.
         const proc = e.kind === `enemy` && !DIRECT_HIT_SOURCES.has(e.source), textY = proc ? e.y - PROC_TEXT_RISE : e.y;
         // Нульові цифри (дрібні тіки) не показуємо.
-        if (Math.round(e.amount) < 1) return;
+        if(e.amount<.05)return;
         if(e.kind==='enemy'){
-            if(e.crit||e.crossfire||(!proc&&(e.lethal||e.amount>=18)&&bucket(recentEnemyText,e.x,textY,100,'hit')))
-                i(e.x,textY,e.crossfire?`✦ ${t}`:t,e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?'#e7c789':'#ffffff');
+            const base=HERO_CLASSES[e.classId]?.attack.damage??Math.max(1,e.amount);
+            const accent=e.crit?1:clamp((e.amount/Math.max(1,base)-.65)*.34,.1,.78);
+            if(e.crit||e.crossfire||(!proc&&bucket(recentEnemyText,e.x,textY,60,String(e.enemyId??'hit'))))
+                i(e.x,textY,t,e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?'#e7c789':'#fff3df',accent);
             if(isWeaponContact(e)&&bucket(recentFlash,e.x,e.y,65,'impact')){
                 const style=contactFamily(e),dx=e.impactX??0,dy=e.impactY??0;
                 const edge=Math.min(9,(ENEMY_DEFS[e.enemyDefId]?.radius??10)*.65);
