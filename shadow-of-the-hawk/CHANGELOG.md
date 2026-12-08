@@ -1,5 +1,12 @@
 # Changelog
 
+## Alpha 0.85 UI finalization
+
+- Fit the existing full-body portraits to the visible figures and align the selected heroes at their feet. Use face portraits for roster navigation in the campaign and encyclopedia.
+- Show the gameplay sprite, destination slot, replacement and attribute changes when assigning a reward. Preserve item ownership if the destination is blocked.
+- Mark critical health on the combat HUD, remove unavailable controls from Settings and display the current build version on the main menu.
+- Project modular object shadows from their ground supports. Release shared developer panels when jumping between scenes.
+
 ## Alpha 0.85 UX and Combat Feel
 
 - Distinguish weapon contacts with short sprite flashes, contact effects, localized pose holds and directional recovery.

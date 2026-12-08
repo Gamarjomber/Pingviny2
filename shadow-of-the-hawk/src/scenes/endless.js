@@ -47,7 +47,7 @@ var EndlessWingScene = class extends PhaserEngine.Scene {
             button.dataset.wingSlot=String(index);
             button.setAttribute('aria-pressed',String(index===activeSlot));
             button.style.setProperty('--class-ink','#'+HERO_CLASSES[cls].color.toString(16).padStart(6,'0'));
-            button.append(dossierElement('small','',labels[index]),efbPortrait('unframed',profile.portrait,'','full-body'),
+            button.append(dossierElement('small','',labels[index]),efbFigure(cls,'unframed'),
                 dossierElement('strong','',profile.name),dossierElement('span','',profile.role));
             selected.append(button);
         });

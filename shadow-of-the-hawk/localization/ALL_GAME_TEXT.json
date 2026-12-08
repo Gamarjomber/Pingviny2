@@ -5320,12 +5320,12 @@
       "original": "Швидкий найм (+)",
       "context": "scenes/menu-and-campaign.js:369",
       "translations": {
-        "en": "Quick recruit (+)",
-        "ja": "簡易勧誘（＋）",
-        "be": "Хуткі найм (+)",
-        "pl": "Szybka rekrutacja (+)",
-        "ru": "Быстрый найм (+)",
-        "uk": "Швидкий найм (+)"
+        "en": "Recruitment",
+        "ja": "仲間の雇用",
+        "be": "Найм",
+        "pl": "Werbunek",
+        "ru": "Найм",
+        "uk": "Найм"
       }
     },
     {
@@ -5418,12 +5418,12 @@
       "original": "⚠ У хвості вільні місця: {0}",
       "context": "scenes/menu-and-campaign.js:393",
       "translations": {
-        "en": "⚠ Empty tail slots: {0}",
-        "ja": "⚠ 隊列の空き：{0}",
-        "be": "⚠ Вольных месцаў у хвасце: {0}",
-        "pl": "⚠ Wolne miejsca w ogonie: {0}",
-        "ru": "⚠ Свободных мест в хвосте: {0}",
-        "uk": "⚠ Вільних місць у хвості: {0}"
+        "en": "Open places in the squad: {0}",
+        "ja": "部隊の空き枠：{0}",
+        "be": "Вольных месцаў у атрадзе: {0}",
+        "pl": "Wolne miejsca w oddziale: {0}",
+        "ru": "Свободных мест в отряде: {0}",
+        "uk": "Вільних місць у загоні: {0}"
       }
     },
     {

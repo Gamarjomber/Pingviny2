@@ -102,7 +102,7 @@ function renderDossierDetail(parent, entry, scene) {
     parent.replaceChildren();
     const profile = HERO_DOSSIERS[entry.classId], definition = HERO_CLASSES[entry.classId], unit = entry.unit;
     const art = dossierElement('div', 'dossier-art');
-    const img=efbPortrait('ornate',profile.portrait,profile.name,'full-body');
+    const img=efbFigure(entry.classId,'ornate',profile.name);
     if(entry.leader)art.append(dossierElement('div','dossier-art-mark',tr("451")));
     art.append(img,dossierElement('p','dossier-quote',`«${profile.motto}»`));
     art.style.setProperty('--hero-accent', `#${definition.color.toString(16).padStart(6,'0')}`);
@@ -155,7 +155,7 @@ function renderDossierDetail(parent, entry, scene) {
             const icon = perkIconElement(perk.id,42);
             if (icon) card.append(icon);
             const body = dossierElement('div');
-            body.append(dossierElement('strong','',perkText(perk.name)),dossierElement('small','',`${level} / ${perk.max}`),dossierElement('p','',perkDescribe(perk,Math.max(1,level))));
+            body.append(dossierElement('strong','',perkText(perk.name)),dossierElement('small','',unit?`${level} / ${perk.max}`:LT('maxRank',perk.max)),dossierElement('p','',perkDescribe(perk,Math.max(1,level))));
             card.append(body);grid.append(card);
         }
         section.append(grid);
@@ -197,7 +197,9 @@ function openHeroDossier(scene) {
         const button = dossierButton('', () => select(index), 'dossier-tab');
         const thumb=efbHeroFace(entry.classId);
         button.style.setProperty('--class-ink','#'+HERO_CLASSES[entry.classId].color.toString(16).padStart(6,'0'));
-        const labels = dossierElement('div'); labels.append(dossierElement('strong', '', displayReactionName(entry.unit) || (entry.leader ? tr("401") : p.name)), dossierElement('small', '', entry.unit?entry.state:p.role));
+        const labels = dossierElement('div');
+        labels.append(dossierElement('strong', '', displayReactionName(entry.unit) || (entry.leader ? tr("401") : p.name)));
+        if(entry.unit)labels.append(dossierElement('small','',entry.state));
         button.append(thumb, labels);
         button.dataset.hero = entry.key; roster.append(button);
     });
@@ -215,8 +217,8 @@ function openHeroDossier(scene) {
     scene.scene.pause();
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
     dialog.addEventListener('keydown', event => {
-        if (!roster.hidden && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
-            event.preventDefault(); select((selected + (event.key === 'ArrowRight' ? 1 : entries.length - 1)) % entries.length);
+        if (!roster.hidden && roster.contains(event.target) && ['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(event.key)) {
+            event.preventDefault(); select((selected + (['ArrowRight','ArrowDown'].includes(event.key) ? 1 : entries.length - 1)) % entries.length);
             /** @type {HTMLElement} */ (roster.children[selected]).focus();
         }
     });

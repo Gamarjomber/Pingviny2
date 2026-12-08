@@ -22,6 +22,24 @@ function lootItemCard(item, extra = null) {
     if (extra) c.append(extra);
     return c;
 }
+function efbGearBonuses(item){
+    const values=lootItemStats(item);
+    for(const key of ['hp','defence']){
+        const passive=item.passive==='colossus'?LOOT_PASSIVES.colossus[key]:0;
+        const curse=LOOT_CURSES[item.curse]?.[key]??0;
+        if(passive||curse)values[key]=(values[key]??0)+passive+curse;
+    }
+    return values;
+}
+function efbGearDeltas(item,equipped){
+    const before=equipped?efbGearBonuses(equipped):{},after=efbGearBonuses(item);
+    const changes=[];
+    for(const stat of new Set([...Object.keys(before),...Object.keys(after)])){
+        const delta=(after[stat]??0)-(before[stat]??0);
+        if(Math.abs(delta)>.00001)changes.push(lootEl('span',delta>0?'gain':'loss',LT('stat.'+stat)+' '+efbStatBonus(stat,delta)));
+    }
+    return changes;
+}
 function installLoot(scene) {
     const sim = scene.sim, loot = sim.loot;
     loot.enable();
@@ -70,32 +88,80 @@ function installLoot(scene) {
     const goldLine = () => { const g = lootEl('div', 'loot-panel-gold'); g.append(lootEl('span', 'loot-coin'), lootEl('strong', '', goldFormat.format(loot.gold))); return g; };
     // Предмет зі скрині можна одразу перетягнути на будь-кого із загону (портрети внизу по центру).
     let dragReveal = null;
-    const giveItem = (u, item) => {
-        if (!lootCompatible(u, item)) return false;
-        const owner = loot.ownerOf(item);
-        if (owner === u) return false;
-        if (owner && !loot.unequip(owner, item)) return false;
-        return loot.equip(u, item);
+    // Use the standing gameplay frame with the same variant and hair palette as SquadView.
+    const heroSprite = u => {
+        const base=HERO_CLASSES[lootClassOf(u)].sprite;
+        const variant=u===sim.squad.leader?base:resolveSpriteVariant(base,u.id);
+        const first=spriteTextureKey(variant,0);
+        const key=scene.textures.exists(first)?first:spriteTextureKey(base,0);
+        const source=scene.textures.get(hairTexture(scene,key,u.hairColorId)).getSourceImage();
+        const canvas=lootEl('canvas','reveal-sprite');
+        canvas.width=source.width;canvas.height=source.height;
+        canvas.getContext('2d').drawImage(source,0,0);
+        canvas.setAttribute('aria-hidden','true');
+        return canvas;
+    };
+    const transferSlot = (u,item) => {
+        if(!item||!lootCompatible(u,item))return null;
+        const owner=loot.ownerOf(item);
+        if(owner===u||(owner&&(item.curse||item.tier==='common')))return null;
+        return loot.pickSlot(u);
+    };
+    const giveItem = (u,item) => {
+        const slot=transferSlot(u,item);
+        if(!slot)return;
+        const owner=loot.ownerOf(item);
+        if(owner&&!loot.unequip(owner,item))return;
+        if(loot.equip(u,item,false,slot)){
+            render(true);
+            overlay.querySelector('.vs-next')?.focus({preventScroll:true});
+        }
     };
     const revealSquad = items => {
-        const row = lootEl('div', 'reveal-squad');
-        for (const u of loot.allHeroes()) {
-            const cls = lootClassOf(u), color = '#' + HERO_CLASSES[cls].color.toString(16).padStart(6, '0');
-            const fits = items.filter(i => lootCompatible(u, i));
-            const card = lootEl('div', 'reveal-hero' + (fits.length ? ' fits' : ' nofit'));
-            card.style.setProperty('--cls', color);
-            const img=efbPortrait('small',HERO_DOSSIERS[cls]?.portrait);
-            const gear = lootEl('div', 'reveal-hero-gear');
-            for (const slot of LOOT_GEAR_SLOTS) { const it = u.gear?.[slot]; const s = lootEl('span', 'tier-' + (it?.tier ?? 'common'), it ? '' : '＋'); if(it)s.append(efbItemArt(it.base)); s.title = it ? lootItemName(it) : LT('itemSlot', LOOT_GEAR_SLOTS.indexOf(slot) + 1); if (items.includes(it)) s.classList.add('new'); gear.append(s); }
-            card.append(img, lootEl('strong', '', lootCatName(u)), lootEl('small', '', HERO_CLASSES[cls].name), gear);
-            card.ondragover = e => { if (dragReveal && lootCompatible(u, dragReveal)) { e.preventDefault(); card.classList.add('over'); } };
-            card.ondragleave = () => card.classList.remove('over');
-            card.ondrop = e => { e.preventDefault(); const it = dragReveal; dragReveal = null; if (it && giveItem(u, it)) render(true); };
-            // Клік — вдягнути першу річ, що пасує цьому коту.
-            card.onclick = e => { e.stopPropagation(); const it = fits.find(i => loot.ownerOf(i) !== u); if (it && giveItem(u, it)) render(true); };
+        const section=lootEl('section','reveal-recipients');
+        const row=lootEl('div','reveal-squad');
+        const detail=lootEl('div','reveal-comparison');
+        detail.setAttribute('aria-live','polite');
+        const slotTitle=slot=>LT('gearSlot',LOOT_GEAR_SLOTS.indexOf(slot)+1);
+        for(const u of loot.allHeroes()){
+            const cls=lootClassOf(u),owned=items.find(i=>loot.ownerOf(i)===u);
+            const item=items.find(i=>transferSlot(u,i));
+            const slot=item&&transferSlot(u,item);
+            const card=lootEl('button','reveal-hero');
+            card.type='button';card.disabled=!slot;
+            card.dataset.equipped=String(!!owned);
+            card.style.setProperty('--cls','#'+HERO_CLASSES[cls].color.toString(16).padStart(6,'0'));
+            const gear=lootEl('div','reveal-hero-gear');
+            for(const key of LOOT_GEAR_SLOTS){
+                const it=u.gear?.[key],cell=lootEl('span','tier-'+(it?.tier??'common'),it?'':'–');
+                if(it)cell.append(efbItemArt(it.base));
+                cell.title=slotTitle(key)+(it?' · '+lootItemName(it):'');
+                cell.classList.toggle('destination',key===slot);
+                gear.append(cell);
+            }
+            card.append(heroSprite(u),lootEl('strong','',lootCatName(u)),lootEl('small','',HERO_CLASSES[cls].name),gear);
+            if(owned)card.append(lootEl('small','reward-owner',LT('equipped')));
+            else if(!slot){
+                const locked=items.find(i=>loot.ownerOf(i)&&i.curse);
+                card.append(lootEl('small','',locked?LT('cursedLocked'):tr('ui.cursedEquipment')));
+            }
+            const preview=()=>{
+                if(!slot)return;
+                const old=u.gear?.[slot];
+                detail.replaceChildren(lootEl('strong','',lootCatName(u)+' · '+slotTitle(slot)),
+                    lootEl('span','',old?lootItemName(old)+' → '+lootItemName(item):lootItemName(item)),
+                    ...efbGearDeltas(item,old));
+            };
+            card.onfocus=card.onmouseenter=preview;
+            card.onclick=()=>giveItem(u,item);
+            card.ondragover=e=>{if(transferSlot(u,dragReveal)){e.preventDefault();preview();card.classList.add('over');}};
+            card.ondragleave=()=>card.classList.remove('over');
+            card.ondrop=e=>{e.preventDefault();card.classList.remove('over');const chosen=dragReveal;dragReveal=null;giveItem(u,chosen);};
             row.append(card);
         }
-        return row;
+        const owner=loot.ownerOf(items[0]);
+        detail.append(lootEl('span','',owner?LT('equipped')+' · '+lootCatName(owner):LT('bag')));
+        section.append(row,detail);return section;
     };
     // Скриня як у Vampire Survivors: ~1.3 с інтриги (скриня тремтить, промені), спалах і відкриття;
     // речі по центру, золото рахується внизу; потім «Далі». Enter під час інтриги — одразу відкрити.
@@ -108,17 +174,17 @@ function installLoot(scene) {
         const art = LOOT_CHEST_ART[r.kind] ?? 'wood', stage = lootEl('div', 'vs-stage' + (opened ? ' open' : ''));
         const chest = lootEl('img', 'vs-chest'); chest.src = LOOT_TEXTURES[`chest_${art}_${opened ? 'open' : 'closed'}`] ?? ''; chest.alt = ''; chest.draggable = false;
         stage.append(lootEl('div', 'vs-rays'), lootEl('div', 'vs-flash'), chest);
-        const title = lootEl('h2', 'vs-title', LT('chest.' + r.kind));
+        const title = lootEl('h2', 'vs-title', LT(r.kind==='sealed'?'chest.unsealed':'chest.'+r.kind));
         wrap.append(title, stage);
         const items = r.rewards.filter(rw => rw.type === 'item').map(rw => rw.item), gold = r.rewards.find(rw => rw.type === 'gold')?.amount ?? 0;
         if (opened) {
             const row = lootEl('div', 'vs-items count-' + items.length);
             items.forEach((item, i) => {
-                const owner = loot.ownerOf(item), card = lootItemCard(item, lootEl('small', 'reveal-where', owner ? '✔ ' + lootCatName(owner) : '🎒'));
+                const card = lootItemCard(item);
                 card.classList.add('vs-item'); card.style.animationDelay = r.shown ? '0s' : (i * .18) + 's'; if (r.shown) card.style.animation = 'none';
                 card.draggable = true;
                 card.ondragstart = e => { dragReveal = item; e.dataTransfer.setData('text/plain', String(item.uid)); e.dataTransfer.effectAllowed = 'move'; wrap.classList.add('dragging'); for (const h of wrap.querySelectorAll('.reveal-hero')) h.classList.add('target'); };
-                card.ondragend = () => { wrap.classList.remove('dragging'); for (const h of wrap.querySelectorAll('.reveal-hero')) h.classList.remove('target', 'over'); };
+                card.ondragend = () => { dragReveal=null;wrap.classList.remove('dragging'); for (const h of wrap.querySelectorAll('.reveal-hero')) h.classList.remove('target', 'over'); };
                 row.append(card);
             });
             if (r.rewards.some(rw => rw.type === 'chestin')) row.append(lootEl('div', 'vs-chestin', '🎁 ' + LT('chestin')));
@@ -197,6 +263,16 @@ function installLoot(scene) {
         const open = !overlay.hidden;
         if (open) {
             if (e.type !== 'keydown') { e.stopImmediatePropagation(); return; }
+            if(loot.reveals.length&&['Enter',' '].includes(e.key)&&e.target instanceof HTMLButtonElement&&overlay.contains(e.target)){
+                e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)e.target.click();return;
+            }
+            if(e.key==='Tab'){
+                const buttons=[...overlay.querySelectorAll('button:enabled')];
+                if(buttons.length&&((e.shiftKey&&e.target===buttons[0])||(!e.shiftKey&&e.target===buttons.at(-1)))){
+                    e.preventDefault();buttons[e.shiftKey?buttons.length-1:0].focus();
+                }
+                e.stopImmediatePropagation();return;
+            }
             if (loot.reveals.length && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); const r = loot.reveals[0]; if (!r.shown) { clearTimeout(r.timer); r.timer = null; r.opened = true; } else loot.reveals.shift(); loot.rev++; render(true); return; }
             if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!loot.reveals.length) close(); return; }
             if (e.key !== 'Tab') e.stopImmediatePropagation();

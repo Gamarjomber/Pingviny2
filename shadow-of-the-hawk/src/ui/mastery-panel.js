@@ -132,11 +132,7 @@ function installMasteryPanel(scene){
             if(!key){tip.append(cx('p','efb-gear-compare',tr('ui.cursedEquipment')));return tip;}
             const equipped=selected.gear?.[key];
             if(!equipped)return tip;
-            const before=lootItemStats(equipped),after=lootItemStats(item);
-            const changes=[...new Set([...Object.keys(before),...Object.keys(after)])].flatMap(stat=>{
-                const delta=(after[stat]??0)-(before[stat]??0);
-                return Math.abs(delta)<.00001?[]:[cx('span',delta>0?'gain':'loss',LT('stat.'+stat)+' '+efbStatBonus(stat,delta))];
-            });
+            const changes=efbGearDeltas(item,equipped);
             if(changes.length){
                 const compare=cx('section','efb-gear-compare');
                 compare.append(cx('strong','',tr('ui.compareGear',lootItemName(equipped))),...changes);
@@ -213,7 +209,7 @@ function installMasteryPanel(scene){
     };
     const portraitColumn=u=>{
         const column=cx('section','efb-squad-portrait');
-        const frame=efbPortrait('ornate',HERO_DOSSIERS[unitCls(u)]?.portrait,catName(u),'full-body');
+        const frame=efbFigure(unitCls(u),'ornate',catName(u));
         frame.classList.add('efb-portrait-frame');
         if (lootOn()) gearDrop(frame,u);
         column.append(frame);
@@ -293,7 +289,7 @@ function installMasteryPanel(scene){
         if(!offer.includes(selectedOffer))selectedOffer=offer[0]??null;
         const head=cx('header','lvl-cards-head');
         head.append(cx('span',m.affordable(u)?'ok':'need',m.affordable(u)?perkUi('next',u.perk?.level??1,(u.perk?.level??1)+1,m.costFor(u)):perkUi('need',m.costFor(u),Math.floor(m.xp))));
-        if(u.perk?.free)head.append(cx('span','ok',`free ×${u.perk.free}`));
+        if(u.perk?.free)head.append(cx('span','ok',LT('freePicks',u.perk.free)));
         const heading=cx('div','efb-level-heading');
         heading.append(silhouette(u,56,64),cx('strong','',catName(u)));
         col.append(heading,head);
@@ -314,12 +310,7 @@ function installMasteryPanel(scene){
         const keys=lootOn()?Array.from(new Set([...statPointKeys(u),'damage','range'])):['hp','attack','attackSpeed','range'];
         const items=Object.values(u.gear??{}).filter(Boolean);
         const bonuses=items.reduce((sum,item)=>{
-            for(const [k,v] of Object.entries(lootItemStats(item)))sum[k]=(sum[k]??0)+v;
-            for(const k of ['hp','defence']){
-                const passive=item.passive==='colossus'?LOOT_PASSIVES.colossus[k]??0:0;
-                const curse=LOOT_CURSES[item.curse]?.[k]??0;
-                sum[k]=(sum[k]??0)+passive+curse;
-            }
+            for(const [k,v] of Object.entries(efbGearBonuses(item)))sum[k]=(sum[k]??0)+v;
             return sum;
         },{});
         for(const k of keys){

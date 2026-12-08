@@ -46,10 +46,12 @@ var DebugNavScene = class extends PhaserEngine.Scene {
         let n = campaignState.ensureRun();
         n.phase = e === `PrepSquad` || e === `PrepCity` || e === `Journey` ? `prep1` : `prep2`;
         e === `MainMenu` && (campaignState.run = null);
-        for (let e of this.game.scene.getScenes(true))
-            e.scene.key !== `DebugNav` && e.scene.stop();
-        this.game.scene.start(e, t);
-        this.scene.stop();
+        // Release shared HUD and panel listeners before the target scene mounts them.
+        for(const scene of this.game.scene.getScenes(false)){
+            const key=scene.scene.key;
+            if(key!=='DebugNav'&&(scene.scene.isActive()||scene.scene.isPaused()||scene.scene.isSleeping()))this.scene.stop(key);
+        }
+        this.scene.start(e,t);
     }
 };
 var leaderChoiceDefinitions = [{

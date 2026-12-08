@@ -441,82 +441,115 @@ function sceneDistrictMarker(scene,place,panel){
 }
 var PrepSquadScene = class extends PhaserEngine.Scene {
     sel = 0;
-    layer = [];
-    constructor() {
-        super(`PrepSquad`);
-    }
-    create() {
+    constructor(){super('PrepSquad');}
+    create(){
+        this.sel=0;
+        this.stage=efbMount(this);
+        this.stage.classList.add('efb-prep');
+        this.render();
         fadeInScene(this);
-        this.sel = 0;
-        this.render();
     }
-    render() {
-        this.layer.forEach(e => e.destroy());
-        this.layer = [];
-        let e = campaignState.ensureRun(), t = e => (this.layer.push(e), e);
-        const leader=leaderChoiceDefinitions.find(choice=>choice.id===e.leaderId);
-        this.layer.push(...drawCityHeader(this,tr("137"),tr("561",e.gold,Math.min(e.locationIndex+1,e.route.length),e.route.length)));
-        t(addLabel(this,48,124,tr("562",e.roster.length,CAMPAIGN_CONFIG.rosterMax),24,UI_COLORS.dim));
-        const cardWidth=Math.min(250,Math.floor((1824-10*e.roster.length)/(1+e.roster.length)));
-        for(const [index,member] of [null,...e.roster].entries()){
-            const x=48+index*(cardWidth+10),center=x+cardWidth/2,active=index-1===this.sel;
-            const card=t(addPanel(this,x,164,cardWidth,217,active?UI_COLORS.panel2:UI_COLORS.panel,active?UI_COLORS.accent:UI_COLORS.line));
-            if(member)card.setInteractive({useHandCursor:true}).on('pointerdown',()=>{
-                this.sel=index-1;
-                this.render();
-            });
-            const classId=member?.classId??leader?.sprite??'knight';
-            t(drawHeroSprite(this,center,249,classId,index,1.55));
-            const name=member?(member.name?displayReactionName(member):HERO_CLASSES[classId]?.name):(displayReactionName({name:e.leaderName})||tr("563"));
-            t(addLabel(this,center,306,name,22,active?UI_COLORS.accentCss:UI_COLORS.text,.5).setWordWrapWidth(cardWidth-24,true));
+    render(focus=''){
+        const run=campaignState.ensureRun(),stage=this.stage;
+        const el=dossierElement;
+        const action=(label,fn,key,disabled=false)=>{
+            const button=dossierButton(label,()=>{if(this.input.enabled)fn();},'prep-action');
+            button.dataset.prep=key;button.disabled=disabled;
+            return button;
+        };
+        const header=el('header','prep-heading');
+        header.append(el('h1','',tr('137')),el('p','',tr('561',run.gold,Math.min(run.locationIndex+1,run.route.length),run.route.length)));
+        const roster=el('nav','prep-roster');
+        roster.setAttribute('aria-label',tr('137'));
+        const leader=leaderChoiceDefinitions.find(choice=>choice.id===run.leaderId);
+        for(const [index,member] of [null,...run.roster].entries()){
+            const cls=member?.classId??leader?.sprite??'knight';
+            const name=displayReactionName(member??{name:run.leaderName})||HERO_CLASSES[cls].name;
+            const key='member-'+index;
+            const row=member?action('',()=>{this.sel=index-1;this.render(key);},key):el('div','prep-leader');
+            row.classList.add('prep-row');
+            if(member)row.setAttribute('aria-pressed',String(index-1===this.sel));
+            const meta=el('span','prep-name');
+            meta.append(el('strong','',name),el('small','',member?HERO_CLASSES[cls].name:tr('563')));
+            row.append(efbHeroFace(cls),meta);
             if(member){
-                const track=cardWidth-44,fraction=Math.max(0,Math.min(1,member.hpFrac));
-                t(this.add.rectangle(x+22,351,track,10,0x151311).setOrigin(0).setStrokeStyle(1,UI_COLORS.line));
-                t(this.add.rectangle(x+24,353,Math.max(0,(track-4)*fraction),6,fraction<.4?0xbb6a5a:0x9cb583).setOrigin(0));
+                const hp=document.createElement('progress');hp.max=1;hp.value=member.hpFrac;
+                hp.setAttribute('aria-label',LT('stat.hp'));meta.append(hp);
             }
+            roster.append(row);
         }
-        let r = e.roster[this.sel];
-        if (t(addPanel(this, 30, 410, 760, 400, UI_COLORS.panel)), r) {
-            let n = HERO_CLASSES[r.classId];
-            t(addLabel(this,54,430,`${r.name ? displayReactionName(r) + " · " : ""}${n?.name ?? r.classId}`,36,UI_COLORS.accentCss).setWordWrapWidth(712,true));
-            t(addLabel(this, 54, 490, tr("564", Math.round(r.hpFrac * (n?.maxHp ?? 0)), n?.maxHp ?? 0, tr("role."+n?.role), tr("attack."+n?.attack.kind), n?.attack.damage), 26).setLineSpacing(10));
-            t(addHeroCard(this,480,555,130,56,`◀`,()=>this.move(-1),{enabled:this.sel>0}).c);
-            t(addHeroCard(this,630,555,130,56,`▶`,()=>this.move(1),{enabled:this.sel<e.roster.length-1}).c);
-            t(addHeroCard(this, 480, 700, 280, 56, tr("567"), () => this.dismiss(e), { size: 24, enabled: e.roster.length > 1 }).c);
+        const selected=run.roster[this.sel];
+        const detail=el('section','prep-detail');
+        if(selected){
+            const cls=selected.classId,definition=HERO_CLASSES[cls],profile=HERO_DOSSIERS[cls];
+            const name=displayReactionName(selected)||profile.name;
+            detail.append(efbFigure(cls,'unframed',name));
+            const body=el('div','prep-description');
+            body.append(el('h2','',name),el('p','',profile.name+' · '+profile.role));
+            const stats=el('dl');
+            const metric=(label,value)=>stats.append(el('dt','',label),el('dd','',value));
+            metric(LT('stat.hp'),Math.round(selected.hpFrac*definition.maxHp)+' / '+definition.maxHp);
+            const attack=definition.attack;
+            const power=attack.damage??attack.healAmount;
+            if(Number.isFinite(power))metric(tr('attack.'+attack.kind),dossierNumber(power));
+            body.append(stats);
+            const order=el('div','prep-order');
+            for(const step of [-1,1]){
+                const button=action(step<0?'◀':'▶',()=>this.move(step),'order-'+step,!run.roster[this.sel+step]);
+                button.setAttribute('aria-label',LT(step<0?'moveEarlier':'moveLater'));order.append(button);
+            }
+            body.append(order,action(tr('567'),()=>this.dismiss(run),'dismiss',run.roster.length<=1));
+            detail.append(body);
         }
-        t(addPanel(this, 810, 410, 520, 400, UI_COLORS.panel));
-        t(addLabel(this, 834, 430, tr("568"), 34, UI_COLORS.accentCss));
-        let i = Object.entries(e.loot);
-        t(addLabel(this, 834, 490, i.length ? i.map(([e, t]) => `${shopItems[e]?.name ?? e} ×${t}`).join(`
-`) : tr("569"), 28).setLineSpacing(10));
-        t(addLabel(this, 834, 740, tr("570", lootCount(e, CAMPAIGN_CONFIG.healItem)), 22, UI_COLORS.dim));
-        t(addPanel(this, 1350, 410, 540, 400, UI_COLORS.panel));
-        t(addLabel(this, 1374, 430, tr("571"), 34, UI_COLORS.accentCss));
-        e.hired.length || t(addLabel(this, 1374, 490, tr("572"), 24, UI_COLORS.dim).setLineSpacing(8));
-        e.hired.forEach((n, r) => {
-            let i = canRecruit(e, n);
-            t(addHeroCard(this, 1374, 490 + r * 72, 492, 62, tr("573", HERO_CLASSES[n]?.name ?? n, recruitCosts[n]), () => {
-                recruitHero(e, n);
-                this.render();
-            }, { enabled: i.ok, size: 24 }).c);
-        });
-        t(addCampaignRail(this,0,896,UI_WIDTH,184));
-        e.phase === `prep1` ? (t(addHeroCard(this, 30, UI_HEIGHT - 150, 360, 80, tr("574"), () => transitionForAction(this, `PrepSquad`, `toCity`)).c), t(addHeroCard(this, UI_WIDTH - 430, UI_HEIGHT - 150, 400, 80, tr("575"), () => this.confirmDepart(e), {primary:true}).c)) : t(addHeroCard(this, 30, UI_HEIGHT - 150, 360, 80, tr("576"), () => transitionForAction(this, `PrepSquad`, `back`)).c);
+        const stores=el('aside','prep-stores');
+        stores.append(el('h2','',tr('568')));
+        const list=Object.entries(run.loot).filter(([key,n])=>shopItems[key]&&Number(n)>0);
+        for(const [key,count] of list)stores.append(el('p','',shopItems[key].name+' ×'+count));
+        if(!list.length)stores.append(el('p','',tr('569')));
+        const hires=el('section','prep-hires');hires.append(el('h2','',tr('571')));
+        if(!run.hired.length)hires.append(el('p','',tr('572')));
+        for(const cls of run.hired){
+            const allowed=canRecruit(run,cls),key='hire-'+cls;
+            const hire=action(tr('573',HERO_CLASSES[cls].name,recruitCosts[cls]),()=>{recruitHero(run,cls);this.render(key);},key,!allowed.ok);
+            if(!allowed.ok)hire.title=allowed.reason;hires.append(hire);
+        }
+        stores.append(hires);
+        const footer=el('footer','prep-footer');
+        if(run.phase==='prep1'){
+            footer.append(action(tr('574'),()=>transitionForAction(this,'PrepSquad','toCity'),'city'),
+                action(tr('575'),()=>this.confirmDepart(run),'depart'));
+        }else footer.append(action(tr('576'),()=>transitionForAction(this,'PrepSquad','back'),'back'));
+        const scroll=stage.querySelector('.prep-roster')?.scrollTop??0;
+        stage.replaceChildren(header,roster,detail,stores,footer);
+        roster.scrollTop=scroll;
+        if(focus)/** @type {HTMLElement} */ (stage.querySelector('[data-prep="'+focus+'"]:enabled'))?.focus({preventScroll:true});
     }
-    move(e) {
-        let t = campaignState.ensureRun().roster, n = this.sel + e;
-        n < 0 || n >= t.length || ([t[this.sel], t[n]] = [t[n], t[this.sel]], this.sel = n, this.render());
+    move(step){
+        const roster=campaignState.ensureRun().roster,next=this.sel+step;
+        if(!roster[next])return;
+        [roster[this.sel],roster[next]]=[roster[next],roster[this.sel]];
+        this.sel=next;this.render('member-'+(next+1));
     }
-    dismiss(e) {
-        e.roster.splice(this.sel, 1);
-        this.sel = Math.min(this.sel, e.roster.length - 1);
-        showToast(this, tr("577"));
-        this.render();
+    dismiss(run){
+        run.roster.splice(this.sel,1);
+        this.sel=Math.min(this.sel,run.roster.length-1);
+        showToast(this,tr('577'));this.render('member-'+(this.sel+1));
     }
-    confirmDepart(e) {
-        let t = [tr("547", e.roster.length), ...e.roster.map((e, t) => `${t + 1}. ${e.name ? displayReactionName(e) + " · " : ""}${HERO_CLASSES[e.classId]?.name ?? e.classId}`)];
-        e.roster.length < CAMPAIGN_CONFIG.rosterMax && t.push(``, tr("578", CAMPAIGN_CONFIG.rosterMax - e.roster.length));
-        showDialog(this, tr("579"), t, [{ label: tr("549"), onClick: () => transitionForAction(this, `PrepSquad`, `depart`) }, { label: tr("550"), onClick: () => void 0 }]);
+    confirmDepart(run){
+        if(this.stage.querySelector('dialog'))return;
+        const dialog=document.createElement('dialog');
+        dialog.className='prep-confirm';dialog.setAttribute('aria-label',tr('579'));
+        const heading=dossierElement('h2','',tr('579'));
+        const list=document.createElement('ol');
+        for(const member of run.roster)list.append(dossierElement('li','',displayReactionName(member)||HERO_CLASSES[member.classId].name));
+        const count=dossierElement('p','',tr('547',run.roster.length));
+        dialog.append(heading,count,list);
+        if(run.roster.length<CAMPAIGN_CONFIG.rosterMax)dialog.append(dossierElement('p','',tr('578',CAMPAIGN_CONFIG.rosterMax-run.roster.length)));
+        const close=()=>{dialog.close();dialog.remove();};
+        const go=dossierButton(tr('549'),()=>{close();transitionForAction(this,'PrepSquad','depart');},'prep-action');
+        const cancel=dossierButton(tr('550'),close,'prep-action');dialog.append(go,cancel);
+        dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+        this.stage.append(dialog);dialog.showModal();cancel.focus();
     }
 };
 function drawCityHeader(e, t, n) {

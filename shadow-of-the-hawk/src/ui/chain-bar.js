@@ -130,7 +130,7 @@ var ChainBar = class {
         const hp = entry.fallen ? 0 : Math.max(0, Math.min(100, unit.hp / Math.max(1,unit.maxHp)*100));
         const pct = Math.round(hp*100)/100;
         const time = entry.fallen ? Math.ceil(unit.downTimeLeft) : group ? (group.pendingJoin ? '↪' : group.transit ? '➜' : this.squad.tactical ? '' : Math.ceil(group.timeLeft)+tr("344")) : '';
-        const title = `${entry.leader ? tr("345") : ''}${unit.name ? displayReactionName(unit) + ' · ' : ''}${HERO_CLASSES[entry.classId]?.name ?? entry.classId} ${Math.ceil(unit.hp)}/${unit.maxHp} · Lv ${unit.perk?.level??1}`;
+        const title = `${entry.leader ? tr("345") : ''}${unit.name ? displayReactionName(unit) + ' · ' : ''}${HERO_CLASSES[entry.classId]?.name ?? entry.classId} ${Math.ceil(unit.hp)}/${unit.maxHp} · ${LT('level',unit.perk?.level??1)}`;
         const learned = entry.fallen ? [] : Object.entries(unit.perk?.ranks??{}).filter(([id,level])=>level>0&&PERK_BY_ID[id]);
         const perkKey = JSON.stringify(learned);
         if(perkKey!==record.perks){
@@ -157,10 +157,11 @@ var ChainBar = class {
         record.last = key;
         record.cell.style.setProperty('--hp',`${pct}%`);
         record.cell.dataset.hp = String(pct);
+        record.cell.classList.toggle('hp-critical',!entry.fallen&&pct>0&&pct<=25);
         record.cell.title = title;
         record.cell.setAttribute('aria-label',title);
         record.cell.classList.toggle('hp-pending',!!group?.pendingJoin);
         record.timer.textContent = String(time);
-        record.cell.querySelector('.mastery-level').textContent=unit.perk&&unit.perk.level>1?`Lv${unit.perk.level}`:'';
+        record.cell.querySelector('.mastery-level').textContent=unit.perk&&unit.perk.level>1?LT('level',unit.perk.level):'';
     }
 };

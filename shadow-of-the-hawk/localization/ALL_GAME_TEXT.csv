@@ -392,7 +392,7 @@ Rola: {2}   Atak: {3} (obrażenia {4})","Ранг: I   Здоровье: {0}/{1}
 "568","game","scenes/menu-and-campaign.js:363","Лут","Loot","戦利品","Здабыча","Łupy","Добыча","Здобич"
 "569","game","scenes/menu-and-campaign.js:366","(порожньо)","(empty)","（空）","(пуста)","(pusto)","(пусто)","(порожньо)"
 "570","game","scenes/menu-and-campaign.js:367","Бинтів: {0}","Bandages: {0}","包帯：{0}","Бінты: {0}","Bandaże: {0}","Бинтов: {0}","Бинтів: {0}"
-"571","game","scenes/menu-and-campaign.js:369","Швидкий найм (+)","Quick recruit (+)","簡易勧誘（＋）","Хуткі найм (+)","Szybka rekrutacja (+)","Быстрый найм (+)","Швидкий найм (+)"
+"571","game","scenes/menu-and-campaign.js:369","Швидкий найм (+)","Recruitment","仲間の雇用","Найм","Werbunek","Найм","Найм"
 "572","game","scenes/menu-and-campaign.js:370","Спершу найми бійця цього класу
 в таверні — потім тут з'явиться «+».","Recruit fighters at the tavern.","酒場で仲間を雇う。","Наймі байцоў у карчме.","Zwerbuj wojowników w karczmie.","Наймите бойцов в таверне.","Найміть бійців у таверні."
 "573","game","scenes/menu-and-campaign.js:374","+ {0}   {1}з","+ {0}   {1} gold","＋ {0}　金貨{1}","+ {0}   {1} золата","+ {0}   {1} złota","+ {0}   {1} золота","+ {0}   {1} золота"
@@ -400,7 +400,7 @@ Rola: {2}   Atak: {3} (obrażenia {4})","Ранг: I   Здоровье: {0}/{1}
 "575","game","scenes/menu-and-campaign.js:379","У подорож →","Depart →","出発 →","У дарогу →","Wyrusz →","В путь →","У подорож →"
 "576","game","scenes/menu-and-campaign.js:379","← Назад","← Back","← 戻る","← Назад","← Wstecz","← Назад","← Назад"
 "577","game","scenes/menu-and-campaign.js:388","Кота відпущено","Ally dismissed","仲間を解雇した","Саюзнік пакінуў атрад","Sojusznik opuścił oddział","Союзник покинул отряд","Союзник залишив загін"
-"578","game","scenes/menu-and-campaign.js:393","⚠ У хвості вільні місця: {0}","⚠ Empty tail slots: {0}","⚠ 隊列の空き：{0}","⚠ Вольных месцаў у хвасце: {0}","⚠ Wolne miejsca w ogonie: {0}","⚠ Свободных мест в хвосте: {0}","⚠ Вільних місць у хвості: {0}"
+"578","game","scenes/menu-and-campaign.js:393","⚠ У хвості вільні місця: {0}","Open places in the squad: {0}","部隊の空き枠：{0}","Вольных месцаў у атрадзе: {0}","Wolne miejsca w oddziale: {0}","Свободных мест в отряде: {0}","Вільних місць у загоні: {0}"
 "579","game","scenes/menu-and-campaign.js:394","Вирушати?","Set out?","出発しますか？","Выпраўляцца?","Wyruszyć?","Отправляться?","Вирушати?"
 "580","game","scenes/menu-and-campaign.js:408; scenes/menu-and-campaign.js:433","[плейсхолдер]","[Prototype]","［試作］","[Прататып]","[Prototyp]","[Прототип]","[Прототип]"
 "581","game","scenes/menu-and-campaign.js:409","Гучність музики","Music volume","音楽音量","Гучнасць музыкі","Głośność muzyki","Громкость музыки","Гучність музики"

@@ -42,6 +42,13 @@ function efbPortrait(kind,src='',alt='',mode='portrait'){
     }
     return frame;
 }
+// Insets bound the visible figure in the approved portrait source, including antialiased edges.
+function efbFigure(classId,kind,alt=''){
+    const profile=HERO_DOSSIERS[classId];
+    const frame=efbPortrait(kind,profile.portrait,alt,'full-body');
+    frame.querySelector('img').style.setProperty('object-view-box','inset('+profile.figureInset+')');
+    return frame;
+}
 function efbHeroFace(classId){
     const src=REACTION_PORTRAITS['portraits/'+classId+'_neutral.png'];
     return efbPortrait('face',src??HERO_DOSSIERS[classId]?.portrait,'','face');
@@ -208,7 +215,7 @@ function efbShowMenu(scene) {
 <div style="height:1px;background:#50463a;margin:26px 0"></div>
 <div style="display:flex;flex-direction:column;gap:14px;font-size:25px;color:#b9b2a8">
 <button class="menu-i" data-ui="encyclopedia"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('471'))}</button><button class="menu-i" data-ui="settings"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('143'))}</button><button class="menu-i" data-ui="credits"><img src="@@EFB_UI:ui/p_arr_r.png@@">${efbText(tr('144'))}</button></div>
-<div style="flex:1"></div><div style="display:flex;justify-content:space-between;font-size:18px"><button class="m hov" data-ui="exit">${efbText(tr('menu.exit'))}</button><span class="dim">Alpha 0.82.2</span></div></div></div>`;
+<div style="flex:1"></div><div style="display:flex;justify-content:space-between;font-size:18px"><button class="m hov" data-ui="exit">${efbText(tr('menu.exit'))}</button><span class="dim">Alpha ${efbText(window.__alphaVersion.split('-')[0])}</span></div></div></div>`;
     stage.addEventListener('click', event => {
         const button = (event.target instanceof Element ? event.target : null)?.closest('button[data-ui]');
         if (!(button instanceof HTMLButtonElement) || button.disabled || !scene.input.enabled || document.querySelector('.hero-dossier')) return;
@@ -237,18 +244,15 @@ function efbSettingText(key) {
     return efbSettingsText[key][LANGUAGE_ORDER.indexOf(GAME_LANGUAGE)];
 }
 function efbDisplaySlider(label, value) {
-    const control = value === undefined
-        ? '<div class="bar" aria-disabled="true"></div>'
-        : `<div class="bar efb-slider" style="--position:${value}%"><i style="width:${value}%;--t:#e3c25a"></i><img class="efb-slider-thumb" src="@@EFB_UI:ui/p_diamond.png@@" alt=""><input aria-label="${efbText(label)}" data-ui="effects-volume" type="range" min="0" max="100" value="${value}"></div>`;
-    return `<div style="display:grid;grid-template-columns:280px 1fr 100px;align-items:center;gap:30px;margin-top:24px"><span>${efbText(label)}</span>${control}<span class="g" style="text-align:right">${value === undefined ? '—' : value+'%'}</span></div>`;
+    const control = `<div class="bar efb-slider" style="--position:${value}%"><i style="width:${value}%;--t:#e3c25a"></i><img class="efb-slider-thumb" src="@@EFB_UI:ui/p_diamond.png@@" alt=""><input aria-label="${efbText(label)}" data-ui="effects-volume" type="range" min="0" max="100" value="${value}"></div>`;
+    return `<div style="display:grid;grid-template-columns:280px 1fr 100px;align-items:center;gap:30px;margin-top:24px"><span>${efbText(label)}</span>${control}<span class="g" style="text-align:right">${value}%</span></div>`;
 }
 function efbRenderSettings(stage, back, allowLanguageChange) {
     function render() {
         stage.innerHTML = `<div class="scr"><div class="top"><span class="ttl">${efbText(tr("143"))}</span><span></span></div>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:40px;padding:10px 140px 0">
-<div class="efb-settings-leather" style="padding:6px 36px 30px"><div class="h">${efbText(efbSettingText('sound').toLocaleUpperCase(GAME_LANGUAGE))}</div>${efbDisplaySlider(tr("581"))}${efbDisplaySlider(tr("582"), Math.round(getCombatEffectsVolume()*100))}
+<div class="efb-settings-leather" style="padding:6px 36px 30px"><div class="h">${efbText(efbSettingText('sound').toLocaleUpperCase(GAME_LANGUAGE))}</div>${efbDisplaySlider(tr("582"), Math.round(getCombatEffectsVolume()*100))}
 <div class="h" style="margin-top:40px">${efbText(efbSettingText('gameplay').toLocaleUpperCase(GAME_LANGUAGE))}</div>
-<div style="display:grid;grid-template-columns:280px 1fr;align-items:center;margin-top:20px"><span>${efbText(tr('583'))}</span><button disabled aria-label="${efbText(tr('583'))}" style="display:flex;align-items:center;gap:18px"><img src="@@EFB_UI:ui/p_tg_off.png@@" alt="" style="height:54px"><span class="m">${efbText(tr('587'))}</span></button></div>
 <div style="display:grid;grid-template-columns:280px 1fr;align-items:center;margin-top:16px"><span>${efbText(tr("585", "").trim())}</span><button data-ui="hints" style="display:flex;align-items:center;gap:18px"><img src="${campaignState.meta.hints?'@@EFB_UI:ui/p_tg_on.png@@':'@@EFB_UI:ui/p_tg_off.png@@'}" style="height:54px"><span class="${campaignState.meta.hints?'g':'m'}">${campaignState.meta.hints?efbText(tr('586')):efbText(tr('587'))}</span></button></div>
 <div class="h" style="margin-top:40px">${efbText(tr('menu.language'))}</div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:22px;text-align:center">${LANGUAGE_ORDER.map(language=>`<button class="fx ${language===GAME_LANGUAGE?'gold':'dk'} hov" data-language="${language}" ${allowLanguageChange?'':'disabled'} style="--p:4px;${language===GAME_LANGUAGE?'color:#e3c25a':''}">${language===GAME_LANGUAGE?'✓ ':''}${efbText(GAME_LANGUAGES[language])}</button>`).join('')}</div></div>
