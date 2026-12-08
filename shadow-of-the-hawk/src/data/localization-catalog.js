@@ -4480,6 +4480,126 @@ var LOCALIZATION_CATALOG = {
     "Гибель — {0}",
     "Загибель — {0}"
   ],
+  "pv.event.wingFallen": [
+    "The wing has fallen",
+    "部隊が倒れた",
+    "Атрад загінуў",
+    "Oddział poległ",
+    "Отряд пал",
+    "Загін поліг"
+  ],
+  "pv.event.location": [
+    "Location {0}",
+    "エリア {0}",
+    "Лакацыя {0}",
+    "Obszar {0}",
+    "Локация {0}",
+    "Локація {0}"
+  ],
+  "pv.territory.monastery": [
+    "Monastery",
+    "修道院",
+    "Манастыр",
+    "Klasztor",
+    "Монастырь",
+    "Монастир"
+  ],
+  "pv.territory.ruins": [
+    "Ruins",
+    "遺跡",
+    "Руіны",
+    "Ruiny",
+    "Руины",
+    "Руїни"
+  ],
+  "pv.territory.wolfpit": [
+    "Wolf Pit",
+    "狼の穴",
+    "Ваўчыная яма",
+    "Wilczy Dół",
+    "Волчья яма",
+    "Вовча яма"
+  ],
+  "pv.territory.gnolls": [
+    "Gnoll Camp",
+    "ノールの野営地",
+    "Лагер гнолаў",
+    "Obóz gnolli",
+    "Лагерь гноллов",
+    "Табір гнолів"
+  ],
+  "pv.territory.kobolds": [
+    "Kobold Mine",
+    "コボルドの鉱山",
+    "Шахта кобальдаў",
+    "Kopalnia koboldów",
+    "Шахта кобольдов",
+    "Шахта кобольдів"
+  ],
+  "pv.territory.village": [
+    "Village",
+    "村",
+    "Вёска",
+    "Wioska",
+    "Деревня",
+    "Село"
+  ],
+  "pv.territory.graveyard": [
+    "Graveyard",
+    "墓地",
+    "Могілкі",
+    "Cmentarz",
+    "Кладбище",
+    "Кладовище"
+  ],
+  "pv.territory.oldtree": [
+    "Ancient Tree",
+    "古樹",
+    "Старажытнае дрэва",
+    "Prastare drzewo",
+    "Древнее дерево",
+    "Прадавнє дерево"
+  ],
+  "pv.territory.well": [
+    "Old Well",
+    "古井戸",
+    "Стары калодзеж",
+    "Stara studnia",
+    "Старый колодец",
+    "Стара криниця"
+  ],
+  "pv.territory.caravan": [
+    "Caravan Road",
+    "隊商街道",
+    "Караванны шлях",
+    "Szlak karawan",
+    "Караванный тракт",
+    "Караванний шлях"
+  ],
+  "pv.territory.thicket": [
+    "Thicket",
+    "茂み",
+    "Гушчар",
+    "Gęstwina",
+    "Чаща",
+    "Хащі"
+  ],
+  "pv.territory.river": [
+    "River Crossing",
+    "川の渡し",
+    "Пераправа",
+    "Przeprawa",
+    "Речная переправа",
+    "Річкова переправа"
+  ],
+  "pv.territory.bossfront": [
+    "Broken Wall",
+    "崩れた城壁",
+    "Разбураны мур",
+    "Zburzony mur",
+    "Разрушенная стена",
+    "Зруйнований мур"
+  ],
   "pv.boss.direWolf": [
     "Dire Wolf",
     "ダイアウルフ",

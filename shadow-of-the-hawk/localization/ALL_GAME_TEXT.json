@@ -7849,6 +7849,216 @@
       }
     },
     {
+      "key": "pv.event.wingFallen",
+      "scope": "game",
+      "original": "The wing has fallen",
+      "context": "",
+      "translations": {
+        "en": "The wing has fallen",
+        "ja": "部隊が倒れた",
+        "be": "Атрад загінуў",
+        "pl": "Oddział poległ",
+        "ru": "Отряд пал",
+        "uk": "Загін поліг"
+      }
+    },
+    {
+      "key": "pv.event.location",
+      "scope": "game",
+      "original": "Location {0}",
+      "context": "",
+      "translations": {
+        "en": "Location {0}",
+        "ja": "エリア {0}",
+        "be": "Лакацыя {0}",
+        "pl": "Obszar {0}",
+        "ru": "Локация {0}",
+        "uk": "Локація {0}"
+      }
+    },
+    {
+      "key": "pv.territory.monastery",
+      "scope": "game",
+      "original": "Monastery",
+      "context": "",
+      "translations": {
+        "en": "Monastery",
+        "ja": "修道院",
+        "be": "Манастыр",
+        "pl": "Klasztor",
+        "ru": "Монастырь",
+        "uk": "Монастир"
+      }
+    },
+    {
+      "key": "pv.territory.ruins",
+      "scope": "game",
+      "original": "Ruins",
+      "context": "",
+      "translations": {
+        "en": "Ruins",
+        "ja": "遺跡",
+        "be": "Руіны",
+        "pl": "Ruiny",
+        "ru": "Руины",
+        "uk": "Руїни"
+      }
+    },
+    {
+      "key": "pv.territory.wolfpit",
+      "scope": "game",
+      "original": "Wolf Pit",
+      "context": "",
+      "translations": {
+        "en": "Wolf Pit",
+        "ja": "狼の穴",
+        "be": "Ваўчыная яма",
+        "pl": "Wilczy Dół",
+        "ru": "Волчья яма",
+        "uk": "Вовча яма"
+      }
+    },
+    {
+      "key": "pv.territory.gnolls",
+      "scope": "game",
+      "original": "Gnoll Camp",
+      "context": "",
+      "translations": {
+        "en": "Gnoll Camp",
+        "ja": "ノールの野営地",
+        "be": "Лагер гнолаў",
+        "pl": "Obóz gnolli",
+        "ru": "Лагерь гноллов",
+        "uk": "Табір гнолів"
+      }
+    },
+    {
+      "key": "pv.territory.kobolds",
+      "scope": "game",
+      "original": "Kobold Mine",
+      "context": "",
+      "translations": {
+        "en": "Kobold Mine",
+        "ja": "コボルドの鉱山",
+        "be": "Шахта кобальдаў",
+        "pl": "Kopalnia koboldów",
+        "ru": "Шахта кобольдов",
+        "uk": "Шахта кобольдів"
+      }
+    },
+    {
+      "key": "pv.territory.village",
+      "scope": "game",
+      "original": "Village",
+      "context": "",
+      "translations": {
+        "en": "Village",
+        "ja": "村",
+        "be": "Вёска",
+        "pl": "Wioska",
+        "ru": "Деревня",
+        "uk": "Село"
+      }
+    },
+    {
+      "key": "pv.territory.graveyard",
+      "scope": "game",
+      "original": "Graveyard",
+      "context": "",
+      "translations": {
+        "en": "Graveyard",
+        "ja": "墓地",
+        "be": "Могілкі",
+        "pl": "Cmentarz",
+        "ru": "Кладбище",
+        "uk": "Кладовище"
+      }
+    },
+    {
+      "key": "pv.territory.oldtree",
+      "scope": "game",
+      "original": "Ancient Tree",
+      "context": "",
+      "translations": {
+        "en": "Ancient Tree",
+        "ja": "古樹",
+        "be": "Старажытнае дрэва",
+        "pl": "Prastare drzewo",
+        "ru": "Древнее дерево",
+        "uk": "Прадавнє дерево"
+      }
+    },
+    {
+      "key": "pv.territory.well",
+      "scope": "game",
+      "original": "Old Well",
+      "context": "",
+      "translations": {
+        "en": "Old Well",
+        "ja": "古井戸",
+        "be": "Стары калодзеж",
+        "pl": "Stara studnia",
+        "ru": "Старый колодец",
+        "uk": "Стара криниця"
+      }
+    },
+    {
+      "key": "pv.territory.caravan",
+      "scope": "game",
+      "original": "Caravan Road",
+      "context": "",
+      "translations": {
+        "en": "Caravan Road",
+        "ja": "隊商街道",
+        "be": "Караванны шлях",
+        "pl": "Szlak karawan",
+        "ru": "Караванный тракт",
+        "uk": "Караванний шлях"
+      }
+    },
+    {
+      "key": "pv.territory.thicket",
+      "scope": "game",
+      "original": "Thicket",
+      "context": "",
+      "translations": {
+        "en": "Thicket",
+        "ja": "茂み",
+        "be": "Гушчар",
+        "pl": "Gęstwina",
+        "ru": "Чаща",
+        "uk": "Хащі"
+      }
+    },
+    {
+      "key": "pv.territory.river",
+      "scope": "game",
+      "original": "River Crossing",
+      "context": "",
+      "translations": {
+        "en": "River Crossing",
+        "ja": "川の渡し",
+        "be": "Пераправа",
+        "pl": "Przeprawa",
+        "ru": "Речная переправа",
+        "uk": "Річкова переправа"
+      }
+    },
+    {
+      "key": "pv.territory.bossfront",
+      "scope": "game",
+      "original": "Broken Wall",
+      "context": "",
+      "translations": {
+        "en": "Broken Wall",
+        "ja": "崩れた城壁",
+        "be": "Разбураны мур",
+        "pl": "Zburzony mur",
+        "ru": "Разрушенная стена",
+        "uk": "Зруйнований мур"
+      }
+    },
+    {
       "key": "pv.boss.direWolf",
       "scope": "game",
       "original": "Dire Wolf",

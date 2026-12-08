@@ -59,6 +59,7 @@ function efbFeedback(node,strength=1.36){
     if(efbFeedbackAnimations.get(node)?.playState==='running')return;
     efbFeedbackAnimations.set(node,node.animate([{filter:'brightness('+strength+')'},{filter:'brightness(1)'}],{duration:245,easing:'ease-out'}));
 }
+const EFB_FALLEN_TITLE_MS=1600;
 function efbInstallEventTitles(scene,hud){
     const node=lootEl('aside','efb-event-title');
     const title=lootEl('div','efb-event-name');
@@ -89,7 +90,16 @@ function efbInstallEventTitles(scene,hud){
             show(event,now);
         }else if(active.title!==title&&(!pending||pending.priority<=priority))pending=event;
     };
+    const visited=new Set(scene.sim.expeditionVisited);
     const update=()=>{
+        if(!scene.sim.gameOver&&scene.sim.expeditionVisited.size>visited.size){
+            for(const id of scene.sim.expeditionVisited){
+                if(visited.has(id))continue;
+                visited.add(id);
+                const zone=scene.sim.arena.zones.find(zone=>zone.id===id);
+                if(zone?.pack)announce(tr('pv.territory.'+zone.pack),10);
+            }
+        }
         const now=performance.now();
         if(!active||active.until>now)return;
         const next=pending;
@@ -108,13 +118,22 @@ function efbInstallEventTitles(scene,hud){
             const name=bossName(event);
             if(name&&!scene.sim.gameOver)announce(tr('pv.event.fallen',name),25);
         }),
-        scene.sim.bus.on('gameOver',stop),
+        scene.sim.bus.on('expeditionTitle',({name,chapter})=>{
+            if(!scene.sim.gameOver)announce(name,10,chapter??'');
+        }),
+        scene.sim.bus.on('gameOver',event=>{
+            stop();
+            if(event?.reason!=='forestDeadline'&&scene.sim.squad.leader.dead){
+                announce(tr('pv.event.wingFallen'),100,'',EFB_FALLEN_TITLE_MS);
+            }
+        }),
     ];
     scene.events.on('postupdate',update);
     scene.events.once('shutdown',()=>{
         off.forEach(unsubscribe=>unsubscribe());
         scene.events.off('postupdate',update);
     });
+    if(scene.sim.arena.procedural)announce(tr('39'),10);
 }
 function efbInstallHud(scene, pauseButton) {
     const hud = efbMount(scene, 'efb-hud');
@@ -361,6 +380,11 @@ function efbShowSettings(scene) {
 }
 
 function efbShowDefeat(scene,title,retries){
+    if(title==='ui.defeat'&&scene.sim.squad.leader.dead){
+        scene.time.delayedCall(EFB_FALLEN_TITLE_MS,()=>efbOpenDefeatCard(scene,title,retries));
+    }else efbOpenDefeatCard(scene,title,retries);
+}
+function efbOpenDefeatCard(scene,title,retries){
     const overlay=document.getElementById('gameover');
     const card=lootEl('div','efb-defeat-card');
     const art=lootEl('img');art.src='@@EFB_UI:img/logo.png@@';art.alt='';
@@ -380,7 +404,7 @@ function efbShowDefeat(scene,title,retries){
     focus.focus();
 }
 function efbOpenPause(scene) {
-    if (document.querySelector('#efb-pause-dialog') || dossierDialog || scene.sim.mastery.pending || scene.sim.loot.blocking || devPanelState.open || !scene.scene.isActive()) return;
+    if (scene.sim.gameOver || document.querySelector('#efb-pause-dialog') || dossierDialog || scene.sim.mastery.pending || scene.sim.loot.blocking || devPanelState.open || !scene.scene.isActive()) return;
     const dialog = document.createElement('dialog');
     dialog.id = 'efb-pause-dialog';
     dialog.setAttribute('aria-label', tr('479'));

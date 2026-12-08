@@ -110,7 +110,7 @@ var LocationScene = class extends PhaserEngine.Scene {
             let e = this.sim.warrior;
             e.setEnabled(!e.enabled);
         });
-        t || this.say(tr("484", r.name, i.length), 5e3);
+        if(!t&&n)this.sim.bus.emit('expeditionTitle',{name:r.name,chapter:tr('pv.event.location',n.locationIndex+1)});
     }
     drawZones(e) {
         let t = this.add.graphics().setDepth(2);
@@ -131,7 +131,7 @@ var LocationScene = class extends PhaserEngine.Scene {
             return;
         this.ending = true;
         let e = this.mode === `tutorial`;
-        this.say(e ? tr("485") : tr("486"));
+        this.say('');
         this.time.delayedCall(1800, () => {
             e ? (campaignState.tutorialDone = true, transitionForAction(this, `Location`, `tutorialDied`, { fromDeath: true }, 700)) : (CAMPAIGN_CONFIG.deathClearsSave && campaignState.storage.clearRun(), transitionForAction(this, `Location`, `leaderDied`, { fromDeath: true }, 700));
         });
@@ -156,7 +156,7 @@ var LocationScene = class extends PhaserEngine.Scene {
             if (!this.seenZones.has(t.id) && Math.hypot(e.x - t.x, e.y - t.y) < t.r) {
                 this.seenZones.add(t.id);
                 let e = zoneDefinitions.find(e => e.id === t.id);
-                this.say(tr("489", e?.name, e?.desc), 3500);
+                if(e?.name)this.sim.bus.emit('expeditionTitle',{name:e.name});
             }
     }
     tutorialDirector(e) {

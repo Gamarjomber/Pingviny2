@@ -1,5 +1,10 @@
 # Changelog
 
+## Production Value · Event Direction
+
+- Add localized titles for expedition starts, first visits to territories, boss arrivals and falls, and final hero losses.
+- Show the squad's fall before the existing results and keep world titles independent of combat numbers and progression.
+
 ## Alpha 0.85 UI finalization
 
 - Fit the existing full-body portraits to the visible figures and align the selected heroes at their feet. Use face portraits for roster navigation in the campaign and encyclopedia.
