@@ -241,7 +241,14 @@ function efbInstallHud(scene, pauseButton) {
         const label = slot.firstElementChild;
         const text = seconds > 0 ? cooldownNumber.format(seconds) : '';
         if (label.textContent === text) return;
-        if(!text&&label.textContent)efbFeedback(slot);
+        if(!text&&label.textContent){
+            efbFeedback(slot);
+            slot.querySelector('.efb-ready-label')?.remove();
+            const cue=lootEl('small','efb-ready-label',readyText[GAME_LANGUAGE]);
+            cue.setAttribute('role','status');
+            slot.append(cue);
+            scene.time.delayedCall(1000,()=>cue.remove());
+        }else if(text)slot.querySelector('.efb-ready-label')?.remove();
         label.textContent = text;
         label.style.background = text ? `conic-gradient(#000b ${Math.min(1, seconds / Math.max(total, .01))}turn, transparent 0)` : '';
     }

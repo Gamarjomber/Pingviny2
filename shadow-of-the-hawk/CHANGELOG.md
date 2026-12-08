@@ -1,5 +1,11 @@
 # Changelog
 
+## Production Value · Combat readability
+
+- Replace generic warnings with bordered ground cues for committed charges, shots, sweeps, stomps and hex fields. The fill follows the attack's preparation.
+- Reduce large weapon and projectile effects and add compact elite and boss markers.
+- Pulse critical health on the affected hero only and show a brief readiness cue at the end of cooldowns.
+
 ## Production Value · World lighting
 
 - Use the revised Chiaroscuro preset for new profiles. Preserve saved world grading profiles.

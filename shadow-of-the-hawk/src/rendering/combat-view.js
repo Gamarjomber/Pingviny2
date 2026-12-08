@@ -161,6 +161,86 @@ function contactFamily(event){
 function isWeaponContact(event){
     return ['melee','ranged','classSkill','sweep','leaderArt'].includes(event.source);
 }
+// Ground marks sit beneath characters. The dark keyline preserves the silhouette
+// of the warning on both lit stone and forest soil.
+function threatArea(ink,outline,fill,accent){
+    const path=points=>{
+        ink.beginPath();ink.moveTo(points[0].x,points[0].y);
+        for(const point of points.slice(1))ink.lineTo(point.x,point.y);
+        ink.closePath();
+    };
+    if(fill.length){path(fill);ink.fillStyle(accent,.24).fillPath();}
+    path(outline);
+    ink.lineStyle(1.7,0x211710,.84).strokePath();
+    ink.lineStyle(.65,accent,.95).strokePath();
+}
+function threatArc(x,y,angle,arc,radius,blocked=null){
+    const full=arc>=Math.PI,points=full?[]:[{x,y}],steps=full?40:Math.max(8,Math.ceil(arc*12));
+    for(let i=0;i<=(full?steps-1:steps);i++){
+        const a=angle-arc+2*arc*i/steps,dx=Math.cos(a),dy=Math.sin(a);
+        const r=blocked?blocked(dx,dy,radius):radius;
+        points.push({x:x+dx*r,y:y+dy*r});
+    }
+    return points;
+}
+function threatLane(x,y,dx,dy,length,radius,projectile){
+    const points=[];
+    for(let i=0;i<=8;i++){
+        const a=Math.PI/2+Math.PI*i/8;
+        if(!projectile&&i>0&&i<8)continue;
+        points.push({x:x+radius*(dx*Math.cos(a)-dy*Math.sin(a)),y:y+radius*(dy*Math.cos(a)+dx*Math.sin(a))});
+    }
+    for(let i=0;i<=8;i++){
+        const a=-Math.PI/2+Math.PI*i/8;
+        points.push({x:x+dx*length+radius*(dx*Math.cos(a)-dy*Math.sin(a)),
+                     y:y+dy*length+radius*(dy*Math.cos(a)+dx*Math.sin(a))});
+    }
+    return points;
+}
+function drawEnemyThreat(ink,enemies,m,def){
+    if(m.state!=='windup'||!def.lunge||m.returningHome||m.dropLeft>0)return;
+    const attack=m.bossAttack,windup=attack?.windup??def.lunge.windup;
+    const progress=clamp(m.stateTime/windup,0,1);
+    const accent=0xd4916f,{x,y,dirx:dx,diry:dy}=m;
+    const cfg=enemies.squad.cfg,heroRadius=Math.max(cfg.leaderRadius,cfg.unitRadius);
+    if(attack&&attack.kind!=='charge'){
+        const radius=attack.range+heroRadius,angle=Math.atan2(dy,dx);
+        const clip=(rx,ry,r)=>{
+            if(enemies.lineClear(x,y,x+rx*r,y+ry*r))return r;
+            let near=0,far=r;
+            for(let i=0;i<5;i++){
+                const middle=(near+far)/2;
+                if(enemies.lineClear(x,y,x+rx*middle,y+ry*middle))near=middle;
+                else far=middle;
+            }
+            return near;
+        };
+        const area=threatArc(x,y,angle,attack.arc,radius,clip);
+        const fill=progress>0?area.map(point=>({
+            x:x+(point.x-x)*Math.sqrt(progress),y:y+(point.y-y)*Math.sqrt(progress)
+        })):[];
+        threatArea(ink,area,fill,accent);
+        return;
+    }
+    const projectile=!!def.ranged;
+    const speed=def.ranged?.speed??attack?.speed??enemies.chaseSpeed(m,def)*def.lunge.speedMult;
+    const duration=projectile?1-FIXED_DT:attack?.duration??def.lunge.duration;
+    const slowed=projectile?0:clamp(m.slowTime-(windup-m.stateTime),0,duration);
+    let length=speed*(duration-slowed*(1-(m.slowMult??1)));
+    const clearance=projectile?1:def.radius;
+    const solids=solidsAlongSegment(enemies.world.solids,x,y,x+dx*length,y+dy*length,clearance);
+    if(solids.length){
+        for(let distance=0;distance<=length;distance+=Math.min(3,clearance)){
+            if(solidContact(solids,x+dx*distance,y+dy*distance,clearance)){
+                length=Math.max(0,distance-Math.min(3,clearance));break;
+            }
+        }
+    }
+    if(length<=0)return;
+    const radius=heroRadius+(projectile?1.5:def.radius);
+    const lane=distance=>threatLane(x,y,dx,dy,distance,radius,projectile);
+    threatArea(ink,lane(length),progress>0?lane(progress*length):[],accent);
+}
 var CombatView = class {
     scene;
     sim;
@@ -201,18 +281,15 @@ var CombatView = class {
         this.shadow.clear();
         this.statusArt.begin();
         const view = this.scene.cameras.main.worldView;
-        // Поля чаклунів: коло-попередження наповнюється до удару, потім короткий спалах.
-        for (const f of this.sim.enemies.fields ?? []) {
-            const k = Math.min(1, f.t / f.delay), pulse = .5 + .5 * Math.sin(f.t * 18);
-            if (f.t < f.delay) {
-                this.tele.fillStyle(0x4b1f7a, .16 + .14 * k).fillCircle(f.x, f.y, f.r);
-                this.tele.fillStyle(0x8a4dff, .18 + .22 * k).fillCircle(f.x, f.y, f.r * k);
-                this.tele.lineStyle(1.2, 0xb98cff, .55 + .35 * pulse * k).strokeCircle(f.x, f.y, f.r);
-            } else {
-                const a = Math.max(0, 1 - (f.t - f.delay) / .3);
-                this.tele.fillStyle(0xd8c2ff, .55 * a).fillCircle(f.x, f.y, f.r * (1 + .15 * (1 - a)));
-                this.tele.lineStyle(2, 0x6be4ff, .9 * a).strokeCircle(f.x, f.y, f.r * (1 + .25 * (1 - a)));
-            }
+        const cfg=this.sim.squad.cfg;
+        const fieldReach=Math.max(cfg.leaderRadius,cfg.unitRadius)*.5;
+        for(const field of this.sim.enemies.fields??[]){
+            if(field.done||field.t>=field.delay)continue;
+            const radius=field.r+fieldReach;
+            if(field.x<view.x-radius||field.x>view.right+radius||field.y<view.y-radius||field.y>view.bottom+radius)continue;
+            const progress=clamp(field.t/field.delay,0,1);
+            const circle=r=>threatArc(field.x,field.y,0,Math.PI,r);
+            threatArea(this.bossTele,circle(radius),progress>0?circle(radius*Math.sqrt(progress)):[],0xb9a0bb);
         }
         const clock=this.sim.enemies.clock;
         for(const [id,hit] of this.contacts)if(clock-hit.at>hit.style.recovery)this.contacts.delete(id);
@@ -226,7 +303,11 @@ var CombatView = class {
             let n = this.images.get(t.id);
             const def = ENEMY_DEFS[t.defId];
             const visual = forestEnemyVisuals[t.defId];
-            const margin = Math.max(48, (visual?.height ?? 0)*1.5, t.state === `windup` && def.lunge ? def.speed * def.lunge.speedMult * def.lunge.duration + 20 : 48);
+            const reach=t.state==='windup'&&def.lunge
+                ?Math.max(def.ranged?.speed??0,t.bossAttack?.range??0,
+                    (t.bossAttack?.speed??def.speed*def.lunge.speedMult)*def.lunge.duration)+def.radius+Math.max(cfg.leaderRadius,cfg.unitRadius)
+                :0;
+            const margin = Math.max(48,(visual?.height??0)*1.5,reach);
             if (t.x < view.x-margin || t.x > view.right+margin || t.y < view.y-margin || t.y > view.bottom+margin) {
                 if (n?.visible) n.setVisible(false);
                 continue;
@@ -243,8 +324,10 @@ var CombatView = class {
             let r = n.getData(`sprite`);
             if (r && n.texture.key.startsWith(`spr_`)) {
                 let e = countSpriteFrames(this.scene, r);
-                const clip=r+`_attack`, attacking=countSpriteFrames(this.scene,clip)>0 && [`windup`,`lunge`,`recover`,`recoil`].includes(frameState.state);
-                const af=frameState.state===`windup`?(frameState.stateTime<(t.bossAttack?.windup??def.lunge?.windup??.3)*.5?0:1):frameState.state===`lunge`?2:3;
+                const preparing=frameState.state==='windup'||frameState.state==='cast';
+                const clip=r+`_attack`, attacking=countSpriteFrames(this.scene,clip)>0 && (preparing||[`lunge`,`recover`,`recoil`].includes(frameState.state));
+                const preparation=t.bossAttack?.windup??def.lunge?.windup??def.edgeCaster?.castTime??.3;
+                const af=preparing?(frameState.stateTime<preparation*.5?0:1):frameState.state===`lunge`?2:3;
                 let key = attacking?spriteTextureKey(clip,af):spriteTextureKey(r, Math.floor(frameState.anim * 7) % e);
                 // Чаклун: каст — кадри за прогресом касту; стоїть — idle; іде — хода.
                 if(def.edgeCaster){
@@ -280,11 +363,13 @@ var CombatView = class {
                 n.__enemyTint=tint;n.__enemyFill=fill;
             }
             if(corpse){if(fallen)n.setOrigin(.5,.5);continue;}
-            if(t.elite&&!def.bossTier){
-                this.tele.fillStyle(0xd0ae70,.85).fillTriangle(x,y-def.radius-9,x-2,y-def.radius-6,x+2,y-def.radius-6);
-            }
-            // One catalyst icon, plus an optional separate mark or active slow.
             const iconY=t.y-Math.max(12,(visual?.height??24)*.5);
+            if(t.elite||def.bossTier){
+                const y=iconY-8,g=this.tele,r=def.bossTier?3.5:2.5;
+                const insignia=[{x,y:y-r},{x:x+r,y},{x,y:y+r},{x:x-r,y}];
+                g.fillStyle(0x231e19,.94).fillPoints(insignia,true);
+                g.lineStyle(.85,0xc7af83,.95).strokePoints(insignia,true);
+            }
             const key=Object.keys(t.catalysts??{}).find(k=>t.catalysts[k].until>clock);
             if(key){
                 const stagger=key==='stagger';
@@ -296,24 +381,7 @@ var CombatView = class {
             if(t.gunMark){const r=def.radius+4,p=.5+.5*Math.sin(clock*6+t.id);this.tele.lineStyle(1.2,0xff3b3b,.65+.3*p).strokeCircle(t.x,t.y,r).lineBetween(t.x-r-3,t.y,t.x-r+3,t.y).lineBetween(t.x+r-3,t.y,t.x+r+3,t.y).lineBetween(t.x,t.y-r-3,t.x,t.y-r+3).lineBetween(t.x,t.y+r-3,t.x,t.y+r+3);}
             if((t.burnUntil??0)>clock&&key!=='heat')this.statusArt.stamp('heat',t.x-def.radius*.45,t.y-4,0,9,10,.88);
             if(t.slowTime>0&&key!=='pin')this.statusArt.stamp('pin',t.x+def.radius*.44,t.y+4,0,9,6,.72);
-            if (t.state === `windup`) {
-                const i=t.stateTime/(t.bossAttack?.windup??def.lunge?.windup??.3);
-                const a=t.bossAttack;
-                if(a){
-                    const progress=Math.min(1,t.stateTime/a.windup), angle=Math.atan2(t.diry,t.dirx),g=this.bossTele;
-                    g.fillStyle(0xc55f37,.14+.21*progress);
-                    const reachRadius=a.range+Math.max(this.sim.squad.cfg.unitRadius,this.sim.squad.cfg.leaderRadius);
-                    if(a.kind==='charge'){
-                        const reach=a.speed*a.duration, w=def.radius+this.sim.squad.cfg.unitRadius, dx=t.dirx,dy=t.diry;
-                        g.beginPath();g.moveTo(t.x-dy*w,t.y+dx*w);g.lineTo(t.x+dx*reach-dy*w,t.y+dy*reach+dx*w);g.lineTo(t.x+dx*reach+dy*w,t.y+dy*reach-dx*w);g.lineTo(t.x+dy*w,t.y-dx*w);g.closePath();g.fillPath();
-                    }else if(a.kind==='stomp')g.fillCircle(t.x,t.y,reachRadius);
-                    else{g.beginPath();g.moveTo(t.x,t.y);g.arc(t.x,t.y,reachRadius,angle-a.arc,angle+a.arc,false);g.closePath();g.fillPath();}
-                }
-                // Звичайний ворог перед ривком: без червоної лінії — лише маленький знак «!» над головою, що яснішає до ривка.
-                const mx=Math.round(t.x), my=Math.round(iconY)-8, alpha=.55+.45*Math.min(1,i);
-                this.tele.fillStyle(0x1a1012, .55*alpha).fillRect(mx-2, my-1, 4, 9);
-                this.tele.fillStyle(0xffd24a, alpha).fillRect(mx-1, my, 2, 5).fillRect(mx-1, my+6, 2, 2);
-            }
+            drawEnemyThreat(this.bossTele,this.sim.enemies,t,def);
         }
         for(const m of this.sim.enemies.missiles){if(m.spear){const a=Math.atan2(m.vy,m.vx);this.statusArt.stamp('spear',m.x,m.y,a,17,6,.95);}else{this.statusArt.stamp('bullet',m.x,m.y,Math.atan2(m.vy,m.vx),9,4,.9);}}
         this.statusArt.end();
@@ -393,11 +461,11 @@ function spawnHitParticles(e, t, n) {
         const distance=Math.hypot(tx-x,ty-y),reach=Math.min(distance*.65,14*vfxHeroScale());
         // Паладин: удар булавою об землю в точці цілі (mace_smash не крутиться — земля лишається пласкою, лише дзеркало вліво).
         if(cls==='knight'){
-            flash('mace_smash',tx,ty+2*vfxHeroScale(),55*vfxHeroScale(),300,0,1,Math.cos(angle)<0);
+            flash('mace_smash',tx,ty+2*vfxHeroScale(),Math.min(43,55*vfxHeroScale()),245,0,.92,Math.cos(angle)<0);
             return;
         }
         // Воїн — важкий півмісяць (cleave), самурай — довгий розріз іайдо (quickdraw), розбійниця — кинджал.
-        const size=(cls==='rogue'?43:cls==='swordsman'?39:cls==='warrior'?(style==='frenzy'?44:54):39)*vfxHeroScale();
+        const size=Math.min(43,(cls==='warrior'?44:38)*vfxHeroScale());
         if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),size,cls==='rogue'?150:cls==='warrior'?(style==='frenzy'?220:300):230,angle,cls==='warrior'?1:.95);
     };
     t.on(`abilityStart`, e => {
@@ -459,7 +527,7 @@ function spawnHitParticles(e, t, n) {
     t.on('projectileImpact', e=>{
         if(!bucket(recentFlash,e.x,e.y,65,'projectile'))return;
         const key=e.infused?'fire_impact':({fire:'fire_impact',arrow:'arrow_impact',bullet:'bullet_impact',holy:'holy_impact',note:'song_impact'})[e.visual]??'hit';
-        flash(key,e.x,e.y,e.visual==='fire'?34:22,e.visual==='fire'?420:260,e.angle,.82);
+        flash(key,e.x,e.y,e.visual==='fire'?26:19,e.visual==='fire'?315:225,e.angle,.82);
     });
     t.on('xpCollected',e=>{if(bucket(recentFlash,e.x,e.y,110))flash('xp_pickup',e.x,e.y,10,180,0,.65);});
     t.on('masteryUp',e=>{const q=eScene.sim?.squad;if(!q)return;const u=[q.leader,...q.aliveUnits()].find(u=>u.id===e.unitId);if(u)flash('levelup',u.x,u.y+6,30,450,0,.8);});

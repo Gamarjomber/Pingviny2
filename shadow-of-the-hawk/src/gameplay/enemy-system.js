@@ -317,6 +317,10 @@ var EnemySystem = class {
         const cloak=this.squad.concealment;if(cloak?.left>0&&cloak.owner===this.squad.leader&&!ENEMY_DEFS[enemy.defId]?.bossTier&&enemy.state==='chase'&&Math.hypot(enemy.x-cloak.lastSeen.x,enemy.y-cloak.lastSeen.y)<=145)return cloak.lastSeen;
         return this.squad.leader;
     }
+    chaseSpeed(enemy,definition){
+        const cruise=Math.max(1,this.squad.cfg.leaderSpeed*(this.squad.leader.speedMult??1));
+        return (enemy.speedMult??1)*Math.min(definition.speed,cruise*(definition.bossTier?.84:definition.lunge?.68:.58));
+    }
     step(enemyIndex, dt) {
         let enemy = this.list[enemyIndex];
         if (enemy.dead) return;
@@ -343,8 +347,7 @@ var EnemySystem = class {
         directionY /= distance;
         // Normal pursuit never exceeds the party's unboosted cruise, even with
         // user-defined enemy speeds. Lunges are a separate telegraphed attack.
-        const cruise = Math.max(1, this.squad.cfg.leaderSpeed * (this.squad.leader.speedMult ?? 1));
-        const chaseSpeed = (enemy.speedMult ?? 1) * Math.min(definition.speed, cruise * (definition.bossTier ? .84 : definition.lunge ? .68 : .58));
+        const chaseSpeed = this.chaseSpeed(enemy,definition);
         if(enemy.forestBoss && (Math.hypot(enemy.x-enemy.homeX,enemy.y-enemy.homeY)>420 || Math.hypot(target.x-enemy.homeX,target.y-enemy.homeY)>470)){
             enemy.state=`chase`;enemy.stateTime=0;enemy.bossSweep=false;enemy.bossAttack=null;enemy.hitCd=Math.max(enemy.hitCd,.8);
             target={x:enemy.homeX,y:enemy.homeY};directionX=target.x-enemy.x;directionY=target.y-enemy.y;distance=Math.hypot(directionX,directionY)||1;directionX/=distance;directionY/=distance;
