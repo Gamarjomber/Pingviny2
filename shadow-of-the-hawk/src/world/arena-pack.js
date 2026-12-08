@@ -185,6 +185,39 @@ function zoneEarthTexture(scene,key,width,height){
     return patch;
 }
 
+function mountZoneShadow(scene,object,asset,backdrop){
+    const footprint=object.solid;
+    const floor=scene.add.graphics().setDepth(backdrop?-.995:3);
+    const strength=()=>Math.min(1,.58*(scene.worldLabGrade?.contact??1));
+    floor.setAlpha(strength());
+    (scene.worldLabShadows??=new Set()).add(floor);
+    return ()=>{
+        const {id,scale,turns}=object;
+        const {x,y,w,h}=footprint;
+        const height=asset.size[1]*scale;
+        const reach=Math.min(w*.82,height*.13,24);
+        const x0=x+w*.08,x1=x+w*.92,base=y+h*.66;
+        floor.clear();
+        // One projection direction, from the common upper-left ambient light.
+        floor.fillStyle(0x171a20,.35).fillPoints([
+            {x:x0,y:base},{x:x1,y:base},{x:x1+reach,y:base+reach*.41},{x:x0+reach*.74,y:base+reach*.41}
+        ],true);
+        floor.fillStyle(0x13151a,.48);
+        if(/wagon|cart/.test(id)){
+            const horizontal=turns%2===0;
+            const padWidth=Math.max(2,(horizontal?w:h)*.11),padHeight=Math.max(2,Math.min(w,h)*.15);
+            for(const fraction of [.24,.76]){
+                const px=horizontal?x+w*fraction:x+w*.5;
+                const py=horizontal?base:y+h*fraction;
+                floor.fillRoundedRect(px-padWidth,py-padHeight*.5,padWidth*2,padHeight,1);
+            }
+        }else{
+            const depth=Math.max(1.5,Math.min(h*.18,5));
+            floor.fillRoundedRect(x0,base-depth*.65,x1-x0,depth,Math.min(1,depth*.5));
+        }
+    };
+}
+
 function drawZoneModules(scene,arena,modules,backdrop=false){
     for(const object of modules){
         const {id,size,layer,scale,flip,solid}=object,asset=ZONE_MODULE_ASSETS[id], key='zone_'+id;
@@ -201,10 +234,7 @@ function drawZoneModules(scene,arena,modules,backdrop=false){
         const makeTrim=(tile,height)=>tile?shadeWorldGround(scene,
             scene.add.tileSprite(object.x,object.y,size[0],height,'zone_'+tile).setOrigin(.5,1).setScale(scale),0xe2e7ec):null;
         const cap=makeTrim(capId,15),base=makeTrim(baseId,Math.min(18,size?.[1]*.28));
-        const physicalShadow=solid&&prop&&!size?scene.add.ellipse(
-            solid.x+solid.w*.5,solid.y+solid.h*.70,Math.max(7,solid.w*1.14),
-            Math.max(4,solid.h*.82),0x0c1110,Math.min(1,.50*(scene.worldLabGrade?.contact??1))).setDepth(3):null;
-        if(physicalShadow)(scene.worldLabShadows??=new Set()).add(physicalShadow);
+        const moveShadow=solid&&prop&&!size?mountZoneShadow(scene,object,asset,backdrop):null;
         const [lightY,radius,[r,g,b]]=asset.light??[0,0,[0,0,0]];
         const [lx,ly]=[[0,lightY],[-lightY,0],[0,-lightY],[lightY,0]][object.turns];
         const moveLight=radius?addWorldLight(scene,object.x+lx*scale,object.y+ly*scale,radius*scale,r<<16|g<<8|b):null;
@@ -222,7 +252,7 @@ function drawZoneModules(scene,arena,modules,backdrop=false){
             moveLight?.(object.x+lx*scale,object.y+ly*scale);
             cap?.setPosition(object.x,object.y-(size[1]-15)*scale).setDepth(depth+1e-6);
             base?.setPosition(object.x,object.y).setDepth(depth+2e-6);
-            if(physicalShadow)physicalShadow.setPosition(solid.x+solid.w*.5,solid.y+solid.h*.70).setDepth(backdrop?-.995:3);
+            moveShadow?.();
             if(flame)flame.setPosition(object.x+fx.offset[0]*scale,object.y+fx.offset[1]*scale).setDepth(depth+1e-6);
         };
         object.onMove();

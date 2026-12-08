@@ -1,7 +1,10 @@
 // Shared ground-contact shadow; no per-enemy objects.
 function drawGroundShadow(graphics,x,y,width,height,opacity=1) {
-    graphics.fillStyle(0x08060d,.28*opacity).fillEllipse(x,y,width*1.28,height*1.45);
-    graphics.fillStyle(0x08060d,.44*opacity).fillEllipse(x,y,width,height);
+    const left=x-width*.43,right=x+width*.43,step=Math.max(1,height*.52);
+    graphics.fillStyle(0x15181e,Math.min(.52,.22*opacity)).fillPoints([
+        {x:left,y:y-step*.4},{x:right,y:y-step*.4},{x:right+step,y:y+step*.60},{x:left+step*.60,y:y+step*.60}
+    ],true);
+    graphics.fillStyle(0x121418,Math.min(.68,.35*opacity)).fillRoundedRect(left,y-step*.45,right-left,step,Math.min(step*.5,2));
 }
 
 // All sizes are world-space visible-content bounds, not PNG canvas sizes.

@@ -1,6 +1,6 @@
 // Authored light positions affect local surfaces and actor tints only.
 const WORLD_LIGHT_CELL=96;
-const WORLD_GROUND_TINT=0xc9d2dc;
+const WORLD_GROUND_TINT=0xd0d8df;
 const WORLD_LIGHT_STRENGTH=.14;
 function shadeWorldGround(scene,image,tint=WORLD_GROUND_TINT){
     if(scene.worldGradeEnabled)image.setTint(tint);
@@ -65,7 +65,7 @@ function worldActorTint(scene,x,y){
 const EFB_GRADE_PRESETS={
     RAW:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:0,contact:1},
     NATURAL:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:1,contact:1},
-    CHIAROSCURO:{exposure:.28,contrast:1.025,saturation:.94,temperature:.1,depth:.12,shadow:'#253044',light:1.25,contact:1.18},
+    CHIAROSCURO:{exposure:.36,contrast:1.01,saturation:.95,temperature:-.08,depth:.08,shadow:'#333c4b',light:1.18,contact:1.08},
 };
 const EFB_GRADE_FIELDS=[
     ['exposure','Exposure (EV)',-.65,.65,.01],['contrast','Contrast',.75,1.3,.01],
@@ -98,7 +98,7 @@ function installWorldGrade(scene){
         const chroma=g.temperature!==0||g.depth!==0?' url(#efb-grade)':'';
         canvas.style.filter=g.exposure===0&&g.contrast===1&&g.saturation===1&&!chroma?'none':`brightness(${2**g.exposure}) contrast(${g.contrast}) saturate(${g.saturation})${chroma}`;
         for(const light of scene.worldLabLights??[])light.setAlpha(WORLD_LIGHT_STRENGTH*g.light);
-        for(const shadow of scene.worldLabShadows??[])shadow.setFillStyle(shadow.fillColor,Math.min(1,.50*g.contact));
+        for(const shadow of scene.worldLabShadows??[])shadow.setAlpha(Math.min(1,.58*g.contact));
     };
     scene.renderWorldGrade=render;
     render(worldGradeProfile.current());
