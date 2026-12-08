@@ -59,8 +59,66 @@ function efbFeedback(node,strength=1.36){
     if(efbFeedbackAnimations.get(node)?.playState==='running')return;
     efbFeedbackAnimations.set(node,node.animate([{filter:'brightness('+strength+')'},{filter:'brightness(1)'}],{duration:245,easing:'ease-out'}));
 }
+function efbInstallEventTitles(scene,hud){
+    const node=lootEl('aside','efb-event-title');
+    const title=lootEl('div','efb-event-name');
+    const subtitle=lootEl('div','efb-event-subtitle');
+    node.setAttribute('role','status');
+    node.hidden=true;
+    node.append(title,subtitle);
+    hud.append(node);
+    let active=null,pending=null;
+    const stop=()=>{active=null;pending=null;node.hidden=true;};
+    const show=(event,now)=>{
+        active={...event,until:now+event.duration};
+        title.textContent=event.title;
+        subtitle.textContent=event.subtitle;
+        node.hidden=false;
+        node.getAnimations().forEach(animation=>animation.cancel());
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+            node.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],
+                {duration:event.duration,easing:'ease-in-out',fill:'forwards'});
+        }
+    };
+    const announce=(title,priority,subtitle='',duration=2200)=>{
+        if(!title)return;
+        const now=performance.now();
+        const event={title,subtitle,priority,duration,expires:now+3100};
+        if(!active||active.until<=now||active.priority<priority){
+            if(pending&&pending.priority<=priority)pending=null;
+            show(event,now);
+        }else if(active.title!==title&&(!pending||pending.priority<=priority))pending=event;
+    };
+    const update=()=>{
+        const now=performance.now();
+        if(!active||active.until>now)return;
+        const next=pending;
+        stop();
+        if(next&&next.expires>now)show(next,now);
+    };
+    const bossName=({defId})=>ENEMY_DEFS[defId]?.bossTier?tr('pv.boss.'+defId):'';
+    const off=[
+        scene.sim.bus.on('unitDied',({name})=>{
+            if(name&&!scene.sim.gameOver)announce(tr('pv.event.fallen',displayReactionName({name})),30);
+        }),
+        scene.sim.bus.on('enemySpawned',event=>{
+            if(!scene.sim.gameOver)announce(bossName(event),20);
+        }),
+        scene.sim.bus.on('enemyDied',event=>{
+            const name=bossName(event);
+            if(name&&!scene.sim.gameOver)announce(tr('pv.event.fallen',name),25);
+        }),
+        scene.sim.bus.on('gameOver',stop),
+    ];
+    scene.events.on('postupdate',update);
+    scene.events.once('shutdown',()=>{
+        off.forEach(unsubscribe=>unsubscribe());
+        scene.events.off('postupdate',update);
+    });
+}
 function efbInstallHud(scene, pauseButton) {
     const hud = efbMount(scene, 'efb-hud');
+    efbInstallEventTitles(scene,hud);
     const chain = document.getElementById('chainbar');
     const originalParent = chain.parentElement;
     const originalNext = chain.nextSibling;

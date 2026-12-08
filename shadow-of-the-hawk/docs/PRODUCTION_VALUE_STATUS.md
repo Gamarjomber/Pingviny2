@@ -8,7 +8,7 @@ Worktree находится в `C:/Users/Wasilenko/.codex/worktrees/ui-alpha-0.8
 |---|---|---|---|---|---|
 | PV00.1 | VERIFIED | Подтверждена рабочая ветка и команда сборки | HEAD и origin совпали на 7fcd0e1. Локальный CHECKPOINT.md сохранён. package.json → npm.cmd run build | 7fcd0e1 | Продолжить в том же worktree |
 | PV00.2 | VERIFIED | Проверены материалы базовой приёмки | EFB-ALPHA-0.85-UI-FINAL-ACCEPTANCE.zip. SHA-256 вложенного HTML совпал, присутствуют видео боя и наград и пара кадров теней | 91351b9 | Использовать базу для сравнений |
-| PV01.1 | IN_PROGRESS | Найдена точка подключения общего слоя | installCombatHud. Источники событий — enemySpawned, enemyDied, unitDied и gameOver | — | Подключить типографический слой и проверить приоритеты |
+| PV01.1 | IN_PROGRESS | Типографический слой подключён к боевому HUD. Один активный текст и одно ожидающее событие с ограниченным сроком | Сборка и статическая проверка прошли. ui-acceptance/ui-freeze/pv01-events.py запустил источники событий игры в Chrome. Кадры в ui-acceptance/ui-freeze/pv01 | Коммит с этим обновлением | Проверить переходы, конкуренцию событий и остальные языки на PV01.5 |
 | PV01.2 | TODO | — | — | — | — |
 | PV01.3 | TODO | — | — | — | — |
 | PV01.4 | TODO | — | — | — | — |

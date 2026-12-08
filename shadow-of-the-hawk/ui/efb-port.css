@@ -60,6 +60,11 @@ body.efb-debug-nav :is(#efb-stage,#efb-hud,#trancehud){visibility:hidden}
 #efb-pause-dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
 #efb-pause-dialog::backdrop{background:transparent}
 #efb-hud{pointer-events:none;z-index:54}
+.efb-event-title{position:absolute;top:15%;left:18%;right:18%;text-align:center;color:#f0e2cc;text-shadow:0 2px 3px #140f0d;pointer-events:none}
+.efb-event-title::after{content:'';display:block;width:120px;height:7px;margin:12px auto 0;background:#c0a682;clip-path:polygon(0 42%,47% 42%,50% 0,53% 42%,100% 42%,100% 58%,53% 58%,50% 100%,47% 58%,0 58%)}
+.efb-event-name{font:46px/1.12 "PT Serif",Georgia,serif}
+.efb-event-subtitle{font:22px/1.2 "PT Serif",Georgia,serif;color:#ddc8ab}
+.efb-event-subtitle:empty{display:none}
 #efb-hud #chainbar{position:absolute;top:32px;left:32px;display:inline-flex;gap:6px;align-items:stretch;max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 4px 8px #0009);--hp-height:60px;--hp-slot:52px}
 #efb-hud .hp-cohort{position:relative;display:flex;align-items:center;gap:8px;padding:14px 8px 6px;border:12px solid transparent;border-image:url(@@EFB_UI:ui/f_dlg.png@@) 60 fill/12px;border-radius:0;background:none;margin:0}
 #efb-hud .hp-cohort.hp-detached,#efb-hud .hp-cohort.hp-fallen{border-image-source:url(@@EFB_UI:ui/f_sq.png@@)}

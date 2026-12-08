@@ -4472,6 +4472,54 @@ var LOCALIZATION_CATALOG = {
     "Лидер пал",
     "Лідер поліг"
   ],
+  "pv.event.fallen": [
+    "{0} has fallen",
+    "{0}が倒れた",
+    "Гібель — {0}",
+    "Śmierć — {0}",
+    "Гибель — {0}",
+    "Загибель — {0}"
+  ],
+  "pv.boss.direWolf": [
+    "Dire Wolf",
+    "ダイアウルフ",
+    "Люты воўк",
+    "Wilkor",
+    "Лютый волк",
+    "Лютий вовк"
+  ],
+  "pv.boss.graveKnight": [
+    "Grave Knight",
+    "墓守の騎士",
+    "Магільны рыцар",
+    "Grobowy rycerz",
+    "Могильный рыцарь",
+    "Могильний лицар"
+  ],
+  "pv.boss.gnollCleaver": [
+    "Gnoll Cleaver",
+    "ノールの肉斬り",
+    "Гнол-мяснік",
+    "Gnoll rzeźnik",
+    "Гнолл-мясник",
+    "Гнол-м’ясник"
+  ],
+  "pv.boss.forestSerpent": [
+    "Forest Serpent",
+    "森の大蛇",
+    "Лясны змей",
+    "Leśny wąż",
+    "Лесной змей",
+    "Лісовий змій"
+  ],
+  "pv.boss.guardianBeast": [
+    "Guardian Beast",
+    "守護の獣",
+    "Звер-вартаўнік",
+    "Bestia strażnicza",
+    "Зверь-страж",
+    "Звір-охоронець"
+  ],
   "ui.deadline": [
     "The forest claimed the expedition",
     "森が遠征隊を呑み込んだ",

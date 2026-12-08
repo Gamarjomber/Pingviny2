@@ -561,6 +561,12 @@ rc3747.menuConfirm|Click again to leave|もう一度クリックで終了|Нац
 ui.training|Training|訓練|Трэніроўка|Trening|Тренировка|Тренування
 ui.expedition|Dark Forest expedition|暗い森への遠征|Экспедыцыя ў Цёмны лес|Wyprawa do Mrocznego Lasu|Экспедиция в Тёмный лес|Експедиція до Темного лісу
 ui.defeat|The leader has fallen|隊長が倒れた|Лідар паў|Dowódca poległ|Лидер пал|Лідер поліг
+pv.event.fallen|{0} has fallen|{0}が倒れた|Гібель — {0}|Śmierć — {0}|Гибель — {0}|Загибель — {0}
+pv.boss.direWolf|Dire Wolf|ダイアウルフ|Люты воўк|Wilkor|Лютый волк|Лютий вовк
+pv.boss.graveKnight|Grave Knight|墓守の騎士|Магільны рыцар|Grobowy rycerz|Могильный рыцарь|Могильний лицар
+pv.boss.gnollCleaver|Gnoll Cleaver|ノールの肉斬り|Гнол-мяснік|Gnoll rzeźnik|Гнолл-мясник|Гнол-м’ясник
+pv.boss.forestSerpent|Forest Serpent|森の大蛇|Лясны змей|Leśny wąż|Лесной змей|Лісовий змій
+pv.boss.guardianBeast|Guardian Beast|守護の獣|Звер-вартаўнік|Bestia strażnicza|Зверь-страж|Звір-охоронець
 ui.deadline|The forest claimed the expedition|森が遠征隊を呑み込んだ|Лес паглынуў экспедыцыю|Las pochłonął wyprawę|Лес поглотил экспедицию|Ліс поглинув експедицію
 ui.retry|Try again|再挑戦|Паўтарыць|Spróbuj ponownie|Повторить|Спробувати знову
 ui.retryMap|Retry this map|同じマップに再挑戦|Паўтарыць на гэтай карце|Powtórz na tej mapie|Повторить на этой карте|Повторити на цій карті

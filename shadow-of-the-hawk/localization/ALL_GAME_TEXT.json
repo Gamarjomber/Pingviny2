@@ -7835,6 +7835,90 @@
       }
     },
     {
+      "key": "pv.event.fallen",
+      "scope": "game",
+      "original": "{0} has fallen",
+      "context": "",
+      "translations": {
+        "en": "{0} has fallen",
+        "ja": "{0}が倒れた",
+        "be": "Гібель — {0}",
+        "pl": "Śmierć — {0}",
+        "ru": "Гибель — {0}",
+        "uk": "Загибель — {0}"
+      }
+    },
+    {
+      "key": "pv.boss.direWolf",
+      "scope": "game",
+      "original": "Dire Wolf",
+      "context": "",
+      "translations": {
+        "en": "Dire Wolf",
+        "ja": "ダイアウルフ",
+        "be": "Люты воўк",
+        "pl": "Wilkor",
+        "ru": "Лютый волк",
+        "uk": "Лютий вовк"
+      }
+    },
+    {
+      "key": "pv.boss.graveKnight",
+      "scope": "game",
+      "original": "Grave Knight",
+      "context": "",
+      "translations": {
+        "en": "Grave Knight",
+        "ja": "墓守の騎士",
+        "be": "Магільны рыцар",
+        "pl": "Grobowy rycerz",
+        "ru": "Могильный рыцарь",
+        "uk": "Могильний лицар"
+      }
+    },
+    {
+      "key": "pv.boss.gnollCleaver",
+      "scope": "game",
+      "original": "Gnoll Cleaver",
+      "context": "",
+      "translations": {
+        "en": "Gnoll Cleaver",
+        "ja": "ノールの肉斬り",
+        "be": "Гнол-мяснік",
+        "pl": "Gnoll rzeźnik",
+        "ru": "Гнолл-мясник",
+        "uk": "Гнол-м’ясник"
+      }
+    },
+    {
+      "key": "pv.boss.forestSerpent",
+      "scope": "game",
+      "original": "Forest Serpent",
+      "context": "",
+      "translations": {
+        "en": "Forest Serpent",
+        "ja": "森の大蛇",
+        "be": "Лясны змей",
+        "pl": "Leśny wąż",
+        "ru": "Лесной змей",
+        "uk": "Лісовий змій"
+      }
+    },
+    {
+      "key": "pv.boss.guardianBeast",
+      "scope": "game",
+      "original": "Guardian Beast",
+      "context": "",
+      "translations": {
+        "en": "Guardian Beast",
+        "ja": "守護の獣",
+        "be": "Звер-вартаўнік",
+        "pl": "Bestia strażnicza",
+        "ru": "Зверь-страж",
+        "uk": "Звір-охоронець"
+      }
+    },
+    {
       "key": "ui.deadline",
       "scope": "game",
       "original": "The forest claimed the expedition",

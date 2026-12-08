@@ -481,7 +481,7 @@ var Squad = class {
         unit.downs++;
         let downDuration = DOWN_TIMERS[unit.downs - 1];
         downDuration === void 0 ? this.bus.emit(`unitDied`, {
-            unitId: unit.id, classId: unit.classId, x: unit.x, y: unit.y
+            unitId: unit.id, classId: unit.classId, name: unit.name, x: unit.x, y: unit.y
         }) : (unit.mode = `down`, unit.downTimeLeft = downDuration, this.fallen.push(unit), this.bus.emit(`unitDown`, {
             unitId: unit.id, classId: unit.classId, x: unit.x, y: unit.y, timer: downDuration
         }));
@@ -492,7 +492,7 @@ var Squad = class {
             let i = this.fallen[r];
             i.downTimeLeft -= dt;
             i.downTimeLeft <= 0 ? (this.fallen.splice(r, 1), this.bus.emit(`unitDied`, {
-                unitId: i.id, classId: i.classId, x: i.x, y: i.y
+                unitId: i.id, classId: i.classId, name: i.name, x: i.x, y: i.y
             })) : Math.hypot(i.x - leader.x, i.y - leader.y) < pickupRadius && this.segmentClear(leader.x, leader.y, i.x, i.y) && (this.fallen.splice(r, 1), i.mode = `chain`, i.hp = Math.max(1, Math.round(i.maxHp * this.cfg.reviveHpFraction)), i.reviveGuard = REVIVE_GUARD, this.chain.push(i), i.collectShieldCooldown = 0, this.markRejoined([i]), this.bus.emit(`unitRevived`, { unitId: i.id, classId: i.classId, hp: i.hp, x: i.x, y: i.y }));
         }
     }
@@ -1509,7 +1509,7 @@ var Squad = class {
                 this.groups.splice(n, 1);
                 for (let e of r.units)
                     this.bus.emit(`unitDied`, {
-                        unitId: e.id, classId: e.classId, x: e.x, y: e.y
+                        unitId: e.id, classId: e.classId, name: e.name, x: e.x, y: e.y
                     });
                 this.bus.emit(`holdExpired`, {
                     groupId: r.id, count: r.units.length, x: r.cx, y: r.cy
