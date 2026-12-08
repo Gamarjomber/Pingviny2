@@ -7877,6 +7877,20 @@
       }
     },
     {
+      "key": "pv.mastery.squad",
+      "scope": "game",
+      "original": "Squad level {0} → {1}",
+      "context": "",
+      "translations": {
+        "en": "Squad level {0} → {1}",
+        "ja": "部隊 Lv {0} → {1}",
+        "be": "Узр. атрада {0} → {1}",
+        "pl": "Poz. oddziału {0} → {1}",
+        "ru": "Ур. отряда {0} → {1}",
+        "uk": "Рів. загону {0} → {1}"
+      }
+    },
+    {
       "key": "pv.territory.monastery",
       "scope": "game",
       "original": "Monastery",

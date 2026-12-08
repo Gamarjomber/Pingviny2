@@ -55,11 +55,12 @@ function efbPerkDescription(def,rank,nextRank=rank){
     }
     return paragraph;
 }
-function efbPerkDetails(def,rank,available,includeTags=false){
+function efbPerkDetails(def,rank,available,includeTags=false,previousRank=null){
     const detail=lootEl('div','efb-perk-copy');
     const header=lootEl('div','efb-perk-meta');
     const next=available&&rank<def.max;
-    header.append(lootEl('span','efb-card-tag',perkUi(def.kind)),lootEl('span',rank?'ok':'m',efbCardLabel(rank?'learned':'available')),efbRankPips(rank,def.max,next),lootEl('span','m',`${rank} / ${def.max}`));
+    const rankText=previousRank===null?`${rank} / ${def.max}`:`${previousRank} → ${rank} / ${def.max}`;
+    header.append(lootEl('span','efb-card-tag',perkUi(def.kind)),lootEl('span',rank?'ok':'m',efbCardLabel(rank?'learned':'available')),efbRankPips(rank,def.max,next),lootEl('span',previousRank===null?'m':'efb-growth-level',rankText));
     if(rank&&next)header.append(lootEl('span','ok',`${efbCardLabel('next')} · ${rank+1}`));
     detail.append(header);
     if(includeTags&&def.tags.length){
@@ -67,7 +68,7 @@ function efbPerkDetails(def,rank,available,includeTags=false){
         for(const tag of def.tags)tags.append(lootEl('span','efb-card-tag',perkText(PERK_TAGS[tag])));
         detail.append(tags);
     }
-    detail.append(efbPerkDescription(def,rank||1,next?rank+1:rank||1));
+    detail.append(efbPerkDescription(def,previousRank||rank||1,next?rank+1:rank||1));
     if(def.cost)detail.append(lootEl('small','m',`${perkUi('cost')}: ${perkText(def.cost)}`));
     return detail;
 }

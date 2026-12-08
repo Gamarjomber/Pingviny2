@@ -273,6 +273,10 @@ body:has(#efb-hud) #help{display:none}
 #mastery-panel .efb-stat-table thead th{position:sticky;top:0;z-index:1;background:#1f1b18;color:#e5dac8;font-size:15px;line-height:1.2}
 #mastery-panel .efb-stat-table .efb-stat-gear{color:#e3c25a}
 #mastery-panel .efb-stat-table .efb-stat-level{color:#8fd18f}
+.efb-growth-stat{font-variant-numeric:tabular-nums;white-space:nowrap;background:#8fd18f19}
+.efb-growth-stat strong,.efb-growth-level{color:#e4d7a3}
+.lvl-cards-head .efb-growth-level{margin-inline-end:1em}
+#mastery-panel .efb-growth-card{outline:1px solid #bca879;outline-offset:-1px}
 #mastery-panel .efb-stat-table .efb-stat-buy{display:inline-block;white-space:nowrap;border:5px solid transparent;border-width:5px 10px;border-image:var(--ui-plate) 30 45 fill/5px 10px;padding:0 3px;background:none;color:#eee6d6;box-shadow:none;font:13px "PT Serif",Georgia,serif}
 #mastery-panel .efb-stat-table .efb-stat-buy:hover:not(:disabled),#mastery-panel .efb-stat-table .efb-stat-buy:focus-visible{border-image-source:var(--ui-plate-on)}
 #mastery-panel .lvl-card{border:22px solid transparent;border-image:url(@@EFB_UI:ui/f_panel.png@@) 48 / 22px stretch;overflow:visible}

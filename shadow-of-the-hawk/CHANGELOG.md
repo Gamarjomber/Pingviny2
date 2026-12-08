@@ -9,6 +9,7 @@
 
 - Show ordinary weapon damage alongside critical hits and scale the presentation relative to the attacker's class. Keep an independent cap for combat numbers in dense fights.
 - Distinguish light and severe damage to heroes with directional reactions. Present healing with the health actually restored and a brief tint on the hero model.
+- Show confirmed squad level, ability rank and attribute changes within the existing progression interface.
 
 ## Alpha 0.85 UI finalization
 

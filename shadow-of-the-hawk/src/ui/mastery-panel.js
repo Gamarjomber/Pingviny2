@@ -68,7 +68,22 @@ function installMasteryPanel(scene){
     const cbtn=(text,cls,onClick,disabled=false)=>{const b=cx('button',cls,text);b.type='button';b.disabled=disabled;b.onclick=e=>{e.stopPropagation();b.blur();if(!b.disabled){onClick();render(true);}};return b;};
     const scrollPanes=['.efb-roster-list','.efb-bag-grid','.efb-stats-scroll','.efb-learned-perks'];
     let squadOpen=false,showOffer=false,ownsPause=false,selected=null,selectedOffer=null,dragItem=null,perkFilter='all';
+    const feedbackMs=2200;
+    let upgradeFeedback=null,levelFeedback=null;
     const lootOn=()=>!!scene.sim.loot?.enabled;
+    const growthSnapshot=u=>effectiveStats(scene.sim.squad,u).cur;
+    const formatCurrentStat=(key,value)=>Number.isFinite(value)
+        ?Number(value.toFixed(1)).toLocaleString(GAME_NUMBER_LOCALE)+(['hp','attack','range','healing'].includes(key)?'':'%')
+        :'—';
+    const showGrowth=(unit,before,perk=null)=>{
+        const after=growthSnapshot(unit);
+        const changes=new Map();
+        for(const [key,value] of Object.entries(after)){
+            const previous=formatCurrentStat(key,before[key]);
+            if(previous!==formatCurrentStat(key,value))changes.set(key,previous);
+        }
+        upgradeFeedback={unit,changes,perk,until:showOffer?null:performance.now()+feedbackMs};
+    };
     const hideTip=()=>efbHideTooltip();
     // Equipment and the shared bag use the same commands as the loot system.
     const roster = () => lootOn() ? scene.sim.loot.allHeroes() : [scene.sim.squad.leader, ...scene.sim.squad.aliveUnits(), ...scene.sim.squad.fallen];
@@ -223,7 +238,7 @@ function installMasteryPanel(scene){
         const health=cx('div','efb-hero-health');
         health.append(cx('small','',`${LT('stat.hp')} ${Math.ceil(u.hp)} / ${u.maxHp}`),progressBar(100*u.hp/Math.max(1,u.maxHp),u.hp/u.maxHp<.3?'#d16d58':'#a2bf85'));
         const xp=cx('div','efb-hero-xp');
-        xp.append(cx('span','',`XP · ${Math.floor(m.xp).toLocaleString(GAME_NUMBER_LOCALE)}`),upgradeButton(u));
+        xp.append(cx('span',levelFeedback?'efb-growth-level':'',levelFeedback?tr('pv.mastery.squad',levelFeedback.old,levelFeedback.current):`XP · ${Math.floor(m.xp).toLocaleString(GAME_NUMBER_LOCALE)}`),upgradeButton(u));
         vitals.append(health,xp);
         column.append(heading,vitals,statsColumn(u));
         const cards=Object.keys(u.perk?.ranks??{}).filter(id=>perkRank(u,id)>0&&PERK_BY_ID[id]);
@@ -242,7 +257,9 @@ function installMasteryPanel(scene){
             card.tabIndex=0;card.dataset.perkId=id;card.style.setProperty('--p','4px 8px');
             const icon=perkIconElement(id,44);if(icon)card.append(icon);
             const copy=cx('div','efb-ability-info');
-            copy.append(cx('strong','',perkText(def.name)),efbPerkDetails(def,level,false));
+            const previousRank=upgradeFeedback?.unit===u&&upgradeFeedback.perk?.id===id?upgradeFeedback.perk.rank:null;
+            copy.append(cx('strong','',perkText(def.name)),efbPerkDetails(def,level,false,false,previousRank));
+            if(previousRank!==null)card.classList.add('efb-growth-card');
             card.append(copy);efbBindTooltip(card,()=>efbPerkTooltip(def,level,false));list.append(card);
         }
         if(!list.childElementCount)list.append(cx('p','efb-perks-empty m',tr('ui.noLearned')));
@@ -282,13 +299,22 @@ function installMasteryPanel(scene){
         if(focus)(/** @type {HTMLElement} */ (panel.querySelector('.lvl-card.selected .lvl-card-pick')))?.focus();
     };
     function chooseOffer(u,id){
-        if(m.choose(u,id)){selectedOffer=null;render(true);}
+        const before=growthSnapshot(u);
+        const oldRank=perkRank(u,id);
+        const oldSquadLevel=heroAverageLevel(scene.sim.squad);
+        if(!m.choose(u,id))return;
+        showGrowth(u,before,{id,rank:oldRank});
+        const level=heroAverageLevel(scene.sim.squad);
+        if(level>oldSquadLevel)levelFeedback={old:oldSquadLevel,current:level,until:performance.now()+feedbackMs};
+        selectedOffer=null;
+        render(true);
     }
     const cardsColumn=u=>{
         const col=cx('section','lvl-cards'),offer=u.perk?.offer??[];
         if(!offer.includes(selectedOffer))selectedOffer=offer[0]??null;
         const head=cx('header','lvl-cards-head');
         head.append(cx('span',m.affordable(u)?'ok':'need',m.affordable(u)?perkUi('next',u.perk?.level??1,(u.perk?.level??1)+1,m.costFor(u)):perkUi('need',m.costFor(u),Math.floor(m.xp))));
+        if(levelFeedback)head.prepend(cx('span','efb-growth-level',tr('pv.mastery.squad',levelFeedback.old,levelFeedback.current)));
         if(u.perk?.free)head.append(cx('span','ok',LT('freePicks',u.perk.free)));
         const heading=cx('div','efb-level-heading');
         heading.append(silhouette(u,56,64),cx('strong','',catName(u)));
@@ -315,15 +341,23 @@ function installMasteryPanel(scene){
         },{});
         for(const k of keys){
             const row=cx('tr');const heading=cx('th','',k==='range'?tr('434'):LT('stat.'+k));heading.scope='row';
-            const number=Number(current[k]);
-            const now=Number.isFinite(number)?Number(number.toFixed(1)).toLocaleString(GAME_NUMBER_LOCALE)+(['hp','attack','range','healing'].includes(k)?'':'%'):'—';
-            row.append(heading,cx('td','',now),cx('td','efb-stat-gear',efbStatBonus(k,bonuses[k])),cx('td','efb-stat-level',efbStatBonus(k,STAT_LEVEL_GROWTH[k])));
+            const now=formatCurrentStat(k,current[k]);
+            const previous=upgradeFeedback?.unit===u?upgradeFeedback.changes.get(k):undefined;
+            const currentCell=cx('td','',now);
+            if(previous!==undefined){
+                currentCell.className='efb-growth-stat';
+                currentCell.replaceChildren(cx('span','m',previous),' → ',cx('strong','',now));
+            }
+            row.append(heading,currentCell,cx('td','efb-stat-gear',efbStatBonus(k,bonuses[k])),cx('td','efb-stat-level',efbStatBonus(k,STAT_LEVEL_GROWTH[k])));
             body.append(row);
             if(!lootOn())continue;
             const purchase=cx('td','efb-stat-purchase');row.append(purchase);
             if(STAT_POINT_VALUE[k]){
                 const loot=scene.sim.loot,pts=u.statPoints?.[k]??0,added=efbStatBonus(k,STAT_POINT_VALUE[k]);
-                const action=cbtn(pts>=STAT_POINT_MAX?LT('statMax'):`${added} · ${statPointCost(u,k)} XP`,'efb-stat-buy',()=>loot.buyStat(u,k),!m.heroes().includes(u)||!loot.canBuyStat(u,k));
+                const action=cbtn(pts>=STAT_POINT_MAX?LT('statMax'):`${added} · ${statPointCost(u,k)} XP`,'efb-stat-buy',()=>{
+                    const before=growthSnapshot(u);
+                    if(loot.buyStat(u,k))showGrowth(u,before);
+                },!m.heroes().includes(u)||!loot.canBuyStat(u,k));
                 action.dataset.stat=k;action.title=`${efbCardLabel('improve')} ${heading.textContent}`;purchase.append(action);
             }
         }
@@ -345,7 +379,14 @@ function installMasteryPanel(scene){
     const updateHud=()=>{
         const cap=Math.max(1,m.cap),pct=Math.min(100,m.xp/cap*100),cheapest=m.cost;
         const ready=m.xp>=cheapest&&m.eligible().length>0;
-        barText.replaceChildren(el('span','',ready?'★ '+LT('xpReady'):'EXP'),el('span','',`${Math.floor(m.xp)} / ${cap}`));
+        const levelText=levelFeedback?tr('pv.mastery.squad',levelFeedback.old,levelFeedback.current):'';
+        const status=levelText||(ready?'★ '+LT('xpReady'):'EXP');
+        const value=`${Math.floor(m.xp)} / ${cap}`;
+        if(barText.firstChild?.textContent!==status||barText.lastChild?.textContent!==value){
+            const label=el('span','',status);
+            if(levelText)label.className='efb-growth-level';
+            barText.replaceChildren(label,el('span','',value));
+        }
         fill.style.width=pct+'%';tick.style.left=Math.min(100,cheapest/cap*100)+'%';tick.title=`${cheapest} EXP`;
         hud.classList.toggle('ready',ready);
         const costs=[...new Set(m.eligible().map(u=>m.costFor(u)))].filter(c=>c!==cheapest&&c<cap).sort((a,b)=>a-b);
@@ -353,6 +394,12 @@ function installMasteryPanel(scene){
         openBtn.setAttribute('aria-expanded',String(squadOpen));
     };
     const render=(force=false)=>{
+        const now=performance.now();
+        if(upgradeFeedback){
+            if(upgradeFeedback.until===null&&!showOffer)upgradeFeedback.until=now+feedbackMs;
+            if(upgradeFeedback.until!==null&&upgradeFeedback.until<=now)upgradeFeedback=null;
+        }
+        if(levelFeedback?.until<=now)levelFeedback=null;
         m.refresh();updateHud();installDev();
         if (scene.sim.gameOver && squadOpen) closeSquad();
         if (m.pending && !squadOpen) {squadOpen=true;showOffer=true;selected=m.pending.unit;}
@@ -364,7 +411,7 @@ function installMasteryPanel(scene){
         if (!heroes.includes(selected)) selected=m.pending?.unit??heroes[0];
         if (!selected) return;
         if (showOffer && m.pending?.unit!==selected) showOffer=false;
-        const next=JSON.stringify([scene.sim.loot?.rev,showOffer,selectedOffer,heroes.map(u=>[u.id,u.hp,u.perk?.level]),selected.id,selected.perk?.offer,Math.floor(m.xp),m.canReroll(),m.canBanish(),m.safeRerolls,m.safeBanishes,m.bonusRerolls]);
+        const next=JSON.stringify([scene.sim.loot?.rev,showOffer,selectedOffer,heroes.map(u=>[u.id,u.hp,u.perk?.level]),selected.id,selected.perk?.offer,Math.floor(m.xp),m.canReroll(),m.canBanish(),m.safeRerolls,m.safeBanishes,m.bonusRerolls,upgradeFeedback?.until,levelFeedback?.current]);
         if((next===sig&&!force)||(dragItem&&!force))return;
         const previous=scrollPanes.map(pane=>panel.querySelector(pane)?.scrollTop??0);
         sig=next;hideTip();stopDrag();
@@ -389,7 +436,7 @@ function installMasteryPanel(scene){
         scene.input.keyboard?.resetKeys();render(true);
     }
     function closeSquad(){
-        m.close();squadOpen=false;showOffer=false;selected=null;hideTip();stopDrag();
+        m.close();squadOpen=false;showOffer=false;selected=null;upgradeFeedback=null;hideTip();stopDrag();
         if (ownsPause) {ownsPause=false;scene.scene.resume();}
         scene.input.keyboard?.resetKeys();
     }

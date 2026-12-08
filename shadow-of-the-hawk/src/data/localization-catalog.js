@@ -4496,6 +4496,14 @@ var LOCALIZATION_CATALOG = {
     "Локация {0}",
     "Локація {0}"
   ],
+  "pv.mastery.squad": [
+    "Squad level {0} → {1}",
+    "部隊 Lv {0} → {1}",
+    "Узр. атрада {0} → {1}",
+    "Poz. oddziału {0} → {1}",
+    "Ур. отряда {0} → {1}",
+    "Рів. загону {0} → {1}"
+  ],
   "pv.territory.monastery": [
     "Monastery",
     "修道院",
