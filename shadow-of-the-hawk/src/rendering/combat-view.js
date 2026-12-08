@@ -335,6 +335,9 @@ var PROC_TEXT_RISE = 9;
 var HEAL_TEXT_FLUSH_MS = 450;
 var CRIT_DAMAGE_TEXT_COLOR = `#ff2a2a`;
 const combatNumberFormat=new Intl.NumberFormat(GAME_NUMBER_LOCALE,{maximumFractionDigits:1,useGrouping:false});
+function heroHitAccent(hit){
+    return clamp((hit.amount/Math.max(1,hit.maxHp??100)-.035)*4,.08,1);
+}
 var COMBAT_TEXT_STYLE = {
     fontFamily: `monospace`, fontSize: `9px`, stroke: `#120d1a`, strokeThickness: 2
 };
@@ -421,7 +424,7 @@ function spawnHitParticles(e, t, n) {
             const base=HERO_CLASSES[e.classId]?.attack.damage??Math.max(1,e.amount);
             const accent=e.crit?1:clamp((e.amount/Math.max(1,base)-.65)*.34,.1,.78);
             if(e.crit||e.crossfire||(!proc&&bucket(recentEnemyText,e.x,textY,60,String(e.enemyId??'hit'))))
-                i(e.x,textY,t,e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?'#e7c789':'#fff3df',accent);
+                i(e.x,textY,e.crossfire?'✦ '+t:t,e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?'#e7c789':'#fff3df',accent);
             if(isWeaponContact(e)&&bucket(recentFlash,e.x,e.y,65,'impact')){
                 const style=contactFamily(e),dx=e.impactX??0,dy=e.impactY??0;
                 const edge=Math.min(9,(ENEMY_DEFS[e.enemyDefId]?.radius??10)*.65);
@@ -429,13 +432,24 @@ function spawnHitParticles(e, t, n) {
                     Math.atan2(dy,dx),.96,false,true);
             }
         }else{
-            i(e.x,e.y,t,e.kind==='unit'?'#ff8b79':'#eab880');
-            flash('hit',e.x,e.y-3,13,105,0,.76,false,true);
+            i(e.x-12,e.y,'−'+t,'#ffb09c',heroHitAccent(e));
         }
     });
     // Лікування за тік (медитація, регенерація) дає дробові «+0»: накопичуємо на кота й показуємо, коли набереться хоча б 1, не частіше HEAL_TEXT_FLUSH_MS.
     const pendingHeal=new Map();
-    t.on(`heal`, e => {const key=e.unitId??'?',p=pendingHeal.get(key)??{amount:0,at:-Infinity};p.amount+=e.amount;pendingHeal.set(key,p);const now=eScene.time.now;if(p.amount>=1&&(e.amount>=1||now-p.at>=HEAL_TEXT_FLUSH_MS)){const shown=Math.floor(p.amount);p.amount-=shown;p.at=now;i(e.x,e.y,`+${shown}`,`#cde9a1`);}const q=eScene.sim?.squad;const healer=q&&[q.leader,...q.aliveUnits()].find(u=>u.id===e.healerId);if(healer?.classId==='priest'&&bucket(recentFlash,e.x,e.y,700,'heal'))flash('heal_rise',e.x,vfxGroundY(e.y),46,700,0,.9);});
+    t.on(`heal`, hit => {
+        const key=hit.unitId??'?';
+        const entry=pendingHeal.get(key)??{amount:0,at:-Infinity};
+        entry.amount+=hit.amount;
+        pendingHeal.set(key,entry);
+        const now=eScene.time.now;
+        if(entry.amount>=1&&(hit.amount>=1||now-entry.at>=HEAL_TEXT_FLUSH_MS)){
+            const shown=Math.floor(entry.amount*10+1e-8)/10;
+            entry.amount=Math.max(0,entry.amount-shown);
+            entry.at=now;
+            i(hit.x+12,hit.y,'+'+combatNumberFormat.format(shown),'#cde9a1',.24);
+        }
+    });
     t.on(`attack`, e => {
         // Вихор і Розлом воїна малюють власний арт (perk-effects.js) — без звичайного замаху поверх.
         if(e.kind==='melee'&&e.style!=='whirl'&&e.style!=='rupture')o(e.x,e.y,e.tx,e.ty,e.classId,e.style);

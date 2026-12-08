@@ -50,6 +50,8 @@ var SquadView = class {
         this.shieldArt = new CombatArtPool(e,48,11.2);
         this.transferArt = new CombatArtPool(e,96,11.1);
         this.bodyReactions=new Map();
+        const healFlashes=new Map();
+        this.healFlashes=healFlashes;
         const keyFor=id=>id===t.leader?.id||id==='leader'?0:id;
         const cue=(id,angle,travel,ms,hurt=false)=>{
             if(id==null)return;
@@ -66,8 +68,14 @@ var SquadView = class {
                 }),
                 t.bus.on('damage',event=>{
                     if(event.kind!=='enemy')cue(event.kind==='unit'?event.unitId:0,
-                        Number.isFinite(event.direction)?event.direction:Math.PI+(t.leader?.heading??0),1.25,106,true);
-                })
+                        Number.isFinite(event.direction)?event.direction:Math.PI+(t.leader?.heading??0),
+                        .8+heroHitAccent(event)*2.1,95+heroHitAccent(event)*90,true);
+                }),
+                t.bus.on('heal',event=>{
+                    if(event.amount<1)return;
+                    const id=keyFor(event.unitId);
+                    if(e.time.now>=(healFlashes.get(id)??-Infinity)+220)healFlashes.set(id,e.time.now);
+                }),
             ];
             e.events.once('shutdown',()=>off.forEach(remove=>remove()));
         }
@@ -329,8 +337,12 @@ var SquadView = class {
                 s.setFlipX(a.flip);
         }
         s.setAlpha(a.alpha).setDepth(a.depth??10).setAngle(a.angle??0).setScale(d);
-        const fill=!!cue?.hurt&&age<.40;
-        const tint=fill?0xffac9e:a.tint??worldActorTint(this.scene,n,r);
+        const hurtFill=!!cue?.hurt&&age<.40;
+        const healedAt=this.healFlashes.get(e);
+        const healAge=this.scene.time.now-(healedAt??-Infinity);
+        if(healAge>220&&healedAt!==undefined)this.healFlashes.delete(e);
+        const fill=hurtFill||(!a.tint&&healAge<65);
+        const tint=hurtFill?0xffac9e:fill?0xe0f3cb:a.tint??worldActorTint(this.scene,n,r);
         if(s.__worldTint!==tint||s.__worldFill!==fill){
             s.tintMode=fill?PhaserEngine.TintModes.FILL:PhaserEngine.TintModes.MULTIPLY;
             if(tint===undefined)s.clearTint();else s.setTint(tint);

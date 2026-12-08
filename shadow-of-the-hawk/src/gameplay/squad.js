@@ -396,7 +396,7 @@ var Squad = class {
             damage = Math.min(damage, unit.hp);
             unit.hp = Math.max(0, unit.hp - damage);
             this.bus.emit(`damage`, {
-                x: unit.x, y: unit.y, amount: damage, kind: `unit`, unitId: unit.id, direction:Math.atan2(unit.y-attackerY,unit.x-attackerX), source
+                x: unit.x, y: unit.y, amount: damage, maxHp:unit.maxHp, kind: `unit`, unitId: unit.id, direction:Math.atan2(unit.y-attackerY,unit.x-attackerX), source
             });
             this.perks?.afterDamaged(unit,damage,attackerX,attackerY,source);this.passives?.afterDamaged(unit,damage);
             unit.hp <= 0 && this.knockDown(unit);
@@ -439,7 +439,8 @@ var Squad = class {
         damage = Math.min(damage, leader.hp);
         this.perks?.afterDamaged(leader,damage,attackerX,attackerY,`leader`);this.passives?.afterDamaged(leader,damage);
         return leader.hp = Math.max(0, leader.hp - damage), this.bus.emit(`damage`, {
-            x: leader.x, y: leader.y, amount: damage, kind: `leader`
+            x: leader.x, y: leader.y, amount: damage, maxHp:leader.maxHp, kind: `leader`,
+            direction:Math.atan2(leader.y-attackerY,leader.x-attackerX)
         }), leader.hp <= 0 && (leader.dead = true, this.bus.emit(`gameOver`, { x: leader.x, y: leader.y })), true;
     }
     healUnit(unit, amount, healer = null) {
