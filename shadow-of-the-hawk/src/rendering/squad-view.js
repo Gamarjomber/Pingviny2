@@ -49,6 +49,28 @@ var SquadView = class {
         this.shadow = e.add.graphics().setDepth(7.8);
         this.shieldArt = new CombatArtPool(e,48,11.2);
         this.transferArt = new CombatArtPool(e,96,11.1);
+        this.bodyReactions=new Map();
+        const keyFor=id=>id===t.leader?.id||id==='leader'?0:id;
+        const cue=(id,angle,travel,ms,hurt=false)=>{
+            if(id==null)return;
+            this.bodyReactions.set(keyFor(id),{angle,travel,ms,hurt,at:e.time.now});
+        };
+        if(t.bus){
+            const off=[
+                t.bus.on('attack',event=>{
+                    if(!['melee','projectile'].includes(event.kind))return;
+                    const aim=Math.atan2(event.ty-event.y,event.tx-event.x);
+                    const weight=event.kind==='projectile'?(event.classId==='gunner'?-2.6:-.6):
+                        event.classId==='knight'?3.1:event.classId==='warrior'?3.4:2.1;
+                    cue(event.unitId,aim,weight,weight>2.5?155:103);
+                }),
+                t.bus.on('damage',event=>{
+                    if(event.kind!=='enemy')cue(event.kind==='unit'?event.unitId:0,
+                        Number.isFinite(event.direction)?event.direction:Math.PI+(t.leader?.heading??0),1.25,106,true);
+                })
+            ];
+            e.events.once('shutdown',()=>off.forEach(remove=>remove()));
+        }
     }
     heroDepth(groundY, id) {
         // Keep the hero layer above ground shadows (7.8) and below UI (11).
@@ -283,7 +305,10 @@ var SquadView = class {
         const renderKey=hairTexture(this.scene,desiredKey,a.hairColorId);
         if(s.texture.key!==renderKey)s.setTexture(renderKey);
         if(renderKey!==desiredKey)d*=this.scene.textures.get(desiredKey).getSourceImage().width / this.scene.textures.get(renderKey).getSourceImage().width;
-        s.setPosition(n, r + f);
+        const cue=this.bodyReactions.get(e),age=cue?(this.scene.time.now-cue.at)/cue.ms:1;
+        if(cue&&age>=1)this.bodyReactions.delete(e);
+        const drive=cue&&age<1?cue.travel*Math.pow(1-age,2):0;
+        s.setPosition(n+Math.cos(cue?.angle??0)*drive,r+f+Math.sin(cue?.angle??0)*drive*.65);
         let p = Math.cos(i), newArt = rosterKeys.has(t);
         if (newArt) {
             if (a.flip === void 0) {
@@ -304,11 +329,12 @@ var SquadView = class {
                 s.setFlipX(a.flip);
         }
         s.setAlpha(a.alpha).setDepth(a.depth??10).setAngle(a.angle??0).setScale(d);
-        const tint=a.tint??worldActorTint(this.scene,n,r);
-        if(s.__worldTint!==tint){
-            s.tintMode=PhaserEngine.TintModes.MULTIPLY;
+        const fill=!!cue?.hurt&&age<.40;
+        const tint=fill?0xffac9e:a.tint??worldActorTint(this.scene,n,r);
+        if(s.__worldTint!==tint||s.__worldFill!==fill){
+            s.tintMode=fill?PhaserEngine.TintModes.FILL:PhaserEngine.TintModes.MULTIPLY;
             if(tint===undefined)s.clearTint();else s.setTint(tint);
-            s.__worldTint=tint;
+            s.__worldTint=tint;s.__worldFill=fill;
         }
         return true;
     }

@@ -151,7 +151,7 @@ var EnemySystem = class {
             enemy.domino={token:{remaining:3,visited:new Set([enemy.id]),until:this.clock+.62,classId:attacker.classId},depth:0};
         }
         this.bus.emit(`damage`, {
-            x: enemy.x, y: enemy.y, amount: damage, kind: `enemy`, source, crossfire, movingCrossfire:crossfireKind==='moving', enemyId: enemy.id, lethal: enemy.hp<=0, attackerId: attacker?.id, leaderHit: !!attacker && attacker === this.squad.leader, classId: attacker?.classId, detached: !!attacker?.detached, crit: !!crit
+            x: enemy.x, y: enemy.y, amount: damage, kind: `enemy`, impactX:dx, impactY:dy, enemyDefId:enemy.defId, source, crossfire, movingCrossfire:crossfireKind==='moving', enemyId: enemy.id, lethal: enemy.hp<=0, attackerId: attacker?.id, leaderHit: !!attacker && attacker === this.squad.leader, classId: attacker?.classId, detached: !!attacker?.detached, crit: !!crit
         });
         if(enemy.hp<=0){
             enemy.dead=true;

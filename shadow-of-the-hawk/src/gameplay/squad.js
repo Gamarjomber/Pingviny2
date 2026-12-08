@@ -396,7 +396,7 @@ var Squad = class {
             damage = Math.min(damage, unit.hp);
             unit.hp = Math.max(0, unit.hp - damage);
             this.bus.emit(`damage`, {
-                x: unit.x, y: unit.y, amount: damage, kind: `unit`, unitId: unit.id, source
+                x: unit.x, y: unit.y, amount: damage, kind: `unit`, unitId: unit.id, direction:Math.atan2(unit.y-attackerY,unit.x-attackerX), source
             });
             this.perks?.afterDamaged(unit,damage,attackerX,attackerY,source);this.passives?.afterDamaged(unit,damage);
             unit.hp <= 0 && this.knockDown(unit);

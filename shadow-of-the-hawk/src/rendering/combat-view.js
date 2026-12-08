@@ -145,6 +145,22 @@ var EnemyView = class {
         this.missileArt.end();
     }
 };
+// Weapon silhouettes and contact durations are presentation only. All damage has already resolved.
+const CONTACT_FEEL={
+    edge:{flash:.038,recovery:.102,lean:9,slide:2.6,hold:0,color:0xffe6cc,art:'hit',size:15},
+    blunt:{flash:.056,recovery:.18,lean:14,slide:4,hold:.065,color:0xffc299,art:'hit',size:23},
+    shot:{flash:.040,recovery:.131,lean:9,slide:3.2,hold:.047,color:0xffdda8,art:'bullet_impact',size:18},
+    spell:{flash:.050,recovery:.14,lean:5,slide:1.55,hold:.040,color:0xd9c8ef,art:'control',size:20},
+};
+function contactFamily(event){
+    if(event.classId==='gunner')return CONTACT_FEEL.shot;
+    if(['mage','priest','bard'].includes(event.classId))return CONTACT_FEEL.spell;
+    if(event.classId==='knight'||event.source==='sweep'||event.source==='leaderArt'||event.classId==='warrior')return CONTACT_FEEL.blunt;
+    return CONTACT_FEEL.edge;
+}
+function isWeaponContact(event){
+    return ['melee','ranged','classSkill','sweep','leaderArt'].includes(event.source);
+}
 var CombatView = class {
     scene;
     sim;
@@ -160,6 +176,23 @@ var CombatView = class {
         this.bossTele=e.add.graphics().setDepth(7.72);
         this.shadow = e.add.graphics().setDepth(7.7);
         this.statusArt = new CombatArtPool(e,640,11.5);
+        this.contacts=new Map();
+        const off=t.bus.on('damage',hit=>{
+            if(hit.kind!=='enemy'||!isWeaponContact(hit)||hit.enemyId==null)return;
+            const now=t.enemies.clock,previous=this.contacts.get(hit.enemyId);
+            const target=t.enemies.list.find(unit=>unit.id===hit.enemyId);
+            if(!target)return;
+            const style=contactFamily(hit), def=ENEMY_DEFS[hit.enemyDefId];
+            const mass=def?.bossTier?.34:clamp((def?.knockResist??1)*10/Math.max(8,def?.radius??10),.28,1);
+            const significant=hit.crit||hit.lethal||style.hold>=.047||hit.source==='leaderArt';
+            const held=significant&&now-(previous?.lastHold??-Infinity)>=.13;
+            this.contacts.set(hit.enemyId,{
+                style,mass,at:now,lastHold:held?now:previous?.lastHold,
+                hold:held?Math.min(.072,Math.max(style.hold,hit.crit?.058:0)*(.68+.32*mass)):0,
+                dx:hit.impactX??0,dy:hit.impactY??0,anim:target.anim,state:target.state,stateTime:target.stateTime,moving:target.moving,
+            });
+        });
+        e.events.once('shutdown',off);
     }
     draw() {
         let e = new Set;
@@ -181,10 +214,12 @@ var CombatView = class {
                 this.tele.lineStyle(2, 0x6be4ff, .9 * a).strokeCircle(f.x, f.y, f.r * (1 + .25 * (1 - a)));
             }
         }
+        const clock=this.sim.enemies.clock;
+        for(const [id,hit] of this.contacts)if(clock-hit.at>hit.style.recovery)this.contacts.delete(id);
         for (let t of [...this.sim.enemies.list.filter(m=>!m.dead),...this.sim.enemies.corpses]) {
-            const corpse=t.age!==undefined;
-            const pose=corpse?{angle:0,sx:1,sy:1,freeze:false}:impactPresentation(t,this.sim.enemies.clock);
-            const frameState=pose.freeze?t.impact:t;
+            const corpse=t.age!==undefined, hit=this.contacts.get(t.id);
+            const age=hit?Math.max(0,clock-hit.at):Infinity;
+            const frameState=hit&&age<hit.hold?hit:t;
             const deathProgress=corpse?Math.min(1,t.age/t.duration):0;
             const fade=corpse?Math.min(1,(1-deathProgress)/.24):1;
             e.add(t.id);
@@ -231,28 +266,25 @@ var CombatView = class {
             n.setScale(scale*(t.visualScale??1));
             // Preserve the original pixels and proportions. Only the terminal fallen pose is rotated.
             const fallen=corpse&&fall>=.7&&!def.bossTier&&!flying;
-            n.setAngle(fallen?t.fallDir*90:0);
+            const style=hit?.style, slide=hit?Math.pow(1-clamp(age/style.recovery,0,1),2)*hit.mass:0;
+            const settle=hit?Math.sin(Math.PI*Math.min(1,(age+.022)/style.recovery))*slide:0;
+            n.setAngle(fallen?t.fallDir*90:(hit?.dx??0)*(style?.lean??0)*settle);
             n.setAlpha(fade);
-            if(corpse){if(fallen)n.setOrigin(.5,.5);n.setPosition(x,y);n.setFlipX(flip);n.setDepth(7.85+t.y/1e5);n.clearTint();n.__enemyTint=0;continue;}
-            const hitAge=t.impact?this.sim.enemies.clock-t.impact.at:Infinity;
-            const heavy=!!t.impact?.strong, settle=heavy?.14:.064;
-            const recoil=(heavy?1.7:.45)*Math.pow(1-clamp(hitAge/settle,0,1),2);
-            const rx=x+(t.impact?.dx??0)*recoil,ry=y+(t.impact?.dy??0)*recoil;
-            if(n.x!==rx||n.y!==ry)n.setPosition(rx,ry);
-            if (n.flipX !== flip) n.setFlipX(flip);
-            if(t.dropLeft>0){this.tele.lineStyle(.7,0xa8a39b,.8).lineBetween(t.x,t.y-90,x,y-4);this.tele.lineStyle(1,0x918d75,.65).strokeCircle(t.x,t.y,def.radius+3);}
-            if (n.depth !== depth) n.setDepth(depth);
-            const tint=(t.samuraiMarkUntil??0)>this.sim.enemies.clock?0xff5050:hitAge<(heavy?.075:.038)?(heavy?0xffb5aa:0xffe6dc):worldActorTint(this.scene,t.x,t.y)??0;
-            if(n.__enemyTint!==tint){
-                n.tintMode=PhaserEngine.TintModes.MULTIPLY;
+            const rx=x+(hit?.dx??0)*(style?.slide??0)*slide,ry=y+(hit?.dy??0)*(style?.slide??0)*slide;
+            n.setPosition(rx,ry).setFlipX(flip).setDepth(corpse?7.85+t.y/1e5:depth);
+            const fill=!!style&&age<style.flash;
+            const tint=fill?style.color:corpse?0:(t.samuraiMarkUntil??0)>clock?0xff5050:worldActorTint(this.scene,t.x,t.y)??0;
+            if(n.__enemyTint!==tint||n.__enemyFill!==fill){
+                n.tintMode=fill?PhaserEngine.TintModes.FILL:PhaserEngine.TintModes.MULTIPLY;
                 if(tint)n.setTint(tint);else n.clearTint();
-                n.__enemyTint=tint;
+                n.__enemyTint=tint;n.__enemyFill=fill;
             }
+            if(corpse){if(fallen)n.setOrigin(.5,.5);continue;}
             if(t.elite&&!def.bossTier){
                 this.tele.fillStyle(0xd0ae70,.85).fillTriangle(x,y-def.radius-9,x-2,y-def.radius-6,x+2,y-def.radius-6);
             }
             // One catalyst icon, plus an optional separate mark or active slow.
-            const clock=this.sim.enemies.clock, iconY=t.y-Math.max(12,(visual?.height??24)*.5);
+            const iconY=t.y-Math.max(12,(visual?.height??24)*.5);
             const key=Object.keys(t.catalysts??{}).find(k=>t.catalysts[k].until>clock);
             if(key){
                 const stagger=key==='stagger';
@@ -318,17 +350,17 @@ function spawnHitParticles(e, t, n) {
         if((map.get(key)??-Infinity)>now-ms)return false;
         if(map.size>=256)map.clear();map.set(key,now);return true;
     };
-    const flash=(key,x,y,size,ms,angle=0,alpha=.85,flipX=false)=>{
+    const flash=(key,x,y,size,ms,angle=0,alpha=.85,flipX=false,contact=false)=>{
         if(hitActive>=48 || !e.textures.exists('vfx_'+key+'_0') || !reserve())return;
         hitActive++;
-        const clip=VFX_CLIPS[key],start=clip?.smooth?0:(['hit','control','cleave','holy','blood','crit','dagger','quickdraw','shield'].includes(key)?.14:0);
-        if(clip?.smooth){ms=Math.min(1100,Math.max(ms,clip.ms*.60));alpha=1;}
+        const clip=VFX_CLIPS[key],start=contact?(clip?.peak??.18):clip?.smooth?0:(['hit','control','cleave','holy','blood','crit','dagger','quickdraw','shield'].includes(key)?.14:0);
+        if(clip?.smooth&&!contact){ms=Math.min(1100,Math.max(ms,clip.ms*.60));alpha=1;}
         const v=e.cameras?.main?.worldView;if(v?.width>0&&(x<v.x-size||x>v.right+size||y<v.y-size||y>v.bottom+size)){hitActive--;active--;return;}
-        const img=applyVfxSprite(e.add.image(x,y,vfxFrame(key,clip?.smooth?vfxPresentationPhase(key,0):start)).setDepth(13).setRotation(angle).setAlpha(alpha),key,size,size);
+        const img=applyVfxSprite(e.add.image(x,y,vfxFrame(key,clip?.smooth&&!contact?vfxPresentationPhase(key,0):start)).setDepth(13).setRotation(angle).setAlpha(alpha),key,size,size);
         if(flipX)img.setFlipX?.(true);
         img.setData('transientVfx',true);
         const phase={p:0};
-        e.tweens.add({targets:phase,p:1,duration:ms,onUpdate:()=>{img.setTexture(vfxFrame(key,clip?.smooth?vfxPresentationPhase(key,phase.p):start+phase.p*(1-start)));img.setAlpha(alpha*(clip?.smooth?1:(phase.p>.85?(1-phase.p)/.15:1)));if(clip?.smooth&&!img.texture._vfxLinear){img.texture.setFilter(0);img.texture._vfxLinear=true;}},onComplete:()=>{hitActive--;release(img);}});
+        e.tweens.add({targets:phase,p:1,duration:ms,onUpdate:()=>{img.setTexture(vfxFrame(key,clip?.smooth&&!contact?vfxPresentationPhase(key,phase.p):start+phase.p*(1-start)));img.setAlpha(alpha*(contact?1-phase.p:clip?.smooth?1:(phase.p>.85?(1-phase.p)/.15:1)));if(clip?.smooth&&!img.texture._vfxLinear){img.texture.setFilter(0);img.texture._vfxLinear=true;}},onComplete:()=>{hitActive--;release(img);}});
     };
     let r = (x, y, color, startRadius, radius, ms) => {
         flash([6737151,9425407,16733559].includes(color)?'control':color===8257456?'holy':'hit',x,y,Math.min(84,radius*2),ms);
@@ -368,14 +400,26 @@ function spawnHitParticles(e, t, n) {
     });
     // Deployment and rejoin feedback is local to the unit; no camera displacement.
     t.on(`holdExpired`, e => r(e.x, e.y, 7829367, 10, 40, 500));
-    t.on(`dash`, e => flash("dash",e.x,e.y+4,27,230,e.heading??0,.7));
+    t.on(`dash`, e => flash("dash",e.x,e.y+4,24,150,e.heading??0,.63));
     t.on(`damage`, e => {
         let t = String(Math.round(e.amount));
         // Цифри проків (Надріз, Кат, ефекти бафів) мають свій канал обмеження і зсув угору, щоб не ховатися за цифрою удару, який їх викликав.
         const proc = e.kind === `enemy` && !DIRECT_HIT_SOURCES.has(e.source), textY = proc ? e.y - PROC_TEXT_RISE : e.y;
         // Нульові цифри (дрібні тіки) не показуємо.
         if (Math.round(e.amount) < 1) return;
-        e.kind === `enemy` ? ((e.crit || e.crossfire || (!proc && (e.lethal || e.amount>=18) && bucket(recentEnemyText,e.x,textY,100,'hit'))) && i(e.x, textY, e.crossfire?`✦ ${t}`:t, e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?`#ffcf77`:`#ffffff`), e.crit ? (bucket(recentFlash,e.x,e.y,65,'crit') && flash('crit',e.x,e.y-3,28,420)) : ((e.crossfire||e.source==='melee'||e.source==='sweep') && bucket(recentFlash,e.x,e.y,65,'impact') && flash(e.crossfire?'crit':'hit',e.x,e.y-3,e.crossfire?26:19,200))) : e.kind === `unit` ? (i(e.x, e.y, t, `#ff6b6b`), flash('hit',e.x,e.y-2,11,135,0,.65)) : (i(e.x, e.y, t, `#ffb347`),flash('hit',e.x,e.y-2,14,135,0,.65));
+        if(e.kind==='enemy'){
+            if(e.crit||e.crossfire||(!proc&&(e.lethal||e.amount>=18)&&bucket(recentEnemyText,e.x,textY,100,'hit')))
+                i(e.x,textY,e.crossfire?`✦ ${t}`:t,e.crit?CRIT_DAMAGE_TEXT_COLOR:e.crossfire?'#e7c789':'#ffffff');
+            if(isWeaponContact(e)&&bucket(recentFlash,e.x,e.y,65,'impact')){
+                const style=contactFamily(e),dx=e.impactX??0,dy=e.impactY??0;
+                const edge=Math.min(9,(ENEMY_DEFS[e.enemyDefId]?.radius??10)*.65);
+                flash(style.art,e.x-dx*edge,e.y-dy*edge-5,style.size+(e.crit?5:0),style===CONTACT_FEEL.blunt?124:91,
+                    Math.atan2(dy,dx),.96,false,true);
+            }
+        }else{
+            i(e.x,e.y,t,e.kind==='unit'?'#ff8b79':'#eab880');
+            flash('hit',e.x,e.y-3,13,105,0,.76,false,true);
+        }
     });
     // Лікування за тік (медитація, регенерація) дає дробові «+0»: накопичуємо на кота й показуємо, коли набереться хоча б 1, не частіше HEAL_TEXT_FLUSH_MS.
     const pendingHeal=new Map();

@@ -9,7 +9,8 @@ function worldSurfaceAt(arena,x,y){
     return arena?.procedural?'grass':'dirt';
 }
 var COMBAT_FOUNDATION_CUES=[
-    {event:'dash',art:'landing',anchor:'ground',surfaces:['grass','leaves','dirt','mud'],size:14,opacity:.38,duration:160,depth:8.2,interval:155},
+    {event:'dash',art:'landing',anchor:'ground',surfaces:['grass','leaves','dirt','mud'],size:20,opacity:.48,duration:145,depth:8.2,interval:155},
+    {event:'transfer',kind:'rejoin',art:'landing',anchor:'ground',surfaces:['leaves','dirt','mud'],size:13,opacity:.32,duration:130,depth:8.2,interval:160},
 ];
 var CombatVisualTrack=class{
     constructor(scene,sim,definitions){
