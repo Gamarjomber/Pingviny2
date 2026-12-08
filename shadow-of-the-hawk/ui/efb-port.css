@@ -363,18 +363,22 @@ body:has(#efb-hud) #help{display:none}
 .efb-portrait-small img{clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%)}
 /* Base, rectangular art slot, and an opaque steel bezel share this box. */
 .ui-skin .reaction-frame.efb-portrait-dialogue{
-    --portrait-inset:6px;
-    --portrait-chamfer:13px;
-    --portrait-steel:11px;
+    --portrait-inset:5px;
+    --portrait-chamfer:10px;
+    --portrait-steel:10px;
+    width:104px;
+    height:76px;
     overflow:hidden;
-    background:#101013;
+    background:#171418;
 }
 .ui-skin .reaction-frame.efb-portrait-dialogue::after{content:none}
 .efb-portrait-dialogue.reaction-frame img{
     inset:var(--portrait-inset);
     width:calc(100% - 2 * var(--portrait-inset));
     height:calc(100% - 2 * var(--portrait-inset));
-    object-fit:cover;
+    object-fit:contain;
+    object-position:center;
+    background:#211b20;
 }
 .efb-dialogue-bezel{
     position:absolute;
@@ -419,7 +423,7 @@ body:has(#efb-hud) #help{display:none}
 .loot-overlay .vs-items.count-1 .vs-item{width:min(400px,100%);border-left-width:3px}
 .loot-overlay .vs-reveal .vs-title{font-size:clamp(26px,4vw,36px)}
 
-.efb-portrait-full-body.efb-portrait-ornate img{object-fit:contain;object-position:center;padding:32px 38px;clip-path:polygon(25px 0,calc(100% - 25px) 0,100% 25px,100% calc(100% - 25px),calc(100% - 25px) 100%,25px 100%,0 calc(100% - 25px),0 25px)}
+.efb-portrait-full-body.efb-portrait-ornate img{object-fit:contain;object-position:center;padding:clamp(20px,3.2vh,35px) clamp(20px,2.2vw,38px);clip-path:polygon(25px 0,calc(100% - 25px) 0,100% 25px,100% calc(100% - 25px),calc(100% - 25px) 100%,25px 100%,0 calc(100% - 25px),0 25px)}
 .hero-dossier .dossier-art .efb-portrait-full-body img{object-position:center}
 .efb-pause-card{width:412px;padding:25px 28px 30px;border:16px solid transparent;border-image:var(--ui-frame) 48/12px stretch;background:#24201b;text-align:center}
 .efb-pause-card>img{display:block;width:77px;opacity:.82;margin:0 auto 12px}
@@ -481,7 +485,7 @@ body:has(#efb-hud) #help{display:none}
 .efb-wing .wing-choice .efb-portrait-face,.hero-dossier.efb-encyclopedia .dossier-tab .efb-portrait-face{flex:0 0 76px;width:76px;height:76px}
 .efb-portrait-face{overflow:hidden;background:#2c2525}
 .efb-portrait-face::after,.efb-portrait-unframed::after{content:none}
-.efb-portrait-face img{object-fit:cover;object-position:50% 30%;clip-path:none;background:none}
+.efb-portrait-face img{object-fit:contain;object-position:center;clip-path:none;background:#221d21}
 .efb-wing .wing-footer{display:flex;align-items:center;gap:13px;border-top:1px solid #625748;padding-top:22px}
 .efb-wing .wing-footer button{font:23px "PT Serif",Georgia,serif;background:#292827;color:#e8d8ba;border:1px solid #766b55;padding:13px 30px}
 .efb-wing .wing-footer button:hover{background:#39342b}
@@ -490,7 +494,7 @@ body:has(#efb-hud) #help{display:none}
 .hero-dossier.efb-encyclopedia .dossier-header h1{font-size:clamp(34px,4vw,55px)}
 .hero-dossier.efb-encyclopedia .dossier-roster{gap:4px;padding-right:10px;scrollbar-gutter:stable}
 .hero-dossier.efb-encyclopedia .dossier-tab{min-height:72px;max-width:none;flex:none}
-.hero-dossier.efb-encyclopedia .dossier-tab .efb-portrait-face{flex-basis:64px;width:64px;height:64px}
+.hero-dossier.efb-encyclopedia .dossier-tab .efb-portrait-face{flex-basis:82px;width:82px;height:64px}
 .hero-dossier.efb-encyclopedia .dossier-tab strong,.hero-dossier.efb-encyclopedia .dossier-tab small{white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.16}
 .hero-dossier.efb-encyclopedia .dossier-tab strong{font-size:20px}
 .hero-dossier.efb-encyclopedia .dossier-tab small{font-size:14px;color:#cabeb0}
@@ -505,3 +509,8 @@ body:has(#efb-hud) #help{display:none}
 .hero-dossier.efb-encyclopedia .dossier-perks .fx{border:0;border-left:2px solid #6d5943;border-image:none;background:#2c2525;padding:10px 12px;min-width:0}
 .hero-dossier.efb-encyclopedia .dossier-perks .fx img{flex:none}
 .hero-dossier.efb-encyclopedia .dossier-perks .fx small{color:#d0c3b2}
+
+@media(max-width:500px){
+    .ui-skin .reaction-frame.efb-portrait-dialogue{width:91px}
+    .hero-dossier.efb-encyclopedia .dossier-tab .efb-portrait-face{width:56px;flex-basis:56px;height:47px}
+}
