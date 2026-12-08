@@ -445,3 +445,63 @@ body:has(#efb-hud) #help{display:none}
 @media (prefers-reduced-motion:reduce){
     :is(#efb-stage,#mastery-panel,.efb-encyclopedia,.efb-pause-card,.loot-overlay) button:enabled{transition:none}
 }
+
+/* Alpha 0.85 composition. Cards hold content, tabs and roster rows navigate, steel marks actions. */
+#efb-stage.efb-wing{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:26px 36px;padding:58px 66px 40px;background:#191719 url(@@EFB_UI:ui/leather.png@@) repeat}
+.efb-wing .wing-header,.efb-wing .wing-footer{grid-column:1/-1}
+.efb-wing .wing-header{border-bottom:1px solid #625748;padding:0 0 23px}
+.efb-wing .wing-header h1{font:56px/1.12 "PT Serif",Georgia,serif;color:#e6cc98;margin:0 0 7px}
+.efb-wing .wing-header p,.efb-wing .wing-roles p{margin:0;color:#d0c4b0}
+.efb-wing .wing-formation,.efb-wing .wing-roster{display:flex;flex-direction:column;min-height:0;min-width:0}
+.efb-wing .wing-selected{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;flex:1;min-height:0}
+.efb-wing .wing-slot{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:7px;min-height:0;text-align:left;background:#282222;border:1px solid #4d4541;border-top:3px solid var(--class-ink);padding:16px 13px;color:#f1ddba}
+.efb-wing .wing-slot[aria-pressed=true]{background:#342c25;border-color:#bca272;box-shadow:inset 0 0 0 1px #685840}
+.efb-wing .wing-slot small{color:#d9bd88;font-size:19px}
+.efb-wing .wing-slot strong{font:30px/1.13 "PT Serif",Georgia,serif}
+.efb-wing .wing-slot span{color:#c9bbaa;font-size:17px}
+.efb-wing .wing-slot .efb-portrait{height:100%;min-height:0}
+.efb-wing .wing-slot img{object-fit:contain;object-position:center}
+.efb-wing .wing-roles{display:grid;grid-template-columns:1fr 1fr;gap:25px;border-top:1px solid #5b5144;margin-top:18px;padding:16px 2px 0;font-size:18px}
+.efb-wing .wing-roles strong{color:#e0c495}
+.efb-wing .wing-roster{padding-left:24px;border-left:1px solid #54493b}
+.efb-wing .wing-roster h2{color:#e0c495;font:29px/1.2 "PT Serif",Georgia,serif;margin:3px 0 18px}
+.efb-wing .wing-picks{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;overflow:auto;padding:2px 4px 5px}
+.efb-wing .wing-choice,.hero-dossier.efb-encyclopedia .dossier-tab{
+    display:flex;align-items:center;gap:14px;min-width:0;text-align:left;color:#e9dfce;
+    border:0;border-left:3px solid color-mix(in srgb,var(--class-ink) 70%,#39322b);
+    border-image:none;background:#242124;padding:6px 10px;filter:none;box-shadow:none
+}
+.efb-wing .wing-choice:is(:hover,[aria-pressed=true]),.hero-dossier.efb-encyclopedia .dossier-tab:is(:hover,[aria-pressed=true]){
+    background:#382e25;color:#fae3b2;border-left-color:#d6b376
+}
+.efb-wing .wing-slot:hover{background:#332c28}
+.efb-wing .wing-choice strong,.efb-wing .wing-choice small{display:block;white-space:normal;overflow-wrap:anywhere}
+.efb-wing .wing-choice strong{font-size:21px}
+.efb-wing .wing-choice small{font-size:15px;color:#c6b8a8;line-height:1.15}
+.efb-wing .wing-choice .efb-portrait-face,.hero-dossier.efb-encyclopedia .dossier-tab .efb-portrait-face{flex:0 0 76px;width:76px;height:76px}
+.efb-portrait-face{overflow:hidden;background:#2c2525}
+.efb-portrait-face::after,.efb-portrait-unframed::after{content:none}
+.efb-portrait-face img{object-fit:cover;object-position:50% 30%;clip-path:none;background:none}
+.efb-wing .wing-footer{display:flex;align-items:center;gap:13px;border-top:1px solid #625748;padding-top:22px}
+.efb-wing .wing-footer button{font:23px "PT Serif",Georgia,serif;background:#292827;color:#e8d8ba;border:1px solid #766b55;padding:13px 30px}
+.efb-wing .wing-footer button:hover{background:#39342b}
+.efb-wing .wing-footer .wing-start{margin-left:auto;background:#47382a;color:#fae7bc;border-color:#ac8c55;min-width:252px}
+.hero-dossier.efb-encyclopedia[open]{grid-template-columns:clamp(212px,20vw,325px) minmax(0,1fr);grid-template-rows:88px 50px minmax(0,1fr);gap:0 26px;padding:0 clamp(20px,3vw,56px) 25px}
+.hero-dossier.efb-encyclopedia .dossier-header h1{font-size:clamp(34px,4vw,55px)}
+.hero-dossier.efb-encyclopedia .dossier-roster{gap:4px;padding-right:10px;scrollbar-gutter:stable}
+.hero-dossier.efb-encyclopedia .dossier-tab{min-height:72px;max-width:none;flex:none}
+.hero-dossier.efb-encyclopedia .dossier-tab .efb-portrait-face{flex-basis:64px;width:64px;height:64px}
+.hero-dossier.efb-encyclopedia .dossier-tab strong,.hero-dossier.efb-encyclopedia .dossier-tab small{white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.16}
+.hero-dossier.efb-encyclopedia .dossier-tab strong{font-size:20px}
+.hero-dossier.efb-encyclopedia .dossier-tab small{font-size:14px;color:#cabeb0}
+.hero-dossier.efb-encyclopedia .dossier-detail{grid-column:2;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:22px}
+.hero-dossier.efb-encyclopedia .dossier-info{background:#211e20;border-left:1px solid #514738;padding:17px 20px;scrollbar-gutter:stable}
+.hero-dossier.efb-encyclopedia .dossier-info h2{font-size:clamp(28px,3.8vw,52px)}
+.hero-dossier .efb-enc-tabs button{border-image:none;border:0;border-bottom:2px solid transparent;background:#252125}
+.hero-dossier .efb-enc-tabs button.on{border-bottom-color:#bba16c;color:#f7dca1;background:#342b25}
+.efb-tooltip{background:#1b181b;border:1px solid #827253;border-image:none;box-shadow:0 9px 24px #000b}
+@media(max-height:760px){.hero-dossier.efb-encyclopedia[open]{grid-template-rows:66px 43px minmax(0,1fr);padding-bottom:12px}.efb-encyclopedia :is(.dossier-roster,.dossier-detail){margin-top:12px}}
+
+.hero-dossier.efb-encyclopedia .dossier-perks .fx{border:0;border-left:2px solid #6d5943;border-image:none;background:#2c2525;padding:10px 12px;min-width:0}
+.hero-dossier.efb-encyclopedia .dossier-perks .fx img{flex:none}
+.hero-dossier.efb-encyclopedia .dossier-perks .fx small{color:#d0c3b2}

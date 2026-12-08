@@ -490,6 +490,8 @@ wing.leader|Leader|隊長|Лідар|Dowódca|Лидер|Лідер
 wing.guard|Bodyguard|護衛|Ахоўнік|Ochroniarz|Телохранитель|Охоронець
 wing.third|Wing III|翼 III|Крыло III|Skrzydło III|Крыло III|Крило III
 wing.fourth|Wing IV|翼 IV|Крыло IV|Skrzydło IV|Крыло IV|Крило IV
+wing.role.leader|You steer the leader and trigger their signature ability.|隊長を操作し、固有能力を発動します。|Ты кіруеш лідарам і актывуеш яго асаблівую здольнасць.|Sterujesz dowódcą i aktywujesz jego wyjątkową zdolność.|Ты управляешь лидером и активируешь его особую способность.|Ти керуєш лідером і активуєш його особливу здібність.
+wing.role.guard|Stays directly behind the leader at the front of the formation.|隊列の先頭で隊長のすぐ後ろに付きます。|Трымаецца адразу за лідарам у галаве строю.|Trzyma się tuż za dowódcą, na czele szyku.|Держится сразу за лидером в голове строя.|Тримається одразу за лідером на чолі строю.
 wing.choose|Choose class: {0}|クラスを選択: {0}|Выберы клас: {0}|Wybierz klasę: {0}|Выбери класс: {0}|Обери клас: {0}
 wing.back|Back|戻る|Назад|Wstecz|Назад|Назад
 wing.repeat|Duplicate classes allowed|同じクラスも選択可|Класы могуць паўтарацца|Klasy mogą się powtarzać|Классы могут повторяться|Класи можуть повторюватися

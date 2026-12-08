@@ -103,10 +103,12 @@ function renderDossierDetail(parent, entry, scene) {
     const profile = HERO_DOSSIERS[entry.classId], definition = HERO_CLASSES[entry.classId], unit = entry.unit;
     const art = dossierElement('div', 'dossier-art');
     const img=efbPortrait('ornate',profile.portrait,profile.name,'full-body');
-    art.append(dossierElement('div', 'dossier-art-mark', entry.leader ? tr("451") : profile.role.toUpperCase()), img, dossierElement('p', 'dossier-quote', `«${profile.motto}»`));
+    if(entry.leader)art.append(dossierElement('div','dossier-art-mark',tr("451")));
+    art.append(img,dossierElement('p','dossier-quote',`«${profile.motto}»`));
     art.style.setProperty('--hero-accent', `#${definition.color.toString(16).padStart(6,'0')}`);
     const info = dossierElement('div', 'dossier-info');
-    info.append(dossierElement('div', 'dossier-eyebrow', entry.state), dossierElement('h2', '', unit?.name ? `${displayReactionName(unit)} · ${profile.name}` : entry.leader ? tr("452") : profile.name), dossierElement('div', 'dossier-role', entry.leader ? tr("453") : profile.role));
+    if(unit)info.append(dossierElement('div','dossier-eyebrow',entry.state));
+    info.append(dossierElement('h2', '', unit?.name ? `${displayReactionName(unit)} · ${profile.name}` : entry.leader ? tr("452") : profile.name), dossierElement('div', 'dossier-role', entry.leader ? tr("453") : profile.role));
     if (!unit) {
         const statsGrid=dossierElement('div','efb-class-stats');
         const attack=definition.attack;
@@ -193,8 +195,9 @@ function openHeroDossier(scene) {
     entries.forEach((entry, index) => {
         const p = HERO_DOSSIERS[entry.classId];
         const button = dossierButton('', () => select(index), 'dossier-tab');
-        const thumb=efbPortrait('small',p.portrait);
-        const labels = dossierElement('div'); labels.append(dossierElement('strong', '', displayReactionName(entry.unit) || (entry.leader ? tr("401") : p.name)), dossierElement('small', '', entry.state));
+        const thumb=efbHeroFace(entry.classId);
+        button.style.setProperty('--class-ink','#'+HERO_CLASSES[entry.classId].color.toString(16).padStart(6,'0'));
+        const labels = dossierElement('div'); labels.append(dossierElement('strong', '', displayReactionName(entry.unit) || (entry.leader ? tr("401") : p.name)), dossierElement('small', '', entry.unit?entry.state:p.role));
         button.append(thumb, labels);
         button.dataset.hero = entry.key; roster.append(button);
     });

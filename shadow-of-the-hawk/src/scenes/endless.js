@@ -15,35 +15,69 @@ var EndlessWingScene = class extends PhaserEngine.Scene {
         this.slotHair=this.slots.map((cls,i)=>validHairColorId(endlessWingHair?.[i])?endlessWingHair[i]:randomHairColorId());
         this.candidateHair=Object.fromEntries(rosterOrder.map(cls=>[cls,randomHairColorId()]));
         this.activeSlot=0;
+        this.stage=efbMount(this);
+        this.stage.classList.add('efb-wing');
+        const prefix='wing.';
+        this.labels=['leader','guard','third','fourth'].map(key=>tr(prefix+key));
+        const formation=dossierElement('section','wing-formation');
+        const roster=dossierElement('section','wing-roster');
+        this.formation=formation;this.roster=roster;
+        const header=dossierElement('header','wing-header');
+        header.append(dossierElement('h1','',tr('wing.title')),dossierElement('p','',tr('wing.hint')));
+        const footer=dossierElement('footer','wing-footer');
+        const back=()=>transitionTo(this,'MainMenu');
+        const start=(training=false)=>{
+            if(!training){endlessWing=[...this.slots];endlessWingHair=[...this.slotHair];}
+            transitionTo(this,'Endless',{wing:[...this.slots],hair:[...this.slotHair],waveLab:training});
+        };
+        const training=dossierButton(tr('ui.training'),()=>start(true));
+        const launch=dossierButton(tr('wing.start'),()=>start(),'wing-start');
+        launch.dataset.wingStart='';
+        footer.append(dossierButton(tr('wing.back'),back),training,launch);
+        this.stage.append(header,formation,roster,footer);
         this.render();
         fadeInScene(this);
-        this.input.keyboard.once(`keydown-ESC`,()=>transitionTo(this,`MainMenu`));
+        this.input.keyboard.once('keydown-ESC',back);
     }
-    render(){
-        this.children.removeAll(true);
-        this.add.rectangle(0,0,UI_WIDTH,UI_HEIGHT,UI_COLORS.bg).setOrigin(0,0);
-        drawHeader(this,tr(`wing.title`),tr(`wing.hint`));
-        const labels=[tr(`wing.leader`),tr(`wing.guard`),tr(`wing.third`),tr(`wing.fourth`)];
-        for(let i=0;i<4;i++){
-            const x=48+i*462, y=118, cls=this.slots[i], d=HERO_CLASSES[cls];
-            const bg=addPanel(this,x,y,438,248,UI_COLORS.panel2,i===this.activeSlot?UI_COLORS.accent:UI_COLORS.line).setInteractive({useHandCursor:true});
-            drawHeroSprite(this,x+219,y+126,cls,i,2.3,this.slotHair[i]);
-            addLabel(this,x+219,y+18,labels[i],28,UI_COLORS.accentCss,.5);
-            addLabel(this,x+219,y+211,d.name,30,`#`+d.color.toString(16).padStart(6,`0`),.5);
-            bg.on(`pointerdown`,()=>{this.activeSlot=i;this.render();});
-        }
-        addLabel(this,48,392,tr(`wing.choose`,labels[this.activeSlot]),32,UI_COLORS.text);
-        rosterOrder.forEach((cls,i)=>{
-            const x=48+(i%5)*368,y=448+Math.floor(i/5)*218,d=HERO_CLASSES[cls];
-            const bg=addPanel(this,x,y,344,196,UI_COLORS.panel,UI_COLORS.line).setInteractive({useHandCursor:true});
-            drawHeroSprite(this,x+172,y+75,cls,i,1.8,this.candidateHair[cls]);
-            addLabel(this,x+172,y+156,d.name,26,`#`+d.color.toString(16).padStart(6,`0`),.5);
-            bg.on(`pointerdown`,()=>{this.slots[this.activeSlot]=cls;this.slotHair[this.activeSlot]=this.candidateHair[cls];this.candidateHair[cls]=randomHairColorId(this.candidateHair[cls]);this.activeSlot=(this.activeSlot+1)%4;this.render();});
+    render(focus=null){
+        const {labels,activeSlot}=this;
+        const selected=dossierElement('div','wing-selected');
+        this.slots.forEach((cls,index)=>{
+            const profile=HERO_DOSSIERS[cls],button=dossierButton('',()=>{this.activeSlot=index;this.render('slot');},'wing-slot');
+            button.dataset.wingSlot=String(index);
+            button.setAttribute('aria-pressed',String(index===activeSlot));
+            button.style.setProperty('--class-ink','#'+HERO_CLASSES[cls].color.toString(16).padStart(6,'0'));
+            button.append(dossierElement('small','',labels[index]),efbPortrait('unframed',profile.portrait,'','full-body'),
+                dossierElement('strong','',profile.name),dossierElement('span','',profile.role));
+            selected.append(button);
         });
-        addCampaignRail(this,0,916,UI_WIDTH,164);
-        addHeroCard(this,48,938,360,84,tr(`wing.back`),()=>transitionTo(this,`MainMenu`));
-        addHeroCard(this,UI_WIDTH/2-210,938,420,84,tr("ui.training"),()=>transitionTo(this,`Endless`,{wing:[...this.slots],hair:[...this.slotHair],waveLab:true}));
-        addHeroCard(this,UI_WIDTH-488,938,440,84,tr(`wing.start`),()=>{endlessWing=[...this.slots];endlessWingHair=[...this.slotHair];transitionTo(this,`Endless`,{wing:[...endlessWing],hair:[...endlessWingHair]});});
+        const roles=dossierElement('div','wing-roles');
+        for(const [index,key] of ['leader','guard'].entries()){
+            const role=dossierElement('div');
+            role.append(dossierElement('strong','',labels[index]),dossierElement('p','',tr('wing.role.'+key)));
+            roles.append(role);
+        }
+        this.formation.replaceChildren(selected,roles);
+        const title=dossierElement('h2','',tr('wing.choose',labels[activeSlot]));
+        const grid=dossierElement('div','wing-picks');
+        for(const cls of rosterOrder){
+            const profile=HERO_DOSSIERS[cls];
+            const button=dossierButton('',()=>{
+                this.slots[activeSlot]=cls;
+                this.slotHair[activeSlot]=this.candidateHair[cls];
+                this.candidateHair[cls]=randomHairColorId(this.candidateHair[cls]);
+                this.activeSlot=(activeSlot+1)%4;this.render(cls);
+            },'wing-choice');
+            button.dataset.wingClass=cls;
+            button.setAttribute('aria-pressed',String(this.slots[activeSlot]===cls));
+            button.style.setProperty('--class-ink','#'+HERO_CLASSES[cls].color.toString(16).padStart(6,'0'));
+            const text=dossierElement('div');text.append(dossierElement('strong','',profile.name),dossierElement('small','',profile.role));
+            button.append(efbHeroFace(cls),text);
+            grid.append(button);
+        }
+        this.roster.replaceChildren(title,grid);
+        if(focus==='slot')selected.querySelector('[aria-pressed=true]')?.focus();
+        else if(focus)grid.querySelector(`[data-wing-class="${focus}"]`)?.focus();
     }
 };
 var EndlessScene = class extends PhaserEngine.Scene {

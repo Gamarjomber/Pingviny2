@@ -42,6 +42,10 @@ function efbPortrait(kind,src='',alt='',mode='portrait'){
     }
     return frame;
 }
+function efbHeroFace(classId){
+    const src=REACTION_PORTRAITS['portraits/'+classId+'_neutral.png'];
+    return efbPortrait('face',src??HERO_DOSSIERS[classId]?.portrait,'','face');
+}
 const efbFeedbackAnimations=new WeakMap();
 function efbFeedback(node,strength=1.36){
     if(!node||matchMedia('(prefers-reduced-motion: reduce)').matches)return;

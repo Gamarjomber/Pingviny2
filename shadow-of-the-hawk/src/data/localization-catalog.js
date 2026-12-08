@@ -3912,6 +3912,22 @@ var LOCALIZATION_CATALOG = {
     "Крыло IV",
     "Крило IV"
   ],
+  "wing.role.leader": [
+    "You steer the leader and trigger their signature ability.",
+    "隊長を操作し、固有能力を発動します。",
+    "Ты кіруеш лідарам і актывуеш яго асаблівую здольнасць.",
+    "Sterujesz dowódcą i aktywujesz jego wyjątkową zdolność.",
+    "Ты управляешь лидером и активируешь его особую способность.",
+    "Ти керуєш лідером і активуєш його особливу здібність."
+  ],
+  "wing.role.guard": [
+    "Stays directly behind the leader at the front of the formation.",
+    "隊列の先頭で隊長のすぐ後ろに付きます。",
+    "Трымаецца адразу за лідарам у галаве строю.",
+    "Trzyma się tuż za dowódcą, na czele szyku.",
+    "Держится сразу за лидером в голове строя.",
+    "Тримається одразу за лідером на чолі строю."
+  ],
   "wing.choose": [
     "Choose class: {0}",
     "クラスを選択: {0}",

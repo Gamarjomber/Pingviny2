@@ -6855,6 +6855,34 @@
       }
     },
     {
+      "key": "wing.role.leader",
+      "scope": "game",
+      "original": "You steer the leader and trigger their signature ability.",
+      "context": "",
+      "translations": {
+        "en": "You steer the leader and trigger their signature ability.",
+        "ja": "隊長を操作し、固有能力を発動します。",
+        "be": "Ты кіруеш лідарам і актывуеш яго асаблівую здольнасць.",
+        "pl": "Sterujesz dowódcą i aktywujesz jego wyjątkową zdolność.",
+        "ru": "Ты управляешь лидером и активируешь его особую способность.",
+        "uk": "Ти керуєш лідером і активуєш його особливу здібність."
+      }
+    },
+    {
+      "key": "wing.role.guard",
+      "scope": "game",
+      "original": "Stays directly behind the leader at the front of the formation.",
+      "context": "",
+      "translations": {
+        "en": "Stays directly behind the leader at the front of the formation.",
+        "ja": "隊列の先頭で隊長のすぐ後ろに付きます。",
+        "be": "Трымаецца адразу за лідарам у галаве строю.",
+        "pl": "Trzyma się tuż za dowódcą, na czele szyku.",
+        "ru": "Держится сразу за лидером в голове строя.",
+        "uk": "Тримається одразу за лідером на чолі строю."
+      }
+    },
+    {
       "key": "wing.choose",
       "scope": "game",
       "original": "Choose class: {0}",
