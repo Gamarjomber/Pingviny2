@@ -23,7 +23,7 @@ var EndlessWingScene = class extends PhaserEngine.Scene {
         const roster=dossierElement('section','wing-roster');
         this.formation=formation;this.roster=roster;
         const header=dossierElement('header','wing-header');
-        header.append(dossierElement('h1','',tr('wing.title')),dossierElement('p','',tr('wing.hint')));
+        header.append(dossierElement('h1','',tr('wing.title')));
         const footer=dossierElement('footer','wing-footer');
         const back=()=>transitionTo(this,'MainMenu');
         const start=(training=false)=>{
@@ -52,11 +52,7 @@ var EndlessWingScene = class extends PhaserEngine.Scene {
             selected.append(button);
         });
         const roles=dossierElement('div','wing-roles');
-        for(const [index,key] of ['leader','guard'].entries()){
-            const role=dossierElement('div');
-            role.append(dossierElement('strong','',labels[index]),dossierElement('p','',tr('wing.role.'+key)));
-            roles.append(role);
-        }
+        for(const key of ['leader','guard'])roles.append(dossierElement('p','',tr('wing.role.'+key)));
         this.formation.replaceChildren(selected,roles);
         const title=dossierElement('h2','',tr('wing.choose',labels[activeSlot]));
         const grid=dossierElement('div','wing-picks');
@@ -177,7 +173,7 @@ var EndlessScene = class extends PhaserEngine.Scene {
         const panel = this.panel;
         (panel.root.querySelector(`.panel-head`) ?? panel.root.firstChild)?.after(this.hud);
         this.events.once(`shutdown`, () => panel.dispose());
-        document.getElementById(`help`).textContent = LT(`controlsHelp`) + ` · Dark Forest · R = new seed · Shift+R = repeat seed · E = debug spawn · B = boss override (wave lab only) · [ / ] = -/+ cat · Shift+Num± = zoom · ' (or the key left of 1) = dev panel.`;
+        document.getElementById(`help`).textContent = LT(`controlsHelp`);
         let r = this.input.keyboard;
         r.removeAllListeners();
         r.addCapture(`SPACE,TAB`);

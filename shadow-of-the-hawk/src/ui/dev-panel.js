@@ -16,6 +16,22 @@ var DEV_PANEL_TABS = Object.freeze([
 // Групи повзунків (заголовки .group у .fields) → вкладка.
 var DEV_PANEL_GROUPS = Object.freeze({squad:['Отделённые коты', 'Коты'], combat:['Воин: атака лидера', 'Защитник: способность F', 'Бой']});
 var devPanelState = {open:false};
+function isDeveloperMode(){
+    const params=new URLSearchParams(location.search);
+    return params.get('dev')==='1'||params.has('sandbox');
+}
+function installCampaignDevPanel(scene){
+    const root=document.getElementById('panel');
+    const header=document.createElement('header');
+    header.className='panel-head';
+    header.textContent='Developer Tools';
+    const close=document.createElement('button');
+    close.type='button';close.textContent='×';close.setAttribute('aria-label',tr('589'));
+    close.onclick=()=>root.classList.add('hidden');
+    header.append(close);root.replaceChildren(header);root.classList.add('dev-campaign');
+    installDevPanel(scene,{root,cfg:scene.sim.squad.cfg},true);
+    scene.events.once('shutdown',()=>{root.classList.remove('dev-campaign');root.replaceChildren();});
+}
 var DEV_PANEL_CODES = Object.freeze(['Quote', 'Backquote']);
 var DEV_PANEL_KEYS = Object.freeze(["'", 'ʼ', '’', '`']);
 function devPanelTabOfGroup(name) {
@@ -36,7 +52,7 @@ function devPanelTabOf(el) {
     if (c.contains('skill-tuning')) return 'tuning';
     return 'main';
 }
-function installDevPanel(scene, panel) {
+function installDevPanel(scene, panel, labsOnly=false) {
     const root = panel.root, cfg = panel.cfg;
     // Рестарт забігу (R) ставить панель заново: прибираємо рядок вкладок і таблицю від попередньої сцени.
     for (const old of root.querySelectorAll('.dev-tabs, .dev-stats, .skill-tuning')) old.remove();
@@ -52,7 +68,7 @@ function installDevPanel(scene, panel) {
     const showTuning = () => { if (!tuningBox.childElementCount) renderSkillTuning(tuningBox); };
     installWorldFilterLab(scene, root);
     installSoundLab(scene, root);
-    let active = 'main', tagging = false;
+    let active = labsOnly?'filter':'main', tagging = false, onExit=null;
     // Розмічає кожен елемент панелі вкладкою й ховає чужі. Викликається й після перебудови вмісту панелі.
     const retag = () => {
         if (tagging) return; tagging = true;
@@ -86,7 +102,12 @@ function installDevPanel(scene, panel) {
         if (open === devPanelState.open) return;
         devPanelState.open = open; backdrop.style.display = open ? 'block' : 'none';
         if (open) { if (active === 'stats') renderClassStats(statsBox, cfg); if (active === 'tuning') showTuning(); retag(); if (scene.scene.isActive()) scene.scene.pause(); }
-        else if (scene.scene.isPaused()) scene.scene.resume();
+        else {
+            const callback=onExit;onExit=null;
+            if(callback)scene.events.once('resume',()=>requestAnimationFrame(callback));
+            if(scene.scene.isPaused())scene.scene.resume();
+            else if(callback)requestAnimationFrame(callback);
+        }
     };
     const classObserver = new MutationObserver(sync);
     classObserver.observe(root, {attributes:true, attributeFilter:['class']});
@@ -104,9 +125,16 @@ function installDevPanel(scene, panel) {
         if (!typing(ev.target)) ev.stopImmediatePropagation();
     };
     window.addEventListener('keydown', onKey, true);
+    scene.openDeveloperLab=(id,done)=>{
+        onExit=done;select(id);root.classList.remove('hidden');
+        const tab=bar.querySelector(`[data-devtab-btn="${id}"]`);
+        /** @type {HTMLElement} */(tab)?.focus();
+    };
+    if(labsOnly)select(active);
     retag(); sync();
     scene.events.once('shutdown', () => {
         window.removeEventListener('keydown', onKey, true); observer.disconnect(); classObserver.disconnect(); root.classList.remove('dev-side'); backdrop.remove(); bar.remove(); statsBox.remove(); tuningBox.remove();
+        scene.openDeveloperLab=null;onExit=null;
         if (devPanelState.open) devPanelState.open = false;
     });
 }

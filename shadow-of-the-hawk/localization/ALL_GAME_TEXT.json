@@ -252,12 +252,12 @@
       "original": "Безпечне міні-місто: +1 кіт, лікування, магазин.",
       "context": "campaign/progression.js:50",
       "translations": {
-        "en": "Safe haven: recruit a cat, heal and trade.",
+        "en": "Safe haven for recruitment, healing and trade.",
         "ja": "安全な集落。仲間の勧誘、回復、取引が可能。",
-        "be": "Бяспечны прытулак: найм ката, лячэнне і гандаль.",
-        "pl": "Bezpieczna osada: rekrutacja kota, leczenie i handel.",
-        "ru": "Безопасное поселение: найм кота, лечение и торговля.",
-        "uk": "Безпечне поселення: найм кота, лікування й торгівля."
+        "be": "Прытулак для найму, лячэння і гандлю.",
+        "pl": "Bezpieczna osada, gdzie można werbować, leczyć i handlować.",
+        "ru": "Поселение, где можно нанять бойцов, вылечиться и поторговать.",
+        "uk": "Поселення, де можна найняти бійців, вилікуватися й поторгувати."
       }
     },
     {
@@ -350,12 +350,12 @@
       "original": "Новий кіт",
       "context": "campaign/progression.js:56",
       "translations": {
-        "en": "New cat",
+        "en": "New ally",
         "ja": "新しい仲間",
-        "be": "Новы кот",
-        "pl": "Nowy kot",
-        "ru": "Новый кот",
-        "uk": "Новий кіт"
+        "be": "Новы саюзнік",
+        "pl": "Nowy sojusznik",
+        "ru": "Новый союзник",
+        "uk": "Новий союзник"
       }
     },
     {
@@ -1778,12 +1778,12 @@
       "original": "Дальний бой · будущая поддержка",
       "context": "data/hero-dossiers.js:11",
       "translations": {
-        "en": "Ranged · future support",
-        "ja": "遠距離・支援（予定）",
-        "be": "Далёкі бой · будучая падтрымка",
-        "pl": "Dystans · planowane wsparcie",
-        "ru": "Дальний бой · будущая поддержка",
-        "uk": "Дальній бій · майбутня підтримка"
+        "en": "Ranged · supports allies",
+        "ja": "遠距離・味方の支援",
+        "be": "Далёкі бой · падтрымка саюзнікаў",
+        "pl": "Dystans · wsparcie sojuszników",
+        "ru": "Дальний бой · поддержка союзников",
+        "uk": "Дальній бій · підтримка союзників"
       }
     },
     {
@@ -4060,12 +4060,12 @@
       "original": "Коти б'ють самі: веди голову так, щоб вороги опинялись поруч.",
       "context": "scenes/location.js:1",
       "translations": {
-        "en": "Cats attack automatically. Steer the squad past enemies.",
-        "ja": "仲間は自動で攻撃する。敵のそばを通るように誘導しよう。",
-        "be": "Каты атакуюць аўтаматычна. Праводзь атрад каля ворагаў.",
-        "pl": "Koty atakują automatycznie. Prowadź drużynę obok wrogów.",
-        "ru": "Коты атакуют сами. Проводи отряд рядом с врагами.",
-        "uk": "Коти атакують самі. Проводи загін поруч із ворогами."
+        "en": "Your heroes attack on their own. Guide them within reach of enemies.",
+        "ja": "仲間は自動で攻撃する。敵の間合いまで誘導しよう。",
+        "be": "Героі атакуюць самі. Падводзь іх да ворагаў.",
+        "pl": "Bohaterowie atakują sami. Prowadź ich w zasięg wrogów.",
+        "ru": "Герои атакуют сами. Подводи отряд ближе к врагам.",
+        "uk": "Герої атакують самі. Підводь загін ближче до ворогів."
       }
     },
     {
@@ -4088,12 +4088,12 @@
       "original": "Впав кіт — торкнись його головою, поки не вийшов таймер.",
       "context": "scenes/location.js:1",
       "translations": {
-        "en": "A cat is down? Touch it with the leader before the timer runs out.",
-        "ja": "仲間が倒れたら、時間切れになる前に隊長で触れて救出しよう。",
-        "be": "Кот упаў? Дакраніся да яго лідарам, пакуль не скончыўся час.",
-        "pl": "Kot padł? Dotknij go dowódcą, zanim skończy się czas.",
-        "ru": "Кот упал? Успей коснуться его лидером, пока не вышло время.",
-        "uk": "Кіт упав? Торкнися його лідером, поки не вичерпався час."
+        "en": "If an ally falls, reach them with your leader before time runs out.",
+        "ja": "仲間が倒れたら、時間切れになる前に隊長で近づいて救出しよう。",
+        "be": "Калі саюзнік упаў, паспей дайсці да яго лідарам.",
+        "pl": "Gdy sojusznik padnie, dotrzyj do niego dowódcą, zanim upłynie czas.",
+        "ru": "Если союзник пал, подведи к нему лидера, пока есть время.",
+        "uk": "Якщо союзник упав, підведи до нього лідера, поки є час."
       }
     },
     {
@@ -4536,12 +4536,12 @@
       "original": "Івент-зони цієї локації — слоти {0}/{1}",
       "context": "scenes/menu-and-campaign.js:146",
       "translations": {
-        "en": "Event zones — slots {0}/{1}",
-        "ja": "イベントエリア：枠 {0}/{1}",
-        "be": "Зоны падзей — месцы {0}/{1}",
-        "pl": "Strefy wydarzeń — miejsca {0}/{1}",
-        "ru": "Зоны событий — слоты {0}/{1}",
-        "uk": "Зони подій — слоти {0}/{1}"
+        "en": "Expedition capacity {0}/{1}",
+        "ja": "遠征の行動枠 {0}/{1}",
+        "be": "Запас на разведку {0}/{1}",
+        "pl": "Zasięg wyprawy {0}/{1}",
+        "ru": "Запас на разведку {0}/{1}",
+        "uk": "Запас на розвідку {0}/{1}"
       }
     },
     {
@@ -4578,12 +4578,12 @@
       "original": "Не вистачає слотів",
       "context": "scenes/menu-and-campaign.js:154",
       "translations": {
-        "en": "Not enough slots",
-        "ja": "空き枠が足りない",
-        "be": "Не хапае месцаў",
-        "pl": "Za mało miejsc",
-        "ru": "Не хватает слотов",
-        "uk": "Не вистачає слотів"
+        "en": "Not enough expedition capacity",
+        "ja": "遠征の行動枠が足りません",
+        "be": "Не хапае запасу на разведку",
+        "pl": "Brakuje zasięgu wyprawy",
+        "ru": "Не хватает запаса на разведку",
+        "uk": "Не вистачає запасу на розвідку"
       }
     },
     {
@@ -4606,12 +4606,12 @@
       "original": "Ризик {0}  Слотів: {1}",
       "context": "scenes/menu-and-campaign.js:159",
       "translations": {
-        "en": "Risk {0}  Slots: {1}",
-        "ja": "危険度 {0}　必要枠：{1}",
-        "be": "Рызыка {0}  Месцаў: {1}",
-        "pl": "Ryzyko {0}  Miejsca: {1}",
-        "ru": "Риск {0}  Слотов: {1}",
-        "uk": "Ризик {0}  Слотів: {1}"
+        "en": "Risk {0} · Costs {1}",
+        "ja": "危険度 {0}・消費 {1}",
+        "be": "Рызыка {0} · Патрэбна {1}",
+        "pl": "Ryzyko {0} · Koszt {1}",
+        "ru": "Риск {0} · Требуется {1}",
+        "uk": "Ризик {0} · Потрібно {1}"
       }
     },
     {
@@ -4774,12 +4774,12 @@
       "original": "Розвідка: більше слотів зон",
       "context": "scenes/menu-and-campaign.js:190",
       "translations": {
-        "en": "Scouting: extra zone slots",
-        "ja": "偵察：イベント枠を増やす",
-        "be": "Разведка: больш месцаў для зон",
-        "pl": "Zwiad: dodatkowe miejsca na strefy",
-        "ru": "Разведка: больше слотов зон",
-        "uk": "Розвідка: більше слотів зон"
+        "en": "Scouting extends your reach",
+        "ja": "偵察で遠征範囲が広がる",
+        "be": "Разведка пашырае межы экспедыцыі",
+        "pl": "Zwiad zwiększa zasięg wyprawy",
+        "ru": "Разведка расширяет маршрут",
+        "uk": "Розвідка розширює маршрут"
       }
     },
     {
@@ -4984,12 +4984,12 @@
       "original": "Склад: лідер + {0} котів",
       "context": "scenes/menu-and-campaign.js:274; scenes/menu-and-campaign.js:392",
       "translations": {
-        "en": "Squad: leader + {0} cats",
+        "en": "Formation: leader + {0} allies",
         "ja": "部隊：隊長＋{0}人",
-        "be": "Склад: лідар + {0} катоў",
-        "pl": "Skład: dowódca + {0} kotów",
-        "ru": "Состав: лидер + {0} котов",
-        "uk": "Склад: лідер + {0} котів"
+        "be": "Склад: лідар + {0} саюзнікаў",
+        "pl": "Skład: dowódca + {0} sojuszników",
+        "ru": "Состав: лидер и союзники ({0})",
+        "uk": "Склад: лідер і союзники ({0})"
       }
     },
     {
@@ -5124,12 +5124,12 @@
       "original": "Розвідка: +1 слот івент-зони — 15з",
       "context": "scenes/menu-and-campaign.js:302",
       "translations": {
-        "en": "Scout: +1 event zone slot — 15 gold",
-        "ja": "偵察：イベント枠＋1 — 金貨15枚",
-        "be": "Разведка: +1 месца зоны падзей — 15 золата",
-        "pl": "Zwiad: +1 miejsce strefy — 15 złota",
-        "ru": "Разведка: +1 слот зоны событий — 15 золота",
-        "uk": "Розвідка: +1 слот зони подій — 15 золота"
+        "en": "Extend scouting by 1 — 15 gold",
+        "ja": "偵察範囲を1増やす — 金貨15枚",
+        "be": "Пашырыць разведку на 1 — 15 золата",
+        "pl": "Zwiększ zasięg zwiadu o 1 — 15 szt. złota",
+        "ru": "Увеличить запас на разведку на 1 — 15 золота",
+        "uk": "Збільшити запас на розвідку на 1 — 15 золота"
       }
     },
     {
@@ -5138,12 +5138,12 @@
       "original": "Золото: {0}   Бонусних слотів: {1}",
       "context": "scenes/menu-and-campaign.js:305",
       "translations": {
-        "en": "Gold: {0}   Extra slots: {1}",
-        "ja": "金貨：{0}　追加枠：{1}",
-        "be": "Золата: {0}   Дадатковых месцаў: {1}",
-        "pl": "Złoto: {0}   Dodatkowe miejsca: {1}",
-        "ru": "Золото: {0}   Доп. слотов: {1}",
-        "uk": "Золото: {0}   Додаткових слотів: {1}"
+        "en": "Gold: {0} · Scouting bonus: {1}",
+        "ja": "金貨：{0}・偵察ボーナス：{1}",
+        "be": "Золата: {0} · Бонус разведкі: {1}",
+        "pl": "Złoto: {0} · Premia zwiadu: {1}",
+        "ru": "Золото: {0} · Прибавка к запасу: {1}",
+        "uk": "Золото: {0} · Додатковий запас: {1}"
       }
     },
     {
@@ -5404,12 +5404,12 @@
       "original": "Кота відпущено",
       "context": "scenes/menu-and-campaign.js:388",
       "translations": {
-        "en": "Cat dismissed",
+        "en": "Ally dismissed",
         "ja": "仲間を解雇した",
-        "be": "Кот адпушчаны",
-        "pl": "Kot zwolniony",
-        "ru": "Кот отпущен",
-        "uk": "Кота відпущено"
+        "be": "Саюзнік пакінуў атрад",
+        "pl": "Sojusznik opuścił oddział",
+        "ru": "Союзник покинул отряд",
+        "uk": "Союзник залишив загін"
       }
     },
     {
@@ -6773,15 +6773,15 @@
     {
       "key": "wing.title",
       "scope": "game",
-      "original": "Assemble the wing",
+      "original": "Choose your heroes",
       "context": "",
       "translations": {
-        "en": "Assemble the wing",
-        "ja": "翼の編成",
-        "be": "Збяры крыло",
-        "pl": "Sformuj skrzydło",
-        "ru": "Собери крыло",
-        "uk": "Збери крило"
+        "en": "Choose your heroes",
+        "ja": "仲間を選ぶ",
+        "be": "Выберы герояў",
+        "pl": "Wybierz bohaterów",
+        "ru": "Выбери героев",
+        "uk": "Обери героїв"
       }
     },
     {
@@ -6829,29 +6829,29 @@
     {
       "key": "wing.third",
       "scope": "game",
-      "original": "Wing III",
+      "original": "Third hero",
       "context": "",
       "translations": {
-        "en": "Wing III",
-        "ja": "翼 III",
-        "be": "Крыло III",
-        "pl": "Skrzydło III",
-        "ru": "Крыло III",
-        "uk": "Крило III"
+        "en": "Third hero",
+        "ja": "3人目",
+        "be": "Трэці герой",
+        "pl": "Trzeci bohater",
+        "ru": "Третий герой",
+        "uk": "Третій герой"
       }
     },
     {
       "key": "wing.fourth",
       "scope": "game",
-      "original": "Wing IV",
+      "original": "Fourth hero",
       "context": "",
       "translations": {
-        "en": "Wing IV",
-        "ja": "翼 IV",
-        "be": "Крыло IV",
-        "pl": "Skrzydło IV",
-        "ru": "Крыло IV",
-        "uk": "Крило IV"
+        "en": "Fourth hero",
+        "ja": "4人目",
+        "be": "Чацвёрты герой",
+        "pl": "Czwarty bohater",
+        "ru": "Четвёртый герой",
+        "uk": "Четвертий герой"
       }
     },
     {
@@ -6885,15 +6885,15 @@
     {
       "key": "wing.choose",
       "scope": "game",
-      "original": "Choose class: {0}",
+      "original": "Choose a hero · {0}",
       "context": "",
       "translations": {
-        "en": "Choose class: {0}",
-        "ja": "クラスを選択: {0}",
-        "be": "Выберы клас: {0}",
-        "pl": "Wybierz klasę: {0}",
-        "ru": "Выбери класс: {0}",
-        "uk": "Обери клас: {0}"
+        "en": "Choose a hero · {0}",
+        "ja": "仲間を選ぶ・{0}",
+        "be": "Выбар героя · {0}",
+        "pl": "Wybór bohatera · {0}",
+        "ru": "Выбор героя · {0}",
+        "uk": "Вибір героя · {0}"
       }
     },
     {
@@ -7916,6 +7916,48 @@
         "pl": "Brak poznanych zdolności w tej kategorii",
         "ru": "В этой категории пока нет изученных способностей",
         "uk": "У цій категорії ще немає вивчених здібностей"
+      }
+    },
+    {
+      "key": "ui.compareGear",
+      "scope": "game",
+      "original": "Compared with {0}",
+      "context": "",
+      "translations": {
+        "en": "Compared with {0}",
+        "ja": "{0} との比較",
+        "be": "У параўнанні з {0}",
+        "pl": "W porównaniu z {0}",
+        "ru": "В сравнении с {0}",
+        "uk": "Порівняно з {0}"
+      }
+    },
+    {
+      "key": "ui.cursedEquipment",
+      "scope": "game",
+      "original": "Both equipment slots are bound by curses.",
+      "context": "",
+      "translations": {
+        "en": "Both equipment slots are bound by curses.",
+        "ja": "両方の装備枠が呪いで固定されています。",
+        "be": "Абедзве ячэйкі заблакаваныя праклёнамі.",
+        "pl": "Oba miejsca blokują klątwy.",
+        "ru": "Проклятия удерживают оба надетых предмета.",
+        "uk": "Прокляття утримують обидва вдягнуті предмети."
+      }
+    },
+    {
+      "key": "ui.noSavedJourney",
+      "scope": "game",
+      "original": "No expedition in progress.",
+      "context": "",
+      "translations": {
+        "en": "No expedition in progress.",
+        "ja": "進行中の遠征はありません。",
+        "be": "Актыўных экспедыцый няма.",
+        "pl": "Żadna wyprawa nie jest w toku.",
+        "ru": "Нет начатой экспедиции.",
+        "uk": "Немає розпочатої експедиції."
       }
     },
     {

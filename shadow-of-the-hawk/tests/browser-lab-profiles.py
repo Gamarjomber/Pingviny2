@@ -28,7 +28,9 @@ def enter_game(page):
     page.locator("[data-ui=endless]").click()
     page.wait_for_function("__game.scene.isActive('EndlessWing')")
     page.wait_for_timeout(650)
-    page.mouse.click(1648,975)
+    start=page.locator("[data-wing-start]")
+    if start.count(): start.click()
+    else: page.mouse.click(1648,975)
     page.wait_for_function("__game.scene.isActive('Endless')&&__game.scene.getScene('Endless').sim?.time>0", timeout=35000)
 
 def button(root, name):

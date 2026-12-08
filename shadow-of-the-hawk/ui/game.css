@@ -149,7 +149,7 @@ body:has(#panel:not(.hidden)) #chainbar{max-width:calc(100vw - 505px);}
     min-height:26px;
     margin-bottom:4px;
     font-size:10px}
-body:not(.sandbox) #panel,body:not(.sandbox) #help {
+body:not(.sandbox) #panel:not(.dev-campaign),body:not(.sandbox) #help {
     display:none!important}
 body:not(.sandbox):not(.loc) #chainbar {
     display:none}

@@ -353,7 +353,7 @@ function spawnHitParticles(e, t, n) {
     const flash=(key,x,y,size,ms,angle=0,alpha=.85,flipX=false,contact=false)=>{
         if(hitActive>=48 || !e.textures.exists('vfx_'+key+'_0') || !reserve())return;
         hitActive++;
-        const clip=VFX_CLIPS[key],start=contact?(clip?.peak??.18):clip?.smooth?0:(['hit','control','cleave','holy','blood','crit','dagger','quickdraw','shield'].includes(key)?.14:0);
+        const clip=VFX_CLIPS[key],start=contact?(clip?.peak??.18):clip?.smooth?0:(['hit','control','cleave','holy','crit','dagger','quickdraw','shield'].includes(key)?.14:0);
         if(clip?.smooth&&!contact){ms=Math.min(1100,Math.max(ms,clip.ms*.60));alpha=1;}
         const v=e.cameras?.main?.worldView;if(v?.width>0&&(x<v.x-size||x>v.right+size||y<v.y-size||y>v.bottom+size)){hitActive--;active--;return;}
         const img=applyVfxSprite(e.add.image(x,y,vfxFrame(key,clip?.smooth&&!contact?vfxPresentationPhase(key,0):start)).setDepth(13).setRotation(angle).setAlpha(alpha),key,size,size);

@@ -1,14 +1,14 @@
 // Шкала EXP і меню прокачки. Шкала копить досвід із запасом на кілька рівнів;
 // меню відкривається кнопкою, клавішею L або само, коли шкала повна. Бій на паузі, поки меню відкрите.
 var PERK_UI = Object.freeze({
-    title:{en:'Squad upgrades',uk:'Прокачка загону',ru:'Прокачка отряда'},
+    title:{en:'Squad progression',uk:'Розвиток загону',ru:'Развитие отряда'},
     hint:{en:'Click a cat, then pick one of its cards. You can buy several levels while EXP lasts.',uk:'Натисніть на кота, потім оберіть одну з його карток. Можна купити кілька рівнів, поки вистачає EXP.',ru:'Нажмите на кота, затем выберите одну из его карт. Можно купить несколько уровней, пока хватает EXP.'},
     open:{en:'Upgrades (L)',uk:'Прокачка (L)',ru:'Прокачка (L)'}, close:{en:'Close (L)',uk:'Закрити (L)',ru:'Закрыть (L)'},
     leader:{en:'Leader',uk:'Лідер',ru:'Лидер'},
-    style:{en:'AA style',uk:'Стиль АА',ru:'Стиль АА'}, aa:{en:'AA upgrade',uk:'Посилення АА',ru:'Усиление АА'},
-    perk:{en:'Buff',uk:'Баф',ru:'Бафф'}, key:{en:'KEY',uk:'КЛЮЧОВИЙ',ru:'КЛЮЧЕВОЙ'},
+    style:{en:'Attack styles',uk:'Стилі атак',ru:'Стили атак'}, aa:{en:'Attack upgrades',uk:'Посилення атак',ru:'Усиление атак'},
+    perk:{en:'Bonuses',uk:'Бонуси',ru:'Бонусы'}, key:{en:'Keystones',uk:'Ключові',ru:'Ключевые'},
     rank:{en:'Rank',uk:'Ранг',ru:'Ранг'}, cost:{en:'Price',uk:'Ціна',ru:'Цена'},
-    banish:{en:'Banish',uk:'Вигнати',ru:'Изгнать'}, reroll:{en:'Reroll',uk:'Перекинути',ru:'Перебросить'},
+    banish:{en:'Exclude',uk:'Виключити',ru:'Исключить'}, reroll:{en:'Refresh choices',uk:'Оновити вибір',ru:'Обновить выбор'},
     safe:{en:'Safe zone: rerolls {0}, banishes {1}',uk:'Сейф-зона: перекидань {0}, вигнань {1}',ru:'Сейф-зона: перебросов {0}, изгнаний {1}'},
     unsafe:{en:'Reroll and banish are free in safe zones.',uk:'Перекинути й вигнати можна безкоштовно в сейф-зонах.',ru:'Перебросить и изгнать можно бесплатно в сейф-зонах.'},
     anywhere:{en:'Debug: reroll/banish anywhere',uk:'Відлагодження: reroll/banish будь-де',ru:'Отладка: reroll/banish везде'},
@@ -125,7 +125,25 @@ function installMasteryPanel(scene){
         tile.setAttribute('aria-label',lootItemName(item));
         if (item.up) tile.append(cx('small','lvl-item-up','+'+item.up));
         if (item.curse) tile.append(cx('small','lvl-item-lock','🔒'));
-        efbBindTooltip(tile,()=>lootItemCard(item));
+        efbBindTooltip(tile,()=>{
+            const tip=lootItemCard(item);
+            if(owner||!selected||!lootCompatible(selected,item))return tip;
+            const key=scene.sim.loot.pickSlot(selected);
+            if(!key){tip.append(cx('p','efb-gear-compare',tr('ui.cursedEquipment')));return tip;}
+            const equipped=selected.gear?.[key];
+            if(!equipped)return tip;
+            const before=lootItemStats(equipped),after=lootItemStats(item);
+            const changes=[...new Set([...Object.keys(before),...Object.keys(after)])].flatMap(stat=>{
+                const delta=(after[stat]??0)-(before[stat]??0);
+                return Math.abs(delta)<.00001?[]:[cx('span',delta>0?'gain':'loss',LT('stat.'+stat)+' '+efbStatBonus(stat,delta))];
+            });
+            if(changes.length){
+                const compare=cx('section','efb-gear-compare');
+                compare.append(cx('strong','',tr('ui.compareGear',lootItemName(equipped))),...changes);
+                tip.append(compare);
+            }
+            return tip;
+        });
         tile.draggable=!owner||(!item.curse&&item.tier!=='common');
         if (tile.draggable) {
             tile.ondragstart=event=>{dragItem=item;hideTip();event.dataTransfer.setData('text/plain',String(item.uid));event.dataTransfer.effectAllowed='move';};
@@ -286,7 +304,7 @@ function installMasteryPanel(scene){
         col.append(foot);return col;
     };
     const statsColumn=u=>{
-        const col=cx('section','lvl-stats');col.append(cx('h3','',LT('statsTitle')));
+        const col=cx('section','lvl-stats');col.setAttribute('aria-label',LT('statsTitle'));
         const table=cx('table','efb-stat-table');
         const head=cx('thead'),titles=cx('tr');
         for(const name of ['',efbCardLabel('now'),efbCardLabel('gear'),efbCardLabel('level')])titles.append(cx('th','',name));

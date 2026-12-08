@@ -97,6 +97,7 @@ var LocationScene = class extends PhaserEngine.Scene {
         this.chainBar = new ChainBar(document.getElementById(`chainbar`), this.sim.squad, t ? `knight` : (leaderChoiceDefinitions.find(choice=>choice.id===n?.leaderId)?.sprite ?? `knight`));
         this.events.once(`shutdown`, () => this.chainBar.destroy());
         installLiveReactions(this);
+        if(isDeveloperMode())installCampaignDevPanel(this);
         installCombatHud(this);
         installMasteryPanel(this);
         installLoot(this);

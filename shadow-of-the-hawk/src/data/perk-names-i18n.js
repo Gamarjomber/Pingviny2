@@ -80,8 +80,8 @@ var PERK_TAGS_I18N = {burn:['燃焼','Гарэнне','Podpalenie'], shield:['�
 var PERK_UI_I18N = {
  title:['部隊の強化','Прапампоўка атрада','Rozwój drużyny'], open:['強化 (L)','Прапампоўка (L)','Rozwój (L)'], close:['閉じる (L)','Закрыць (L)','Zamknij (L)'],
  hint:['猫を選び、カードを1枚選ぶ。EXPが続く限り何レベルでも買える。','Націсніце на ката, потым выберыце адну з яго картак. Можна купіць некалькі ўзроўняў, пакуль хапае EXP.','Kliknij kota, a potem wybierz jedną z jego kart. Możesz kupić kilka poziomów, póki starcza EXP.'],
- leader:['リーダー','Лідар','Lider'], style:['通常攻撃スタイル','Стыль АА','Styl AA'], aa:['通常攻撃強化','Узмацненне АА','Wzmocnienie AA'], perk:['バフ','Баф','Wzmocnienie'], key:['キー','КЛЮЧАВЫ','KLUCZOWY'],
- rank:['ランク','Ранг','Ranga'], cost:['代償','Кошт','Koszt'], banish:['追放','Выгнаць','Wygnaj'], reroll:['引き直し','Перакінуць','Losuj ponownie'],
+ leader:['リーダー','Лідар','Lider'], style:['攻撃スタイル','Стылі атак','Style ataku'], aa:['攻撃強化','Узмацненне атак','Ulepszenia ataku'], perk:['強化','Бонусы','Premie'], key:['要の能力','Ключавыя','Kluczowe'],
+ rank:['ランク','Ранг','Ranga'], cost:['代償','Кошт','Koszt'], banish:['除外','Выключыць','Wyklucz'], reroll:['引き直し','Абнавіць выбар','Odśwież wybór'],
  owned:['所持','Ужо ёсць','Już ma'], none:['まだない','пакуль нічога','na razie nic'], current:['標準','Стандарт','Standard'], noCards:['この猫のカードはもうない。','Для гэтага ката картак больш няма.','Dla tego kota nie ma już kart.'],
  need:['{0} EXP必要(所持{1})','Трэба {0} EXP (ёсць {1})','Potrzeba {0} EXP (masz {1})'], next:['Lv {0} → {1}: {2} EXP','Узр. {0} → {1}: {2} EXP','Poz. {0} → {1}: {2} EXP'],
  safe:['安全地帯：引き直し{0}、追放{1}','Сейф-зона: перакідванняў {0}, выгнанняў {1}','Strefa bezpieczna: losowań {0}, wygnań {1}'],

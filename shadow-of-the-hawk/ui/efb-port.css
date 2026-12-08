@@ -514,3 +514,11 @@ body:has(#efb-hud) #help{display:none}
     .ui-skin .reaction-frame.efb-portrait-dialogue{width:91px}
     .hero-dossier.efb-encyclopedia .dossier-tab .efb-portrait-face{width:56px;flex-basis:56px;height:47px}
 }
+
+.efb-gear-compare{display:flex;flex-wrap:wrap;gap:6px 12px;border-top:1px solid #6b5945;margin:12px 0 0;padding-top:9px}
+.efb-gear-compare strong{flex-basis:100%;font-size:15px}
+.efb-gear-compare .gain{color:#c3d6a5}
+.efb-gear-compare .loss{color:#e6ab9c}
+.efb-enc-empty{color:#cbbda9;padding:16px 0;margin:0}
+.efb-journal-entry{display:flex;align-items:center;gap:22px;padding:12px 18px;margin-top:18px;border:0;border-left:3px solid #b69a67;background:#2c2525;color:#eaddc4;font:inherit}
+.efb-journal-formation{display:flex;gap:6px}

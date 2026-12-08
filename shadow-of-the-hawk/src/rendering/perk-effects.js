@@ -65,7 +65,7 @@ function drawDeploySkills(g, d, units, clock, art) {
     }
 }
 // Жриця: усе процедурно (світло — золото й білий, Злодій — пурпур). Порядок: земля → дим → вири → промені → хвилі → спалахи → мітки.
-var PRIEST_FX = Object.freeze({gold:0xffe08a, white:0xfff7da, smoke:0x9c90a8, villain:0xb34bff, blood:0xc0202c});
+var PRIEST_FX = Object.freeze({gold:0xffe08a, white:0xfff7da, smoke:0x9c90a8, villain:0xb34bff});
 function drawPriestPerks(g, pp, clock, art, fxArt = art) {
     const C = PRIEST_FX;
     // Благословенна земля: тепле коло, що дихає; краї гаснуть в останню секунду.
@@ -119,8 +119,8 @@ function drawPriestPerks(g, pp, clock, art, fxArt = art) {
                 const w = (f.width ?? 12) * (1 - .6 * p);
                 g.lineStyle(w + 6, C.gold, .3 * k).lineBetween(f.x, f.y, f.x1, f.y1); g.lineStyle(w, C.white, .9 * k).lineBetween(f.x, f.y, f.x1, f.y1); break;
             }
-            case 'sacrifice': g.lineStyle(4, C.blood, .5 * k).lineBetween(f.x0, f.y0, f.x, f.y); g.lineStyle(1.6, C.gold, .95 * k).lineBetween(f.x0, f.y0, f.x, f.y); g.fillStyle(C.blood, .7 * k).fillCircle(f.x, f.y, 5 * (1 + p)); break;
-            case 'blood': for (let i = 0; i < 4; i++) g.fillStyle(C.blood, .9 * k).fillRect(Math.round(f.x - 5 + i * 3), Math.round(f.y + p * 8 + (i % 2) * 2), 1.5, 2); break;
+            case 'sacrifice': g.lineStyle(1.6, C.gold, .95 * k).lineBetween(f.x0, f.y0, f.x, f.y); break;
+
             case 'skybeam': g.fillStyle(C.white, .9 * k).fillRect(f.x - 10 * k, f.y - 200, 20 * k, 200); g.fillStyle(C.gold, .35 * k).fillEllipse(f.x, f.y, f.size * 2 * (.6 + .5 * p), f.size * 1.3 * (.6 + .5 * p)); break;
             case 'rescue': g.fillStyle(C.white, .55 * k).fillRect(f.x - 5, f.y - 60 * (1 - .3 * p), 10, 60 * (1 - .3 * p)); g.lineStyle(2, C.gold, .8 * k).strokeEllipse(f.x, f.y, 24 * (.6 + p), 14 * (.6 + p)); break;
             case 'relief': for (let i = 0; i < 3; i++) g.fillStyle(C.white, .9 * k).fillRect(Math.round(f.x - 5 + i * 5), Math.round(f.y - p * 10 - i * 2), 1.5, 1.5); break;
@@ -179,7 +179,7 @@ var HUNTER_ART = Object.freeze({
     bleed:{clip:'hunt_bleed', scale:.6}, notch:{clip:'hunt_claws', scale:.4},
     dynamite:{clip:'hunt_dynamite', px:30, ground:true}, tar:{clip:'hunt_tar', px:30, ground:true},
     prepared:{clip:'hunt_glint', scale:.7}, gift:{clip:'hunt_glint', scale:.7}, gift_hit:{clip:'hunt_intercept', scale:.4},
-    blood:{clip:'hunt_blood', scale:.7}, herbs:{clip:'hunt_herbs', scale:.8, ground:true}, horn:{clip:'hunt_horn', px:60, ground:true},
+    herbs:{clip:'hunt_herbs', scale:.8, ground:true}, horn:{clip:'hunt_horn', px:60, ground:true},
     trap_set:{clip:'hunt_rustle', scale:.45, ground:true}, trap_snap:{clip:'hunt_trap_snap', px:30, ground:true},
     claws:{clip:'hunt_claws', scale:.7, dir:true}, intercept:{clip:'hunt_intercept', scale:.6}, hide_in:{clip:'hunt_rustle', scale:.8, ground:true}
 });

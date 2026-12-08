@@ -1,5 +1,13 @@
 # Changelog
 
+## Alpha 0.85 UX and Combat Feel
+
+- Distinguish weapon contacts with short sprite flashes, contact effects, localized pose holds and directional recovery.
+- Recompose hero selection and encyclopedia navigation. Preserve portrait proportions and show equipment attribute differences against the replacement target.
+- Anchor shadows to object supports and lift scene detail in Chiaroscuro.
+- Open the three existing labs from Pause in developer mode and return to the same run.
+- Edit player-facing language across the supported locales and remove empty encyclopedia counters.
+
 ## Alpha 0.84.3 Integration readiness
 
 - Keep world grading inside the world canvas and migrate saved settings to the supported fields.

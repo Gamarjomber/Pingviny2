@@ -101,8 +101,11 @@ function installWorldGrade(scene){
         for(const shadow of scene.worldLabShadows??[])shadow.setAlpha(Math.min(1,.58*g.contact));
     };
     scene.renderWorldGrade=render;
-    render(worldGradeProfile.current());
+    const restore=()=>render(worldGradeProfile.current());
+    restore();
+    scene.events.on('wake',restore);
     scene.events.once('shutdown',()=>{
+        scene.events.off('wake',restore);
         svg.remove();canvas.style.filter='';scene.renderWorldGrade=null;scene.worldLabGrade=null;
         scene.worldLabLights=null;scene.worldLabShadows=null;
     });

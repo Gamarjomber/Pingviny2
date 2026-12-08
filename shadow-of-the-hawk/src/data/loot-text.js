@@ -199,7 +199,7 @@ var LOOT_TEXT = {
     'noGold':['Not enough gold','金貨が足りない','Не хапае золата','Za mało złota','Не хватает золота','Бракує золота'],
     'level':['Lv {0}','Lv {0}','Ур. {0}','Poz. {0}','Ур. {0}','Рів. {0}'],
     // Прокачка статів
-    'statsTitle':['Stats','ステータス','Статы','Statystyki','Статы','Стати'],
+    'statsTitle':['Attributes','能力値','Характарыстыкі','Atrybuty','Характеристики','Характеристики'],
     'statsHint':['Spend EXP on stat points: up to 5 per stat. A point is cheaper than a card but grows in price.','EXPでポイントを購入(各最大5)。カードより安いが値段は上がる。','Траціце EXP на ачкі статаў: да 5 на стат. Ачко таннейшае за картку, але даражэе.','Wydaj EXP na punkty statystyk: do 5 na statystykę. Punkt jest tańszy od karty, ale drożeje.','Тратьте EXP на очки статов: до 5 на стат. Очко дешевле карты, но дорожает.','Витрачайте EXP на очки статів: до 5 на стат. Очко дешевше за картку, але дорожчає.'],
     'statFrom':['level +{0} · points +{1} · gear +{2}','レベル+{0}・ポイント+{1}・装備+{2}','узровень +{0} · ачкі +{1} · рыштунак +{2}','poziom +{0} · punkty +{1} · sprzęt +{2}','уровень +{0} · очки +{1} · снаряжение +{2}','рівень +{0} · очки +{1} · спорядження +{2}'],
     'statPlus':['+{0} for {1} EXP','{1} EXPで+{0}','+{0} за {1} EXP','+{0} za {1} EXP','+{0} за {1} EXP','+{0} за {1} EXP'],
