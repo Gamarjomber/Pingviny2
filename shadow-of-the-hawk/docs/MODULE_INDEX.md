@@ -1,5 +1,7 @@
 # Module index · artistic integration
 
+See the [preliminary UI Freeze and Production Value Pass](UI_FREEZE.md) for accepted presentation and interaction decisions.
+
 See [build and runtime architecture](ARCHITECTURE.md) and [Alpha 0.84.3 integration guide](ALPHA_0.84.3_INTEGRATION.md). [source-order.json](../source-order.json) lists the fragments in bundle order.
 
 | Task | Configuration and registry | Runtime entry point |
