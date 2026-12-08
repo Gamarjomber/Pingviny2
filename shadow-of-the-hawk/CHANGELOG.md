@@ -1,5 +1,10 @@
 # Changelog
 
+## Production Value · World lighting
+
+- Use the revised Chiaroscuro preset for new profiles. Preserve saved world grading profiles.
+- Concentrate warm pools around their sources and make actor lighting follow the local light setting.
+
 ## Production Value · Event Direction
 
 - Add localized titles for expedition starts, first visits to territories, boss arrivals and falls, and final hero losses.

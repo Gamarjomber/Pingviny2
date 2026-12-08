@@ -13,7 +13,8 @@ function addWorldLight(scene,x,y,radius,color){
         const tex=scene.textures.createCanvas(key,64,64),ctx=tex.getContext();
         const gradient=ctx.createRadialGradient(32,32,1,32,32,32);
         gradient.addColorStop(0,'rgba(255,255,255,1)');
-        gradient.addColorStop(.46,'rgba(255,255,255,.54)');
+        gradient.addColorStop(.30,'rgba(255,255,255,.72)');
+        gradient.addColorStop(.68,'rgba(255,255,255,.18)');
         gradient.addColorStop(1,'rgba(255,255,255,0)');
         ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);tex.refresh();
     }
@@ -49,6 +50,8 @@ function addWorldLight(scene,x,y,radius,color){
 }
 function worldActorTint(scene,x,y){
     if(!scene.worldGradeEnabled)return undefined;
+    const strength=scene.worldLabGrade?.light??1;
+    if(strength===0)return undefined;
     const cell=WORLD_LIGHT_CELL;
     const bucket=scene.worldLightGrid.get(Math.floor(x/cell)*8192+Math.floor(y/cell));
     let nearest=null,influence=.13;
@@ -57,7 +60,7 @@ function worldActorTint(scene,x,y){
         if(weight>influence){nearest=light;influence=weight;}
     }
     if(!nearest)return undefined;
-    const mix=Math.round(influence*5)*.045;
+    const mix=Math.round(influence*5)*.045*strength;
     const channel=shift=>255-Math.round((255-(nearest.color>>shift&255))*mix);
     return channel(16)<<16|channel(8)<<8|channel(0);
 }
@@ -65,7 +68,7 @@ function worldActorTint(scene,x,y){
 const EFB_GRADE_PRESETS={
     RAW:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:0,contact:1},
     NATURAL:{exposure:0,contrast:1,saturation:1,temperature:0,depth:0,shadow:'#151a20',light:1,contact:1},
-    CHIAROSCURO:{exposure:.36,contrast:1.01,saturation:.95,temperature:-.08,depth:.08,shadow:'#333c4b',light:1.18,contact:1.08},
+    CHIAROSCURO:{exposure:.24,contrast:1.03,saturation:1.04,temperature:-.13,depth:.06,shadow:'#41566a',light:1.31,contact:1.06},
 };
 const EFB_GRADE_FIELDS=[
     ['exposure','Exposure (EV)',-.65,.65,.01],['contrast','Contrast',.75,1.3,.01],
@@ -73,7 +76,7 @@ const EFB_GRADE_FIELDS=[
     ['depth','Shadow depth',0,.6,.01],['light','Local light',0,2,.01],['contact','Contact shadows',0,2,.01],
 ];
 const worldGradeProfile=createLabProfile('world-grade','efb.world-grade.v1',value=>{
-    const grade={...EFB_GRADE_PRESETS.NATURAL};
+    const grade={...EFB_GRADE_PRESETS.CHIAROSCURO};
     for(const [key,,min,max] of EFB_GRADE_FIELDS)grade[key]=labNumber(value[key],min,max,grade[key]);
     if(typeof value.shadow==='string'&&/^#[0-9a-f]{6}$/i.test(value.shadow))grade.shadow=value.shadow;
     return grade;
