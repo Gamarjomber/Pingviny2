@@ -7,8 +7,8 @@ var PRIEST_PERKS = ({
     censer:{tick:.75, radius:24, heal:.5, maxClouds:4},          // heal — лікування союзника як частка шкоди тіку
     sacrifice:{kick:40},                                          // ціна — n% макс. ХП жриці; та сама кількість іде в шкоду
     blind:{delay:.5, radius:22, again:3},                         // again — не частіше одного оглушення ціль, с
-    power:{damage:5, range:220, width:12},                        // Сила світла: промінь 500% Атаки крізь ворогів
-    paths:{time:2, min:100, max:300, slow:.5, pull:80},           // Шляхи світла: вир на 2 с, pull — швидкість стягування, од./с
+    power:{damage:5, range:2000, width:24},              // Сила світла: промінь 500% Атаки крізь ворогів — на весь екран (2000), удвічі товщий
+    paths:{time:4, min:100, max:300, slow:.5, pull:80},           // Пута світла: вир на 4 с, pull — швидкість стягування, од./с
     back:{radius:50, kick:220},                                   // «Назад!»: спалах на прибутті в Deployment
     rescue:{heal:.1},                                             // Божественний порятунок: 10% ХП і назад до лідера
     dire:{hp:.5, cooldown:30, speed:220, range:170, width:14},    // Скрутне становище: хвилі світла крізь ворогів
@@ -126,11 +126,11 @@ var PriestPerks = class {
     powerBeam(u) {
         const c = PRIEST_PERKS.power, t = this.near(u.x, u.y, c.range, 1)[0]; if (!t) return false;
         const a = Math.atan2(t.y - u.y, t.x - u.x), dx = Math.cos(a), dy = Math.sin(a), dmg = this.attack(u) * c.damage;
-        for (const e of this.near(u.x, u.y, c.range + 16, 32)) {
+        for (const e of this.near(u.x, u.y, c.range + 16, 128)) {
             const ox = e.x - u.x, oy = e.y - u.y, along = ox * dx + oy * dy;
             if (along >= 0 && along <= c.range && Math.abs(ox * dy - oy * dx) <= c.width / 2 + ENEMY_DEFS[e.defId].radius) this.hit(u, e, dmg, 60, 'perk');
         }
-        this.fx('beam', u.x, u.y - 6, a, c.range, .45, {x1:u.x + dx * c.range, y1:u.y + dy * c.range - 6, width:c.width});
+        this.fx('beam', u.x, u.y - 6, a, c.range, .45, {x1:u.x + dx * c.range, y1:u.y + dy * c.range - 6, width:c.width, glow:12});
         return true;
     }
 

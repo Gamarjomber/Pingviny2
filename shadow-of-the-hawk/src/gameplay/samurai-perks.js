@@ -7,10 +7,10 @@ var SAMURAI_PERKS = ({
     clan:{gap:.5, damage:.8, crit:.2, arc:1, pad:8, scale:.67},               // стандарт: 2 косі удари, arc — півкут, рад; scale — радіус і розмір (−1/3)
     precise:{reach:1.6, width:14, scale:1.33},                                             // довжина лінії = дальність × reach
     wanderer:{delay:2.5, gap:.12, base:2, perRate:.1, scale:1.33},
-    master:{rangeMult:2, speed:260, width:12, slow:.7, slowTime:1, scale:1.33},   // scale нестандартних АА — радіус і розмір (+1/3)
+    master:{rangeMult:2, speed:260, width:12, slow:.7, slowTime:2, scale:1.33},   // scale нестандартних АА — радіус і розмір (+1/3)
     bleed:{tick:.5, time:4, perStack:.15, maxStacks:10},                       // perStack — частка Атаки за секунду на стак
     sudden:{time:5, maxStacks:5},
-    iai:{stun:1},
+    iai:{stun:2},
     mortal:{per:5},
     yokogiri:{every:40, radius:45, critEvery:.9, cut:1, kick:120},
     focus:{every:1, maxStacks:5, meditateMax:8},

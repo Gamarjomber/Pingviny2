@@ -89,7 +89,7 @@ var LOOT_ARTIFACTS = Object.freeze({
     axe:{tier:3, icon:'🪓', share:.25, targets:3},
     blood:{tier:3, icon:'🩸', lifesteal:.05},
     second:{tier:3, icon:'💨', cut:.2},
-    thorn:{tier:3, icon:'🌹', stun:.6},
+    thorn:{tier:3, icon:'🌹', stun:1.2},
     pack:{tier:4, icon:'🐾', cut:.5},
     crown:{tier:4, icon:'👑', shield:.12},
     hunt:{tier:4, icon:'🏹', damage:.2}

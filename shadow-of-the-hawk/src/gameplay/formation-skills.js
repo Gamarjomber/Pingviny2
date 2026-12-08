@@ -34,6 +34,8 @@ var ROLE_ARTS = Object.freeze({
 // Лікування жриці (було 3/10/16 — загін майже не втрачав ХП): тік святого поля, каст у фігурі, каст у ланцюжку.
 var PRIEST_HEAL = ({fieldTick:1, holdCast:5, chainCast:7});
 var RANGED_CLASS_IDS = new Set(['archer','mage','priest','gunner','bard']);
+// Увесь контроль ворогів (оглушення, сповільнення, знерухомлення) — удвічі довший (рішення власника, 0.84.x).
+var FORMATION_CC_MULT = 2;
 var LIGHT_SUSTAIN_HP = ({archer:3,gunner:3,bard:3});
 function tacticalRole(squad,u) {
     if(u===squad.leader)return 'leader';
@@ -146,7 +148,7 @@ var FormationSkills = class {
             } else if(field.kind==='trap') {
                 for(const t of field.traps??[]) if(!t.spent) {
                     const e=this.targets(t.x,t.y,10,1)[0]; if(!e)continue;
-                    t.spent=true;this.hit(owner,e,18,20);this.enemies.slow(e,.18,2);for(const m of this.targets(t.x,t.y,25,5))if(m!==e&&this.enemies.lineClear(t.x,t.y,m.x,m.y))this.control(m,.45,1.1);this.fx(owner,'snare',t.x,t.y,25);
+                    t.spent=true;this.hit(owner,e,18,20);this.enemies.slow(e,.18,2*FORMATION_CC_MULT);for(const m of this.targets(t.x,t.y,25,5))if(m!==e&&this.enemies.lineClear(t.x,t.y,m.x,m.y))this.control(m,.45,1.1);this.fx(owner,'snare',t.x,t.y,25);
                 }
             } else if(field.kind==='fire') for(const e of this.targets(field.x,field.y,field.r,10+masteryExtra(owner,'targets'))) {
                 if(this.enemies.lineClear(field.x,field.y,e.x,e.y)){this.hit(owner,e,3,0);this.enemies.burn(e);}
@@ -231,9 +233,9 @@ var FormationSkills = class {
     // Control budget: passive CC cannot indefinitely refresh another passive CC.
     control(e,mult,time,interrupt=false,kick=0,origin=null) {
         if(e.dead||this.enemies.clock<(e.roleControlReady??0))return false;
-        e.roleControlReady=this.enemies.clock+1.5;
-        if(e.slowTime<=0||mult<=e.slowMult)this.enemies.slow(e,mult,time);
-        if(interrupt&&!ENEMY_DEFS[e.defId]?.bossTier&&(e.state==='windup'||e.state==='lunge')){e.state='chase';e.stateTime=0;e.hitCd=Math.max(e.hitCd,.65);}
+        e.roleControlReady=this.enemies.clock+1.5*FORMATION_CC_MULT;
+        if(e.slowTime<=0||mult<=e.slowMult)this.enemies.slow(e,mult,time*FORMATION_CC_MULT);
+        if(interrupt&&!ENEMY_DEFS[e.defId]?.bossTier&&(e.state==='windup'||e.state==='lunge')){e.state='chase';e.stateTime=0;e.hitCd=Math.max(e.hitCd,.65*FORMATION_CC_MULT);}
         if(kick&&origin){const dx=e.x-origin.x,dy=e.y-origin.y,d=Math.hypot(dx,dy)||1;const scale=ENEMY_DEFS[e.defId]?.knockResist??1;e.kx+=dx/d*kick*scale;e.ky+=dy/d*kick*scale;}
         return true;
     }
@@ -364,8 +366,8 @@ var FormationSkills = class {
         // Separate bounded active-control window prevents several cats perma-stunning a mob.
         const repel=(mult,time,kick,cap=6)=>{for(const e of local.slice(0,cap)){
             if(e.dead||this.enemies.clock<(e.holdControlReady??0))continue;
-            e.holdControlReady=this.enemies.clock+.85;
-            this.enemies.slow(e,mult,time);
+            e.holdControlReady=this.enemies.clock+.85*FORMATION_CC_MULT;
+            this.enemies.slow(e,mult,time*FORMATION_CC_MULT);
             const def=ENEMY_DEFS[e.defId];
             if(!def?.bossTier&&(e.state==='windup'||e.state==='lunge')){e.state='chase';e.stateTime=0;e.hitCd=Math.max(e.hitCd,.65);}
             const dx=e.x-u.x,dy=e.y-u.y,d=Math.hypot(dx,dy)||1,scale=def?.knockResist??1;
@@ -376,7 +378,7 @@ var FormationSkills = class {
             case 'knight': {
                 if(!target)return false;
                 const f=this.field(u,'bastion',48,5);f.angle=Math.atan2(target.y-u.y,target.x-u.x);
-                this.shield(u,24);this.hit(u,target,10,260);this.enemies.slow(target,.2,.8);
+                this.shield(u,24);this.hit(u,target,10,260);this.enemies.slow(target,.2,.8*FORMATION_CC_MULT);
                 for(const e of enemies.filter(e=>e!==target).slice(0,5))if(Math.abs(wrapAngle(Math.atan2(e.y-u.y,e.x-u.x)-f.angle))<.9)this.control(e,.25,1.2,true,220,u);
                 if(pressure){this.control(target,.25,1,true,125,u);repel(.25,1.2,280); }
                 this.fx(u,'guardArc',u.x,u.y,38,target.x,target.y,.55);return true;
@@ -391,7 +393,7 @@ var FormationSkills = class {
             }
             case 'swordsman': {
                 const e=(pressure?local.find(e=>e.state==='windup'||e.state==='lunge')??target:null)??enemies.find(e=>e.state==='windup'||e.state==='lunge'||e.slowTime>0&&e.slowMult<=.5)??(target&&Math.hypot(target.x-u.x,target.y-u.y)<=38?target:null);if(!e)return false;
-                this.hit(u,e,27,45); if(!e.dead){if(!ENEMY_DEFS[e.defId]?.bossTier&&(e.state==='windup'||e.state==='lunge')){e.state='chase';e.stateTime=0;e.hitCd=Math.max(e.hitCd,.65);}this.enemies.slow(e,.4,.8);}
+                this.hit(u,e,27,45); if(!e.dead){if(!ENEMY_DEFS[e.defId]?.bossTier&&(e.state==='windup'||e.state==='lunge')){e.state='chase';e.stateTime=0;e.hitCd=Math.max(e.hitCd,.65*FORMATION_CC_MULT);}this.enemies.slow(e,.4,.8*FORMATION_CC_MULT);}
                 for(const m of this.targets(e.x,e.y,32,6+masteryExtra(u,'targets')))if(m!==e&&this.enemies.lineClear(u.x,u.y,m.x,m.y)){this.hit(u,m,12,65);this.control(m,.55,.7,true);}
                 if(pressure){for(const m of local.filter(m=>m!==e).slice(0,3))this.hit(u,m,12,90);repel(.45,1,100,5);this.shield(u,10);}
                 u.holdAim=Math.atan2(e.y-u.y,e.x-u.x);this.fx(u,'cross',u.x,u.y,52,e.x,e.y,.65);return true;
@@ -524,7 +526,7 @@ var FormationSkills = class {
             }
             case 'archer': {
                 this.combat.markTarget(u,target);
-                for (const e of this.targets(target.x,target.y,34,6).filter(e=>this.enemies.lineClear(u.x,u.y,e.x,e.y))) { this.hit(u,e,12,65); this.enemies.slow(e,.28,2); this.fx(u,'volley',u.x,u.y,26,e.x,e.y,.55);this.fx(u,'arrow',u.x,u.y,8,e.x,e.y); }
+                for (const e of this.targets(target.x,target.y,34,6).filter(e=>this.enemies.lineClear(u.x,u.y,e.x,e.y))) { this.hit(u,e,12,65); this.enemies.slow(e,.28,2*FORMATION_CC_MULT); this.fx(u,'volley',u.x,u.y,26,e.x,e.y,.55);this.fx(u,'arrow',u.x,u.y,8,e.x,e.y); }
                 this.fx(u,'snare',target.x,target.y,34);
                 break;
             }
@@ -549,7 +551,7 @@ var FormationSkills = class {
             }
             case 'bard':
                 this.rally(u.x,u.y,radius,4);
-                for (const e of enemies.slice(0,4)) this.enemies.slow(e,.72,1.5);
+                for (const e of enemies.slice(0,4)) this.enemies.slow(e,.72,1.5*FORMATION_CC_MULT);
                 this.fx(u,'song',u.x,u.y,radius);for(const a of allies.filter(a=>a!==u).slice(0,8))this.fx(u,'bardBurst',a.x,a.y,18);break;
         }
         }

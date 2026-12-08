@@ -29,11 +29,11 @@ for(const cls of ['knight','warrior','swordsman','rogue']){
         assert(plain.filter(e=>e.crit).every(e=>e.amount>plainMax),JSON.stringify(plain.map(e=>[e.crit,e.amount])));
     });
 }
-test('every perk card has an icon cell inside the 9×6 atlas',()=>{
+test('every perk card has an icon cell inside the 9×25 atlas',()=>{
     const src=fs.readFileSync(path.join(__dirname,'../src/gameplay/perks-data.js'),'utf8');
     const block=src.match(/var PERK_ICONS = Object\.freeze\(\{([\s\S]*?)\}\);/)[1];
     const icons=Object.fromEntries([...block.matchAll(/'([^']+)':(\d+)/g)].map(m=>[m[1],Number(m[2])]));
-    for(const id of Object.keys(PERK_BY_ID)){assert(icons[id]>=1&&icons[id]<=54,id);}
+    for(const id of Object.keys(PERK_BY_ID)){assert(icons[id]>=1&&icons[id]<=225,id);}
     for(const id of Object.keys(icons))assert(PERK_BY_ID[id],'unknown perk '+id);
     assert(fs.existsSync(path.join(__dirname,'../assets/ui/skill-icons.png')));
 });

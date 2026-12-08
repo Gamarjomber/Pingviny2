@@ -1,0 +1,457 @@
+{
+ "frames": [
+  {
+   "filename": "horn 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 1",
+   "frame": {
+    "x": 92,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 2",
+   "frame": {
+    "x": 184,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 3",
+   "frame": {
+    "x": 276,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 4",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 5",
+   "frame": {
+    "x": 92,
+    "y": 72,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 6",
+   "frame": {
+    "x": 184,
+    "y": 72,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 7",
+   "frame": {
+    "x": 276,
+    "y": 72,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 8",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 9",
+   "frame": {
+    "x": 92,
+    "y": 144,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 10",
+   "frame": {
+    "x": 184,
+    "y": 144,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 11",
+   "frame": {
+    "x": 276,
+    "y": 144,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 12",
+   "frame": {
+    "x": 0,
+    "y": 216,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 13",
+   "frame": {
+    "x": 92,
+    "y": 216,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 14",
+   "frame": {
+    "x": 184,
+    "y": 216,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 15",
+   "frame": {
+    "x": 276,
+    "y": 216,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 16",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 17",
+   "frame": {
+    "x": 92,
+    "y": 288,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  },
+  {
+   "filename": "horn 18",
+   "frame": {
+    "x": 184,
+    "y": 288,
+    "w": 92,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 72
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "horn.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 368,
+   "h": 360
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "horn",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "saga/horn",
+   "name": "Saga war horn",
+   "fps": 30,
+   "loop": false,
+   "frames": 19,
+   "frameSize": [
+    92,
+    72
+   ],
+   "pivot": [
+    12,
+    36
+   ],
+   "columns": 4
+  }
+ }
+}

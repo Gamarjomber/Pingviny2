@@ -190,7 +190,7 @@ var WarriorSystem = class {
         art.hit.add(e.id);
         const {cls,def,owner}=art;
         this.enemies.hurt(e,rollDamage(def.damage,this.squad,this.rng,owner),p.x,p.y,cls==='warrior'?230:cls==='swordsman'?100:cls==='mage'?155:0,'leaderArt',{id:owner.id,x:p.x,y:p.y,detached:false,classId:cls},LAST_DAMAGE_ROLL_CRIT);
-        if(cls==='archer'&&!e.dead)this.enemies.slow(e,.18,1.8);
+        if(cls==='archer'&&!e.dead)this.enemies.slow(e,.18,3.6);
         if(cls==='mage'&&!e.dead)this.enemies.burn(e);
         if(['warrior','swordsman','mage'].includes(cls)&&!e.dead)this.skills.control(e,.55,.8,true);
         if(!art.credited){art.credited=true;this.skills.lightSustain(owner);this.bus.emit('abilityUseful',{count:1,x:p.x,y:p.y,classId:cls});}
@@ -356,7 +356,7 @@ var WarriorSystem = class {
     }
     slashRange(hero = this.squad.leader) {
         const cfg = this.squad.cfg;
-        return Math.min(cfg.warriorWaveRange, Math.max(26, cfg.warriorWaveLength)) * masteryMultiplier(hero, 'range');
+        return Math.min(cfg.warriorWaveRange, Math.max(26, cfg.warriorWaveLength)) * meleeReachScale('warrior') * masteryMultiplier(hero, 'range');
     }
     updateAnimatedSlash(dt) {
         const hero=this.squad.leader;

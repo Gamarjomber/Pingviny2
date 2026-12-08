@@ -166,7 +166,9 @@ var Simulation = class {
         const now = this.enemies.clock, c = MELEE_LIFESTEAL;
         if (!(c.pct > 0) || now < (u.lifestealReady ?? 0) || u.hp >= u.maxHp) return;
         u.lifestealReady = now + c.cd;
-        const amount = e.amount * c.pct / 100;
+        // cap — межа фактично відновленого ХП за раз (після множників лікування).
+        const healMult = healMultOf(u) * (q.loot?.enabled ? q.loot.boons?.healMult(u) ?? 1 : 1);
+        const amount = c.cap > 0 ? Math.min(e.amount * c.pct / 100, c.cap / Math.max(1e-6, healMult)) : e.amount * c.pct / 100;
         if (u === q.leader) q.healLeader(amount, u); else q.healUnit(u, amount, u);
     }
     scaleEnemy(m) {

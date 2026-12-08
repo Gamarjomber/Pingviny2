@@ -1,7 +1,7 @@
 // Рантайм бафів і стилів АА (дані — gameplay/perks-data.js, видача — gameplay/mastery.js).
 // Системи гри викликають короткі хуки sim.perks.*; без карток усі хуки нейтральні.
 // Маг — gameplay/mage-perks.js, паладин — gameplay/knight-perks.js, самурай — gameplay/samurai-perks.js, розбійниця — gameplay/rogue-perks.js,
-// жриця — gameplay/priest-perks.js, мушкетерка — gameplay/gunner-perks.js, воїн — gameplay/warrior-perks.js, мисливець — gameplay/hunter-perks.js.
+// жриця — gameplay/priest-perks.js, мушкетерка — gameplay/gunner-perks.js, воїн — gameplay/warrior-perks.js, мисливець — gameplay/hunter-perks.js, скальд — gameplay/skald-perks.js.
 
 // Бонуси, що йдуть через masteryValue(u,key) → formationStats. Тимчасові бафи (гнів, «Я захищу!») — і без карток у самого кота.
 function perkMasteryBonus(u,key){
@@ -38,6 +38,7 @@ function perkMasteryBonus(u,key){
             v+=hunterThrillRate(u);                                 // Мисливський азарт (мисливець)
             if((u.herbsLeft??0)>0)v+=HUNTER_PERKS.herbs.rate;         // Польові трави (мисливець)
             if((u.hornLeft??0)>0)v+=HUNTER_PERKS.horn.rate;           // Мисливський ріг (мисливець)
+            if((u.skaldHornLeft??0)>0)v+=SKALD_PERKS.horn.rate;       // Бойовий ріг (скальд): позаду в ланцюгу
             break;
     }
     return v;
@@ -57,6 +58,7 @@ var PerkSystem = class {
         this.gunner=new GunnerPerks(this);
         this.warrior=new WarriorPerks(this);
         this.hunter=new HunterPerks(this);
+        this.skald=new SkaldPerks(this);
         this.deploy=new DeploySkills(this);                     // Deploy-скіли всіх класів (gameplay/deploy-skills.js)
         this.bus.on('damage',e=>{if(e.kind==='enemy'&&e.lethal)this.onKill(e);});
     }
@@ -67,7 +69,7 @@ var PerkSystem = class {
     hit(owner,e,amount,kick=0,source='perk'){if(!e||e.dead||!(amount>0))return 0;return this.enemies.hurt(e,rollDamage(amount,this.squad,this.sim.rng,owner),owner?.x??e.x,owner?.y??e.y,kick,source,owner?attackOrigin(owner):null,LAST_DAMAGE_ROLL_CRIT)??0;}
     near(x,y,r,n=24){return this.combat.nearestEnemies(x,y,r,n);}
     fx(u,kind,x,y,r,tx=x,ty=y,life=.5){this.skills.fx(u,kind,x,y,r,tx,ty,life);}
-    clear(){this.grounds.length=0;this.pillars.length=0;this.waves.length=0;this.mage.clear();this.knight.clear();this.samurai.clear();this.rogue.clear();this.priest.clear();this.gunner.clear();this.warrior.clear();this.hunter.clear();this.deploy.clear();}
+    clear(){this.grounds.length=0;this.pillars.length=0;this.waves.length=0;this.mage.clear();this.knight.clear();this.samurai.clear();this.rogue.clear();this.priest.clear();this.gunner.clear();this.warrior.clear();this.hunter.clear();this.skald.clear();this.deploy.clear();}
     onPicked(u,id){this.fx(u,'perkLevel',u.x,u.y,18,u.x,u.y,.8);}
     // ─────────── стилі АА ───────────
     // Без базового циклу анімації: маг під даром фенікса.
@@ -90,6 +92,7 @@ var PerkSystem = class {
         if(u.classId==='gunner')return this.gunner.basicAttack(u,attack,stats);
         if(u.classId==='warrior')return this.warrior.basicAttack(u,attack,stats);
         if(u.classId==='archer')return this.hunter.basicAttack(u,attack,stats);
+        if(u.classId==='bard')return this.skald.basicAttack(u,attack,stats);
         return false;
     }
     // Множник шкоди й відкидання звичайної АА (булава, куля) — зараз без змін.
@@ -97,10 +100,10 @@ var PerkSystem = class {
     onBasicHit(u,e){if(u.classId==='mage')this.mage.onAAHit(u,e);if(u.classId==='knight')this.knight.onAAHit(u,e);}
     stun(e,t){if(e.dead)return;this.enemies.slow(e,.05,t);if(!ENEMY_DEFS[e.defId]?.bossTier&&(e.state==='windup'||e.state==='lunge')){e.state='chase';e.stateTime=0;e.hitCd=Math.max(e.hitCd,t);}}
     // ─────────── шкода по ворогах ───────────
-    enemyDamageMult(e,attacker,source){return this.mage.enemyDamageMult(e,attacker)*this.knight.enemyDamageMult(e)*this.samurai.enemyDamageMult(attacker,source)*this.deploy.enemyDamageMult(e,attacker)*this.warrior.enemyDamageMult(e,attacker,source)*this.hunter.enemyDamageMult(e,attacker,source);}
+    enemyDamageMult(e,attacker,source){return this.mage.enemyDamageMult(e,attacker)*this.knight.enemyDamageMult(e)*this.samurai.enemyDamageMult(attacker,source)*this.deploy.enemyDamageMult(e,attacker)*this.warrior.enemyDamageMult(e,attacker,source)*this.hunter.enemyDamageMult(e,attacker,source)*this.skald.enemyDamageMult(e,attacker,source);}
     // ─────────── снаряди, вбивства ───────────
     onProjectile(p,u){}
-    onProjectileHit(p,e){const u=p.sourceUnit;if(u?.classId==='mage')this.mage.onAAHit(u,e);if(u?.classId==='knight'&&p.visual==='hammer')this.knight.onHammerHit(u,e);this.warrior.onProjectileHit(p,e);this.deploy.onProjectileHit(p,e);if(p.sourceClass==='archer'&&p.sourceUnit)this.hunter.onArrowHit(p.sourceUnit,e,p);}
+    onProjectileHit(p,e){const u=p.sourceUnit;if(u?.classId==='mage')this.mage.onAAHit(u,e);if(u?.classId==='knight'&&p.visual==='hammer')this.knight.onHammerHit(u,e);this.warrior.onProjectileHit(p,e);this.deploy.onProjectileHit(p,e);if(p.sourceClass==='archer'&&p.sourceUnit)this.hunter.onArrowHit(p.sourceUnit,e,p);if(p.sourceClass==='bard'&&p.sourceUnit)this.skald.onNoteHit(p.sourceUnit,e,p);}
     onEnemyKilled(e){this.mage.onEnemyKilled(e);this.rogue.onEnemyKilled(e);this.hunter.onEnemyKilled(e);}
     onKill(e){this.mage.onKill(e);this.samurai.onKill(e);this.rogue.onKill(e);this.gunner.onKill(e);}
     onCrit(u){this.mage.onCrit(u);}
@@ -113,11 +116,12 @@ var PerkSystem = class {
         d=this.knight.incoming(u,d,source);if(d<=0)return 0;
         d=this.samurai.incoming(u,d);if(d<=0)return 0;
         d=this.warrior.incoming(u,d);if(d<=0)return 0;
+        d=this.skald.incoming(u,d,ax,ay,source);if(d<=0)return 0;
         return d;
     }
     // Множник вхідної шкоди від карток (без побічних дій) — для показу стату Defence у досьє.
-    incomingMult(u){return this.warrior.hardenMult(u);}
-    afterDamaged(u,dealt,ax,ay,source){if(dealt>0){this.knight.afterDamaged(u,dealt);this.samurai.afterDamaged(u,dealt);this.deploy.afterDamaged(u);}}
+    incomingMult(u){return this.warrior.hardenMult(u)*this.skald.incomingMult(u);}
+    afterDamaged(u,dealt,ax,ay,source){if(dealt>0){this.skald.afterDamaged(u,dealt,ax,ay,source);this.knight.afterDamaged(u,dealt);this.samurai.afterDamaged(u,dealt);this.deploy.afterDamaged(u);}}
     // Де малювати кота замість його позиції (Блискавичний удар самурая із загону).
     viewOverride(u){return this.samurai.viewOverride(u)??this.rogue.viewOverride(u)??this.gunner.viewOverride(u);}
     // Частка шкоди лідера, яку бере охоронець (chain[0]) — за замовчуванням 0.
@@ -142,7 +146,7 @@ var PerkSystem = class {
     }
     // ─────────── щокадрове оновлення ───────────
     update(dt){
-        this.updateGrounds(dt);this.mage.update(dt);this.knight.update(dt);this.samurai.update(dt);this.rogue.update(dt);this.priest.update(dt);this.gunner.update(dt);this.warrior.update(dt);this.hunter.update(dt);this.deploy.update(dt);
+        this.updateGrounds(dt);this.mage.update(dt);this.knight.update(dt);this.samurai.update(dt);this.rogue.update(dt);this.priest.update(dt);this.gunner.update(dt);this.warrior.update(dt);this.hunter.update(dt);this.skald.update(dt);this.deploy.update(dt);
     }
     updateGrounds(dt){
         for(const g of this.grounds){

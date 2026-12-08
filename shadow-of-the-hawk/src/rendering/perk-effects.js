@@ -17,7 +17,7 @@ var ORB_FLIGHT_LENGTH = 34;
 var ROGUE_BOMB_ART = Object.freeze({poison:'bomb_green', frag:'bomb_blue', napalm:'bomb_red'});
 var ROGUE_BOMB_ART_SCALE = .7;
 // Серп тіні (стоковий слеш rogue_sickle, пік — повний півмісяць) і склянка (стокове зілля rogue_vial): масштаб від натурального кадру.
-var ROGUE_SICKLE_ART_SCALE = .32, ROGUE_VIAL_ART_SCALE = .8;
+var ROGUE_SICKLE_ART_SCALE = .48, ROGUE_VIAL_ART_SCALE = .8;
 function vfxLoopPhase(key, clock) { const ms = VFX_CLIPS[key]?.ms ?? 1000; return ((clock % ms) + ms) % ms / ms; }
 function drawPerkEffects(g, perks, fieldsArt, fxArt = fieldsArt) {
     if (!perks) return;
@@ -35,6 +35,7 @@ function drawPerkEffects(g, perks, fieldsArt, fxArt = fieldsArt) {
     if (perks.gunner) drawGunnerPerks(g, perks.gunner, clock, fxArt);
     if (perks.warrior) drawWarriorPerks(g, perks.warrior, perks.combat.projectiles, clock, fxArt);
     if (perks.hunter) drawHunterPerks(g, perks.hunter, clock, fieldsArt, fxArt);
+    if (perks.skald) drawSkaldPerks(g, perks.skald, clock, fieldsArt, fxArt);
     if (perks.deploy) drawDeploySkills(g, perks.deploy, perks.units, clock, fieldsArt);
 }
 // Deploy-скіли (gameplay/deploy-skills.js), процедурно: вогнище мага, коло самурая, світлова мережа жриці,
@@ -117,7 +118,7 @@ function drawPriestPerks(g, pp, clock, art, fxArt = art) {
             case 'back': g.lineStyle(3, C.gold, .8 * k).strokeEllipse(f.x, f.y, f.size * 2 * (.3 + .9 * p), f.size * 1.3 * (.3 + .9 * p)); g.fillStyle(C.white, .35 * k).fillEllipse(f.x, f.y, f.size * (.6 + p), f.size * .65 * (.6 + p)); break;
             case 'beam': {
                 const w = (f.width ?? 12) * (1 - .6 * p);
-                g.lineStyle(w + 6, C.gold, .3 * k).lineBetween(f.x, f.y, f.x1, f.y1); g.lineStyle(w, C.white, .9 * k).lineBetween(f.x, f.y, f.x1, f.y1); break;
+                g.lineStyle(w + (f.glow ?? 6), C.gold, .3 * k).lineBetween(f.x, f.y, f.x1, f.y1); g.lineStyle(w, C.white, .9 * k).lineBetween(f.x, f.y, f.x1, f.y1); break;
             }
             case 'sacrifice': g.lineStyle(4, C.blood, .5 * k).lineBetween(f.x0, f.y0, f.x, f.y); g.lineStyle(1.6, C.gold, .95 * k).lineBetween(f.x0, f.y0, f.x, f.y); g.fillStyle(C.blood, .7 * k).fillCircle(f.x, f.y, 5 * (1 + p)); break;
             case 'blood': for (let i = 0; i < 4; i++) g.fillStyle(C.blood, .9 * k).fillRect(Math.round(f.x - 5 + i * 3), Math.round(f.y + p * 8 + (i % 2) * 2), 1.5, 2); break;
@@ -249,6 +250,74 @@ function drawHunterPerks(g, hp, clock, art, fxArt = art) {
         const sc = v.px ? f.size / v.px : v.scale * hs, ang = v.dir ? f.angle ?? 0 : 0;
         if (!stampVfxScaled(v.ground ? art : fxArt, v.clip, x, y, ang, sc, 1, Math.min(.999, phase), v.dir && Math.cos(ang) < 0)) {
             const k = 1 - phase; g.lineStyle(2, 0xffb547, .7 * k).strokeCircle(x, y, (f.size ?? 12) * (1.2 - .6 * k));
+        }
+    }
+}
+// Скальд «Сагописець»: арт pixelfx (saga_*, assets/vfx/pixelfx_hawk; код ефектів — ../pixelfx/src/fx/saga/*).
+// SKALD_ART_CLIPS: ключ ефекту SkaldPerks.fxList (і постійних петель) → кліп saga_<...> (рядок JSON — його читає тест).
+var SKALD_ART_CLIPS = {"carve":"carve","reap":"reap","galdr_break":"galdr_break","horn":"horn","oath_kept":"oath_kept","oath_broken":"oath_broken","rowers":"rowers","norns":"norns","mead":"mead","nith_plant":"nith_plant","storm_start":"storm_start","feud_hit":"feud_hit","feud_mark":"feud_hit","rune0":"rune0","rune1":"rune1","rune2":"rune2","rune3":"rune3","rune4":"rune4","doom1":"doom1","doom2":"doom2","doom3":"doom3","galdr":"galdr","feud":"feud","oath":"oath","wall":"wall","barrow":"barrow","nith":"nith","storm":"storm"};
+// Розмір: px — скільки пікселів кліпу відповідає f.size (радіус у світі); scale — × vfxHeroScale().
+// at: ground — земля під точкою, head — над головою, rune — місце строфи над скальдом.
+var SKALD_ART = Object.freeze({
+    carve:{scale:.55, at:'rune'}, reap:{scale:.8, at:'ground'}, galdr_break:{scale:.6, at:'head'}, horn:{px:60, dir:true},
+    oath_kept:{scale:.8, at:'ground'}, oath_broken:{scale:.6, at:'head'}, rowers:{scale:.8, at:'ground'}, norns:{scale:.75, at:'ground'},
+    mead:{scale:.8, at:'ground'}, nith_plant:{px:50, at:'ground'}, storm_start:{px:80, at:'ground'}, feud_hit:{scale:.55}, feud_mark:{scale:.9, at:'head'}
+});
+var SKALD_LOOP_ART = Object.freeze({rune:.55, doom:.75, galdr:.75, feud:.6, oath:.6, wall:.75, nith:.85, barrowPx:40, stormPx:80});
+function skaldClip(key) { return 'saga_' + (SKALD_ART_CLIPS[key] ?? key); }
+// Місце строфи i з n над скальдом: невелика дуга.
+function skaldRuneSpot(u, i, n) { const hs = vfxHeroScale(), k = i - (n - 1) / 2; return {x:u.x + k * 8 * hs, y:u.y - 36 * hs + Math.abs(k) * 2.5 * hs}; }
+function drawSkaldPerks(g, sk, clock, art, fxArt = art) {
+    const hs = vfxHeroScale(), L = SKALD_LOOP_ART, now = sk.clock;
+    const unitOf = id => sk.perks.units.find(a => (a.id ?? 'leader') === id);
+    const loop = (pool, key, x, y, sc, alpha, seed = 0, ang = 0) => stampVfxScaled(pool, skaldClip(key), x, y, ang, sc, alpha, vfxLoopPhase(skaldClip(key), clock + seed));
+    // Курганний спів над упалими котами
+    if (sk.perks.best('bard.barrow') > 0) for (const f of sk.squad.fallen) {
+        if (!loop(art, 'barrow', f.x, vfxGroundY(f.y), SKALD_PERKS.barrow.radius / L.barrowPx, .95, (f.id ?? 0) * 211))
+            g.lineStyle(1, 0xc25a22, .5).strokeEllipse(f.x, f.y, 80, 46);
+    }
+    // жердини Нідстангу
+    for (const p of sk.poles) {
+        const fade = Math.min(1, p.left / .5, (p.max - p.left) / .2 + .2);
+        if (!loop(art, 'nith', p.x, vfxGroundY(p.y), L.nith * hs, fade, p.x * 13))
+            g.lineStyle(2, 0x54381e, fade).lineBetween(p.x, p.y, p.x, p.y - 40);
+    }
+    // Сутінки богів: попеляста буря навколо скальда
+    for (const st of sk.storms) {
+        const u = st.owner, fade = Math.min(1, st.left / .4, (st.max - st.left) / .25 + .3);
+        if (!loop(fxArt, 'storm', u.x, vfxGroundY(u.y), SKALD_PERKS.ragnarok.radius / L.stormPx, .9 * fade, 0))
+            g.lineStyle(2, 0x8a827a, .5 * fade).strokeEllipse(u.x, u.y, 160, 92);
+    }
+    // вороги: Приреченість, руна Гальдру, Кровна помста
+    for (const e of sk.enemies.list) {
+        if (e.dead) continue;
+        if ((e.doom ?? 0) > 0 && (e.doomUntil ?? 0) > now) loop(art, 'doom' + Math.min(3, e.doom), e.x, vfxGroundY(e.y), L.doom * hs, Math.min(1, (e.doomUntil - now) / .3), (e.id ?? 0) * 97);
+        if (e.galdr) loop(art, 'galdr', e.x, vfxGroundY(e.y), L.galdr * hs, 1, (e.id ?? 0) * 71);
+        if ((e.feudUntil ?? 0) > now) loop(fxArt, 'feud', e.x, e.y - 26 * hs, L.feud * hs, Math.min(1, (e.feudUntil - now) / .3), (e.id ?? 0) * 53);
+    }
+    // коти: руни Саги над скальдом, клятви, Щитова стіна
+    const deeds = sk.activeDeeds();
+    if (deeds.length) for (const u of sk.sagaOwners()) {
+        if (u.dead) continue;
+        deeds.forEach((d, i) => { const at = skaldRuneSpot(u, i, deeds.length); if (!loop(fxArt, 'rune' + i, at.x, at.y, L.rune * hs, 1, i * 320)) g.fillStyle(0xe8913c, .9).fillRect(at.x - 1, at.y - 4, 2, 8); });
+    }
+    for (const o of sk.oaths) {
+        const a = unitOf(o.unit); if (!a) continue;
+        if (!loop(fxArt, 'oath', a.x, a.y - 30 * hs, L.oath * hs, Math.min(1, o.left / .3 + .3), 0)) g.lineStyle(1, 0xe0a63a, .9).strokeEllipse(a.x, a.y - 30 * hs, 12, 5);
+    }
+    if (sk.perks.with('bard.shieldwall').length) for (const a of sk.perks.units) if (sk.wallFor(a) > 0) loop(art, 'wall', a.x, vfxGroundY(a.y), L.wall * hs, .85, (a.id ?? 0) * 151);
+    // разові спалахи
+    for (const f of sk.fxList) {
+        const v = SKALD_ART[f.key]; if (!v) continue;
+        const clip = skaldClip(f.key), el = f.max - f.life, phase = el / ((VFX_CLIPS[clip]?.ms ?? 500) / 1000); if (phase >= 1) continue;
+        const u = f.unit !== undefined ? unitOf(f.unit) : null;
+        let x = u?.x ?? f.x, y = u?.y ?? f.y;
+        if (v.at === 'rune' && u) { const n = Math.max(1, deeds.length, (f.slot ?? 0) + 1), at = skaldRuneSpot(u, f.slot ?? 0, n); x = at.x; y = at.y; }
+        else if (v.at === 'ground') y = vfxGroundY(y);
+        else if (v.at === 'head') y -= 26 * hs;
+        const sc = v.px ? f.size / v.px : v.scale * hs, ang = v.dir ? f.angle ?? 0 : 0;
+        if (!stampVfxScaled(v.at === 'ground' && !v.dir ? art : fxArt, clip, x, y, ang, sc, 1, Math.min(.999, phase), v.dir && Math.cos(ang) < 0)) {
+            const k = 1 - phase; g.lineStyle(2, 0xc25a22, .7 * k).strokeCircle(x, y, (f.size ?? 12) * (1.2 - .6 * k));
         }
     }
 }

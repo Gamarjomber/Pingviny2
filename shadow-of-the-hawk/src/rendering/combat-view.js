@@ -345,14 +345,14 @@ function spawnHitParticles(e, t, n) {
         const angle=Math.atan2(ty-y,tx-x);
         // Воїн — pixelfx: важкий півмісяць hawk_cleave, у стилі Шаленство — подвійний червоний розріз hawk_frenzy.
         const key=cls==='warrior'?(style==='frenzy'?'hawk_frenzy':'hawk_cleave'):({knight:'mace_smash',rogue:'rogue_slash',swordsman:'quickdraw'})[cls]??'cleave';
-        const distance=Math.hypot(tx-x,ty-y),reach=Math.min(distance*.65,14*vfxHeroScale());
+        const melee=meleeReachScale(cls),distance=Math.hypot(tx-x,ty-y),reach=Math.min(distance*.65,14*melee*vfxHeroScale());
         // Паладин: удар булавою об землю в точці цілі (mace_smash не крутиться — земля лишається пласкою, лише дзеркало вліво).
         if(cls==='knight'){
-            flash('mace_smash',tx,ty+2*vfxHeroScale(),55*vfxHeroScale(),300,0,1,Math.cos(angle)<0);
+            flash('mace_smash',tx,ty+2*vfxHeroScale(),55*melee*vfxHeroScale(),300,0,1,Math.cos(angle)<0);
             return;
         }
         // Воїн — важкий півмісяць (cleave), самурай — довгий розріз іайдо (quickdraw), розбійниця — кинджал.
-        const size=(cls==='rogue'?43:cls==='swordsman'?39:cls==='warrior'?(style==='frenzy'?44:54):39)*vfxHeroScale();
+        const size=(cls==='rogue'?43:cls==='swordsman'?39:cls==='warrior'?(style==='frenzy'?44:54):39)*melee*vfxHeroScale();
         if(bucket(recentFlash,x,y,65,'swing'))flash(key,x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-3*vfxHeroScale(),size,cls==='rogue'?150:cls==='warrior'?(style==='frenzy'?220:300):230,angle,cls==='warrior'?1:.95);
     };
     t.on(`abilityStart`, e => {

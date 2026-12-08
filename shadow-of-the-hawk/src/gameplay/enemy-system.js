@@ -90,7 +90,7 @@ var EnemySystem = class {
         if (enemy.dead) return;
         const b = MAGE_FIRE.burn;
         enemy.burnUntil = Math.max(enemy.burnUntil ?? 0, this.clock + b.duration);
-        if (strong) { enemy.burnStrongUntil = Math.max(enemy.burnStrongUntil ?? 0, this.clock + b.duration); this.slow(enemy, 1 - b.strongSlow, b.duration); }
+        if (strong) { enemy.burnStrongUntil = Math.max(enemy.burnStrongUntil ?? 0, this.clock + b.duration); this.slow(enemy, 1 - b.strongSlow, b.duration * 2); }   // сповільнення — контроль: удвічі довше за горіння (6 с)
         enemy.burnNext = enemy.burnNext > this.clock ? enemy.burnNext : this.clock + b.tick;
     }
     burnPct(enemy) { const b = MAGE_FIRE.burn; return (enemy.burnStrongUntil ?? 0) >= this.clock ? b.strongPct : b.pct; }

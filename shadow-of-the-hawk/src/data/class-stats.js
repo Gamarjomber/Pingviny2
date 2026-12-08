@@ -47,9 +47,14 @@ function unitStats(u) {
 }
 /** Атака кота / базова Атака класу (1 без бонусів). */
 function unitAttackRatio(u) { const base = classStats(u?.classId).attack; return base > 0 ? unitStats(u).attack / base : 1; }
-/** Вампіризм котів ближнього бою (роль melee): pct% від завданої шкоди, не частіше раз на cd с. Дев-панель → «Стати класів». */
-var MELEE_LIFESTEAL_STORAGE = `hawk.meleeLifesteal.v1`;
-var MELEE_LIFESTEAL_DEFAULTS = Object.freeze({pct:1, cd:4});
+/** Вампіризм котів ближнього бою (роль melee): pct% від завданої шкоди, не частіше раз на cd с, не більше cap ХП за раз. Дев-панель → «Стати класів». */
+// v2: нові дефолти (50% / 3 с / 30 ХП) — старі збережені правки v1 не перекривають їх.
+// Melee-класи, крім самурая: АА й melee-бафи на 50% більші — і хітбокс, і візуал (рішення власника, 0.84.x).
+// Дальність АА цих класів уже ×1.5 у CLASS_BASE_STATS; множник — для замаху лідера-воїна й арту ударів.
+var MELEE_REACH_SCALE = Object.freeze({knight:1.5, rogue:1.5, warrior:1.5});
+function meleeReachScale(classId) { return MELEE_REACH_SCALE[classId] ?? 1; }
+var MELEE_LIFESTEAL_STORAGE = `hawk.meleeLifesteal.v2`;
+var MELEE_LIFESTEAL_DEFAULTS = Object.freeze({pct:50, cd:3, cap:30});
 var MELEE_LIFESTEAL = {...MELEE_LIFESTEAL_DEFAULTS};
 function loadMeleeLifesteal() {
     try { const v = JSON.parse(globalThis.localStorage?.getItem(MELEE_LIFESTEAL_STORAGE) ?? '{}') ?? {}; for (const k of Object.keys(MELEE_LIFESTEAL_DEFAULTS)) if (Number.isFinite(v[k])) MELEE_LIFESTEAL[k] = v[k]; } catch (e) { /* без сховища */ }
