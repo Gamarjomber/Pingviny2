@@ -7,8 +7,8 @@ var DEPLOY_SKILLS = Object.freeze({
     // Снаряди союзників крізь вогнище — запальні. Мага підбирають — вибух 100% + 30% за стак.
     mage:{radius:30, perStack:8, dps:.25, tick:.5, burnEvery:2, burst:1, burstPerStack:.3},
     // Паладин «Ковадло»: провокація в радіусі 80 раз на 4 с; спровоковані 4 с отримують +15% шкоди від загону.
-    // Кожен удар по паладину — заряд Резонансу; на 10 — удар щитом об землю: 100% Атаки й оглушення 1 с у радіусі 40.
-    knight:{radius:80, tauntEvery:4, mark:4, bonus:.15, resonance:10, slamRadius:40, stun:1, slam:1},
+    // Кожен удар по паладину — заряд Резонансу; на 10 — удар щитом об землю: 100% Атаки й оглушення 2 с у радіусі 40.
+    knight:{radius:80, tauntEvery:4, mark:4, bonus:.15, resonance:10, slamRadius:40, stun:2, slam:1},
     // Самурай «Коло іайдо»: радіус 45; ворог, що вперше перетинає коло, — удар з піхв 120% з +20% шансу криту.
     // Поки в колі нема ворогів, Концентрація накопичується вдвічі швидше.
     swordsman:{radius:45, damage:1.2, crit:.2, focusMult:2},
@@ -73,6 +73,7 @@ var DeploySkills = class {
             if (!this.enemies.lineClear(u.x, u.y, x, y)) { x = u.x - Math.cos(a) * c.offset; y = u.y - Math.sin(a) * c.offset; }
             if (!this.enemies.lineClear(u.x, u.y, x, y)) { x = u.x; y = u.y; }
             ds.double = this.perks.rogue.spawnDouble(u, x, y, Infinity, share, false);
+            ds.double.deployDouble = true;            // лише цей двійник отримує Нічне полювання (rogue-perks.js → updateDoubleHunt)
         }
     }
     leave(u, ds) {

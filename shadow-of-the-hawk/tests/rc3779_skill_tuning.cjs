@@ -41,9 +41,9 @@ test('perk rank values and nested tables are overridden live',()=>{
 test('reset all, export and import round-trip only the changed values',()=>{
     setSkillTuning('KNIGHT_PERKS.forge.radius',50);setSkillTuning('CLASS_PASSIVES.priest.every',2);
     const json=exportSkillTuning(),data=JSON.parse(json);assert.deepEqual(data.values,{'KNIGHT_PERKS.forge.radius':50,'CLASS_PASSIVES.priest.every':2});
-    resetAllSkillTuning();assert.equal(KNIGHT_PERKS.forge.radius,25);assert.equal(CLASS_PASSIVES.priest.every,5);assert.deepEqual({...SKILL_TUNING.values},{});
+    resetAllSkillTuning();assert.equal(KNIGHT_PERKS.forge.radius,38);assert.equal(CLASS_PASSIVES.priest.every,5);assert.deepEqual({...SKILL_TUNING.values},{});
     const r=importSkillTuning(json);assert.equal(r.applied,2);assert.deepEqual(r.unknown,[]);assert.equal(KNIGHT_PERKS.forge.radius,50);assert.equal(CLASS_PASSIVES.priest.every,2);
-    const r2=importSkillTuning({'LEADER_ARTS.rogue.time':9,'bogus.key':1});assert.equal(KNIGHT_PERKS.forge.radius,25,'replace resets others');assert.equal(LEADER_ARTS.rogue.time,9);assert.deepEqual(r2.unknown,['bogus.key']);
+    const r2=importSkillTuning({'LEADER_ARTS.rogue.time':9,'bogus.key':1});assert.equal(KNIGHT_PERKS.forge.radius,38,'replace resets others');assert.equal(LEADER_ARTS.rogue.time,9);assert.deepEqual(r2.unknown,['bogus.key']);
     setSkillTuning('LEADER_ARTS.rogue.time',LEADER_ARTS.rogue.time);setSkillTuning('LEADER_ARTS.rogue.time',5);assert.deepEqual({...SKILL_TUNING.values},{},'setting back to default clears the override');
 });
 fs.writeFileSync(process.argv[3],JSON.stringify(rows,null,2));

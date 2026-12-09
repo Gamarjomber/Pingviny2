@@ -1,0 +1,303 @@
+{
+ "frames": [
+  {
+   "filename": "orb-fly 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 1",
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 2",
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 3",
+   "frame": {
+    "x": 0,
+    "y": 24,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 4",
+   "frame": {
+    "x": 48,
+    "y": 24,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 5",
+   "frame": {
+    "x": 96,
+    "y": 24,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 6",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 7",
+   "frame": {
+    "x": 48,
+    "y": 48,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 8",
+   "frame": {
+    "x": 96,
+    "y": 48,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 9",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 10",
+   "frame": {
+    "x": 48,
+    "y": 72,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  },
+  {
+   "filename": "orb-fly 11",
+   "frame": {
+    "x": 96,
+    "y": 72,
+    "w": 48,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 24
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "orb-fly.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 144,
+   "h": 96
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "orb-fly",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/orb-fly",
+   "name": "Pyre orb in flight",
+   "fps": 30,
+   "loop": true,
+   "frames": 12,
+   "frameSize": [
+    48,
+    24
+   ],
+   "pivot": [
+    38,
+    12
+   ],
+   "columns": 3
+  }
+ }
+}

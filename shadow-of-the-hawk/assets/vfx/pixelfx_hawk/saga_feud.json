@@ -1,0 +1,699 @@
+{
+ "frames": [
+  {
+   "filename": "feud 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 1",
+   "frame": {
+    "x": 28,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 2",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 3",
+   "frame": {
+    "x": 84,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 4",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 5",
+   "frame": {
+    "x": 140,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 6",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 7",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 8",
+   "frame": {
+    "x": 28,
+    "y": 40,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 9",
+   "frame": {
+    "x": 56,
+    "y": 40,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 10",
+   "frame": {
+    "x": 84,
+    "y": 40,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 11",
+   "frame": {
+    "x": 112,
+    "y": 40,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 12",
+   "frame": {
+    "x": 140,
+    "y": 40,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 13",
+   "frame": {
+    "x": 168,
+    "y": 40,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 14",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 15",
+   "frame": {
+    "x": 28,
+    "y": 80,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 16",
+   "frame": {
+    "x": 56,
+    "y": 80,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 17",
+   "frame": {
+    "x": 84,
+    "y": 80,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 18",
+   "frame": {
+    "x": 112,
+    "y": 80,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 19",
+   "frame": {
+    "x": 140,
+    "y": 80,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 20",
+   "frame": {
+    "x": 168,
+    "y": 80,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 21",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 22",
+   "frame": {
+    "x": 28,
+    "y": 120,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 23",
+   "frame": {
+    "x": 56,
+    "y": 120,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 24",
+   "frame": {
+    "x": 84,
+    "y": 120,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 25",
+   "frame": {
+    "x": 112,
+    "y": 120,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 26",
+   "frame": {
+    "x": 140,
+    "y": 120,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 27",
+   "frame": {
+    "x": 168,
+    "y": 120,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 28",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "feud 29",
+   "frame": {
+    "x": 28,
+    "y": 160,
+    "w": 28,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 40
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "feud.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 196,
+   "h": 200
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "feud",
+    "from": 0,
+    "to": 29,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "saga/feud",
+   "name": "Saga blood feud brand",
+   "fps": 30,
+   "loop": true,
+   "frames": 30,
+   "frameSize": [
+    28,
+    40
+   ],
+   "pivot": [
+    14,
+    14
+   ],
+   "columns": 7
+  }
+ }
+}

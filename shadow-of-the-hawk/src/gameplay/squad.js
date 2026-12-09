@@ -16,6 +16,12 @@ var Squad = class {
     rng;
     leader;
     chain = [];
+    /** Бойова купка: відстань до найближчого ворога (ставить Simulation), плавний коефіцієнт 0..1 і стан переходу. */
+    threatDistance = Infinity;
+    huddle = 0;
+    huddleRaw = 0;
+    huddleHold = 0;
+    huddleFlip = [1, 1, 1];
     groups = [];
     /** @type {any[]} */
     transferEffects = [];
@@ -538,6 +544,7 @@ var Squad = class {
         this.headBlockedTime = this.headBlockedThisTick ? (this.headBlockedTime ?? 0) + dt : 0;
         this.prepareFollow(dt);
         this.updatePen(dt);
+        this.updateHuddle(dt);
         this.followChain(dt);
         this.updateGroups(dt);
         this.updateFallen(dt);
@@ -765,12 +772,23 @@ var Squad = class {
         }
     }
     corridorPoint(u, v, scale = 1) {
-        const p = this.routePoint(v), cfg = this.cfg;
-        if (cfg.naturalMode < .5 || !cfg.naturalMode)
+        const p = this.routePoint(v), cfg = this.cfg, natural = cfg.naturalMode >= .5, hs = u.huddleSide ?? 0;
+        if (!natural && Math.abs(hs) < .01)
             return p;
+        let hx = 0, hy = 0;
+        if (Math.abs(hs) >= .01) {
+            // Бойовий гурт: зсув убік від маршруту, дотичну беремо ширше, щоб на поворотах слот не смикався.
+            const ha = this.routePoint(v - 16), hb = this.routePoint(v + 16), hdx = hb.x - ha.x, hdy = hb.y - ha.y, hd = Math.hypot(hdx, hdy);
+            if (hd >= .01) {
+                hx = -hdy / hd * hs * scale;
+                hy = hdx / hd * hs * scale;
+            }
+        }
+        if (!natural)
+            return { x: p.x + hx, y: p.y + hy, s: v };
         const a = this.routePoint(v - 10), b = this.routePoint(v + 10), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
         if (d < .01)
-            return p;
+            return { x: p.x + hx, y: p.y + hy, s: v };
         // Distance-driven drift: each cat has an independent wavelength and phase.
         // No side assignment, no drift in place, no screen-space wobble.
         const id = u.id ?? 1, amp = Math.min(cfg.naturalSway ?? 2.2, this.baseSpacing() * .18, 3.8);
@@ -783,7 +801,59 @@ var Squad = class {
         const d1 = Math.hypot(p.x - a.x, p.y - a.y), d2 = Math.hypot(b.x - p.x, b.y - p.y);
         const bend = d1 * d2 > 1e-6 ? clamp(((p.x - a.x) * (b.x - p.x) + (p.y - a.y) * (b.y - p.y)) / (d1 * d2), 0, 1) : 1;
         const off = side * scale * (.35 + .65 * bend);
-        return { x: p.x - dy / d * off, y: p.y + dx / d * off, s: v };
+        return { x: p.x - dy / d * off + hx, y: p.y + dx / d * off + hy, s: v };
+    }
+    /**
+     * Бойовий гурт: плавний перехід змійка (0) → невеликий натовп за лідером (1).
+     * Вмикається, коли найближчий ворог ближче за cfg.huddleRadius (Simulation ставить threatDistance),
+     * з гістерезисом і затримкою, щоб не мерехтіти на межі. Лише для котів, що йдуть за лідером.
+     */
+    updateHuddle(dt) {
+        const c = this.cfg;
+        let want = false;
+        if ((c.huddleMode ?? 0) >= .5 && this.chain.length > 0) {
+            const d = this.threatDistance ?? Infinity, on = c.huddleRadius ?? 150;
+            if (d <= on)
+                this.huddleHold = HUDDLE_LINGER;
+            else if (d > on * HUDDLE_EXIT_FACTOR)
+                this.huddleHold = Math.max(0, (this.huddleHold ?? 0) - dt);
+            want = (this.huddleHold ?? 0) > 0;
+        }
+        else {
+            this.huddleHold = 0;
+        }
+        const raw = this.huddleRaw ?? 0;
+        if (raw <= 0 && want)
+            this.pickHuddleSides();
+        this.huddleRaw = want ? Math.min(1, raw + dt / HUDDLE_GATHER_TIME) : Math.max(0, raw - dt / HUDDLE_RELEASE_TIME);
+        const f = this.huddleRaw;
+        this.huddle = f * f * (3 - 2 * f);
+    }
+    /** На початку збору кожна пара котів лишається на тому боці маршруту, де вже йде перший із пари: без перехрещень. */
+    pickHuddleSides() {
+        this.huddleFlip = [1, 1, 1];
+        for (let pair = 0; pair < 3; pair++) {
+            const u = this.chain[pair * 2];
+            if (!u || !Number.isFinite(u.routeS))
+                continue;
+            const a = this.routePoint(u.routeS - 12), b = this.routePoint(u.routeS + 12), p = this.routePoint(u.routeS);
+            const cross = (b.x - a.x) * (u.y - p.y) - (b.y - a.y) * (u.x - p.x);
+            const slotSide = pair === 1 ? -.32 : -.55;
+            if (Math.abs(cross) > .5 && Math.sign(cross) !== Math.sign(slotSide))
+                this.huddleFlip[pair] = -1;
+            else if (Math.abs(cross) <= .5 && (u.id ?? 0) % 2 === 1)
+                this.huddleFlip[pair] = -1;
+        }
+    }
+    /** Слот кота i у гурті: {along, side} у частках відстані між котами, з повільним «диханням», щоб натовп жив. */
+    huddleSlot(i, u) {
+        const n = this.chain.length, slots = HUDDLE_SLOTS[Math.min(n, HUDDLE_SLOTS.length - 1)];
+        const slot = slots[i] ?? [1.78 + (i - 3) * .8, 0], flip = this.huddleFlip?.[Math.floor(i / 2)] ?? 1;
+        const t = this.rewardClock ?? 0, id = u.id ?? i;
+        return {
+            along: slot[0] + .05 * Math.sin(t * .8 + id * 1.3),
+            side: (slot[1] * flip + .07 * Math.sin(t * .55 + id * 2.1)) * (this.cfg.huddleSpread ?? 1)
+        };
     }
     followChain(dt) {
         const cfg = this.cfg, base = this.baseSpacing(), a = this.route;
@@ -792,14 +862,29 @@ var Squad = class {
         const headS = a[a.length - 1].s;
         let prevS = headS;
         const headV = Math.min(this.followCap, Math.hypot(this.leader.x - this.prevHead.x, this.leader.y - this.prevHead.y) / Math.max(dt, .001));
+        const huddleOn = (cfg.huddleMode ?? 0) >= .5 || (this.huddleRaw ?? 0) > 0, hud = this.huddle ?? 0;
+        let slotAlongPrev = 0;
         for (let i = 0; i < this.chain.length; i++) {
-            const u = this.chain[i], ox = u.x, oy = u.y, nominal = Math.max(a[0].s, headS - (i + 1) * base), goal = u.unsettled ? nominal : Math.max(a[0].s, Math.min(nominal, prevS - base));
+            const u = this.chain[i], ox = u.x, oy = u.y;
+            // Бойовий гурт: відставання і крок до попереднього кота плавно стискаються до слотів натовпу.
+            let behind = (i + 1) * base, gap = base;
+            u.huddleSide = 0;
+            if (hud > 0) {
+                const slot = this.huddleSlot(i, u);
+                behind = behind + (slot.along * base - behind) * hud;
+                gap = base + (Math.max(0, slot.along - slotAlongPrev) * base - base) * hud;
+                u.huddleSide = slot.side * base * hud;
+                slotAlongPrev = slot.along;
+            }
+            const nominal = Math.max(a[0].s, headS - behind), goal = u.unsettled ? nominal : Math.max(a[0].s, Math.min(nominal, prevS - gap));
             const known = Number.isFinite(u.routeS), lag = known ? Math.max(0, goal - u.routeS) : base;
             // Ordinary running speed, no distance multiplier. Smooth catch-up response.
             const catching = u.unsettled || lag > base * .4;
-            const reserve = this.catchCap - this.regularFollowCap;
-            const cap = u.unsettled ? Math.max(this.joinCap, this.followCap) : this.followCap;
-            const cruise = Math.min(cap, Math.max(headV, catching ? this.catchCap : Math.min(this.catchCap, headV + Math.min(reserve, lag * 2)), u.unsettled ? this.joinCap : 0));
+            // У гурті кіт на зовнішньому боці повороту йде довшою дугою: дозволяємо йому трохи підбігти.
+            const boost = 1 + HUDDLE_CATCH_BOOST * hud, catchCap = this.catchCap * boost;
+            const reserve = catchCap - this.regularFollowCap;
+            const cap = (u.unsettled ? Math.max(this.joinCap, this.followCap) : this.followCap) * boost;
+            const cruise = Math.min(cap, Math.max(headV, catching ? catchCap : Math.min(catchCap, headV + Math.min(reserve, lag * 2)), u.unsettled ? this.joinCap : 0));
             u.followSpeed = cruise;
             const speed = Math.min(cap, Math.max(u.followSpeed, headV, (!known || lag > .3) ? Math.min(this.regularFollowCap * .35, cruise) : 0));
             let left = speed * dt;
@@ -825,6 +910,12 @@ var Squad = class {
                     if (!this.followClear(u, u.x, u.y, p.x, p.y))
                         continue;
                     let cost = Math.abs(1 - scale) * 2; // Do not jump between lanes due to neighboring cats.
+                    if (hud > 0)
+                        for (let j = 0; j < i; j++) {
+                            const w = this.chain[j];
+                            if (Math.hypot(p.x - w.x, p.y - w.y) < cfg.unitRadius * 2 + 1)
+                                cost += 3;
+                        }
                     if (cost < score) {
                         score = cost;
                         best = p;
@@ -870,6 +961,14 @@ var Squad = class {
                     if (!p || !advance(p))
                         break;
                     u.routeS = next;
+                }
+            }
+            if (huddleOn && !u.recoverPath && Number.isFinite(u.routeS) && left > 1e-6) {
+                // Перешикування на місці: кіт доходить до свого бокового слоту, навіть коли лідер стоїть.
+                const p = choose(u.routeS);
+                if (p && Math.hypot(p.x - u.x, p.y - u.y) > .3) {
+                    left = Math.min(left, this.regularFollowCap * HUDDLE_SETTLE_SPEED * dt);
+                    advance(p);
                 }
             }
             const needs = !Number.isFinite(u.routeS) || u.routeS < goal - .5;

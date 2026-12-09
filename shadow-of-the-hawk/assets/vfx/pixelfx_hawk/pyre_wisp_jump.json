@@ -1,0 +1,281 @@
+{
+ "frames": [
+  {
+   "filename": "wisp-jump 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 1",
+   "frame": {
+    "x": 92,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 2",
+   "frame": {
+    "x": 184,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 3",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 4",
+   "frame": {
+    "x": 92,
+    "y": 36,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 5",
+   "frame": {
+    "x": 184,
+    "y": 36,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 6",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 7",
+   "frame": {
+    "x": 92,
+    "y": 72,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 8",
+   "frame": {
+    "x": 184,
+    "y": 72,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 9",
+   "frame": {
+    "x": 0,
+    "y": 108,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "wisp-jump 10",
+   "frame": {
+    "x": 92,
+    "y": 108,
+    "w": 92,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 36
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "wisp-jump.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 276,
+   "h": 144
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "wisp-jump",
+    "from": 0,
+    "to": 10,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/wisp-jump",
+   "name": "Pyre living fire leap",
+   "fps": 30,
+   "loop": false,
+   "frames": 11,
+   "frameSize": [
+    92,
+    36
+   ],
+   "pivot": [
+    14,
+    24
+   ],
+   "columns": 3
+  }
+ }
+}

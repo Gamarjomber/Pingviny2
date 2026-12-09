@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "salamander-burst 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 1",
+   "frame": {
+    "x": 184,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 2",
+   "frame": {
+    "x": 368,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 3",
+   "frame": {
+    "x": 552,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 4",
+   "frame": {
+    "x": 736,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 5",
+   "frame": {
+    "x": 0,
+    "y": 148,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 6",
+   "frame": {
+    "x": 184,
+    "y": 148,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 7",
+   "frame": {
+    "x": 368,
+    "y": 148,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 8",
+   "frame": {
+    "x": 552,
+    "y": 148,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 9",
+   "frame": {
+    "x": 736,
+    "y": 148,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 10",
+   "frame": {
+    "x": 0,
+    "y": 296,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 11",
+   "frame": {
+    "x": 184,
+    "y": 296,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 12",
+   "frame": {
+    "x": 368,
+    "y": 296,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 13",
+   "frame": {
+    "x": 552,
+    "y": 296,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 14",
+   "frame": {
+    "x": 736,
+    "y": 296,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 15",
+   "frame": {
+    "x": 0,
+    "y": 444,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 16",
+   "frame": {
+    "x": 184,
+    "y": 444,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 17",
+   "frame": {
+    "x": 368,
+    "y": 444,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 18",
+   "frame": {
+    "x": 552,
+    "y": 444,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 19",
+   "frame": {
+    "x": 736,
+    "y": 444,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 20",
+   "frame": {
+    "x": 0,
+    "y": 592,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 21",
+   "frame": {
+    "x": 184,
+    "y": 592,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 22",
+   "frame": {
+    "x": 368,
+    "y": 592,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  },
+  {
+   "filename": "salamander-burst 23",
+   "frame": {
+    "x": 552,
+    "y": 592,
+    "w": 184,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 148
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "salamander-burst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 920,
+   "h": 740
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "salamander-burst",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/salamander-burst",
+   "name": "Pyre salamander burst",
+   "fps": 30,
+   "loop": false,
+   "frames": 24,
+   "frameSize": [
+    184,
+    148
+   ],
+   "pivot": [
+    92,
+    72
+   ],
+   "columns": 5
+  }
+ }
+}

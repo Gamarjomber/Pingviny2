@@ -1,5 +1,7 @@
 // Бафи мага: стилі АА (стовп вогню, вогнемет, вогняні сфери), горіння, автокасти, синергії.
 // Дані й тексти — gameplay/perks-data.js (PERK_DEFS, MAGE_FIRE). Викликається з PerkSystem (gameplay/perks.js).
+// Скільки живе кожен візуальний слід (с) — тривалість його кліпу pyre_* (pixelfx/src/fx/pyre/*).
+var MAGE_FX_LIFE = Object.freeze({pillar:.825, orb:.495, ignite:.528, pressure:.429, charm:.429, spread:.627, ring:.792, phoenix:.891, phoenixBurst:.726, burst:.792, meteor:.924, jump:.363});
 var MagePerks = class {
     constructor(perks) {
         this.perks = perks; this.sim = perks.sim; this.squad = perks.squad; this.enemies = perks.enemies; this.combat = perks.combat; this.bus = perks.bus;
@@ -18,6 +20,8 @@ var MagePerks = class {
     hit(u, e, amount, kick = 0, source = 'perk') { return this.perks.hit(u, e, amount, kick, source); }
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
     fx(u, kind, x, y, r, tx = x, ty = y, life = .5) { this.perks.fx(u, kind, x, y, r, tx, ty, life); }
+    // Візуальний слід (вибух, спалах): живе стільки, скільки кліп pyre_* (MAGE_FX_LIFE); на шкоду не впливає.
+    blast(kind, x, y, r, extra = {}) { const life = MAGE_FX_LIFE[kind] ?? .5; this.blasts.push({kind, x, y, r, life, max:life, ...extra}); }
     clear() { for (const k of ['pillars', 'shots', 'pentagrams', 'vortices', 'meteors', 'sparks', 'blasts']) this[k].length = 0; }
 
     // ─────────── стилі АА ───────────
@@ -48,8 +52,8 @@ var MagePerks = class {
             p.left -= dt; if (p.left > 0) { this.pillars.push(p); continue; }
             if (!this.owns(p.owner)) continue;
             for (const e of this.near(p.x, p.y, c.radius, 6)) { this.hit(p.owner, e, p.dmg, 30, 'ranged'); this.onAAHit(p.owner, e); }
-            // Життя збігається з кліпом flame_pillar (13 кадрів, 0.87 с); на шкоду не впливає.
-            this.blasts.push({kind:'pillar', x:p.x, y:p.y, r:c.radius + 4, life:.87, max:.87});
+            // Життя збігається з кліпом pyre_pillar (MAGE_FX_LIFE); на шкоду не впливає.
+            this.blast('pillar', p.x, p.y, c.radius + 4);
         }
     }
     // Вогнемет: енергія 6 позначок, −1 за секунду вогню; поповнюється в спокої.
@@ -128,7 +132,7 @@ var MagePerks = class {
                 s.dead = true; if (!touch) continue;
                 const dmg = this.aa(s.owner) * c.damage;
                 this.near(s.x, s.y, c.radius, 12).forEach((e, i) => { this.hit(s.owner, e, dmg, 60, 'ranged'); this.onAAHit(s.owner, e, i === 0); });
-                this.blasts.push({kind:'orb', x:s.x, y:s.y, r:c.radius, life:.35, max:.35});
+                this.blast('orb', s.x, s.y, c.radius);
             }
         }
         this.shots = this.shots.filter(s => !s.dead);
@@ -140,12 +144,18 @@ var MagePerks = class {
         if (perkHas(u, 'mage.smolder') && primary) { const c = MAGE_FIRE.smolder; this.perks.ground(u, e.x, e.y, c.radius, c.life, this.aa(u) * perkN(u, 'mage.smolder') / 100); }
         this.chaos(u, e);
     }
-    chaos(u, e) { if (!e.dead && perkHas(u, 'mage.chaos') && this.sim.rng.next() < perkN(u, 'mage.chaos') / 100) this.enemies.burn(e); }
+    chaos(u, e) {
+        if (e.dead || !perkHas(u, 'mage.chaos') || this.sim.rng.next() >= perkN(u, 'mage.chaos') / 100) return;
+        // Спалах підпалу — лише коли ворог ще не горів (інакше хаос лише продовжує горіння).
+        if ((e.burnUntil ?? 0) <= this.enemies.clock) this.blast('ignite', e.x, e.y, 8, {enemy:e});
+        this.enemies.burn(e);
+    }
     onCrit(u) {
         if (u?.classId !== 'mage' || !perkHas(u, 'mage.pressure')) return;
         const f = this.st(u), now = this.enemies.clock, c = MAGE_FIRE.pressure;
         if (now < f.pressReady) return;
         f.pressReady = now + c.every;
+        this.blast('pressure', u.x, u.y, 12, {unit:u});
         const w = this.sim.warrior; if (w) w.abilityCooldownLeft = Math.max(0, (w.abilityCooldownLeft ?? 0) - c.cut);
         for (const k of Object.keys(f.casts)) f.casts[k] = Math.max(0, f.casts[k] - c.cut);
     }
@@ -168,7 +178,7 @@ var MagePerks = class {
         if (!e || e.dead) return;
         const amount = u.fireCharm; u.fireCharm = 0;
         this.enemies.hurt(e, rollDamage(amount, this.squad, this.sim.rng, u), u.x, u.y, 0, 'charm', attackOrigin(u), LAST_DAMAGE_ROLL_CRIT);
-        this.blasts.push({kind:'charm', x:e.x, y:e.y, r:10, life:.35, max:.35});
+        this.blast('charm', e.x, e.y, 10);
     }
     onEnemyKilled(e) {
         // Живий вогонь перестрибує з мертвої цілі.
@@ -177,7 +187,7 @@ var MagePerks = class {
         const u = this.perks.with('mage.spread').sort((a, b) => perkRank(b, 'mage.spread') - perkRank(a, 'mage.spread'))[0]; if (!u) return;
         const r = perkN(u, 'mage.spread', undefined, 'r'), dmg = this.aa(u) * perkN(u, 'mage.spread') / 100;
         for (const m of this.near(e.x, e.y, r, 8)) if (m !== e && !m.dead) { this.enemies.burn(m); this.hit(u, m, dmg, 40); }
-        this.fx(u, 'fire', e.x, e.y, r, e.x, e.y, .6);
+        this.blast('spread', e.x, e.y, r);
     }
     onKill(e) {
         const now = this.enemies.clock, c = MAGE_FIRE.fervor;
@@ -188,7 +198,7 @@ var MagePerks = class {
         this.fervorCd = c.cooldown; this.killTimes.length = 0;
         const h = this.squad.leader, dmg = this.aa(m) * perkN(m, 'mage.fervor') / 100;
         for (const x of this.near(h.x, h.y, c.radius, 40)) this.hit(m, x, dmg, 120);
-        this.blasts.push({kind:'ring', x:h.x, y:h.y, r:c.radius, life:.7, max:.7});
+        this.blast('ring', h.x, h.y, c.radius);
     }
 
     // ─────────── шкода по магу: щити й дар фенікса ───────────
@@ -210,17 +220,17 @@ var MagePerks = class {
         f.phoenix = {left:c.time, shield:u.maxHp * c.shield, pulse:1, max:u.maxHp * c.shield};
         f.phoenixReady = this.enemies.clock + c.cooldown;
         if (u !== this.squad.leader) this.detachQueue.push(u);
-        this.blasts.push({kind:'phoenix', x:u.x, y:u.y, r:30, life:.8, max:.8});
+        this.blast('phoenix', u.x, u.y, 30, {unit:u});
     }
     phoenixBurst(u) {
         const c = MAGE_FIRE.phoenix, f = u.mf; if (!f.phoenix) return; f.phoenix.shield = 0;
         for (const e of this.near(u.x, u.y, c.burstRadius, 40)) { this.hit(u, e, this.aa(u) * c.burst, 220); this.chaos(u, e); }
-        this.blasts.push({kind:'burst', x:u.x, y:u.y, r:c.burstRadius, life:.7, max:.7});
+        this.blast('phoenixBurst', u.x, u.y, c.burstRadius);
     }
     salamanderBurst(u) {
         const c = MAGE_FIRE.salamander; u.mf.sal = null;
         for (const e of this.near(u.x, u.y, c.radius, 40)) { this.hit(u, e, this.aa(u) * c.burst, c.kick); this.chaos(u, e); }
-        this.blasts.push({kind:'burst', x:u.x, y:u.y, r:c.radius, life:.7, max:.7});
+        this.blast('burst', u.x, u.y, c.radius);
     }
     // Маг сам виходить із ланцюга й стоїть на місці (як Deployment); лідер може підібрати його назад.
     detach(u) {
@@ -311,8 +321,8 @@ var MagePerks = class {
         for (const m of this.meteors) {
             m.left -= dt; if (m.left > 0) continue;
             if (alive(m.owner)) for (const e of this.near(m.x, m.y, mc.radius, 40)) { this.hit(m.owner, e, this.aa(m.owner) * m.pct, mc.kick); this.chaos(m.owner, e); }
-            // Вибух малює спрайт meteor_strike (кадри після удару, ~0.56 с) у perk-effects.js.
-            this.blasts.push({kind:'meteor', x:m.x, y:m.y, r:mc.radius, life:.56, max:.56});
+            // Вибух малює кліп pyre_meteor_impact у perk-effects.js.
+            this.blast('meteor', m.x, m.y, mc.radius);
         }
         this.meteors = this.meteors.filter(m => m.left > 0);
         // Живий вогонь: тікає по цілі; після смерті цілі — стрибок (onEnemyKilled).
@@ -331,7 +341,7 @@ var MagePerks = class {
         const next = this.near(from.x, from.y, MAGE_FIRE.livefire.jump, 8).find(e => e !== from && !e.dead);
         if (!next) { s.target = null; s.left = 0; return; }
         s.jumps++; s.target = next; s.x = next.x; s.y = next.y;
-        this.blasts.push({kind:'jump', x:from.x, y:from.y, tx:next.x, ty:next.y, r:6, life:.3, max:.3});
+        this.blast('jump', from.x, from.y, 6, {tx:next.x, ty:next.y});
     }
     update(dt) {
         this.fervorCd = Math.max(0, this.fervorCd - dt);

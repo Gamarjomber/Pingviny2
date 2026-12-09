@@ -86,12 +86,21 @@ test('night hunt: in Deployment every 10 s — 5 s in the Shadow, jumps perform 
     tick(rp,.9);assert(near(d.by[e.id],atk*.6*2*(1.5+1.5*.6)),'same target −40%');
     tick(rp,3.6);assert.equal(ro.rf.hunt,null,'5 s');assert(near(d.by[e.id],atk*.6*2*(1.5+1.5*.6*2)),'3 jumps at rank 1');
 });
+test('night hunt: only the Deploy double hunts too, at its share of her Attack, and returns home',()=>{
+    const {s,q,rp,ro}=setup();give(ro,'rogue.hunt');q.tactical=true;q.sendCd=0;tick(rp,1/120);
+    assert(q.sendTail(ro.x+300,ro.y));tick(rp,1/120);arrive(s,ro);const dbl=rp.doubles[0];assert(dbl?.deployDouble,'deploy double marked');
+    const home={x:dbl.x,y:dbl.y};const e=spawn(s,dbl.x+60,dbl.y+40);ro.rf.huntCd=99;
+    tick(rp,1/120);assert(dbl.hunt,'double starts its own hunt');tick(rp,ROGUE_PERKS.hunt.crouch+.05);
+    assert(Math.hypot(dbl.x-home.x,dbl.y-home.y)>20,'jumped behind the target');assert(e.hp<e.maxHp,'hit the target');
+    tick(rp,ROGUE_PERKS.hunt.time+1);assert(!dbl.hunt,'hunt over');assert(Math.hypot(dbl.x-home.x,dbl.y-home.y)<.01,'back home');
+    const swap=rp.spawnDouble(ro,ro.x,ro.y,5,30,false);tick(rp,.2);assert(!swap.hunt&&!swap.deployDouble,'a Swap double never hunts');
+});
 test('double: deploying the Rogue spawns a shadow beside her Deploy point; it cuts with the sickle and the thread',()=>{
     const {s,q,rp,ro}=setup();give(ro,'rogue.double');q.tactical=true;q.sendCd=0;tick(rp,1/120);
     assert(q.sendTail(ro.x+300,ro.y));assert.equal(ro.mode,'travel');tick(rp,1/120);assert.equal(rp.doubles.length,0,'no shadow before arrival');
     arrive(s,ro);const dbl=rp.doubles[0];assert(dbl&&!dbl.follow,'shadow at the Deploy point');assert(Math.hypot(dbl.x-ro.x,dbl.y-ro.y)<=DEPLOY_SKILLS.rogue.offset+.01,'beside her');assert.equal(dbl.left,Infinity,'lives while she is deployed');assert.equal(dbl.share,40,'card: 40% Attack');
     const e=spawn(s,dbl.x+30,dbl.y),d=dealtBy(s,ro);dbl.dest=null;tick(rp,.5);assert(near(d.by[e.id],rp.attack(ro)*.4),'sickle 40%: '+(d.by[e.id]/rp.attack(ro)));
-    ro.x=dbl.x+80;ro.y=dbl.y;const mid=spawn(s,dbl.x+50,dbl.y-1),d2=dealtBy(s,ro);dbl.thread=0;dbl.sickle=9;rp.update(1/120);assert(near(d2.by[mid.id],rp.attack(ro)*.4),'thread');
+    ro.x=dbl.x+80;ro.y=dbl.y;const mid=spawn(s,dbl.x+65,dbl.y-1),d2=dealtBy(s,ro);dbl.thread=0;dbl.sickle=9;rp.update(1/120);assert(near(d2.by[mid.id],rp.attack(ro)*.4),'thread');
     leave(s,ro);assert(near(dbl.left,6,.02),'card: stays 6 s after she returns');tick(rp,6.05);assert.equal(rp.doubles.length,0,'gone after 6 s');
 });
 test('double in Classic: a bite that cuts the Rogue off spawns a shadow beside her Deploy point',()=>{

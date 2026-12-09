@@ -273,7 +273,7 @@ function installMasteryPanel(scene){
         const c=cx('div','lvl-card kind-'+d.kind+(can?'':' locked')+(id===selectedOffer?' selected':''));c.setAttribute('data-perk',id);c.style.setProperty('--perk-kind',kindColor[d.kind]);
         const pick=cx('button','lvl-card-pick');pick.type='button';pick.disabled=!can;pick.setAttribute('aria-pressed',String(id===selectedOffer));
         const heading=cx('div','lvl-card-heading');
-        const icon=perkIconElement(id,64);if(icon)heading.append(icon);
+        const icon=perkIconElement(id,96);if(icon)heading.append(icon);
         const body=cx('div','lvl-card-body');
         const top=cx('div','lvl-card-top');top.append(cx('span','lvl-card-kind',perkUi(d.kind)),cx('span','lvl-card-tags',d.tags.map(t=>perkText(PERK_TAGS[t])).join(' · ')),cx('kbd','',String(i+1)));
         top.firstChild.style.color=kindColor[d.kind];
@@ -286,10 +286,10 @@ function installMasteryPanel(scene){
         body.append(ranks,description);
         if(d.cost)body.append(cx('small','lvl-card-cost',`${perkUi('cost')}: ${perkText(d.cost)}`));
         pick.append(heading,body);
+        // Клік по картці одразу бере баф — окремої кнопки «Взяти» немає.
         pick.onclick=e=>{
             e.stopPropagation();
-            if(selectedOffer===id){chooseOffer(u,id);return;}
-            selectOffer(id,true);
+            chooseOffer(u,id);
         };
         const ban=cbtn('✕','lvl-card-ban',()=>m.banish(u,id),!m.canBanish());ban.title=perkUi('banish');
         c.append(pick,ban);return c;
@@ -322,7 +322,9 @@ function installMasteryPanel(scene){
         if(!offer.length)col.append(cx('p','lvl-empty',perkUi('noCards')));
         offer.forEach((id,i)=>col.append(offerCard(u,id,i)));
         const foot=cx('footer','lvl-cards-foot');
-        foot.append(cbtn('⟳ '+perkUi('reroll')+((m.bonusRerolls??0)>0?' ✦'+m.bonusRerolls:''),'lvl-btn',()=>m.reroll(u),!m.canReroll()),cx('small','m',m.safe?perkUi('safe',m.freeAnywhere?'∞':m.safeRerolls,m.freeAnywhere?'∞':m.safeBanishes):perkUi('unsafe')),cbtn('Esc · '+tr('589'),'hov',()=>{showOffer=false;}),cbtn(({en:'Take',ja:'取得',be:'Узяць',pl:'Weź',ru:'Взять',uk:'Взяти'})[GAME_LANGUAGE]+' · Enter','fx gold hov',()=>chooseOffer(u,selectedOffer),!selectedOffer||!m.affordable(u)));
+        // Реролл по центру; зліва — ліміти сейф-зони, справа — закрити.
+        const reroll=cbtn('⟳ '+perkUi('reroll')+((m.bonusRerolls??0)>0?' ✦'+m.bonusRerolls:'')+' · R','fx gold hov lvl-reroll',()=>{m.reroll(u);selectedOffer=null;},!m.canReroll());
+        foot.append(cx('small','m lvl-foot-info',m.safe?perkUi('safe',m.freeAnywhere?'∞':m.safeRerolls,m.freeAnywhere?'∞':m.safeBanishes):perkUi('unsafe')),reroll,cbtn('Esc · '+tr('589'),'hov lvl-foot-close',()=>{showOffer=false;}));
         col.append(foot);return col;
     };
     const statsColumn=u=>{

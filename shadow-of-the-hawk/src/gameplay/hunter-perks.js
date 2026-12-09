@@ -15,15 +15,15 @@ var HUNTER_PERKS = ({
     prepared:{every:2},                                               // Заготовлені стріли: 1 за 2 с у загоні
     herbs:{rate:.15, time:3},
     net:{radius:30, range:160, fly:.3},                               // fly — політ сітки до групи (лише вигляд, ефект одразу)
-    trap:{range:120, radius:8, stun:1.5, slowRadius:25, slow:.4, slowTime:2, life:10},
+    trap:{range:120, radius:8, stun:3, slowRadius:25, slow:.4, slowTime:4, life:10},
     hawk:{range:170, fly:.28, back:.45, perch:14},                   // fly — пікірування до цілі, back — повернення, с
     claws:{hits:3, damage:.6, gap:.12},                               // Вишкіл «Кігті»: 3 удари по 60% замість одного
     sentinel:{every:4, radius:70, orbit:26, orbitSpeed:1.6},          // Вишкіл «Вартовий»: перехоплює ворожий снаряд біля загону
     scout:{bonus:.15, time:3},                                        // Вишкіл «Розвідник»
     horn:{rate:.15, time:4},                                          // Мисливський ріг
-    rain:{slow:.3, slowTime:2},                                       // Злива стріл (картка лідера)
+    rain:{slow:.3, slowTime:4},                                       // Злива стріл (картка лідера)
     tower:{quiver:.3, ring:26},                                       // Мисливська вишка: +30% шансу Сагайдака в Deploy; капкани на колі
-    ambush:{range:.5, trigger:40, stun:1, every:6}                    // Засідка (Deploy-скіл): +50% дальності АА, капкан біля схованки
+    ambush:{range:.5, trigger:40, stun:2, every:6}                    // Засідка (Deploy-скіл): +50% дальності АА, капкан біля схованки
 });
 // Картки з вибором типу: наконечник Сагайдака, тип Окутих кігтів, Вишкіл яструба.
 var HUNTER_TIP_CARDS = Object.freeze({jagged:'archer.tip.jagged', dynamite:'archer.tip.dynamite', blade:'archer.tip.blade'});

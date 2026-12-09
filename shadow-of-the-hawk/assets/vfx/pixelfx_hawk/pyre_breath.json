@@ -1,0 +1,435 @@
+{
+ "frames": [
+  {
+   "filename": "breath 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 1",
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 2",
+   "frame": {
+    "x": 272,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 3",
+   "frame": {
+    "x": 408,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 4",
+   "frame": {
+    "x": 544,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 5",
+   "frame": {
+    "x": 0,
+    "y": 132,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 6",
+   "frame": {
+    "x": 136,
+    "y": 132,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 7",
+   "frame": {
+    "x": 272,
+    "y": 132,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 8",
+   "frame": {
+    "x": 408,
+    "y": 132,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 9",
+   "frame": {
+    "x": 544,
+    "y": 132,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 10",
+   "frame": {
+    "x": 0,
+    "y": 264,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 11",
+   "frame": {
+    "x": 136,
+    "y": 264,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 12",
+   "frame": {
+    "x": 272,
+    "y": 264,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 13",
+   "frame": {
+    "x": 408,
+    "y": 264,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 14",
+   "frame": {
+    "x": 544,
+    "y": 264,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 15",
+   "frame": {
+    "x": 0,
+    "y": 396,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 16",
+   "frame": {
+    "x": 136,
+    "y": 396,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  },
+  {
+   "filename": "breath 17",
+   "frame": {
+    "x": 272,
+    "y": 396,
+    "w": 136,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 132
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "breath.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 680,
+   "h": 528
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "breath",
+    "from": 0,
+    "to": 17,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/breath",
+   "name": "Pyre flamethrower jet",
+   "fps": 30,
+   "loop": true,
+   "frames": 18,
+   "frameSize": [
+    136,
+    132
+   ],
+   "pivot": [
+    6,
+    72
+   ],
+   "columns": 5
+  }
+ }
+}

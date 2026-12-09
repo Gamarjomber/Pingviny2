@@ -1,0 +1,523 @@
+{
+ "frames": [
+  {
+   "filename": "phoenix-burst 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 1",
+   "frame": {
+    "x": 148,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 2",
+   "frame": {
+    "x": 296,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 3",
+   "frame": {
+    "x": 444,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 4",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 5",
+   "frame": {
+    "x": 148,
+    "y": 104,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 6",
+   "frame": {
+    "x": 296,
+    "y": 104,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 7",
+   "frame": {
+    "x": 444,
+    "y": 104,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 8",
+   "frame": {
+    "x": 0,
+    "y": 208,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 9",
+   "frame": {
+    "x": 148,
+    "y": 208,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 10",
+   "frame": {
+    "x": 296,
+    "y": 208,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 11",
+   "frame": {
+    "x": 444,
+    "y": 208,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 12",
+   "frame": {
+    "x": 0,
+    "y": 312,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 13",
+   "frame": {
+    "x": 148,
+    "y": 312,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 14",
+   "frame": {
+    "x": 296,
+    "y": 312,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 15",
+   "frame": {
+    "x": 444,
+    "y": 312,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 16",
+   "frame": {
+    "x": 0,
+    "y": 416,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 17",
+   "frame": {
+    "x": 148,
+    "y": 416,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 18",
+   "frame": {
+    "x": 296,
+    "y": 416,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 19",
+   "frame": {
+    "x": 444,
+    "y": 416,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 20",
+   "frame": {
+    "x": 0,
+    "y": 520,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  },
+  {
+   "filename": "phoenix-burst 21",
+   "frame": {
+    "x": 148,
+    "y": 520,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "phoenix-burst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 592,
+   "h": 624
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "phoenix-burst",
+    "from": 0,
+    "to": 21,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/phoenix-burst",
+   "name": "Pyre phoenix burst",
+   "fps": 30,
+   "loop": false,
+   "frames": 22,
+   "frameSize": [
+    148,
+    104
+   ],
+   "pivot": [
+    74,
+    58
+   ],
+   "columns": 4
+  }
+ }
+}

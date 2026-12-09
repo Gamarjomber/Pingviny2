@@ -2,23 +2,23 @@
 // Дані й тексти — gameplay/perks-data.js (PERK_DEFS, id rogue.*), числа без карток — ROGUE_PERKS. Викликається з PerkSystem.
 // Не заморожено: панель тюнінгу (gameplay/skill-tuning.js) пише перевизначення прямо сюди.
 var ROGUE_PERKS = ({
-    pair:{gap:.12, damage:.6, crit:.25, width:10, pad:6},                       // стандарт: 2 лінійні удари, другий +25% шансу криту
-    wedge:{gap:.3, pause:1.6, rate:.2, arc:.55, pad:6, slow:.7, slowTime:1.5, perRate:.1, third:.05},  // third — +5% третьому удару за кожні perRate ША
+    pair:{gap:.12, damage:.6, crit:.25, width:15, pad:6},                       // стандарт: 2 лінійні удари, другий +25% шансу криту
+    wedge:{gap:.3, pause:1.6, rate:.2, arc:.55, pad:6, slow:.7, slowTime:3, perRate:.1, third:.05},  // third — +5% третьому удару за кожні perRate ША
     needles:{range:150, speed:280, width:5},
     notch:{delay:3, damage:10, burst:5},                                        // Надріз (від Голок): damage одиниць через delay; шкода по цілі — ×burst одразу
     venom:{arc:1, pad:6},                                                       // Смертельна отрута: широкий удар, arc — півкут, рад
     poison:{tick:.5, time:4, perStack:.2, maxStacks:3},                         // perStack — частка Атаки за секунду на стак
-    dope:{stun:1},
+    dope:{stun:2},
     vial:{life:12, radius:12, cut:.12},                                         // cut — частка решти всіх перезарядок загону
     allergy:{debuffs:2},
     weak:{max:3},
-    xslash:{size:13, life:.3},                                                   // червоний Х на вбивстві: піврозмах, world units; тривалість, с
+    xslash:{size:19.5, life:.3},                                                   // червоний Х на вбивстві: піврозмах, world units; тривалість, с
     hunt:{every:10, time:5, radius:200, gap:.8, show:.35, behind:7, crouch:.6, leap:.35, gone:.12},   // crouch — присід до 1-го стрибка, leap — відрив до зникнення, gone — пауза між зникненням і появою біля цілі, с
-    double:{speed:130, sickleEvery:2, sickleTime:.9, sickleReach:60, sickleWidth:10, threadEvery:5, threadRange:260, threadWidth:8, damage:1},
+    double:{speed:130, sickleEvery:2, sickleTime:.9, sickleReach:90, sickleWidth:15, threadEvery:5, threadRange:260, threadWidth:12, damage:1},
     fan:{knives:10, range:110, speed:240, width:4},
     pickpocket:{goldMin:5, goldMax:15},
     bomb:{range:100, speed:220, fuse:2.5, radius:32, kick:160, hitRadius:8},
-    arsenal:{poison:2, stun:1.3},
+    arsenal:{poison:2, stun:2.6},
     surprise:{cooldown:8, damage:200},                                         // damage — % Атаки, якщо нема картки «Бомба»
     swap:{cooldown:8,  radius:100, share:40}                                    // share — % Атаки двійника, якщо нема картки «Двійник»
 });
@@ -47,7 +47,7 @@ var RoguePerks = class {
     st(u) { return u.rf ??= {pending:[], wedge:0, wedgeT:0, wedgePause:0, hunt:null, huntCd:0, fan:0, bomb:0, swapReady:0,
         surpriseReady:0, prevMode:u.mode, view:null}; }
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
-    fx(key, x, y, angle, size, life = .4, extra = {}) { this.fxList.push({key, x, y, angle, size, life, max:life, ...extra}); }
+    fx(key, x, y, angle, size, life = .4, extra = {}) { size *= meleeReach({classId:'rogue'}); this.fxList.push({key, x, y, angle, size, life, max:life, ...extra}); }   // Віщування норн (скальд): більший розмір
     clear() {
         for (const d of this.doubles) heroAttackArt.delete(d);
         this.fxList.length = 0; this.blades.length = 0; this.bombs.length = 0; this.vials.length = 0; this.doubles.length = 0; this.sickles.length = 0;
@@ -239,9 +239,9 @@ var RoguePerks = class {
         if (s.view) { s.view.left -= dt; if (s.view.left <= 0) s.view = null; }
         if (!s.hunt) {
             s.huntCd = Math.max(0, s.huntCd - dt);
-            if (u.mode !== 'hold' || s.huntCd > 0 || !this.near(u.x, u.y, c.radius, 1).length) return;
+            if (u.mode !== 'hold' || s.huntCd > 0 || !this.near(u.x, u.y, (c.radius) * meleeReach(u), 1).length) return;
             // Прок: розбійниця пригинається (анімація pl_hunt_crouch_rogue); перший стрибок — коли присіла.
-            const first = this.near(u.x, u.y, c.radius, 1)[0];
+            const first = this.near(u.x, u.y, (c.radius) * meleeReach(u), 1)[0];
             s.hunt = {left:c.time, jumps:perkN(u, 'rogue.hunt'), next:c.crouch, hits:new Map, age:0, leap:null, face:first ? Math.atan2(first.y - u.y, first.x - u.x) : u.heading}; s.huntCd = c.every;
             this.fx('smoke', u.x, u.y, 0, 30, .5);
         }
@@ -316,7 +316,7 @@ var RoguePerks = class {
     // ─────────── бомби ───────────
     bombType(u) { return perkHas(u, 'rogue.arsenal.poison') ? 'poison' : perkHas(u, 'rogue.arsenal.frag') ? 'frag' : perkHas(u, 'rogue.arsenal.napalm') ? 'napalm' : null; }
     throwBomb(u) {
-        const c = ROGUE_PERKS.bomb, t = this.near(u.x, u.y, c.range, 1)[0]; if (!t) return false;
+        const c = ROGUE_PERKS.bomb, t = this.near(u.x, u.y, (c.range) * meleeReach(u), 1)[0]; if (!t) return false;
         const fly = Math.max(.15, Math.hypot(t.x - u.x, t.y - u.y) / c.speed);
         this.bombs.push({owner:u, x:u.x, y:u.y, x0:u.x, y0:u.y, tx:t.x, ty:t.y, t:0, fly, landed:false, fuse:c.fuse, dmg:this.attack(u) * perkN(u, 'rogue.bomb', undefined, 'k') / 100, type:this.bombType(u)});
         return true;
@@ -405,6 +405,9 @@ var RoguePerks = class {
             const dx = tx - d.x, dy = ty - d.y, dist = Math.hypot(dx, dy), step = d.follow ? Math.max(c.speed, dist * 8) * dt : c.speed * dt;
             if (dist > .01) { const k = Math.min(1, step / dist); d.x += dx * k; d.y += dy * k; d.heading = Math.atan2(dy, dx); d.speed = dt > 0 ? Math.min(step, dist) / dt : 0; } else d.speed = 0;
             if (d.dest && dist <= .5) d.dest = null;
+            // Двійник з Deploy під Нічним полюванням: поки полює — без Серпа й Нитки (як і сама розбійниця без АА).
+            this.updateDoubleHunt(d, dt);
+            if (d.hunt) continue;
             const dmg = this.attack(u) * d.share / 100 * c.damage;
             // Серп: раз на 2 с летить дугою вбік і повертається (найдальша точка петлі — ціль).
             d.sickle -= dt;
@@ -433,6 +436,39 @@ var RoguePerks = class {
             for (const e of this.near(s.x, s.y, c.sickleWidth, 8)) if (!s.hit.has(e.id)) { s.hit.add(e.id); this.strike(s.d.owner, e, s.dmg, {source:'perk', kick:30, from:s}); }
         }
         this.sickles = this.sickles.filter(s => s.t < c.sickleTime && this.doubles.includes(s.d));
+    }
+    /**
+     * Нічне полювання двійника — лише того, що з'являється на Deploy розбійниці (d.deployDouble; не Підміна).
+     * Ті самі стрибки за спину цілей у радіусі 200 з її поточною АА; шкода — частка двійника (d.share).
+     * Тінь без ХП, тож стрибає по-справжньому; коли полювання скінчилось — з димком назад на своє місце.
+     */
+    updateDoubleHunt(d, dt) {
+        const u = d.owner, c = ROGUE_PERKS.hunt;
+        if (!d.deployDouble || d.follow || !perkHas(u, 'rogue.hunt') || u.dead || u.hp <= 0) { if (d.hunt) this.endDoubleHunt(d); return; }
+        if (!d.hunt) {
+            d.huntCd = Math.max(0, (d.huntCd ?? 0) - dt);
+            if (d.huntCd > 0 || !this.near(d.x, d.y, c.radius, 1).length) return;
+            d.hunt = {left:c.time, jumps:perkN(u, 'rogue.hunt'), next:c.crouch, hits:new Map, home:{x:d.x, y:d.y}}; d.huntCd = c.every;
+            this.fx('smoke', d.x, d.y, 0, 30, .5);
+            return;
+        }
+        const h = d.hunt; h.left -= dt; h.next -= dt;
+        if (h.next > 0) return;
+        const t = h.jumps > 0 && h.left > 0 ? this.huntTarget(d, h) : null;
+        if (!t) { this.endDoubleHunt(d); return; }
+        const again = (h.hits.get(t.id) ?? 0) > 0;
+        const mult = perkN(u, 'rogue.hunt', undefined, 'k') / 100 * (again ? 1 - perkN(u, 'rogue.hunt', undefined, 'r') / 100 : 1) * d.share / 100 * ROGUE_PERKS.double.damage;
+        const a = Math.atan2(t.y - d.y, t.x - d.x), r = ENEMY_DEFS[t.defId].radius + c.behind, x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r;
+        h.hits.set(t.id, (h.hits.get(t.id) ?? 0) + 1); h.jumps--; h.next = c.gap;
+        this.dust(d.x, d.y); this.fx('smoke', x, y, 0, 18, .35);
+        d.x = x; d.y = y; d.heading = a + Math.PI; d.speed = 0;
+        playHeroAttackArt(d, a + Math.PI);
+        this.aaAt(u, x, y, t, mult);
+    }
+    endDoubleHunt(d) {
+        const home = d.hunt?.home; d.hunt = null;
+        if (!home) return;
+        this.fx('smoke', d.x, d.y, 0, 26, .4); d.x = home.x; d.y = home.y; this.fx('smoke', d.x, d.y, 0, 22, .4);
     }
     // Здібність руху (ривок, Реакція, Інвіз): Підміна — двійник поруч, раз на 16 с.
     onMove(u) {
@@ -497,7 +533,7 @@ var RoguePerks = class {
             s.pending = s.pending.filter(p => p.left > 0);
             if (perkStyle(u) === 'wedge') this.updateWedge(u, dt);
             if (perkHas(u, 'rogue.hunt')) this.updateHunt(u, dt);
-            if (perkHas(u, 'rogue.fan')) { s.fan -= dt; if (s.fan <= 0) { if (this.near(u.x, u.y, ROGUE_PERKS.fan.range, 1).length) { this.fan(u); s.fan = perkN(u, 'rogue.fan', undefined, 'k'); } else s.fan = 0; } }
+            if (perkHas(u, 'rogue.fan')) { s.fan -= dt; if (s.fan <= 0) { if (this.near(u.x, u.y, (ROGUE_PERKS.fan.range) * meleeReach(u), 1).length) { this.fan(u); s.fan = perkN(u, 'rogue.fan', undefined, 'k'); } else s.fan = 0; } }
             if (perkHas(u, 'rogue.bomb')) { s.bomb -= dt; if (s.bomb <= 0) { if (this.throwBomb(u)) s.bomb = perkN(u, 'rogue.bomb'); else s.bomb = 0; } }
         }
         for (const f of this.fxList) f.life -= dt;

@@ -1,0 +1,589 @@
+{
+ "frames": [
+  {
+   "filename": "meteor-fall 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 1",
+   "frame": {
+    "x": 164,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 2",
+   "frame": {
+    "x": 328,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 3",
+   "frame": {
+    "x": 492,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 4",
+   "frame": {
+    "x": 656,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 5",
+   "frame": {
+    "x": 820,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 6",
+   "frame": {
+    "x": 984,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 7",
+   "frame": {
+    "x": 0,
+    "y": 286,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 8",
+   "frame": {
+    "x": 164,
+    "y": 286,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 9",
+   "frame": {
+    "x": 328,
+    "y": 286,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 10",
+   "frame": {
+    "x": 492,
+    "y": 286,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 11",
+   "frame": {
+    "x": 656,
+    "y": 286,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 12",
+   "frame": {
+    "x": 820,
+    "y": 286,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 13",
+   "frame": {
+    "x": 984,
+    "y": 286,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 14",
+   "frame": {
+    "x": 0,
+    "y": 572,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 15",
+   "frame": {
+    "x": 164,
+    "y": 572,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 16",
+   "frame": {
+    "x": 328,
+    "y": 572,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 17",
+   "frame": {
+    "x": 492,
+    "y": 572,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 18",
+   "frame": {
+    "x": 656,
+    "y": 572,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 19",
+   "frame": {
+    "x": 820,
+    "y": 572,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 20",
+   "frame": {
+    "x": 984,
+    "y": 572,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 21",
+   "frame": {
+    "x": 0,
+    "y": 858,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 22",
+   "frame": {
+    "x": 164,
+    "y": 858,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 23",
+   "frame": {
+    "x": 328,
+    "y": 858,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  },
+  {
+   "filename": "meteor-fall 24",
+   "frame": {
+    "x": 492,
+    "y": 858,
+    "w": 164,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 286
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "meteor-fall.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1148,
+   "h": 1144
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "meteor-fall",
+    "from": 0,
+    "to": 24,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/meteor-fall",
+   "name": "Pyre meteor fall",
+   "fps": 30,
+   "loop": false,
+   "frames": 25,
+   "frameSize": [
+    164,
+    286
+   ],
+   "pivot": [
+    58,
+    248
+   ],
+   "columns": 7
+  }
+ }
+}
