@@ -7,21 +7,21 @@ var SKALD_PERKS = ({
     saga:{max:5, life:20},                                            // Сага: до 5 строф, кожна живе 20 с
     slaughter:{kills:5, window:3},                                    // діяння «Різанина»: 5 вбивств за 3 с
     mighty:{boss:.1},                                                 // діяння «Могутній ворог»: еліта або 10% ХП боса
-    note:{speed:145},                                                 // нота стилів Плач і Гальдр (як звичайна)
-    dirge:{damage:.8, stacks:3, life:8, elite:.5,                     // Плач: 80%, Приреченість до 3 стаків, поріг на еліті ×0.5
-        griefRate:.04, griefDamage:.04, griefMax:10, griefTime:4},    // Скорбота: смерть приреченого — скальду +4% ША і +4% шкоди на 4 с, до 10 стаків
+    note:{speed:145},                                                 // нота стилю Гальдр (як звичайна)
+    dirge:{radius:110, stacks:5, near:2.5, far:.5, decay:1,           // Плач: аура r110, Зачарування до 5 стаків; стаків/с — 2.5 біля скальда → 0.5 на краю; поза аурою −1/с
+        elite:.5, immune:3},                                          // Танець на еліті — половина часу; після Танцю 3 с без стаків
     galdr:{damage:1},                                                 // Гальдр: 100%, руна на цілі (руни — k, цілі — r картки)
-    horn:{range:90, arc:1.57, interval:1.4,                           // Бойовий ріг: конус 90 (±45°), крізь усіх, інтервал ×1.4
+    horn:{range:90, arc:1.57, interval:1.4, waveTime:1.8,            // Бойовий ріг: конус 90 (±45°), крізь усіх, інтервал ×1.4; хвиля доходить до краю за 1.8 с
         push:160, pushNear:.35, pushTime:.4,                          // поштовх хвилею: 160 впритул → ×0.35 на краю, розтягнутий на 0.4 с
         slow:.6, slowTime:2, vuln:1.15, vulnTime:3},                  // після поштовху: швидкість ×0.6 на 2 с, +15% вхідної шкоди на 3 с
     shieldwall:{time:2},                                              // Щитова стіна: щит від автокасту бафа живе 2 с
     endless:{every:8},                                                // Нескінченна сага: ноти раз на 8 с
     oath:{time:10, guard:3, fail:.05},                                // Клятва: 10 с, 3 с без контролю, −5% поточного ХП (переробка — пізніше)
-    melody:{quiet:120, delay:2, fx:1.5},                              // Мелодія спокою: нікого ближче 120 до скальда 2 с — загін лікується
+    melody:{quiet:120, delay:2, fx:1.5, cap:.3},                      // Мелодія спокою: нікого ближче 120 до скальда 2 с — загін лікується, але лише до 30% макс. ХП
     barrow:{radius:40},                                               // Курганний спів: вороги в r40 від упалого
     mead:{below:.5, cooldown:25},                                     // Мед поезії
     nith:{every:16, range:100, radius:50, life:8, windup:.2, big:.5,  // Нідстанг: раз на 16 с; замахи на 20% довші, еліта й боси — половина
-        cut:.75, slow:.7},                                            // Поріз (стак Кровотечі) кожні 0.75 с і сповільнення 30% у зоні
+        cut:.75, slow:.7},                                            // Надріз (як у розбійниці) кожні 0.75 с і сповільнення 30% у зоні
     ragnarok:{time:4, tick:.5, radius:80, extend:.5, extendMax:4},    // Сутінки богів
     feud:{radius:50, time:8, shots:5}                                 // Кровна помста: 5 АА скальда ×k
 });
@@ -31,16 +31,10 @@ var SKALD_DEEDS = Object.freeze(['skill', 'chief', 'slaughter', 'mighty', 'retur
 var SKALD_FX_LIFE = Object.freeze({carve:.93, reap:1.13, galdr_break:.73, horn:.63, oath_kept:1.13, oath_broken:1.13, rowers:.83, norns:1.32, mead:1.32, nith_plant:.93, storm_start:1.13, feud_hit:.53, feud_mark:.53});
 // Множник вхідної шкоди для загону від Саги (усі скальди з карткою — береться найкраща).
 function skaldSagaGuard(perks) { const k = perks?.skald; return k ? k.sagaGuard() : 0; }
-// Плач «Скорбота»: бонус скальда (key — 'rate' або 'damage'), поки живуть стаки.
-function skaldGrief(u, key) {
-    const s = u?.sf, c = SKALD_PERKS.dirge;
-    if (!s || !(s.grief > 0) || !(s.griefUntil > (PERKS_LIVE?.enemies?.clock ?? 0))) return 0;
-    return s.grief * (key === 'rate' ? c.griefRate : c.griefDamage);
-}
 var SkaldPerks = class {
     constructor(perks) {
         this.perks = perks; this.sim = perks.sim; this.squad = perks.squad; this.enemies = perks.enemies; this.combat = perks.combat; this.bus = perks.bus;
-        this.fxList = []; this.deeds = new Map; this.kills = []; this.poles = []; this.storms = []; this.oaths = []; this.pushes = [];
+        this.fxList = []; this.deeds = new Map; this.kills = []; this.poles = []; this.storms = []; this.oaths = []; this.pushes = []; this.waves = []; this.charmed = new Set;
         this.meadCd = 0; this.quiet = 0; this.melodyFx = 0;
         this.bus.on('perkCast', e => this.onPerkCast(e));
         this.bus.on('abilityStart', () => this.onLeaderF());
@@ -50,12 +44,12 @@ var SkaldPerks = class {
     }
     get clock() { return this.enemies.clock; }
     get skalds() { return this.perks.units.filter(u => u.classId === 'bard'); }
-    st(u) { return u.sf ??= {oath:0, nith:0, feudShots:0, lastStanzas:0, grief:0, griefUntil:0}; }
+    st(u) { return u.sf ??= {oath:0, nith:0, feudShots:0, lastStanzas:0}; }
     key(u) { return u.id ?? 'leader'; }
     unitById(id) { return this.perks.units.find(u => this.key(u) === id) ?? null; }
     enemyById(id) { return this.enemies.list.find(e => e.id === id) ?? null; }
     cats() { return [this.squad.leader, ...this.squad.aliveUnits(), ...this.squad.fallen]; }
-    clear() { this.fxList.length = 0; this.deeds.clear(); this.kills.length = 0; this.poles.length = 0; this.storms.length = 0; this.oaths.length = 0; this.pushes.length = 0; this.meadCd = 0; this.quiet = 0; }
+    clear() { this.fxList.length = 0; this.deeds.clear(); this.kills.length = 0; this.poles.length = 0; this.storms.length = 0; this.oaths.length = 0; this.pushes.length = 0; this.waves.length = 0; this.charmed.clear(); this.meadCd = 0; this.quiet = 0; }
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
     fx(key, x, y, angle, size, life = .5, extra = {}) { life = Math.max(life, SKALD_FX_LIFE[key] ?? 0); this.fxList.push({key, x, y, angle, size, life, max:life, ...extra}); }
     attack(u) { return this.perks.aa(u); }
@@ -64,8 +58,8 @@ var SkaldPerks = class {
     big(e) { return !!e?.elite || this.boss(e); }
     fLeft(v) { const w = this.sim.warrior; if (w) w.abilityCooldownLeft = Math.max(0, v(w.abilityCooldownLeft)); }
     // ─────────── Сага ───────────
-    // Сага загону одна: діяння пишуть усі, строфи бачать скальди з карткою «Сага».
-    sagaOwners() { return this.perks.with('bard.saga'); }
+    // Сага загону одна: діяння пишуть усі, строфи бачать скальди з карткою «Сага» або «Віщування норн» (воно росте від строф).
+    sagaOwners() { return this.perks.units.filter(u => perkHas(u, 'bard.saga') || perkHas(u, 'bard.norns')); }
     stanzaLife() { return SKALD_PERKS.saga.life + this.perks.best('bard.endless'); }
     stanzas() { let n = 0; for (const until of this.deeds.values()) if (until > this.clock) n++; return Math.min(SKALD_PERKS.saga.max, n); }
     activeDeeds() { return SKALD_DEEDS.filter(k => (this.deeds.get(k) ?? 0) > this.clock).slice(0, SKALD_PERKS.saga.max); }
@@ -102,18 +96,13 @@ var SkaldPerks = class {
         // Могутній ворог: 10% ХП боса за раз або вбивство еліти.
         if (e && this.boss(e)) { e.sagaDmg = (e.sagaDmg ?? 0) + ev.amount; if (e.sagaDmg >= e.maxHp * SKALD_PERKS.mighty.boss) { e.sagaDmg = 0; this.deed('mighty', e.x, e.y); } }
         if (ev.lethal) this.onKill(ev, e);
-        else if (e && !e.dead) {
-            this.galdrBreak(e, ev.leaderHit ? 'leader' : ev.attackerId);
-            this.dirgeCheck(e);
-        }
+        else if (e && !e.dead) this.galdrBreak(e, ev.leaderHit ? 'leader' : ev.attackerId);
     }
     onKill(ev, e) {
         const now = this.clock, c = SKALD_PERKS.slaughter;
         this.kills.push(now); while (this.kills.length && this.kills[0] < now - c.window) this.kills.shift();
         if (this.kills.length >= c.kills) { this.kills.length = 0; this.deed('slaughter', ev.x, ev.y); }
         if (e?.elite) this.deed('mighty', ev.x, ev.y);
-        // Плач «Скорбота»: смерть приреченого ворога розганяє скальда, що його проклав.
-        if (e && (e.doomUntil ?? 0) > now && e.doomBy !== undefined) this.grieve(this.unitById(e.doomBy));
         // Клятва: вбивства того, хто присягнув.
         for (const o of this.oaths) if (o.unit === ev.attackerId) o.kills++;
         // Сутінки богів: вбивство в бурі подовжує її.
@@ -121,11 +110,6 @@ var SkaldPerks = class {
             const u = s.owner; if (Math.hypot(ev.x - u.x, ev.y - u.y) > SKALD_PERKS.ragnarok.radius || s.extended >= SKALD_PERKS.ragnarok.extendMax) continue;
             const add = Math.min(SKALD_PERKS.ragnarok.extend, SKALD_PERKS.ragnarok.extendMax - s.extended); s.extended += add; s.left += add; s.max += add;
         }
-    }
-    grieve(u) {
-        if (!u || perkStyle(u) !== 'dirge') return;
-        const s = this.st(u), c = SKALD_PERKS.dirge, live = s.griefUntil > this.clock;
-        s.grief = Math.min(c.griefMax, (live ? s.grief : 0) + 1); s.griefUntil = this.clock + c.griefTime;
     }
     // ─────────── стилі АА ───────────
     note(u, a, t, o = {}) {
@@ -146,14 +130,10 @@ var SkaldPerks = class {
         const style = perkStyle(u);
         if (style !== 'dirge' && style !== 'galdr' && style !== 'horn') return false;
         if (style === 'horn') return this.hornBlast(u, attack, stats);
+        // Плач — аура замість АА: скальд сам не атакує (updateCharm).
+        if (style === 'dirge') { u.atkCd = attack.interval / stats.rate; return true; }
         const range = HERO_CLASSES.bard.attack.range * formationStats(this.squad, u).range;
-        if (style === 'dirge') {
-            const t = this.combat.selectTargets(u, range, 1)[0];
-            if (!t) return true;
-            const a = Math.atan2(t.y - u.y, t.x - u.x);
-            this.note(u, a, t, {mult:SKALD_PERKS.dirge.damage, style, color:0x8a7a86});
-            this.emit(u, a, t);
-        } else {
+        {
             // Гальдр: окрема нота в кожну з 1/2/2/3/3 цілей (за рангом стилю).
             const n = perkN(u, 'bard.style.galdr', undefined, 'r') || 1;
             const targets = this.combat.selectTargets(u, range, n);
@@ -164,35 +144,43 @@ var SkaldPerks = class {
         u.atkCd = attack.interval / stats.rate; u.perkSwing = true;
         return true;
     }
-    // Влучання ноти скальда (і звичайної з combat-system): Плач, Гальдр.
+    // Влучання ноти скальда (і звичайної з combat-system): Гальдр.
     onNoteHit(u, e, p) {
         const style = p.skald?.style ?? perkStyle(u);
         if (e.dead) return;
-        if (style === 'dirge') this.doom(u, e);
         if (style === 'galdr') {
             const max = perkN(u, 'bard.style.galdr', undefined, 'k') || 1, g = e.galdr;
             e.galdr = {owner:this.key(u), n:perkN(u, 'bard.style.galdr'), runes:Math.min(max, (g?.runes ?? 0) + 1)};
         }
-        this.dirgeCheck(e);
     }
-    // Плач: стак Приреченості (до 3), на босів не діє.
-    doom(u, e) {
-        if (this.boss(e)) return;
-        const c = SKALD_PERKS.dirge, live = (e.doomUntil ?? 0) > this.clock;
-        e.doom = Math.min(c.stacks, (live ? e.doom ?? 0 : 0) + 1); e.doomUntil = this.clock + c.life;
-        e.doomThr = Math.max(live ? e.doomThr ?? 0 : 0, perkN(u, 'bard.style.dirge') / 100 * (e.elite ? c.elite : 1)); e.doomBy = this.key(u);
-    }
-    // Ворог із 3 стаками гине від будь-якого удару, щойно ХП нижче порогу.
-    dirgeCheck(e) {
-        if (!e || e.dead || e.reaping || (e.doom ?? 0) < SKALD_PERKS.dirge.stacks || (e.doomUntil ?? 0) <= this.clock || this.boss(e)) return false;
-        if (e.hp > e.maxHp * (e.doomThr ?? 0)) return false;
-        const u = this.unitById(e.doomBy) ?? this.skalds[0] ?? null;
-        e.reaping = true; e.doom = 0;
-        const x = e.x, y = e.y;
-        this.enemies.hurt(e, e.maxHp * 4, u?.x ?? x, u?.y ?? y, 40, 'perk', u, false);
-        e.reaping = false;
-        this.fx('reap', x, y, 0, 16, 1.1);
-        return true;
+    // Плач: аура Зачарування навколо скальда (замість АА). Вороги в ній набирають стаки — що ближче до скальда, то швидше;
+    // кожен стак сповільнює (на максимумі — k% картки). 5 стаків — Танець на n с (поки що як оглушення; на еліті — половина,
+    // боси не танцюють), потім 3 с стаки не набираються. Поза аурою стаки спадають.
+    updateCharm(dt) {
+        const c = SKALD_PERKS.dirge, now = this.clock, seen = new Set;
+        for (const u of this.skalds) {
+            if (perkStyle(u) !== 'dirge' || u.hp <= 0 || u.dead || u.mode === 'down') continue;
+            const dance = perkN(u, 'bard.style.dirge'), slow = perkN(u, 'bard.style.dirge', undefined, 'k') / 100;
+            for (const e of this.near(u.x, u.y, c.radius, 48)) {
+                if (e.dead || seen.has(e)) continue;
+                seen.add(e);
+                if ((e.danceUntil ?? 0) > now || (e.charmImmune ?? 0) > now) continue;
+                const d = Math.min(1, Math.hypot(e.x - u.x, e.y - u.y) / c.radius);
+                e.charm = Math.min(c.stacks, (e.charm ?? 0) + (c.near + (c.far - c.near) * d) * dt); e.charmSlow = slow; this.charmed.add(e);
+                if (e.charm >= c.stacks && !this.boss(e)) {
+                    const t = dance * (e.elite ? c.elite : 1);
+                    e.charm = 0; e.danceUntil = now + t; e.charmImmune = now + t + c.immune;
+                    this.perks.stun(e, t);
+                    this.fx('reap', e.x, e.y, 0, 14, .8);
+                }
+            }
+        }
+        for (const e of this.charmed) {
+            if (e.dead) { this.charmed.delete(e); continue; }
+            if (!seen.has(e)) e.charm = Math.max(0, (e.charm ?? 0) - c.decay * dt);
+            if (!(e.charm > 0)) { e.charm = 0; if ((e.danceUntil ?? 0) <= now) this.charmed.delete(e); continue; }
+            this.enemies.slow(e, 1 - (e.charmSlow ?? 0) * e.charm / c.stacks, .2);
+        }
     }
     // Гальдр: кожен удар союзника (не скальда-власника) ламає одну руну — усі його перезарядки (бафи, здібність; у лідера — F) на n с ближчі.
     galdrBreak(e, attackerId) {
@@ -207,25 +195,36 @@ var SkaldPerks = class {
     }
     // Бойовий ріг: звукова хвиля-конус 90 (±45°) крізь усіх ворогів: n% і м'який поштовх від скальда (сильніший ближче, не на еліті й босах),
     // після нього сповільнення ×0.6 на 2 с і +15% вхідної шкоди на 3 с. Інтервал АА ×1.4.
+    // Хвиля котиться від місця пострілу і доходить до краю за waveTime с; ворога зачіпає, коли фронт хвилі до нього дійшов.
     hornBlast(u, attack, stats) {
         const c = SKALD_PERKS.horn, t = this.combat.selectTargets(u, c.range, 1)[0];
         if (!t) return true;
-        const a = Math.atan2(t.y - u.y, t.x - u.x), dmg = this.attack(u) * perkN(u, 'bard.style.horn') / 100;
-        for (const e of this.near(u.x, u.y, c.range, 32)) {
-            const dist = Math.hypot(e.x - u.x, e.y - u.y), d = Math.abs(wrapAngle(Math.atan2(e.y - u.y, e.x - u.x) - a));
-            if (d > c.arc / 2 && dist >= 10) continue;
-            this.hit(u, e, dmg, 0, 'ranged');
-            if (e.dead) continue;
-            e.hornVulnUntil = this.clock + c.vulnTime;
-            if (this.big(e)) { this.enemies.slow(e, c.slow, c.slowTime); continue; }
-            const k = 1 - (1 - c.pushNear) * Math.min(1, dist / c.range), nx = dist > 1 ? (e.x - u.x) / dist : Math.cos(a), ny = dist > 1 ? (e.y - u.y) / dist : Math.sin(a);
-            this.pushes.push({e, nx, ny, power:c.push * k, left:c.pushTime});
-        }
-        this.fx('horn', u.x, u.y, a, c.range, .6, {unit:this.key(u)});
+        const a = Math.atan2(t.y - u.y, t.x - u.x);
+        this.waves.push({u, x:u.x, y:u.y, a, r:0, dmg:this.attack(u) * perkN(u, 'bard.style.horn') / 100, hit:new Set});
+        this.fx('horn', u.x, u.y, a, c.range, c.waveTime, {stretch:true});
         playHeroAttackArt(u, a);
         this.bus.emit('attack', {kind:'melee', classId:'bard', x:u.x, y:u.y, tx:t.x, ty:t.y, unitId:u.id, moving:heroGaits.get(u)?.moving ?? false, color:HERO_CLASSES.bard.attack.color});
         u.atkCd = attack.interval * c.interval / stats.rate; u.perkSwing = true;
         return true;
+    }
+    updateWaves(dt) {
+        const c = SKALD_PERKS.horn;
+        for (const w of this.waves) {
+            w.r = Math.min(c.range, w.r + c.range / c.waveTime * dt);
+            for (const e of this.near(w.x, w.y, w.r, 32)) {
+                if (w.hit.has(e) || e.dead) continue;
+                const dist = Math.hypot(e.x - w.x, e.y - w.y), d = Math.abs(wrapAngle(Math.atan2(e.y - w.y, e.x - w.x) - w.a));
+                if (d > c.arc / 2 && dist >= 10) continue;
+                w.hit.add(e);
+                this.hit(w.u, e, w.dmg, 0, 'ranged');
+                if (e.dead) continue;
+                e.hornVulnUntil = this.clock + c.vulnTime;
+                if (this.big(e)) { this.enemies.slow(e, c.slow, c.slowTime); continue; }
+                const k = 1 - (1 - c.pushNear) * Math.min(1, dist / c.range), nx = dist > 1 ? (e.x - w.x) / dist : Math.cos(w.a), ny = dist > 1 ? (e.y - w.y) / dist : Math.sin(w.a);
+                this.pushes.push({e, nx, ny, power:c.push * k, left:c.pushTime});
+            }
+        }
+        this.waves = this.waves.filter(w => w.r < c.range);
     }
     // Поштовх рогу розтягнутий у часі: швидкість додається рівномірно протягом pushTime, далі звичайне згасання відкидання ворога.
     // Після поштовху — сповільнення.
@@ -304,7 +303,7 @@ var SkaldPerks = class {
         for (const u of feuders) this.st(u).feudShots = c.shots;
         this.fx('feud_mark', killer.x, killer.y, 0, c.radius, .7);
     }
-    // Мелодія спокою (id bard.rowers): нікого з ворогів ближче 120 до скальда 2 с — загін лікується на n% макс. ХП щосекунди.
+    // Мелодія спокою (id bard.rowers): нікого з ворогів ближче 120 до скальда 2 с — загін лікується на n% макс. ХП щосекунди, але не вище 30% макс. ХП.
     melody(dt) {
         const owners = this.perks.with('bard.rowers'); if (!owners.length) { this.quiet = 0; return false; }
         const c = SKALD_PERKS.melody;
@@ -312,8 +311,8 @@ var SkaldPerks = class {
         this.quiet += dt; if (this.quiet < c.delay) return false;
         const n = this.perks.best('bard.rowers');
         for (const a of this.perks.units) {
-            if (a.hp >= a.maxHp) continue;
-            const amount = a.maxHp * n / 100 * dt;
+            const cap = a.maxHp * c.cap; if (a.hp >= cap) continue;
+            const amount = Math.min(a.maxHp * n / 100 * dt, cap - a.hp);
             if (a === this.squad.leader) this.squad.healLeader(amount); else this.squad.healUnit(a, amount);
         }
         this.melodyFx -= dt;
@@ -384,9 +383,9 @@ var SkaldPerks = class {
             for (const e of this.near(p.x, p.y, c.radius, 24)) {
                 // Замахи довші на 20% (на еліті й босах — на 10%): таймер замаху йде повільніше.
                 if (e.state === 'windup') e.stateTime -= dt * (1 - 1 / (1 + c.windup * (this.big(e) ? c.big : 1)));
-                // Стале сповільнення в зоні і Поріз (стак Кровотечі) кожні 0.75 с.
+                // Стале сповільнення в зоні і Надріз (як у розбійниці) кожні 0.75 с.
                 this.enemies.slow(e, c.slow, .2);
-                if (cut) this.perks.samurai.addBleed(p.unit, e);
+                if (cut) this.perks.rogue.addNotch(p.unit, e);
             }
         }
         this.poles = this.poles.filter(p => p.left > 0);
@@ -417,6 +416,8 @@ var SkaldPerks = class {
         for (const f of this.fxList) f.life -= dt;
         this.fxList = this.fxList.filter(f => f.life > 0);
         for (const [k, until] of this.deeds) if (until <= this.clock) this.deeds.delete(k);
+        this.updateCharm(dt);
+        this.updateWaves(dt);
         this.updatePushes(dt);
         this.updateOaths(dt);
         this.updatePoles(dt);

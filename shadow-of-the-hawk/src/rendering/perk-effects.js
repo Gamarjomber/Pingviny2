@@ -288,10 +288,18 @@ function drawSkaldPerks(g, sk, clock, art, fxArt = art) {
         if (!loop(fxArt, 'storm', u.x, vfxGroundY(u.y), SKALD_PERKS.ragnarok.radius / L.stormPx, .9 * fade, 0))
             g.lineStyle(2, 0x8a827a, .5 * fade).strokeEllipse(u.x, u.y, 160, 92);
     }
-    // вороги: Приреченість, руна Гальдру, Кровна помста
+    // аура Плачу: ледь помітне коло під скальдом
+    for (const u of sk.skalds) if (perkStyle(u) === 'dirge' && !u.dead && u.mode !== 'down') {
+        const r = SKALD_PERKS.dirge.radius, y = vfxGroundY(u.y), pulse = .5 + .5 * Math.sin(clock / 900);
+        g.lineStyle(1, 0x9a86b0, .14 + .06 * pulse).strokeEllipse(u.x, y, r * 2, r * 1.15);
+        g.fillStyle(0x9a86b0, .03).fillEllipse(u.x, y, r * 2, r * 1.15);
+    }
+    // вороги: Зачарування, руна Гальдру, Кровна помста
     for (const e of sk.enemies.list) {
         if (e.dead) continue;
-        if ((e.doom ?? 0) > 0 && (e.doomUntil ?? 0) > now) loop(art, 'doom' + Math.min(3, e.doom), e.x, vfxGroundY(e.y), L.doom * hs, Math.min(1, (e.doomUntil - now) / .3), (e.id ?? 0) * 97);
+        // Зачарування Плачу: 1–5 стаків → кліп doom1–3; у Танці — doom3 на повну.
+        const dancing = (e.danceUntil ?? 0) > now;
+        if (dancing || (e.charm ?? 0) >= 1) loop(art, 'doom' + (dancing ? 3 : Math.min(3, Math.ceil(e.charm * 3 / SKALD_PERKS.dirge.stacks))), e.x, vfxGroundY(e.y), L.doom * hs, dancing ? 1 : .55 + .09 * e.charm, (e.id ?? 0) * 97);
         if (e.galdr) loop(art, 'galdr', e.x, vfxGroundY(e.y), L.galdr * hs, 1, (e.id ?? 0) * 71);
         if ((e.feudUntil ?? 0) > now) loop(fxArt, 'feud', e.x, e.y - 26 * hs, L.feud * hs, Math.min(1, (e.feudUntil - now) / .3), (e.id ?? 0) * 53);
     }
@@ -309,7 +317,7 @@ function drawSkaldPerks(g, sk, clock, art, fxArt = art) {
     // разові спалахи
     for (const f of sk.fxList) {
         const v = SKALD_ART[f.key]; if (!v) continue;
-        const clip = skaldClip(f.key), el = f.max - f.life, phase = el / ((VFX_CLIPS[clip]?.ms ?? 500) / 1000); if (phase >= 1) continue;
+        const clip = skaldClip(f.key), el = f.max - f.life, phase = f.stretch ? el / f.max : el / ((VFX_CLIPS[clip]?.ms ?? 500) / 1000); if (phase >= 1) continue;
         const u = f.unit !== undefined ? unitOf(f.unit) : null;
         let x = u?.x ?? f.x, y = u?.y ?? f.y;
         if (v.at === 'rune' && u) { const n = Math.max(1, deeds.length, (f.slot ?? 0) + 1), at = skaldRuneSpot(u, f.slot ?? 0, n); x = at.x; y = at.y; }

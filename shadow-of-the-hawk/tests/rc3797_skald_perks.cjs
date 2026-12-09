@@ -60,21 +60,22 @@ test('blue note: −20% of all cooldowns, buffs included',()=>{
     const seq=[(i+.5)/list.length,.5];ps.rng={next:()=>seq.shift()??.99};ps.skaldNote(wr);
     assert.equal(wr.note.kind,'blue');assert(near(wr.wf.axe,8),String(wr.wf.axe));
 });
-test('dirge: 80% and Doom stacks; with 3 stacks any hit below 6% HP kills; bosses are immune',()=>{
-    const {s,q,sk,wr}=setup();give(sk,'bard.style.dirge');const d=dealtBy(s,sk),e=spawn(s,sk.x+40,sk.y);
-    aa(s,sk);tick(s,.6);assert(near(d.by[e.id],atk(q,sk)*.8),String(d.by[e.id]));assert.equal(e.doom,1);
-    aa(s,sk);tick(s,.6);aa(s,sk);tick(s,.6);assert.equal(e.doom,3);
-    e.hp=e.maxHp*.07;s.perks.hit(wr,e,1);assert(!e.dead,'above the threshold');
-    e.hp=e.maxHp*.05;s.perks.hit(wr,e,1);assert(e.dead,'executed');
-    const boss=spawn(s,sk.x+40,sk.y+20,5000,Object.keys(core.ENEMY_DEFS??{}).find(id=>core.ENEMY_DEFS[id].bossTier)??'wolf');
-    if(core.ENEMY_DEFS?.[boss.defId]?.bossTier){s.perks.skald.doom(sk,boss);assert(!boss.doom,'no doom on bosses');}
+test('dirge: an aura instead of AA — Enchantment stacks, faster closer; 5 stacks — Dance for n s, then 3 s immune; bosses never dance',()=>{
+    const {s,sk}=setup();give(sk,'bard.style.dirge');const d=dealtBy(s,sk);
+    const close=spawn(s,sk.x+10,sk.y),far=spawn(s,sk.x+100,sk.y),out=spawn(s,sk.x+200,sk.y);
+    aa(s,sk);tick(s,.05);assert.equal(d.sum,0,'the skald does not attack');
+    tick(s,.95);assert(close.charm>far.charm&&far.charm>0,'closer — faster: '+close.charm+' '+far.charm);assert(!(out.charm>0),'outside the aura');
+    assert(near(close.slowMult,1-.2*close.charm/5,.02),'slow grows with stacks: '+close.slowMult);
+    tick(s,1.3);assert(close.danceUntil>s.enemies.clock,'5 stacks — Dance');assert(close.slowMult<=.05);
+    assert(near(close.danceUntil-s.enemies.clock,2,.2),String(close.danceUntil-s.enemies.clock));
+    tick(s,2.5);assert.equal(close.charm??0,0,'immune after the Dance');
+    const boss=spawn(s,sk.x+12,sk.y+8,5000,Object.keys(core.ENEMY_DEFS??{}).find(id=>core.ENEMY_DEFS[id].bossTier)??'wolf');
+    if(core.ENEMY_DEFS?.[boss.defId]?.bossTier){tick(s,4);assert(!(boss.danceUntil>0),'bosses do not dance');}
 });
-test('dirge grief: a doomed enemy that dies gives the skald +4% AS and +4% damage for 4 s (up to 10)',()=>{
-    const {s,q,k,sk,wr}=setup();give(sk,'bard.style.dirge');const r0=formationStats(q,sk).rate,d0=formationStats(q,sk).damage;
-    for(let i=0;i<2;i++){const e=spawn(s,sk.x+40,sk.y+i*10,10);k.doom(sk,e);s.perks.hit(wr,e,50);assert(e.dead);}
-    assert.equal(sk.sf.grief,2);assert(near(formationStats(q,sk).rate/r0,1.08,1e-6));assert(near(formationStats(q,sk).damage/d0,1.08,1e-6));
-    const plain=spawn(s,sk.x+40,sk.y+40,10);s.perks.hit(wr,plain,50);assert.equal(sk.sf.grief,2,'not doomed — no grief');
-    tick(s,4.1);assert(near(formationStats(q,sk).rate,r0),'fades after 4 s');
+test('dirge: elites dance half the time; stacks fade outside the aura',()=>{
+    const {s,sk}=setup();give(sk,'bard.style.dirge',5);const e=spawn(s,sk.x+5,sk.y);e.elite=true;
+    tick(s,2.3);assert(near(e.danceUntil-s.enemies.clock,2,.25),String(e.danceUntil-s.enemies.clock));
+    const f=spawn(s,sk.x+50,sk.y);tick(s,.5);const c=f.charm;f.x=sk.x+500;s.enemies.rebuildGrid();tick(s,.5);assert(f.charm<c,'fades');
 });
 test('galdr r1: one target, one rune; an ally hit breaks it — all his buff cooldowns 0.4 s shorter',()=>{
     const {s,q,sk,wr}=setup();give(sk,'bard.style.galdr');give(wr,'warrior.axe');const d=dealtBy(s,sk),e=spawn(s,sk.x+40,sk.y);spawn(s,sk.x+44,sk.y+6);
@@ -89,15 +90,17 @@ test('galdr r5: notes at 3 targets, up to 5 runes; each ally hit breaks one; the
     s.warrior.abilityCooldownLeft=10;s.perks.hit(h,es[0],1);assert(near(s.warrior.abilityCooldownLeft,9),String(s.warrior.abilityCooldownLeft));assert.equal(es[0].galdr.runes,4);
     s.perks.hit(wr,es[0],1);assert.equal(es[0].galdr.runes,3);
 });
-test('war horn: a 90 cone through everyone, soft push (stronger closer, not elites), slow and +15% damage taken; interval ×1.4',()=>{
-    const {s,q,sk}=setup();give(sk,'bard.style.horn');const d=dealtBy(s,sk);
+test('war horn: a slow 90 cone wave through everyone (edge in 1.8 s), soft push (stronger closer, not elites), slow and +15% damage taken; interval ×1.4',()=>{
+    const {s,q,k,sk}=setup();give(sk,'bard.style.horn');const d=dealtBy(s,sk);
     const close=spawn(s,sk.x+20,sk.y),far=spawn(s,sk.x+80,sk.y+5),back=spawn(s,sk.x-40,sk.y),elite=spawn(s,sk.x+30,sk.y-10);elite.elite=true;
-    aa(s,sk);assert(near(d.by[close.id],atk(q,sk)*.5),String(d.by[close.id]));assert(d.by[far.id]>0,'reaches 80');assert(!d.by[back.id],'not behind');
-    const iv=core.HERO_CLASSES.bard.attack.interval;assert(sk.atkCd>iv*1.3,String(sk.atkCd));
-    for(const e of [close,far,elite])e.kx=e.ky=0;tick(s,.5);   // tick() не рухає ворогів: дивимось на швидкість відкидання kx
-    assert(close.kx>far.kx&&far.kx>0,'pushed away, closer — stronger: '+close.kx+' '+far.kx);assert(Math.abs(elite.kx)<1e-9,'elite is not pushed');
+    aa(s,sk);const iv=core.HERO_CLASSES.bard.attack.interval;assert(sk.atkCd>iv*1.3,String(sk.atkCd));
+    tick(s,.05);assert(!d.by[far.id],'the wave has not reached 80 yet');
+    tick(s,.4);assert(near(d.by[close.id],atk(q,sk)*.5),String(d.by[close.id]));const p1=k.pushes.find(p=>p.e===close)?.power;assert(p1>0,'close pushed');
+    tick(s,1.2);assert(d.by[far.id]>0,'reaches 80');const p2=k.pushes.find(p=>p.e===far)?.power;assert(p1>p2&&p2>0,'closer — stronger: '+p1+' '+p2);
+    assert(!d.by[back.id],'not behind');assert(d.by[elite.id]>0&&!k.pushes.some(p=>p.e===elite),'elite is hit but not pushed');
     assert(close.slowTime>0&&close.slowMult<1,'slowed after the push');
     assert(near(s.perks.skald.enemyDamageMult(far,{classId:'warrior'},'melee'),1.15));
+    tick(s,.5);assert.equal(k.waves.length,0);
 });
 test('shield wall: a timed buff firing gives the whole squad a 2% max HP shield for 2 s; conditional buffs do not',()=>{
     const {s,p,sk,wr}=setup();give(sk,'bard.shieldwall');
@@ -113,15 +116,20 @@ test('oath: kept — the class skill is ready, deed «Oath»; broken — −5% c
     const b=setup();give(b.sk,'bard.oath');spawn(b.s,b.sk.x+40,b.sk.y);b.wr.skillCd=30;const hp=b.wr.hp;
     b.s.perks.skald.swear(b.sk);tick(b.s,10.1);assert(near(b.wr.hp,hp*.95,1e-3),String(b.wr.hp));
 });
-test('melody of rest: no enemy within 120 of the skald for 2 s — the squad heals 1% max HP per second',()=>{
-    const {s,p,sk}=setup();give(sk,'bard.rowers');for(const u of p.units)u.hp=u.maxHp*.5;
-    tick(s,1.9);assert(p.units.every(u=>near(u.hp,u.maxHp*.5)),'not yet');
-    tick(s,1.1);p.units.forEach(u=>assert(near(u.hp,u.maxHp*(.5+.01),u.maxHp*.0012),u.classId+' '+u.hp/u.maxHp));
-    const e=spawn(s,sk.x+100,sk.y);const hp=p.units.map(u=>u.hp);tick(s,1);p.units.forEach((u,i)=>assert(near(u.hp,hp[i]),'an enemy is close'));void e;
+test('melody of rest: no enemy within 120 for 2 s — the squad heals 1% max HP per second, only up to 30% max HP',()=>{
+    const {s,p,sk}=setup();give(sk,'bard.rowers');for(const u of p.units)u.hp=u.maxHp*.2;
+    tick(s,1.9);assert(p.units.every(u=>near(u.hp,u.maxHp*.2)),'not yet');
+    tick(s,1.1);p.units.forEach(u=>assert(near(u.hp,u.maxHp*.21,u.maxHp*.0012),u.classId+' '+u.hp/u.maxHp));
+    for(const u of p.units)u.hp=u.maxHp*.295;tick(s,1);p.units.forEach(u=>assert(near(u.hp,u.maxHp*.3,1e-6),'capped at 30%: '+u.hp/u.maxHp));
+    for(const u of p.units)u.hp=u.maxHp*.5;tick(s,1);p.units.forEach(u=>assert(near(u.hp,u.maxHp*.5),'no heal above 30%'));
+    for(const u of p.units)u.hp=u.maxHp*.1;const e=spawn(s,sk.x+100,sk.y);const hp=p.units.map(u=>u.hp);tick(s,1);p.units.forEach((u,i)=>assert(near(u.hp,hp[i]),'an enemy is close'));void e;
 });
-test("norns' foretelling: melee cats get +25% range; ranged cats do not",()=>{
-    const {q,sk,wr,units}=setup();const pr=units.find(u=>u.classId==='priest');const w0=formationStats(q,wr).range,p0=formationStats(q,pr).range;
-    give(sk,'bard.norns');assert(near(formationStats(q,wr).range/w0,1.25,1e-6),String(formationStats(q,wr).range/w0));assert(near(formationStats(q,pr).range,p0));
+test("norns' foretelling: melee cats get +5% range per Saga stanza (even without the Saga card); ranged cats do not",()=>{
+    const {s,q,k,sk,wr,units}=setup();const pr=units.find(u=>u.classId==='priest');const w0=formationStats(q,wr).range,p0=formationStats(q,pr).range;
+    give(sk,'bard.norns');assert(near(formationStats(q,wr).range,w0),'no stanzas — nothing');
+    s.bus.emit('perkCast',{unitId:wr.id,auto:true});assert.equal(k.stanzas(),1);assert(near(formationStats(q,wr).range/w0,1.05,1e-6),String(formationStats(q,wr).range/w0));
+    for(const kind of ['chief','slaughter','mighty','return'])k.deeds.set(kind,s.enemies.clock+20);
+    assert(near(formationStats(q,wr).range/w0,1.25,1e-6),String(formationStats(q,wr).range/w0));assert(near(formationStats(q,pr).range,p0));
 });
 test('barrow chant: enemies within 40 of a fallen cat deal −20%; a fall is a saga deed; a revive cuts F by 4 s',()=>{
     const {s,q,k,sk,wr,units}=setup();give(sk,'bard.barrow');give(sk,'bard.saga');const pr=units.find(u=>u.classId==='priest');
@@ -134,11 +142,12 @@ test('mead of poetry: squad average HP below 50% — everyone heals 8% max HP, t
     tick(s,1/120);p.units.forEach((u,i)=>assert(near(u.hp,before[i]+u.maxHp*.08,1e-6),u.classId));
     for(const u of p.units)u.hp=u.maxHp*.3;tick(s,1);assert(p.units.every(u=>near(u.hp,u.maxHp*.3)),'cooldown');
 });
-test('níðstang: every 16 s a pole — enemies within 50 deal −15%, are slowed 30%, get a Cut every 0.75 s, wind up longer',()=>{
+test('níðstang: every 16 s a pole — enemies within 50 deal −15%, are slowed 30%, get the rogue’s Notch every 0.75 s, wind up longer',()=>{
     const {s,k,sk,wr}=setup();give(sk,'bard.nithstang');const a=spawn(s,sk.x+60,sk.y),b=spawn(s,sk.x+64,sk.y+4);spawn(s,sk.x-90,sk.y);
     tick(s,.05);assert.equal(k.poles.length,1);assert(Math.hypot(k.poles[0].x-a.x,k.poles[0].y-a.y)<6);assert(near(sk.sf.nith,16,.1),String(sk.sf.nith));
     assert(near(s.perks.incoming(wr,100,a.x,a.y,'enemy:'+a.id),85));assert(a.slowTime>0&&near(a.slowMult,.7),'slowed 30%');
-    assert.equal(a.bleed?.stacks,1,'first Cut at once');tick(s,.8);assert.equal(a.bleed?.stacks,2,'next Cut after 0.75 s');
+    assert(a.notch,'first Notch at once');assert(!a.bleed,'not a Bleed');const hp=a.hp;s.perks.hit(wr,a,1);assert(!a.notch&&hp-a.hp>45,'another hit sets it off ×5');
+    tick(s,.8);assert(a.notch,'next Notch after 0.75 s');
     b.state='windup';b.stateTime=0;tick(s,1);assert(b.stateTime<0,'windup timer runs slower');
     tick(s,8.1);assert.equal(k.poles.length,0);
 });

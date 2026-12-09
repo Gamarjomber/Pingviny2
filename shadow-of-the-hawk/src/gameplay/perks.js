@@ -19,7 +19,6 @@ function perkMasteryBonus(u,key){
             if(u.classId==='gunner')v+=DEPLOY_SKILLS.gunner.damage*deployStacks(u);   // Приціл (Deploy-скіл мушкетерки)
             if(u.classId==='warrior'){v+=warriorBerserk(u);if((u.bannerLeft??0)>0)v+=u.bannerDamage??0;}   // Берсерк, Під знаменом (воїн)
             if(u.classId==='archer')v+=hunterFreshBlood(u);          // Свіжа кров (мисливець)
-            if(u.classId==='bard')v+=skaldGrief(u,'damage');          // Плач (скальд): Скорбота
             break;
         case 'rate':
             if(isDeployed(u))v+=perkN(u,'mage.storm')/100;        // Вогняний штурм: у Deployment
@@ -40,7 +39,6 @@ function perkMasteryBonus(u,key){
             if((u.herbsLeft??0)>0)v+=HUNTER_PERKS.herbs.rate;         // Польові трави (мисливець)
             if((u.hornLeft??0)>0)v+=HUNTER_PERKS.horn.rate;           // Мисливський ріг (мисливець)
             v+=PERKS_LIVE?PERKS_LIVE.skald.sagaRate():0;              // Сага (скальд): +ША загону за строфу
-            if(u.classId==='bard')v+=skaldGrief(u,'rate');             // Плач (скальд): Скорбота
             break;
         case 'range':
             if(MELEE_REACH_CLASSES.has(u.classId))v+=meleeReach(u)-1;  // Віщування норн (скальд): дальність мілі
@@ -80,7 +78,8 @@ function cutPerkTimers(u,f){
 var MELEE_REACH_CLASSES=new Set(['knight','warrior','swordsman','rogue']);
 function meleeReach(u){
     if(!MELEE_REACH_CLASSES.has(u?.classId))return 1;
-    return 1+(PERKS_LIVE?PERKS_LIVE.best('bard.norns')/100:0);
+    // Віщування норн: +n% за кожну строфу Саги.
+    return 1+(PERKS_LIVE?PERKS_LIVE.best('bard.norns')/100*PERKS_LIVE.skald.stanzas():0);
 }
 // Остання створена система бафів (одна на симуляцію) — для meleeReach і Саги, які кличуть без доступу до sim.
 var PERKS_LIVE=null;
