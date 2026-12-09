@@ -1,0 +1,523 @@
+{
+ "frames": [
+  {
+   "filename": "galdr-break 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 1",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 2",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 3",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 4",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 5",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 6",
+   "frame": {
+    "x": 60,
+    "y": 64,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 7",
+   "frame": {
+    "x": 120,
+    "y": 64,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 8",
+   "frame": {
+    "x": 180,
+    "y": 64,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 9",
+   "frame": {
+    "x": 240,
+    "y": 64,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 10",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 11",
+   "frame": {
+    "x": 60,
+    "y": 128,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 12",
+   "frame": {
+    "x": 120,
+    "y": 128,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 13",
+   "frame": {
+    "x": 180,
+    "y": 128,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 14",
+   "frame": {
+    "x": 240,
+    "y": 128,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 15",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 16",
+   "frame": {
+    "x": 60,
+    "y": 192,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 17",
+   "frame": {
+    "x": 120,
+    "y": 192,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 18",
+   "frame": {
+    "x": 180,
+    "y": 192,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 19",
+   "frame": {
+    "x": 240,
+    "y": 192,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 20",
+   "frame": {
+    "x": 0,
+    "y": 256,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  },
+  {
+   "filename": "galdr-break 21",
+   "frame": {
+    "x": 60,
+    "y": 256,
+    "w": 60,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 64
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "galdr-break.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 300,
+   "h": 320
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "galdr-break",
+    "from": 0,
+    "to": 21,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "saga/galdr-break",
+   "name": "Saga galdr break",
+   "fps": 30,
+   "loop": false,
+   "frames": 22,
+   "frameSize": [
+    60,
+    64
+   ],
+   "pivot": [
+    30,
+    30
+   ],
+   "columns": 5
+  }
+ }
+}

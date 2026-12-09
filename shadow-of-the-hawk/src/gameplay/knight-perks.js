@@ -3,8 +3,8 @@
 var KNIGHT_PERKS = Object.freeze({
     hammer:{range:200, speed:170, radius:4, debuffTime:4},
     smash:{distance:250, time:.45, bossScale:.25, crash:6, kick:160},       // crash — запас до радіусів, щоб зіткнення рахувалось
-    forge:{every:5, radius:25, kick:90},
-    thorns:{radius:30, kick:60},
+    forge:{every:5, radius:38, kick:90},
+    thorns:{radius:45, kick:60},
     ram:{targetCd:2, dashRadius:10, fRadius:60, fArc:1.2},
     wrath:{radius:200, time:6, damage:.4, tauntRadius:60, tauntTime:.6, tauntEvery:.5, tauntRepeat:.3},
     stance:{speedShare:.1, time:5, cooldown:50},
@@ -13,8 +13,8 @@ var KNIGHT_PERKS = Object.freeze({
     hope:{cooldown:40},
     protect:{below:.5, time:5, cooldown:8},                        // cooldown — щоб не стрибав щокадру між кількома союзниками
     heavy:{every:6},
-    shieldSword:{radius:32, cooldown:30, kick:120},
-    quake:{radius:30, kick:40}
+    shieldSword:{radius:48, cooldown:30, kick:120},
+    quake:{radius:45, kick:40}
 });
 var KnightPerks = class {
     constructor(perks) {

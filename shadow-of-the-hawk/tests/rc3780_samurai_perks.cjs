@@ -96,10 +96,10 @@ test('lightning strike: at most 5 procs in 10 s; +30% crit damage; the return fl
     const {s:s3,sm:sm3,sw:w3}=setup();give(w3,'swordsman.lightning');const far=spawn(s3,w3.x+120,w3.y),d=dealtBy(s3,w3);sm3.tryLightning(w3,sm3.clock);
     tick(sm3,.2+1.02);w3.x+=900;const mid=spawn(s3,w3.x-400,w3.y);tick(sm3,.2);assert.equal(w3.sf.bolt,null);assert(d.by[mid.id]>0,'hit on the way back, 900 units away');
 });
-test('melee lifesteal: 1% of damage dealt, at most once per 4 s; ranged cats get none',()=>{
-    const {s,q,units}=setup('mage',['swordsman','gunner']);const sw=units[0],g=units[1];assert.deepEqual({...core.MELEE_LIFESTEAL},{pct:1,cd:4});
-    sw.hp=10;g.hp=10;const e=spawn(s,2000,2000,1e6);s.enemies.hurt(e,500,e.x,e.y,0,'melee',sw);const h1=sw.hp;assert(Math.abs(h1-10-500*.01*core.unitStats(sw).healing/100)<1e-6,String(h1));
-    s.enemies.hurt(e,500,e.x,e.y,0,'melee',sw);assert.equal(sw.hp,h1,'cooldown');s.enemies.clock+=4.01;s.enemies.hurt(e,500,e.x,e.y,0,'melee',sw);assert(sw.hp>h1,'after 4 s');
+test('melee lifesteal: 50% of damage dealt, at most once per 3 s, at most 30 HP per heal; ranged cats get none',()=>{
+    const {s,q,units}=setup('mage',['swordsman','gunner']);const sw=units[0],g=units[1];assert.deepEqual({...core.MELEE_LIFESTEAL},{pct:50,cd:3,cap:30});
+    sw.maxHp=1000;sw.hp=10;g.hp=10;const e=spawn(s,2000,2000,1e6);s.enemies.hurt(e,20,e.x,e.y,0,'melee',sw);const h1=sw.hp;assert(Math.abs(h1-10-Math.min(30,20*.5*core.unitStats(sw).healing/100))<1e-6,String(h1));
+    s.enemies.hurt(e,500,e.x,e.y,0,'melee',sw);assert.equal(sw.hp,h1,'cooldown');s.enemies.clock+=3.01;s.enemies.hurt(e,500,e.x,e.y,0,'melee',sw);assert(Math.abs(sw.hp-h1-30)<1e-6,'cap 30 HP: '+(sw.hp-h1));
     s.enemies.hurt(e,500,e.x,e.y,0,'ranged',g);assert.equal(g.hp,10,'musketeer: no lifesteal');
 });
 test('I’ll hold them is never offered to a samurai leader',()=>{

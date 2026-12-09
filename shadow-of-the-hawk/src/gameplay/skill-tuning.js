@@ -61,7 +61,9 @@ var SKILL_TUNING_TABLE_PERK = Object.freeze({
         incendiary:'gunner.augment.incendiary', underbarrel:'gunner.augment.underbarrel', machinegun:'gunner.augment.machinegun', sniper:'gunner.sniper'},
     archer:{fan:'archer.style.fan', signal:'archer.style.signal', dynamite:'archer.tip.dynamite', tar:'archer.tar', thrill:'archer.thrill', freshblood:'archer.freshblood',
         prepared:'archer.prepared', herbs:'archer.herbs', net:'archer.net', trap:'archer.trap', hawk:'archer.hawk', claws:'archer.training.claws', sentinel:'archer.training.sentinel',
-        scout:'archer.training.scout', horn:'archer.horn', rain:'archer.rain', tower:'archer.tower'}
+        scout:'archer.training.scout', horn:'archer.horn', rain:'archer.rain', tower:'archer.tower'},
+    bard:{saga:'bard.saga', dirge:'bard.style.dirge', galdr:'bard.style.galdr', horn:'bard.style.horn', shieldwall:'bard.shieldwall', endless:'bard.endless',
+        oath:'bard.oath', rowers:'bard.rowers', norns:'bard.norns', barrow:'bard.barrow', mead:'bard.mead', nith:'bard.nithstang', ragnarok:'bard.ragnarok', feud:'bard.bloodfeud'}
 });
 var SKILL_TUNING_RANK_FIELDS = Object.freeze({n:'n', k:'k', r:'r'});
 function skillTuningKeyLabel(key) { const ru = SKILL_TUNING_KEY_LABELS[key]; return ru ? `${debugText(ru)} (${key})` : key; }
@@ -113,7 +115,7 @@ function buildSkillTuning() {
     }
     // Таблиці перків мага й паладина — у блок відповідної картки.
     /** @type {Array<[string, any, string]>} */
-    const perkTables = [['mage', MAGE_FIRE, 'MAGE_FIRE'], ['knight', KNIGHT_PERKS, 'KNIGHT_PERKS'], ['swordsman', SAMURAI_PERKS, 'SAMURAI_PERKS'], ['rogue', ROGUE_PERKS, 'ROGUE_PERKS'], ['priest', PRIEST_PERKS, 'PRIEST_PERKS'], ['gunner', GUNNER_PERKS, 'GUNNER_PERKS'], ['archer', HUNTER_PERKS, 'HUNTER_PERKS']];
+    const perkTables = [['mage', MAGE_FIRE, 'MAGE_FIRE'], ['knight', KNIGHT_PERKS, 'KNIGHT_PERKS'], ['swordsman', SAMURAI_PERKS, 'SAMURAI_PERKS'], ['rogue', ROGUE_PERKS, 'ROGUE_PERKS'], ['priest', PRIEST_PERKS, 'PRIEST_PERKS'], ['gunner', GUNNER_PERKS, 'GUNNER_PERKS'], ['archer', HUNTER_PERKS, 'HUNTER_PERKS'], ['bard', SKALD_PERKS, 'SKALD_PERKS']];
     for (const [cls, table, name] of perkTables) {
         for (const key of Object.keys(table)) {
             const value = table[key], perkId = SKILL_TUNING_TABLE_PERK[cls][key];

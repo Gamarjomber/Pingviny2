@@ -243,8 +243,8 @@ var ClassPassives = class {
                 else if (u.beamTimer <= 0) u.beamTimer = .5;
             }
             if (cls === 'bard') {
-                u.noteTimer = (u.noteTimer ?? CLASS_PASSIVES.bard.every) - dt;
-                if (u.noteTimer <= 0) { u.noteTimer = CLASS_PASSIVES.bard.every; this.skaldNote(u); }
+                u.noteTimer = (u.noteTimer ?? skaldNoteEvery(u)) - dt;
+                if (u.noteTimer <= 0) { u.noteTimer = skaldNoteEvery(u); this.skaldNote(u); }   // Нескінченна сага: раз на 8 с
             }
         }
         // Мітки мушкетерки.

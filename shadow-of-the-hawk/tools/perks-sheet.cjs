@@ -23,14 +23,16 @@ const TABLES = {
     PRIEST_PERKS: 'src/gameplay/priest-perks.js',
     WARRIOR_PERKS: 'src/gameplay/warrior-perks.js',
     HUNTER_PERKS: 'src/gameplay/hunter-perks.js',
+    SKALD_PERKS: 'src/gameplay/skald-perks.js',
+    GUNNER_PERKS: 'src/gameplay/gunner-perks.js',
 };
 // Вкладки класів (порядок у таблиці).
-const CLASS_TABS = [['mage', 'Маг'], ['knight', 'Паладин'], ['swordsman', 'Самурай'], ['rogue', 'Розбійниця'], ['priest', 'Жриця'], ['warrior', 'Воїн'], ['archer', 'Мисливець'], ['*', 'Загальні']];
+const CLASS_TABS = [['mage', 'Маг'], ['knight', 'Паладин'], ['swordsman', 'Самурай'], ['rogue', 'Розбійниця'], ['priest', 'Жриця'], ['warrior', 'Воїн'], ['archer', 'Мисливець'], ['gunner', 'Мушкетер'], ['*', 'Загальні']];
 const KIND = {style: 'Стиль АА', perk: 'Баф', aa: 'Посилення АА', key: 'Ключовий'};
 const CARD_HEAD = ['ID (не змінювати)', 'Тип', 'Назва', 'Теги', 'Умови', 'Макс. ранг', '{n}', '{k}', '{r}', 'Опис (шаблон)', 'Як читається в грі', 'Правки / побажання'];
 const CONST_HEAD = ['Таблиця', 'Ключ', 'Поле', 'Значення', 'Картка', 'Що це (з коментаря в коді)', 'Файл', 'Правки / побажання'];
 // Ключ таблиці констант → картка: SKILL_TUNING_TABLE_PERK у src/gameplay/skill-tuning.js (клас → таблиця).
-const CLASS_TABLE = {mage: 'MAGE_FIRE', knight: 'KNIGHT_PERKS', swordsman: 'SAMURAI_PERKS', rogue: 'ROGUE_PERKS', priest: 'PRIEST_PERKS', warrior: 'WARRIOR_PERKS', archer: 'HUNTER_PERKS'};
+const CLASS_TABLE = {mage: 'MAGE_FIRE', knight: 'KNIGHT_PERKS', swordsman: 'SAMURAI_PERKS', rogue: 'ROGUE_PERKS', priest: 'PRIEST_PERKS', warrior: 'WARRIOR_PERKS', archer: 'HUNTER_PERKS', gunner: 'GUNNER_PERKS', bard: 'SKALD_PERKS'};
 function tablePerks() {
     const src = read('src/gameplay/skill-tuning.js'), m = src.match(/var SKILL_TUNING_TABLE_PERK = Object\.freeze\((\{[\s\S]*?\})\);/);
     if (!m) return {};

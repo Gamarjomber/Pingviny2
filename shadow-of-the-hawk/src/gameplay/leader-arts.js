@@ -19,10 +19,10 @@ var LEADER_ARTS = Object.freeze({
     // window — за скільки секунд вилітають усі стріли; stuck — скільки стріла стирчить у землі.
     archer:    {flare:.4, base:10, perRate:.1, window:3.6, flight:.8, radius:24, damage:1.3, nearR:150, nearW:2.2, bossW:3, jitter:70, stuck:1, fade:.3},
     // Самурай: мітки на 9 (+1 за 10% швидкості атаки) ворогів, −50% швидкості, через 4 с — удар 100% атаки зі 100% критом.
-    swordsman: {time:4, radius:130, base:9, perRate:.1, slow:.5, size:2.2, damage:1.5},
+    swordsman: {time:4, radius:130, base:9, perRate:.1, slow:.5, slowTime:8, size:2.2, damage:1.5},
     // Скальд: 5 хвиль одна за одною, сповільнення й +30% вхідної шкоди на 10 с.
     // Хвиля розходиться за waveTime з плавним сповільненням; наступна — коли попередня пройшла next своєї дороги.
-    bard:      {waves:5, waveTime:2, next:.8, range:98, width:10, slow:.6, slowTime:1.5, vuln:1.3, vulnTime:10}
+    bard:      {waves:5, waveTime:2, next:.8, range:98, width:10, slow:.6, slowTime:3, vuln:1.3, vulnTime:10}
 });
 var LEADER_ART_ID = `leaderArt`;
 // Шкода з гарантованим критом (ті самі множники, що й у rollDamage).
@@ -113,7 +113,7 @@ var LeaderArts = class {
             for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(this.rng.next() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
             a.targets = list.slice(0, d.base + Math.floor(this.bonusRate(h) / d.perRate + 1e-7));
             a.left = d.time;
-            for (const e of a.targets) { e.samuraiMarkUntil = this.enemies.clock + d.time; this.enemies.slow(e, d.slow, d.time); }
+            for (const e of a.targets) { e.samuraiMarkUntil = this.enemies.clock + d.time; this.enemies.slow(e, d.slow, d.slowTime); }
             k.fx(h, 'samuraiF', h.x, h.y, 40);
         } else if (cls === 'bard') {
             a.emitted = 0; a.next = 0;

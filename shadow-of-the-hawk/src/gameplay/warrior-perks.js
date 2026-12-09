@@ -9,15 +9,15 @@
 var WARRIOR_ART = Object.freeze({whirl:56, rupture:132, warcry:78, leap:50, slam:74, taunt:60, bladestorm:48, rage:.7, undying:.95, axe:.6});
 var WARRIOR_PERKS = Object.freeze({
     whirl:{reach:1.25, kick:90},                                     // радіус = дальність АА × reach
-    rupture:{length:60, width:10, rate:.2, kick:60},                 // rate — швидкість атаки −20%
+    rupture:{length:90, width:15, rate:.2, kick:60},                 // rate — швидкість атаки −20%
     frenzy:{damage:.8, maxStacks:5, window:2},                       // window — стаки згорають, якщо window с без влучань
     finisher:{below:.3},
     berserk:{step:.1},                                               // бонус за кожні 10% втраченого ХП
-    warcry:{radius:60, slow:.6, slowTime:2, exposed:.15, exposedTime:4, rage:3},
-    leap:{range:120, radius:30, stun:.5, kick:120},
-    bladestorm:{time:3, tick:.3, radius:30, kick:50},
-    axe:{range:150, speed:220, radius:4, stun:.4},
-    slam:{every:15, radius:45, kick:180},
+    warcry:{radius:60, slow:.6, slowTime:4, exposed:.15, exposedTime:4, rage:3},
+    leap:{range:120, radius:45, stun:1, kick:120},
+    bladestorm:{time:3, tick:.3, radius:45, kick:50},
+    axe:{range:150, speed:220, radius:4, stun:.8},
+    slam:{every:15, radius:68, kick:180},
     wrathwave:{length:.5},
     banner:{rage:5, time:6},
     guardian:{every:8, radius:50, time:4},

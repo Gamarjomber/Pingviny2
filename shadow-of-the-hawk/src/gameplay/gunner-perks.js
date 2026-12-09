@@ -9,7 +9,7 @@ var GUNNER_PERKS = ({
     roulette:{every:6, scale:2.6, color:0xff3a2a},                        // кожен 6-й постріл — k% Атаки: велика червона куля зі шлейфом
     volley:{shots:5, rate:1},                                             // Розстріл: +100% швидкості атаки на 5 АА
     allin:{critMult:4},                                                   // Ва-банк: 400% крит. шкоди для «щасливої» АА
-    deadshot:{cooldown:10, stun:2, speed:520, rangeMult:1.3},
+    deadshot:{cooldown:10, stun:4, speed:520, rangeMult:1.3},
     powder:{radius:16, cooldown:7},                                       // Нестабільний порох: вибух на першому контакті АА, не частіше раз на 7 с
     lastword:{trigger:30, range:48, arc:.65, kick:340},                   // Останній аргумент: впритул, конус, сильне відкидання
     incendiary:{damage:400, range:85, width:14},                          // Аугмент «Запальний постріл»: лінія перед собою, гарантоване Горіння
