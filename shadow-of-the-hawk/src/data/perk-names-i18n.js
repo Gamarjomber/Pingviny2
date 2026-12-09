@@ -79,7 +79,7 @@ var PERK_NAMES_I18N = {
  'bard.endless':["終わらぬサガ","Бясконцая сага","Nieskończona saga"],
  'bard.shieldwall':["盾の壁","Сцяна шчытоў","Ściana tarcz"],
  'bard.oath':["誓い","Клятва","Przysięga"],
- 'bard.rowers':["漕ぎ手の歌","Песня веслароў","Pieśń wioślarzy"],
+ 'bard.rowers':["安らぎの旋律","Мелодыя спакою","Melodia spoczynku"],
  'bard.norns':["ノルンの予言","Прароцтва норн","Proroctwo norn"],
  'bard.barrow':["塚の歌","Курганная песня","Pieśń kurhanu"],
  'bard.mead':["詩の蜜酒","Мёд паэзіі","Miód poezji"],

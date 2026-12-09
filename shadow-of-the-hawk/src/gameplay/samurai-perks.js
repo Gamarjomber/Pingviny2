@@ -35,7 +35,7 @@ var SamuraiPerks = class {
     st(u) { return u.sf ??= {pending:[], focus:0, calm:0, sudden:0, suddenUntil:0, chain:[], yoko:SAMURAI_PERKS.yokogiri.every, yokoCritReady:0, holdReady:0, wasHigh:true,
         lastStandReady:0, kills:[], rampUntil:0, rampReady:0, afterUntil:0, afterReady:0, rushHit:new Set, lastDealt:-9, lastHurt:-9, medFocus:0, charge:SAMURAI_PERKS.wanderer.delay, flurry:0, flurryTick:0, focusMult:1, focusAt:-1}; }
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
-    fx(key, x, y, angle, size, life = .4, extra = {}) { this.fxList.push({key, x, y, angle, size, life, max:life, ...extra}); }
+    fx(key, x, y, angle, size, life = .4, extra = {}) { size *= meleeReach({classId:'swordsman'}); this.fxList.push({key, x, y, angle, size, life, max:life, ...extra}); }   // Віщування норн (скальд): більший розмір
     clear() { this.fxList.length = 0; this.waves.length = 0; }
     // Атака самурая (стат Attack) з «Готовністю» і множниками шкоди кота.
     attack(u) {
@@ -205,7 +205,7 @@ var SamuraiPerks = class {
     // ─────────── автокасти й атаки ───────────
     yokogiri(u) {
         const c = SAMURAI_PERKS.yokogiri, dmg = this.attack(u) * perkN(u, 'swordsman.yokogiri') / 100;
-        for (const e of this.near(u.x, u.y, c.radius, 32)) this.strike(u, e, dmg, {kick:c.kick, source:'perk'});
+        for (const e of this.near(u.x, u.y, (c.radius) * meleeReach(u), 32)) this.strike(u, e, dmg, {kick:c.kick, source:'perk'});
         this.fx('warrior_spin', u.x, u.y - 4, 0, c.radius * 2.2, .55);
     }
     // Блискавичний удар: самурай стає блискавкою → летить до найдальшого ворога в радіусі 150, б'ючи всіх на шляху →
@@ -219,7 +219,7 @@ var SamuraiPerks = class {
         procs.push(now); return true;
     }
     lightning(u) {
-        const c = SAMURAI_PERKS.lightning, list = this.near(u.x, u.y, c.range, 24);
+        const c = SAMURAI_PERKS.lightning, list = this.near(u.x, u.y, (c.range) * meleeReach(u), 24);
         if (!list.length) return false;
         const far = list.reduce((a, b) => Math.hypot(b.x - u.x, b.y - u.y) > Math.hypot(a.x - u.x, a.y - u.y) ? b : a);
         const a = Math.atan2(far.y - u.y, far.x - u.x), back = u.mode !== 'hold';
@@ -255,7 +255,7 @@ var SamuraiPerks = class {
         s.holdReady = this.clock + c.cooldown;
         if (u !== this.squad.leader && u.mode === 'chain') this.perks.mage.detach(u);
         const dmg = this.attack(u) * perkN(u, 'swordsman.hold') / 100;
-        for (const e of this.near(u.x, u.y, c.radius, 32)) this.strike(u, e, dmg, {kick:c.kick, source:'perk'});
+        for (const e of this.near(u.x, u.y, (c.radius) * meleeReach(u), 32)) this.strike(u, e, dmg, {kick:c.kick, source:'perk'});
         this.fx('cleave', u.x, u.y - 4, 0, c.radius * 2, .5); this.fx('cross', u.x, u.y - 4, 0, 40, .45);
     }
     // ─────────── шкода по самураю ───────────
@@ -323,7 +323,7 @@ var SamuraiPerks = class {
             s.pending = s.pending.filter(p => p.left > 0);
             if (perkStyle(u) === 'wanderer') this.updateWanderer(u, dt);
             // Йокогірі.
-            if (perkHas(u, 'swordsman.yokogiri')) { s.yoko -= dt; if (s.yoko <= 0 && this.near(u.x, u.y, c.yokogiri.radius, 1).length) { s.yoko = c.yokogiri.every; this.yokogiri(u); } else if (s.yoko <= 0) s.yoko = 0; }
+            if (perkHas(u, 'swordsman.yokogiri')) { s.yoko -= dt; if (s.yoko <= 0 && this.near(u.x, u.y, (c.yokogiri.radius) * meleeReach(u), 1).length) { s.yoko = c.yokogiri.every; this.yokogiri(u); } else if (s.yoko <= 0) s.yoko = 0; }
             // Концентрація: кожна секунда без шкоди — стак.
             const max = perkHas(u, 'swordsman.meditate') ? c.focus.meditateMax : c.focus.maxStacks;
             if (perkHas(u, 'swordsman.focus')) {
@@ -347,7 +347,7 @@ var SamuraiPerks = class {
             const rushing = perkHas(u, 'swordsman.charge') && (u.mode === 'travel' || (u.mode === 'hold' && !u.deployArrived));
             u.deployRush = rushing ? 1 + perkN(u, 'swordsman.charge') / 100 : 1;
             if (!rushing) s.rushHit.clear();
-            else for (const e of this.near(u.x, u.y, c.charge.hit + 16, 12)) {
+            else for (const e of this.near(u.x, u.y, (c.charge.hit + 16) * meleeReach(u), 12)) {
                 if (s.rushHit.has(e.id) || Math.hypot(e.x - u.x, e.y - u.y) > c.charge.hit + (ENEMY_DEFS[e.defId]?.radius ?? 6)) continue;
                 s.rushHit.add(e.id);
                 this.strike(u, e, this.attack(u) * perkN(u, 'swordsman.charge', undefined, 'k') / 100, {source:'perk', kick:90});

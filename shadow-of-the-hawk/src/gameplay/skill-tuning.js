@@ -63,7 +63,7 @@ var SKILL_TUNING_TABLE_PERK = Object.freeze({
         prepared:'archer.prepared', herbs:'archer.herbs', net:'archer.net', trap:'archer.trap', hawk:'archer.hawk', claws:'archer.training.claws', sentinel:'archer.training.sentinel',
         scout:'archer.training.scout', horn:'archer.horn', rain:'archer.rain', tower:'archer.tower'},
     bard:{saga:'bard.saga', dirge:'bard.style.dirge', galdr:'bard.style.galdr', horn:'bard.style.horn', shieldwall:'bard.shieldwall', endless:'bard.endless',
-        oath:'bard.oath', rowers:'bard.rowers', norns:'bard.norns', barrow:'bard.barrow', mead:'bard.mead', nith:'bard.nithstang', ragnarok:'bard.ragnarok', feud:'bard.bloodfeud'}
+        oath:'bard.oath', melody:'bard.rowers', barrow:'bard.barrow', mead:'bard.mead', nith:'bard.nithstang', ragnarok:'bard.ragnarok', feud:'bard.bloodfeud'}
 });
 var SKILL_TUNING_RANK_FIELDS = Object.freeze({n:'n', k:'k', r:'r'});
 function skillTuningKeyLabel(key) { const ru = SKILL_TUNING_KEY_LABELS[key]; return ru ? `${debugText(ru)} (${key})` : key; }

@@ -1,5 +1,5 @@
 'use strict';
-// Бафи скальда «Сагописець» (gameplay/skald-perks.js): Сага, стилі АА, клятви, прокляття, помста, F-картки.
+// Бафи скальда «Сагописець» (gameplay/skald-perks.js): Сага, стилі АА, щити, лікування, прокляття, помста, мілі-досяжність.
 const fs=require('node:fs'),assert=require('node:assert/strict'),core=require(process.argv[2]);
 const {Fn,en,perkState,perkApply,perkPool,formationStats,SKALD_PERKS}=core;const rows=[];
 function test(name,fn){try{fn();rows.push({name,pass:true});}catch(e){rows.push({name,pass:false,error:String(e.stack)});}}
@@ -20,34 +20,45 @@ const near=(a,b,eps=1e-6)=>Math.abs(a-b)<eps;
 const atk=(q,u)=>core.HERO_CLASSES.bard.attack.damage*formationStats(q,u).damage;
 const kill=(s,x,y,by)=>{const e=spawn(s,x,y,1);s.perks.hit(by,e,50);return e;};
 
-test('the Skald gets a full pool of 14 cards (3 AA styles); Saga unlocks Endless Saga, Norns and Twilight; no generic card',()=>{
+test('the Skald gets a full pool of 14 cards (3 AA styles); Saga unlocks Endless Saga and Twilight; no generic card',()=>{
     const {sk}=setup();const pool=perkPool(sk).map(d=>d.id);
     assert.equal(core.PERK_DEFS.filter(d=>d.cls==='bard').length,14);
-    for(const id of ['bard.style.dirge','bard.style.galdr','bard.style.horn','bard.saga','bard.shieldwall','bard.oath','bard.rowers','bard.barrow','bard.mead','bard.nithstang','bard.bloodfeud'])assert(pool.includes(id),id);
-    for(const id of ['generic.damage','bard.endless','bard.norns','bard.ragnarok'])assert(!pool.includes(id),id);
-    give(sk,'bard.saga');const after=perkPool(sk).map(d=>d.id);for(const id of ['bard.endless','bard.norns','bard.ragnarok'])assert(after.includes(id),id);
+    for(const id of ['bard.style.dirge','bard.style.galdr','bard.style.horn','bard.saga','bard.shieldwall','bard.oath','bard.rowers','bard.norns','bard.barrow','bard.mead','bard.nithstang','bard.bloodfeud'])assert(pool.includes(id),id);
+    for(const id of ['generic.damage','bard.endless','bard.ragnarok'])assert(!pool.includes(id),id);
+    give(sk,'bard.saga');const after=perkPool(sk).map(d=>d.id);for(const id of ['bard.endless','bard.ragnarok'])assert(after.includes(id),id);
 });
 test('a skald without cards keeps the ordinary note (same damage)',()=>{
     const {s,q,sk}=setup();const d=dealtBy(s,sk),e=spawn(s,sk.x+40,sk.y);aa(s,sk);tick(s,.6);assert(near(d.by[e.id],atk(q,sk)),String(d.by[e.id]));
 });
-test('saga: only a NEW kind of deed adds a stanza (20 s); each stanza −2% damage taken by the squad',()=>{
-    const {s,k,sk,wr}=setup();give(sk,'bard.saga');
-    s.bus.emit('classSkill',{unitId:wr.id,classId:'warrior'});assert.equal(k.stanzas(),1);
-    s.bus.emit('classSkill',{unitId:wr.id,classId:'warrior'});assert.equal(k.stanzas(),1,'the same deed does not stack');
+test('saga: only a NEW kind of deed adds a stanza (20 s); each stanza −1% damage taken and +1% attack speed for the squad',()=>{
+    const {s,q,k,sk,wr}=setup();give(sk,'bard.saga');const rate0=formationStats(q,wr).rate;
+    s.bus.emit('perkCast',{unitId:wr.id,classId:'warrior',id:'warrior.axe',auto:true});assert.equal(k.stanzas(),1);
+    s.bus.emit('perkCast',{unitId:wr.id,classId:'warrior',id:'warrior.axe',auto:true});assert.equal(k.stanzas(),1,'the same deed does not stack');
     s.bus.emit('abilityStart',{classId:'mage'});assert.equal(k.stanzas(),2);
     for(let i=0;i<5;i++)kill(s,sk.x+30+i,sk.y,wr);assert.equal(k.stanzas(),3,'5 kills in 3 s');
     s.bus.emit('unitRevived',{unitId:wr.id});assert.equal(k.stanzas(),4);
-    assert(near(s.perks.incoming(wr,100,0,0,'x'),100*(1-.08)),String(s.perks.incoming(wr,100,0,0,'x')));
+    assert(near(s.perks.incoming(wr,100,0,0,'x'),96),String(s.perks.incoming(wr,100,0,0,'x')));
+    assert(near(formationStats(q,wr).rate/rate0,1.04,1e-6),String(formationStats(q,wr).rate/rate0));
     tick(s,20.1);assert.equal(k.stanzas(),0,'stanzas fade after 20 s');
-    assert(near(s.perks.incoming(wr,100,0,0,'x'),100));
+    assert(near(s.perks.incoming(wr,100,0,0,'x'),100));assert(near(formationStats(q,wr).rate,rate0));
 });
 test('saga needs the card: without it deeds write nothing',()=>{
-    const {s,k,wr}=setup();s.bus.emit('classSkill',{unitId:wr.id});assert.equal(k.stanzas(),0);
+    const {s,k,wr}=setup();s.bus.emit('perkCast',{unitId:wr.id,auto:true});assert.equal(k.stanzas(),0);
 });
 test('endless saga: stanzas live +3 s; passive notes every 8 s',()=>{
-    const {s,k,sk,wr}=setup();give(sk,'bard.saga');give(sk,'bard.endless');s.bus.emit('classSkill',{unitId:wr.id});
+    const {s,k,sk,wr}=setup();give(sk,'bard.saga');give(sk,'bard.endless');s.bus.emit('perkCast',{unitId:wr.id,auto:true});
     tick(s,21);assert.equal(k.stanzas(),1);tick(s,2.2);assert.equal(k.stanzas(),0);
     assert.equal(core.skaldNoteEvery?.(sk)??8,8);
+});
+test('a timed buff that fires is reported as perkCast (auto); a retry is not',()=>{
+    const {s,wr}=setup();give(wr,'warrior.axe');const got=[];s.bus.on('perkCast',e=>got.push(e));
+    tick(s,.05);assert.equal(got.length,0,'no target — only retries');
+    spawn(s,wr.x+100,wr.y);tick(s,.05);assert.equal(got.length,1);assert.equal(got[0].id,'warrior.axe');assert.equal(got[0].auto,true);assert.equal(got[0].unitId,wr.id);
+});
+test('blue note: −20% of all cooldowns, buffs included',()=>{
+    const {s,wr}=setup();give(wr,'warrior.axe');s.perks.warrior.st(wr).axe=10;const ps=s.passives,list=ps.units,i=list.indexOf(wr);
+    const seq=[(i+.5)/list.length,.5];ps.rng={next:()=>seq.shift()??.99};ps.skaldNote(wr);
+    assert.equal(wr.note.kind,'blue');assert(near(wr.wf.axe,8),String(wr.wf.axe));
 });
 test('dirge: 80% and Doom stacks; with 3 stacks any hit below 6% HP kills; bosses are immune',()=>{
     const {s,q,sk,wr}=setup();give(sk,'bard.style.dirge');const d=dealtBy(s,sk),e=spawn(s,sk.x+40,sk.y);
@@ -58,24 +69,41 @@ test('dirge: 80% and Doom stacks; with 3 stacks any hit below 6% HP kills; bosse
     const boss=spawn(s,sk.x+40,sk.y+20,5000,Object.keys(core.ENEMY_DEFS??{}).find(id=>core.ENEMY_DEFS[id].bossTier)??'wolf');
     if(core.ENEMY_DEFS?.[boss.defId]?.bossTier){s.perks.skald.doom(sk,boss);assert(!boss.doom,'no doom on bosses');}
 });
-test('galdr: 100% and a rune; the first ally to hit breaks it — his class skill is 0.4 s closer',()=>{
-    const {s,q,sk,wr}=setup();give(sk,'bard.style.galdr');const d=dealtBy(s,sk),e=spawn(s,sk.x+40,sk.y);
-    aa(s,sk);tick(s,.6);assert(near(d.by[e.id],atk(q,sk)),String(d.by[e.id]));assert(e.galdr);
-    wr.skillCd=5;s.perks.hit(wr,e,1);assert(near(wr.skillCd,4.6),String(wr.skillCd));assert(!e.galdr,'broken');
-    s.perks.hit(wr,e,1);assert(near(wr.skillCd,4.6),'only once');
+test('dirge grief: a doomed enemy that dies gives the skald +4% AS and +4% damage for 4 s (up to 10)',()=>{
+    const {s,q,k,sk,wr}=setup();give(sk,'bard.style.dirge');const r0=formationStats(q,sk).rate,d0=formationStats(q,sk).damage;
+    for(let i=0;i<2;i++){const e=spawn(s,sk.x+40,sk.y+i*10,10);k.doom(sk,e);s.perks.hit(wr,e,50);assert(e.dead);}
+    assert.equal(sk.sf.grief,2);assert(near(formationStats(q,sk).rate/r0,1.08,1e-6));assert(near(formationStats(q,sk).damage/d0,1.08,1e-6));
+    const plain=spawn(s,sk.x+40,sk.y+40,10);s.perks.hit(wr,plain,50);assert.equal(sk.sf.grief,2,'not doomed — no grief');
+    tick(s,4.1);assert(near(formationStats(q,sk).rate,r0),'fades after 4 s');
 });
-test('war horn: 50% in a 60 cone with knockback, not behind; allies behind in the chain +10% AS for 2 s; interval ×1.4',()=>{
-    const {s,q,sk,units}=setup();give(sk,'bard.style.horn');const d=dealtBy(s,sk);
-    const front=spawn(s,sk.x+30,sk.y),back=spawn(s,sk.x-30,sk.y),far=spawn(s,sk.x+90,sk.y);
-    aa(s,sk);assert(near(d.by[front.id],atk(q,sk)*.5),String(d.by[front.id]));assert(!d.by[back.id]&&!d.by[far.id]);
+test('galdr r1: one target, one rune; an ally hit breaks it — all his buff cooldowns 0.4 s shorter',()=>{
+    const {s,q,sk,wr}=setup();give(sk,'bard.style.galdr');give(wr,'warrior.axe');const d=dealtBy(s,sk),e=spawn(s,sk.x+40,sk.y);spawn(s,sk.x+44,sk.y+6);
+    aa(s,sk);tick(s,.6);assert(near(d.by[e.id],atk(q,sk)),String(d.by[e.id]));assert.equal(Object.keys(d.by).length,1,'one target');assert.equal(e.galdr.runes,1);
+    wr.wf.axe=5;s.perks.hit(wr,e,1);assert(near(wr.wf.axe,4.6),String(wr.wf.axe));assert(!e.galdr,'broken');
+    s.perks.hit(wr,e,1);assert(near(wr.wf.axe,4.6),'only once');
+});
+test('galdr r5: notes at 3 targets, up to 5 runes; each ally hit breaks one; the leader also gets F back',()=>{
+    const {s,h,sk,wr}=setup();give(sk,'bard.style.galdr',5);const d=dealtBy(s,sk);
+    const es=[0,1,2].map(i=>spawn(s,sk.x+40,sk.y-20+i*20));aa(s,sk);tick(s,.6);assert.equal(Object.keys(d.by).length,3,'three targets');
+    for(let i=0;i<6;i++){aa(s,sk);tick(s,.6);}assert.equal(es[0].galdr.runes,5,'capped at 5');
+    s.warrior.abilityCooldownLeft=10;s.perks.hit(h,es[0],1);assert(near(s.warrior.abilityCooldownLeft,9),String(s.warrior.abilityCooldownLeft));assert.equal(es[0].galdr.runes,4);
+    s.perks.hit(wr,es[0],1);assert.equal(es[0].galdr.runes,3);
+});
+test('war horn: a 90 cone through everyone, soft push (stronger closer, not elites), slow and +15% damage taken; interval ×1.4',()=>{
+    const {s,q,sk}=setup();give(sk,'bard.style.horn');const d=dealtBy(s,sk);
+    const close=spawn(s,sk.x+20,sk.y),far=spawn(s,sk.x+80,sk.y+5),back=spawn(s,sk.x-40,sk.y),elite=spawn(s,sk.x+30,sk.y-10);elite.elite=true;
+    aa(s,sk);assert(near(d.by[close.id],atk(q,sk)*.5),String(d.by[close.id]));assert(d.by[far.id]>0,'reaches 80');assert(!d.by[back.id],'not behind');
     const iv=core.HERO_CLASSES.bard.attack.interval;assert(sk.atkCd>iv*1.3,String(sk.atkCd));
-    const after=q.chain.slice(q.chain.indexOf(sk)+1);assert(after.length>0&&after.every(u=>u.skaldHornLeft>0));
-    assert(q.chain.slice(0,q.chain.indexOf(sk)).every(u=>!(u.skaldHornLeft>0)),'ahead of the skald — nothing');
-    tick(s,2.1);assert(after.every(u=>!(u.skaldHornLeft>0)));
+    for(const e of [close,far,elite])e.kx=e.ky=0;tick(s,.5);   // tick() не рухає ворогів: дивимось на швидкість відкидання kx
+    assert(close.kx>far.kx&&far.kx>0,'pushed away, closer — stronger: '+close.kx+' '+far.kx);assert(Math.abs(elite.kx)<1e-9,'elite is not pushed');
+    assert(close.slowTime>0&&close.slowMult<1,'slowed after the push');
+    assert(near(s.perks.skald.enemyDamageMult(far,{classId:'warrior'},'melee'),1.15));
 });
-test('shield wall: within 60 of the skald and two cats close by — −5% damage',()=>{
-    const {s,sk,units,wr}=setup();give(sk,'bard.shieldwall');for(const u of units){u.x=sk.x+10;u.y=sk.y;}
-    assert(near(s.perks.incoming(wr,100,0,0,'x'),95));wr.x=sk.x+200;assert(near(s.perks.incoming(wr,100,0,0,'x'),100));
+test('shield wall: a timed buff firing gives the whole squad a 2% max HP shield for 2 s; conditional buffs do not',()=>{
+    const {s,p,sk,wr}=setup();give(sk,'bard.shieldwall');
+    s.bus.emit('perkCast',{unitId:wr.id,id:'warrior.warcry',auto:false});assert(p.units.every(u=>!(u.fieldShield>0)));
+    s.bus.emit('perkCast',{unitId:wr.id,id:'warrior.axe',auto:true});
+    for(const u of p.units){assert(near(u.fieldShield,u.maxHp*.02),u.classId+' '+u.fieldShield);assert(u.fieldShieldTime>=2);}
 });
 test('oath: kept — the class skill is ready, deed «Oath»; broken — −5% current HP',()=>{
     const {s,k,sk,wr}=setup();give(sk,'bard.oath');give(sk,'bard.saga');spawn(s,sk.x+40,sk.y);wr.skillCd=6;
@@ -85,21 +113,20 @@ test('oath: kept — the class skill is ready, deed «Oath»; broken — −5% c
     const b=setup();give(b.sk,'bard.oath');spawn(b.s,b.sk.x+40,b.sk.y);b.wr.skillCd=30;const hp=b.wr.hp;
     b.s.perks.skald.swear(b.sk);tick(b.s,10.1);assert(near(b.wr.hp,hp*.95,1e-3),String(b.wr.hp));
 });
-test("rowers' song: a cat picked back into the chain gets −15% of its current skill cooldown, once per 8 s",()=>{
-    const {s,sk,wr}=setup();give(sk,'bard.rowers');wr.skillCd=10;
-    s.bus.emit('rejoin',{unitIds:[wr.id]});assert(near(wr.skillCd,8.5));s.bus.emit('rejoin',{unitIds:[wr.id]});assert(near(wr.skillCd,8.5));
-    tick(s,8.1);s.bus.emit('rejoin',{unitIds:[wr.id]});assert(near(wr.skillCd,8.5*.85));
+test('melody of rest: no enemy within 120 of the skald for 2 s — the squad heals 1% max HP per second',()=>{
+    const {s,p,sk}=setup();give(sk,'bard.rowers');for(const u of p.units)u.hp=u.maxHp*.5;
+    tick(s,1.9);assert(p.units.every(u=>near(u.hp,u.maxHp*.5)),'not yet');
+    tick(s,1.1);p.units.forEach(u=>assert(near(u.hp,u.maxHp*(.5+.01),u.maxHp*.0012),u.classId+' '+u.hp/u.maxHp));
+    const e=spawn(s,sk.x+100,sk.y);const hp=p.units.map(u=>u.hp);tick(s,1);p.units.forEach((u,i)=>assert(near(u.hp,hp[i]),'an enemy is close'));void e;
 });
-test("norns' foretelling: every stanza cuts the leader's F cooldown by 3% (cap 35%)",()=>{
-    const {s,k,sk,wr}=setup();give(sk,'bard.saga');give(sk,'bard.norns');
-    s.bus.emit('classSkill',{unitId:wr.id});s.bus.emit('unitRevived',{unitId:wr.id});
-    s.warrior.abilityCooldownLeft=10;s.bus.emit('abilityStart',{classId:'mage'});   // F сама додає строфу «Вождь» → 3 строфи
-    assert(near(s.warrior.abilityCooldownLeft,10*(1-.09)),String(s.warrior.abilityCooldownLeft));
+test("norns' foretelling: melee cats get +25% range; ranged cats do not",()=>{
+    const {q,sk,wr,units}=setup();const pr=units.find(u=>u.classId==='priest');const w0=formationStats(q,wr).range,p0=formationStats(q,pr).range;
+    give(sk,'bard.norns');assert(near(formationStats(q,wr).range/w0,1.25,1e-6),String(formationStats(q,wr).range/w0));assert(near(formationStats(q,pr).range,p0));
 });
-test('barrow chant: enemies within 40 of a fallen cat deal −20%; a revive cuts F by 4 s',()=>{
-    const {s,q,sk,wr,units}=setup();give(sk,'bard.barrow');const pr=units.find(u=>u.classId==='priest');
-    pr.x=2000;pr.y=2000;q.knockDown(pr);assert(q.fallen.includes(pr));
-    assert(near(s.perks.incoming(wr,100,2020,2000,'enemy:999'),80));assert(near(s.perks.incoming(wr,100,2100,2000,'enemy:999'),100));
+test('barrow chant: enemies within 40 of a fallen cat deal −20%; a fall is a saga deed; a revive cuts F by 4 s',()=>{
+    const {s,q,k,sk,wr,units}=setup();give(sk,'bard.barrow');give(sk,'bard.saga');const pr=units.find(u=>u.classId==='priest');
+    pr.x=2000;pr.y=2000;q.knockDown(pr);assert(q.fallen.includes(pr));assert(k.deeds.has('fallen'),'deed «Fallen»');
+    assert(near(s.perks.incoming(wr,100,2020,2000,'enemy:999'),80*.99),String(s.perks.incoming(wr,100,2020,2000,'enemy:999')));
     s.warrior.abilityCooldownLeft=10;s.bus.emit('unitRevived',{unitId:pr.id});assert(near(s.warrior.abilityCooldownLeft,6));
 });
 test('mead of poetry: squad average HP below 50% — everyone heals 8% max HP, then 25 s cooldown',()=>{
@@ -107,10 +134,11 @@ test('mead of poetry: squad average HP below 50% — everyone heals 8% max HP, t
     tick(s,1/120);p.units.forEach((u,i)=>assert(near(u.hp,before[i]+u.maxHp*.08,1e-6),u.classId));
     for(const u of p.units)u.hp=u.maxHp*.3;tick(s,1);assert(p.units.every(u=>near(u.hp,u.maxHp*.3)),'cooldown');
 });
-test('níðstang: a pole in the thickest group — enemies within 50 deal −15% and wind up 20% longer',()=>{
+test('níðstang: every 16 s a pole — enemies within 50 deal −15%, are slowed 30%, get a Cut every 0.75 s, wind up longer',()=>{
     const {s,k,sk,wr}=setup();give(sk,'bard.nithstang');const a=spawn(s,sk.x+60,sk.y),b=spawn(s,sk.x+64,sk.y+4);spawn(s,sk.x-90,sk.y);
-    tick(s,.05);assert.equal(k.poles.length,1);assert(Math.hypot(k.poles[0].x-a.x,k.poles[0].y-a.y)<6);
-    assert(near(s.perks.incoming(wr,100,a.x,a.y,'enemy:'+a.id),85));
+    tick(s,.05);assert.equal(k.poles.length,1);assert(Math.hypot(k.poles[0].x-a.x,k.poles[0].y-a.y)<6);assert(near(sk.sf.nith,16,.1),String(sk.sf.nith));
+    assert(near(s.perks.incoming(wr,100,a.x,a.y,'enemy:'+a.id),85));assert(a.slowTime>0&&near(a.slowMult,.7),'slowed 30%');
+    assert.equal(a.bleed?.stacks,1,'first Cut at once');tick(s,.8);assert.equal(a.bleed?.stacks,2,'next Cut after 0.75 s');
     b.state='windup';b.stateTime=0;tick(s,1);assert(b.stateTime<0,'windup timer runs slower');
     tick(s,8.1);assert.equal(k.poles.length,0);
 });

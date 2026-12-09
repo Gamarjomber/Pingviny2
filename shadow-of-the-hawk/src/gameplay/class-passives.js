@@ -21,7 +21,7 @@ var CLASS_PASSIVES = Object.freeze({
     archer:    {pouch:.07, goldMin:5, goldMax:15, pickup:24, pouchLife:25},
     // Самурай: поруч нікого із загону (radius) — +20% швидкості атаки й атаки; влучання АА лікує на heal ХП, не частіше разу на healEvery с.
     swordsman: {radius:30, heal:5, healEvery:.5, rate:1.2, damage:1.2},
-    // Скальд: раз на 10 с нота над випадковим котом: жовта +15% швидкості атаки 5 с, синя −20% усіх перезарядок,
+    // Скальд: раз на 10 с нота над випадковим котом: жовта +15% швидкості атаки 5 с, синя −20% усіх перезарядок (і бафів),
     // червона +15% атаки 5 с.
     bard:      {every:10, time:5, rate:1.15, damage:1.15, cooldown:.8}
 });
@@ -292,6 +292,7 @@ var ClassPassives = class {
         if (kind === 'blue') {
             // Усі перезарядки цього кота — на 20% коротші.
             u.skillCd = (u.skillCd ?? 0) * d.cooldown; u.atkCd = (u.atkCd ?? 0) * d.cooldown;
+            cutPerkTimers(u, v => v * d.cooldown);   // і бафи з перезарядкою (gameplay/perks.js, PERK_TIMERS)
             if (u === this.leader) {
                 const w = this.sim.warrior; w.abilityCooldownLeft *= d.cooldown; u.dashCooldownLeft = (u.dashCooldownLeft ?? 0) * d.cooldown;
                 if (this.squad.ringCooldownLeft) this.squad.ringCooldownLeft *= d.cooldown;

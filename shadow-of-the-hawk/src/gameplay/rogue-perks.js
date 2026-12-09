@@ -47,7 +47,7 @@ var RoguePerks = class {
     st(u) { return u.rf ??= {pending:[], wedge:0, wedgeT:0, wedgePause:0, hunt:null, huntCd:0, fan:0, bomb:0, swapReady:0,
         surpriseReady:0, prevMode:u.mode, view:null}; }
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
-    fx(key, x, y, angle, size, life = .4, extra = {}) { this.fxList.push({key, x, y, angle, size, life, max:life, ...extra}); }
+    fx(key, x, y, angle, size, life = .4, extra = {}) { size *= meleeReach({classId:'rogue'}); this.fxList.push({key, x, y, angle, size, life, max:life, ...extra}); }   // Віщування норн (скальд): більший розмір
     clear() {
         for (const d of this.doubles) heroAttackArt.delete(d);
         this.fxList.length = 0; this.blades.length = 0; this.bombs.length = 0; this.vials.length = 0; this.doubles.length = 0; this.sickles.length = 0;
@@ -239,9 +239,9 @@ var RoguePerks = class {
         if (s.view) { s.view.left -= dt; if (s.view.left <= 0) s.view = null; }
         if (!s.hunt) {
             s.huntCd = Math.max(0, s.huntCd - dt);
-            if (u.mode !== 'hold' || s.huntCd > 0 || !this.near(u.x, u.y, c.radius, 1).length) return;
+            if (u.mode !== 'hold' || s.huntCd > 0 || !this.near(u.x, u.y, (c.radius) * meleeReach(u), 1).length) return;
             // Прок: розбійниця пригинається (анімація pl_hunt_crouch_rogue); перший стрибок — коли присіла.
-            const first = this.near(u.x, u.y, c.radius, 1)[0];
+            const first = this.near(u.x, u.y, (c.radius) * meleeReach(u), 1)[0];
             s.hunt = {left:c.time, jumps:perkN(u, 'rogue.hunt'), next:c.crouch, hits:new Map, age:0, leap:null, face:first ? Math.atan2(first.y - u.y, first.x - u.x) : u.heading}; s.huntCd = c.every;
             this.fx('smoke', u.x, u.y, 0, 30, .5);
         }
@@ -316,7 +316,7 @@ var RoguePerks = class {
     // ─────────── бомби ───────────
     bombType(u) { return perkHas(u, 'rogue.arsenal.poison') ? 'poison' : perkHas(u, 'rogue.arsenal.frag') ? 'frag' : perkHas(u, 'rogue.arsenal.napalm') ? 'napalm' : null; }
     throwBomb(u) {
-        const c = ROGUE_PERKS.bomb, t = this.near(u.x, u.y, c.range, 1)[0]; if (!t) return false;
+        const c = ROGUE_PERKS.bomb, t = this.near(u.x, u.y, (c.range) * meleeReach(u), 1)[0]; if (!t) return false;
         const fly = Math.max(.15, Math.hypot(t.x - u.x, t.y - u.y) / c.speed);
         this.bombs.push({owner:u, x:u.x, y:u.y, x0:u.x, y0:u.y, tx:t.x, ty:t.y, t:0, fly, landed:false, fuse:c.fuse, dmg:this.attack(u) * perkN(u, 'rogue.bomb', undefined, 'k') / 100, type:this.bombType(u)});
         return true;
@@ -533,7 +533,7 @@ var RoguePerks = class {
             s.pending = s.pending.filter(p => p.left > 0);
             if (perkStyle(u) === 'wedge') this.updateWedge(u, dt);
             if (perkHas(u, 'rogue.hunt')) this.updateHunt(u, dt);
-            if (perkHas(u, 'rogue.fan')) { s.fan -= dt; if (s.fan <= 0) { if (this.near(u.x, u.y, ROGUE_PERKS.fan.range, 1).length) { this.fan(u); s.fan = perkN(u, 'rogue.fan', undefined, 'k'); } else s.fan = 0; } }
+            if (perkHas(u, 'rogue.fan')) { s.fan -= dt; if (s.fan <= 0) { if (this.near(u.x, u.y, (ROGUE_PERKS.fan.range) * meleeReach(u), 1).length) { this.fan(u); s.fan = perkN(u, 'rogue.fan', undefined, 'k'); } else s.fan = 0; } }
             if (perkHas(u, 'rogue.bomb')) { s.bomb -= dt; if (s.bomb <= 0) { if (this.throwBomb(u)) s.bomb = perkN(u, 'rogue.bomb'); else s.bomb = 0; } }
         }
         for (const f of this.fxList) f.life -= dt;

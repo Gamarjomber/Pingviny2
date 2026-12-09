@@ -29,7 +29,7 @@ var KnightPerks = class {
     st(u) { return u.kp ??= {forge:0, bulwark:KNIGHT_PERKS.bulwark.every, auraReady:0, hopeReady:0, stanceReady:0, heavyReady:0, protectReady:0, swordReady:{}, lowAllies:new Set}; }
     aa(u) { return this.perks.aa(u); }
     near(x, y, r, n = 24) { return this.perks.near(x, y, r, n); }
-    fx(u, kind, x, y, r, tx = x, ty = y, life = .5) { this.perks.fx(u, kind, x, y, r, tx, ty, life); }
+    fx(u, kind, x, y, r, tx = x, ty = y, life = .5) { this.perks.fx(u, kind, x, y, r * meleeReach(u), tx, ty, life); }   // Віщування норн (скальд): більший розмір
     clear() { this.smashes.length = 0; this.auras.length = 0; this.waves.length = 0; }
     // Шкода від здібності паладина (кувальня, терни, удар з усієї сили, щит і меч): ще й «Важка рука».
     abilityHit(u, e, amount, kick = 0) {
@@ -129,7 +129,7 @@ var KnightPerks = class {
     }
     afterDamaged(u, dealt) {
         if (u.classId !== 'knight' || !(dealt > 0)) return;
-        if (perkHas(u, 'knight.thorns')) for (const e of this.near(u.x, u.y, KNIGHT_PERKS.thorns.radius, 8)) this.abilityHit(u, e, dealt * perkN(u, 'knight.thorns') / 100, KNIGHT_PERKS.thorns.kick);
+        if (perkHas(u, 'knight.thorns')) for (const e of this.near(u.x, u.y, (KNIGHT_PERKS.thorns.radius) * meleeReach(u), 8)) this.abilityHit(u, e, dealt * perkN(u, 'knight.thorns') / 100, KNIGHT_PERKS.thorns.kick);
         const k = this.st(u);
         if (perkHas(u, 'knight.aura') && this.clock >= k.auraReady) {
             k.auraReady = this.clock + KNIGHT_PERKS.aura.cooldown;
@@ -213,7 +213,7 @@ var KnightPerks = class {
             const s = this.st(sword); if (now < (s.swordReady[u.id ?? 'leader'] ?? 0)) continue;
             s.swordReady[u.id ?? 'leader'] = now + c.shieldSword.cooldown;
             const dmg = this.aa(sword) * perkN(sword, 'knight.shieldsword') / 100;
-            for (const e of this.near(u.x, u.y, c.shieldSword.radius, 16)) this.abilityHit(sword, e, dmg, c.shieldSword.kick);
+            for (const e of this.near(u.x, u.y, (c.shieldSword.radius) * meleeReach(u), 16)) this.abilityHit(sword, e, dmg, c.shieldSword.kick);
             this.waves.push({x:u.x, y:u.y, r:c.shieldSword.radius, life:.5, max:.5, color:0xbfe6ff});
         }
         this.updateSmashes(dt); this.updateAuras(dt);

@@ -19,6 +19,7 @@ function perkMasteryBonus(u,key){
             if(u.classId==='gunner')v+=DEPLOY_SKILLS.gunner.damage*deployStacks(u);   // Приціл (Deploy-скіл мушкетерки)
             if(u.classId==='warrior'){v+=warriorBerserk(u);if((u.bannerLeft??0)>0)v+=u.bannerDamage??0;}   // Берсерк, Під знаменом (воїн)
             if(u.classId==='archer')v+=hunterFreshBlood(u);          // Свіжа кров (мисливець)
+            if(u.classId==='bard')v+=skaldGrief(u,'damage');          // Плач (скальд): Скорбота
             break;
         case 'rate':
             if(isDeployed(u))v+=perkN(u,'mage.storm')/100;        // Вогняний штурм: у Deployment
@@ -38,17 +39,57 @@ function perkMasteryBonus(u,key){
             v+=hunterThrillRate(u);                                 // Мисливський азарт (мисливець)
             if((u.herbsLeft??0)>0)v+=HUNTER_PERKS.herbs.rate;         // Польові трави (мисливець)
             if((u.hornLeft??0)>0)v+=HUNTER_PERKS.horn.rate;           // Мисливський ріг (мисливець)
-            if((u.skaldHornLeft??0)>0)v+=SKALD_PERKS.horn.rate;       // Бойовий ріг (скальд): позаду в ланцюгу
+            v+=PERKS_LIVE?PERKS_LIVE.skald.sagaRate():0;              // Сага (скальд): +ША загону за строфу
+            if(u.classId==='bard')v+=skaldGrief(u,'rate');             // Плач (скальд): Скорбота
+            break;
+        case 'range':
+            if(MELEE_REACH_CLASSES.has(u.classId))v+=meleeReach(u)-1;  // Віщування норн (скальд): дальність мілі
             break;
     }
     return v;
 }
+// ─────────── перезарядки бафів ───────────
+// Де кожен баф із перезарядкою тримає свій відлік (секунди до наступної активації): st — об'єкт стану на коті, key — поле,
+// sub — вкладений словник (маг: casts[id]). auto — чистий автокаст «раз на N с» без власної умови (для Щитової стіни скальда);
+// баф з умовою (вороги поруч, Deployment, ХП) — auto:false. Перезарядки-мітки часу (…Ready) сюди не входять.
+var PERK_TIMERS = Object.freeze([
+    {id:'mage.ritual', st:'mf', sub:'casts', key:'mage.ritual', auto:true}, {id:'mage.vortex', st:'mf', sub:'casts', key:'mage.vortex', auto:true},
+    {id:'mage.meteor', st:'mf', sub:'casts', key:'mage.meteor', auto:true}, {id:'mage.salamander', st:'mf', sub:'casts', key:'mage.salamander', auto:true},
+    {id:'mage.livefire', st:'mf', sub:'casts', key:'mage.livefire', auto:true},
+    {id:'knight.bulwark', st:'kp', key:'bulwark', auto:true},
+    {id:'swordsman.yokogiri', st:'sf', key:'yoko', auto:true},
+    {id:'rogue.fan', st:'rf', key:'fan', auto:true}, {id:'rogue.bomb', st:'rf', key:'bomb', auto:true}, {id:'rogue.hunt', st:'rf', key:'huntCd', auto:false},
+    {id:'priest.paths', st:'pf', key:'paths', auto:true}, {id:'priest.retribution', st:'pf', key:'retri', auto:true}, {id:'priest.blessed', st:'pf', key:'blessed', auto:true},
+    {id:'gunner.volley', st:'gf', key:'volleyCd', auto:true}, {id:'gunner.deadshot', st:'gf', key:'deadshot', auto:true},
+    {id:'gunner.arsenal', st:'gf', key:'arsenal', auto:true}, {id:'gunner.bomb', st:'gf', key:'bomb', auto:true},
+    {id:'warrior.axe', st:'wf', key:'axe', auto:true}, {id:'warrior.warcry', st:'wf', key:'warcry', auto:false}, {id:'warrior.leap', st:'wf', key:'leap', auto:false},
+    {id:'warrior.slam', st:'wf', key:'slam', auto:false}, {id:'warrior.guardian', st:'wf', key:'guardian', auto:false},
+    {id:'archer.share', st:'hf', key:'share', auto:true}, {id:'archer.herbs', st:'hf', key:'herbs', auto:true}, {id:'archer.net', st:'hf', key:'net', auto:true},
+    {id:'archer.trap', st:'hf', key:'trap', auto:true}, {id:'archer.hawk', st:'hf', key:'hawk', auto:true},
+    {id:'bard.nithstang', st:'sf', key:'nith', auto:true}, {id:'bard.oath', st:'sf', key:'oath', auto:false}
+]);
+// Відлік бафа починає новий цикл, коли зростає більше ніж на стільки секунд (повтори спроби — .2–.5 с — не рахуються).
+var PERK_CAST_JUMP=1;
+function perkTimerHost(u,t){const s=u?.[t.st];if(!s)return null;return t.sub?s[t.sub]??null:s;}
+function perkTimerList(u){return u?.classId?PERK_TIMERS.filter(t=>t.id.startsWith(u.classId+'.')&&perkHas(u,t.id)):[];}
+// Змінює всі поточні перезарядки бафів кота: f(секунди) → нові секунди. Готові (≤0) не чіпає.
+function cutPerkTimers(u,f){
+    for(const t of perkTimerList(u)){const h=perkTimerHost(u,t);if(!h||!(h[t.key]>0))continue;h[t.key]=Math.max(0,f(h[t.key]));if(u.perkTimerSeen)u.perkTimerSeen[t.id]=h[t.key];}
+}
+// Скальд «Віщування норн»: мілі-коти загону отримують більший розмір і дальність АА, бафів і їхніх ефектів.
+var MELEE_REACH_CLASSES=new Set(['knight','warrior','swordsman','rogue']);
+function meleeReach(u){
+    if(!MELEE_REACH_CLASSES.has(u?.classId))return 1;
+    return 1+(PERKS_LIVE?PERKS_LIVE.best('bard.norns')/100:0);
+}
+// Остання створена система бафів (одна на симуляцію) — для meleeReach і Саги, які кличуть без доступу до sim.
+var PERKS_LIVE=null;
 var PERK_GROUND_TICK=.25;
 var PerkSystem = class {
     constructor(sim){
         this.sim=sim;this.squad=sim.squad;this.enemies=sim.enemies;this.combat=sim.combat;this.skills=sim.combat.skills;this.bus=sim.bus;
         this.grounds=[];this.pillars=[];this.waves=[];this.aggroTick=0;
-        this.squad.perks=this;this.enemies.perks=this;this.combat.perks=this;
+        this.squad.perks=this;this.enemies.perks=this;this.combat.perks=this;PERKS_LIVE=this;
         this.squad.leader.isSquadLeader=true;                    // картки з notLeader лідеру не пропонуються
         this.mage=new MagePerks(this);
         this.knight=new KnightPerks(this);
@@ -147,6 +188,18 @@ var PerkSystem = class {
     // ─────────── щокадрове оновлення ───────────
     update(dt){
         this.updateGrounds(dt);this.mage.update(dt);this.knight.update(dt);this.samurai.update(dt);this.rogue.update(dt);this.priest.update(dt);this.gunner.update(dt);this.warrior.update(dt);this.hunter.update(dt);this.skald.update(dt);this.deploy.update(dt);
+        this.scanPerkCasts();
+    }
+    // Хто з котів щойно активував баф із перезарядкою: відлік стрибнув угору → подія perkCast (Щитова стіна й Сага скальда).
+    scanPerkCasts(){
+        for(const u of this.units){
+            const seen=u.perkTimerSeen??={};
+            for(const t of perkTimerList(u)){
+                const h=perkTimerHost(u,t);if(!h||!Number.isFinite(h[t.key]))continue;
+                const was=seen[t.id];seen[t.id]=h[t.key];
+                if(was!==undefined&&h[t.key]-was>PERK_CAST_JUMP)this.bus.emit('perkCast',{unitId:u.id,classId:u.classId,id:t.id,auto:t.auto,x:u.x,y:u.y});
+            }
+        }
     }
     updateGrounds(dt){
         for(const g of this.grounds){

@@ -1,5 +1,7 @@
 # Скальд (bard) — бафи «Сагописець»
 
+> **Застаріло (2026-12-09):** поточний набір Скальда після переробки — `docs/SKALD_KIT_CURRENT.md`. Нижче — історія версії «Сагописець» v1.
+
 Дизайн — `docs/SKALD_PERKS_DESIGN_V2.md`. Код — `src/gameplay/skald-perks.js` (`SkaldPerks`, числа без карток — `SKALD_PERKS`), картки — `src/gameplay/perks-data.js` (`bard.*`),
 малювання — `drawSkaldPerks` у `src/rendering/perk-effects.js`, VFX — pixelfx `src/fx/saga/*` → `assets/vfx/pixelfx_hawk/saga_*`,
 тести — `tests/rc3797_skald_perks.cjs`. Пасивка (ноти), звичайна нота, «Бойовий гімн» і F «Хвилі» — без змін.
