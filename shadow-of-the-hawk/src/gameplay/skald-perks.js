@@ -9,7 +9,7 @@ var SKALD_PERKS = ({
     mighty:{boss:.1},                                                 // діяння «Могутній ворог»: еліта або 10% ХП боса
     note:{speed:145},                                                 // нота стилів Плач і Гальдр (як звичайна)
     dirge:{damage:.8, stacks:3, life:8, elite:.5,                     // Плач: 80%, Приреченість до 3 стаків, поріг на еліті ×0.5
-        grief:{rate:.04, damage:.04, max:10, time:4}},                // Скорбота: смерть приреченого — скальду +4% ША і +4% шкоди на 4 с, до 10 стаків
+        griefRate:.04, griefDamage:.04, griefMax:10, griefTime:4},    // Скорбота: смерть приреченого — скальду +4% ША і +4% шкоди на 4 с, до 10 стаків
     galdr:{damage:1},                                                 // Гальдр: 100%, руна на цілі (руни — k, цілі — r картки)
     horn:{range:90, arc:1.57, interval:1.4,                           // Бойовий ріг: конус 90 (±45°), крізь усіх, інтервал ×1.4
         push:160, pushNear:.35, pushTime:.4,                          // поштовх хвилею: 160 впритул → ×0.35 на краю, розтягнутий на 0.4 с
@@ -33,9 +33,9 @@ var SKALD_FX_LIFE = Object.freeze({carve:.93, reap:1.13, galdr_break:.73, horn:.
 function skaldSagaGuard(perks) { const k = perks?.skald; return k ? k.sagaGuard() : 0; }
 // Плач «Скорбота»: бонус скальда (key — 'rate' або 'damage'), поки живуть стаки.
 function skaldGrief(u, key) {
-    const s = u?.sf, c = SKALD_PERKS.dirge.grief;
+    const s = u?.sf, c = SKALD_PERKS.dirge;
     if (!s || !(s.grief > 0) || !(s.griefUntil > (PERKS_LIVE?.enemies?.clock ?? 0))) return 0;
-    return s.grief * c[key];
+    return s.grief * (key === 'rate' ? c.griefRate : c.griefDamage);
 }
 var SkaldPerks = class {
     constructor(perks) {
@@ -124,8 +124,8 @@ var SkaldPerks = class {
     }
     grieve(u) {
         if (!u || perkStyle(u) !== 'dirge') return;
-        const s = this.st(u), c = SKALD_PERKS.dirge.grief, live = s.griefUntil > this.clock;
-        s.grief = Math.min(c.max, (live ? s.grief : 0) + 1); s.griefUntil = this.clock + c.time;
+        const s = this.st(u), c = SKALD_PERKS.dirge, live = s.griefUntil > this.clock;
+        s.grief = Math.min(c.griefMax, (live ? s.grief : 0) + 1); s.griefUntil = this.clock + c.griefTime;
     }
     // ─────────── стилі АА ───────────
     note(u, a, t, o = {}) {
