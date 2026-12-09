@@ -1,0 +1,281 @@
+{
+ "frames": [
+  {
+   "filename": "sigil 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 1",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 2",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 3",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 4",
+   "frame": {
+    "x": 52,
+    "y": 36,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 5",
+   "frame": {
+    "x": 104,
+    "y": 36,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 6",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 7",
+   "frame": {
+    "x": 52,
+    "y": 72,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 8",
+   "frame": {
+    "x": 104,
+    "y": 72,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 9",
+   "frame": {
+    "x": 0,
+    "y": 108,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sigil 10",
+   "frame": {
+    "x": 52,
+    "y": 108,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "sigil.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 156,
+   "h": 144
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "sigil",
+    "from": 0,
+    "to": 10,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/sigil",
+   "name": "Pyre pillar sigil",
+   "fps": 30,
+   "loop": false,
+   "frames": 11,
+   "frameSize": [
+    52,
+    36
+   ],
+   "pivot": [
+    26,
+    20
+   ],
+   "columns": 3
+  }
+ }
+}

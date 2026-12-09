@@ -195,24 +195,30 @@ body.efb-debug-nav :is(#efb-stage,#efb-hud,#trancehud){visibility:hidden}
 #mastery-panel .efb-squad-equipment{display:grid;gap:5px}
 #mastery-panel .efb-equipment-card{display:flex;gap:10px;align-items:center;border-width:7px 12px;border-image-width:7px 12px;padding:3px 6px}
 #mastery-panel .efb-equipment-card .slot{width:50px;height:50px;font-size:24px}
-#mastery-panel .efb-offer-overlay .lvl-cards{display:grid;width:1410px;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;color:#eee6d6}
+#mastery-panel .efb-offer-overlay .lvl-cards{display:grid;width:1720px;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;color:#eee6d6}
 #mastery-panel .efb-level-heading,#mastery-panel .lvl-cards-head,#mastery-panel .lvl-cards-foot{grid-column:1/-1}
 #mastery-panel .efb-level-heading{display:flex;align-items:center;justify-content:center;gap:18px;font:48px/1.1 "PT Serif",Georgia,serif}
 #mastery-panel .efb-level-heading img{width:70px;height:80px;object-fit:cover;object-position:top}
 #mastery-panel .lvl-cards-head{text-align:center;font-size:18px;margin-top:-12px}
-#mastery-panel .lvl-card{min-height:272px;max-height:none;border:22px solid transparent;border-image:var(--ui-frame) 48/22px stretch;background:url(@@EFB_UI:ui/leather.png@@) 0 0/920px 940px repeat padding-box}
-#mastery-panel .lvl-card .lvl-card-pick{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;gap:14px;padding:24px 12px 14px;width:100%;background:none;border:0;box-shadow:none;color:#eee6d6;filter:none}
+#mastery-panel .lvl-card{min-height:440px;max-height:none;border:22px solid transparent;border-image:var(--ui-frame) 48/22px stretch;background:url(@@EFB_UI:ui/leather.png@@) 0 0/920px 940px repeat padding-box}
+#mastery-panel .lvl-card .lvl-card-pick{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;gap:18px;padding:30px 18px 20px;width:100%;cursor:pointer;background:none;border:0;box-shadow:none;color:#eee6d6;filter:none}
 #mastery-panel .lvl-card .lvl-card-pick:disabled{opacity:.68}
-#mastery-panel .lvl-card-heading{display:flex;align-items:center;gap:12px;min-height:64px}
-#mastery-panel .lvl-card-heading .perk-icon{flex:0 0 64px;box-shadow:none}
+#mastery-panel .lvl-card-heading{display:flex;align-items:center;gap:16px;min-height:96px}
+#mastery-panel .lvl-card-heading .perk-icon{flex:0 0 96px;box-shadow:none}
 #mastery-panel .lvl-card-top{flex-wrap:wrap;gap:3px 8px;min-height:20px}
 #mastery-panel .lvl-card-ranks{display:flex;align-items:center;gap:12px;border-top:1px solid #73665566;padding:6px 0 2px}
 #mastery-panel .lvl-card.selected .lvl-card-ranks{border-color:#b69857}
 #mastery-panel .lvl-card-top kbd{position:absolute;top:15px;left:15px;margin:0}
-#mastery-panel .lvl-card-name{font:28px/1.12 "PT Serif",Georgia,serif;color:#eee6d6}
-#mastery-panel .lvl-card :is(.lvl-card-desc,.lvl-card-rank,.lvl-card-cost){color:#d2ccc2;font:18px/1.3 "PT Serif",Georgia,serif}
+#mastery-panel .lvl-card-name{font:36px/1.12 "PT Serif",Georgia,serif;color:#eee6d6}
+#mastery-panel .lvl-card :is(.lvl-card-desc,.lvl-card-rank,.lvl-card-cost){color:#d2ccc2;font:22px/1.35 "PT Serif",Georgia,serif}
 #mastery-panel .lvl-card-ban{right:12px;top:12px;background:none;border:0;font-size:22px}
-#mastery-panel .lvl-cards-foot{font-size:22px}
+#mastery-panel .lvl-cards-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;font-size:22px;margin-top:8px}
+#mastery-panel .lvl-foot-info{justify-self:start}
+#mastery-panel .lvl-foot-close{justify-self:end}
+#mastery-panel .lvl-cards-foot .fx.lvl-reroll{justify-self:center;font-size:28px;--p:10px 44px;min-width:340px;letter-spacing:.04em}
+#mastery-panel .lvl-cards-foot .lvl-reroll:not(:disabled):hover{filter:brightness(1.18)}
+#mastery-panel .lvl-card:not(.locked):hover{transform:translateY(-6px)}
+#mastery-panel .lvl-card:not(.locked):hover .lvl-card-pick{outline:2px solid #e3c25a}
 #mastery-panel .lvl-cards-foot button{font:inherit}
 #mastery-panel .lvl-cards-foot .fx{--p:2px 22px}
 #efb-hud .hp-perks{position:absolute;inset:0;pointer-events:none}

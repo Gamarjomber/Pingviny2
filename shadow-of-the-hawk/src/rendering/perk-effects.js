@@ -6,11 +6,9 @@ function stampVfxScaled(pool, key, x, y, angle, scale, alpha, phase = null, flip
     const m = VFX_LAYOUT[key];
     return !!(m && pool?.stamp(key, x, y, angle, m.w * scale, m.h * scale, alpha, phase, flipY));
 }
-// Метеор мага: кадри 1–8 падіння, удар на початку 9-го кадру (фаза 8/18).
-var METEOR_STRIKE_IMPACT_PHASE = 8 / 18;
 // Аура захисту паладина: спрайт paladin_barrier напівпрозорий, щоб під ним було видно бій.
 var KNIGHT_AURA_OPACITY = .6;
-// Вогняні сфери мага (спрайт orb — комета з хвостом): довжина в польоті й навколо мага, світові одиниці.
+// Вогняні сфери мага (кліп pyre_orb_fly — комета з хвостом): довжина в польоті, світові одиниці.
 var ORB_FLIGHT_LENGTH = 34;
 // Фаза петлі для кліпу без позначки loop (mage_breath): без неї vfxFrame віддає лише перший кадр.
 // Бомби розбійниці: колір спрайта за типом арсеналу (без арсеналу — чорна) і масштаб відносно кадру 24×28.
@@ -373,48 +371,71 @@ function drawWarriorPerks(g, w, projectiles, clock, art) {
             g.lineStyle(2, 0xff4030, .5 + .3 * Math.sin(clock / 90)).strokeCircle(u.x, u.y - 4, 13);
     }
 }
+// Маг: усе намальовано в pixelfx (../pixelfx/src/fx/pyre/*, кліпи pyre_*); Вихор фенікса — арт mage_tornado.
+// Розмір: px — скільки пікселів кліпу відповідає радіусу/довжині у світі (кліп масштабується під справжній радіус
+// механіки); hero — × vfxHeroScale() для ефектів на котах і ворогах.
+var MAGE_ART = Object.freeze({
+    sigil:{px:20}, pillar:{px:16}, orbBurst:{px:20}, spread:{px:26}, ring:{px:76}, burst:{px:72}, phoenixBurst:{px:62},
+    meteorFall:{px:40}, meteorImpact:{px:46}, pentagram:{px:52}, breath:{px:112}, jump:{px:64}, orbFly:{px:30},
+    ignite:{hero:.8}, pressure:{hero:.75}, charmHit:{hero:.7}, rebirth:{hero:.9}, phoenix:{hero:.85}, shield:{hero:.85},
+    orbIdle:{hero:.8}, wisp:{hero:.75}, hellmark:{hero:.7}, assault:{hero:.8}, charm:{hero:.6}
+});
+// Масштаб кліпу: world — радіус/довжина у світі (для px), інакше — розмір героя.
+function mageArtScale(key, world = 0) { const v = MAGE_ART[key]; return v.px ? world / v.px : v.hero * vfxHeroScale(); }
 function drawMagePerks(g, m, clock, art, fxArt = art) {
-    const flick = t => .75 + .25 * Math.sin(clock / 60 + t);
-    // Стовп вогню: коло під ворогом, що стискається до удару.
-    for (const p of m.pillars) {
-        const k = clamp(1 - p.left / p.max, 0, 1), r = MAGE_FIRE.pillar.radius * (1.5 - .5 * k);
-        g.lineStyle(1.5, 0xffa046, .4 + .5 * k).strokeCircle(p.x, p.y, r);
-        g.fillStyle(0xff7a2a, .12 + .2 * k).fillCircle(p.x, p.y, r);
+    const flick = t => .75 + .25 * Math.sin(clock / 60 + t), hs = vfxHeroScale(), now = m.enemies.clock;
+    // Петля, прив'язана до об'єкта: seed розводить фази, щоб сусіди не блимали в такт.
+    const loop = (pool, key, x, y, sc, alpha, seed = 0, angle = 0, flip = false) => stampVfxScaled(pool, 'pyre_' + key, x, y, angle, sc, alpha, vfxLoopPhase('pyre_' + key, clock + seed), flip);
+    const once = (pool, key, x, y, sc, phase, angle = 0, flip = false) => stampVfxScaled(pool, 'pyre_' + key, x, y, angle, sc, 1, Math.min(.999, Math.max(0, phase)), flip);
+    // Пекельна мітка: тавро під кожним палаючим ворогом, поки в загоні є картка.
+    if (m.perks.best('mage.hellmark')) for (const e of m.enemies.list) {
+        if (e.dead || (e.burnUntil ?? 0) <= now) continue;
+        loop(art, 'hellmark', e.x, vfxGroundY(e.y), mageArtScale('hellmark'), Math.min(1, (e.burnUntil - now) / .4) * .9, (e.id ?? 0) * 71);
     }
+    // Стовп вогню: сигіл під ціллю випалюється за час телеграфу.
+    for (const p of m.pillars) {
+        const k = clamp(1 - p.left / p.max, 0, 1);
+        if (once(art, 'sigil', p.x, vfxGroundY(p.y), mageArtScale('sigil', MAGE_FIRE.pillar.radius * 1.4), k)) continue;
+        const r = MAGE_FIRE.pillar.radius * (1.5 - .5 * k);
+        g.lineStyle(1.5, 0xffa046, .4 + .5 * k).strokeCircle(p.x, p.y, r);
+    }
+    // Ритуал: пентаграма з рідкого вогню (кліп 1.5 с = життя ритуалу).
+    for (const p of m.pentagrams) {
+        if (once(art, 'pentagram', p.x, p.y, mageArtScale('pentagram', p.r), 1 - p.life / p.max)) continue;
+        g.lineStyle(2, 0xff4a1a, .75).strokeCircle(p.x, p.y, p.r);
+    }
+    // Вогняний штурм: кільце полум'я під магом у Deployment.
+    for (const u of m.mages) if (perkHas(u, 'mage.storm') && isDeployed(u) && !u.dead) loop(art, 'assault', u.x, vfxGroundY(u.y), mageArtScale('assault'), .9, (u.id ?? 0) * 113);
     for (const b of m.blasts) {
+        const ph = 1 - b.life / b.max;
+        const at = b.unit && !b.unit.dead ? b.unit : b.enemy && !b.enemy.dead ? b.enemy : b;
+        let ok = false;
+        if (b.kind === 'pillar') ok = once(fxArt, 'pillar', b.x, vfxGroundY(b.y), mageArtScale('pillar', b.r), ph);
+        else if (b.kind === 'orb') ok = once(fxArt, 'orb_burst', b.x, vfxGroundY(b.y), mageArtScale('orbBurst', b.r), ph);
+        else if (b.kind === 'meteor') ok = once(fxArt, 'meteor_impact', b.x, vfxGroundY(b.y), mageArtScale('meteorImpact', b.r), ph);
+        else if (b.kind === 'ring') ok = once(art, 'fervor', b.x, vfxGroundY(b.y), mageArtScale('ring', b.r), ph);
+        else if (b.kind === 'burst') ok = once(fxArt, 'salamander_burst', b.x, vfxGroundY(b.y), mageArtScale('burst', b.r), ph);
+        else if (b.kind === 'phoenixBurst') ok = once(fxArt, 'phoenix_burst', b.x, vfxGroundY(b.y), mageArtScale('phoenixBurst', b.r), ph);
+        else if (b.kind === 'phoenix') ok = once(fxArt, 'rebirth', at.x, vfxGroundY(at.y), mageArtScale('rebirth'), ph);
+        else if (b.kind === 'spread') ok = once(art, 'spread', b.x, vfxGroundY(b.y), mageArtScale('spread', b.r), ph);
+        else if (b.kind === 'ignite') ok = once(fxArt, 'ignite', at.x, vfxGroundY(at.y), mageArtScale('ignite'), ph);
+        else if (b.kind === 'pressure') ok = once(fxArt, 'pressure', at.x, at.y - 8 * hs, mageArtScale('pressure'), ph);
+        else if (b.kind === 'charm') ok = once(fxArt, 'charm_hit', b.x, b.y - 8 * hs, mageArtScale('charmHit'), ph);
+        else if (b.kind === 'jump') { const d = Math.hypot(b.tx - b.x, b.ty - b.y), a = Math.atan2(b.ty - b.y, b.tx - b.x); ok = once(fxArt, 'wisp_jump', b.x, b.y - 10 * hs, mageArtScale('jump', d), ph, a, Math.cos(a) < 0); }
+        if (ok) continue;
+        // Без текстури — проста графіка.
         const k = b.life / b.max;
-        if (b.kind === 'pillar' && stampVfxScaled(fxArt, 'flame_pillar', b.x, b.y, 0, b.r / 28 * vfxHeroScale(), 1, Math.min(.999, 1 - k))) continue;
-        if (b.kind === 'meteor') {
-            // Вибух метеора: кадри після удару, з фази METEOR_STRIKE_IMPACT_PHASE до кінця.
-            const phase = METEOR_STRIKE_IMPACT_PHASE + (1 - METEOR_STRIKE_IMPACT_PHASE) * (1 - k);
-            if (stampVfxScaled(fxArt, 'meteor_strike', b.x, b.y, 0, b.r * 2 / (VFX_LAYOUT.meteor_strike?.w ?? 104) * 1.1, 1, Math.min(.999, phase))) continue;
-        }
-        if (b.kind === 'pillar') {
-            // Стовп: висока колона полум'я з землі.
-            const h = 34 * (1 - (1 - k) * (1 - k));
-            g.fillStyle(0xff5a1a, .55 * k).fillRect(b.x - b.r * .5, b.y - h, b.r, h);
-            g.fillStyle(0xffd27a, .8 * k).fillRect(b.x - b.r * .22, b.y - h, b.r * .44, h);
-            g.fillStyle(0xff8a3a, .35 * k).fillEllipse(b.x, b.y, b.r * 2.2, b.r);
-        } else if (b.kind === 'jump') {
-            g.lineStyle(2, 0xffb04a, .8 * k).lineBetween(b.x, b.y - 6, b.tx, b.ty - 6);
-        } else if (b.kind === 'charm') {
-            g.fillStyle(0xffd27a, .8 * k).fillCircle(b.x, b.y - 8, b.r * (1.6 - k * .6));
-        } else {
-            // Вибухи: сфера, щит, метеор, кільце запалу, фенікс.
-            const color = b.kind === 'phoenix' ? 0xffe08a : 0xff6a1a;
-            g.lineStyle(b.kind === 'ring' ? 4 : 2.5, color, .85 * k).strokeCircle(b.x, b.y, b.r * (1.08 - .3 * k));
-            g.fillStyle(color, .25 * k).fillCircle(b.x, b.y, b.r * (1 - .4 * k));
-        }
+        if (b.kind === 'jump') g.lineStyle(2, 0xffb04a, .8 * k).lineBetween(b.x, b.y - 6, b.tx, b.ty - 6);
+        else { const color = b.kind === 'phoenix' ? 0xffe08a : 0xff6a1a; g.lineStyle(b.kind === 'ring' ? 4 : 2.5, color, .85 * k).strokeCircle(at.x, at.y, b.r * (1.08 - .3 * k)); }
     }
     // Маги загону та їхні ілюзії (ЗЛ мага копіює й стиль АА).
     for (const u of [...m.mages, ...m.clones]) {
         const f = u.mf; if (!f) continue;
         const s = perkStyle(u);
         if (s === 'flame') {
-            // Струмінь вогнемета: спрайт mage_breath (петля) з руки мага на всю дальність струї; без текстури — конус.
-            // Кадр намальований збоку (дим угорі): ліворуч його дзеркалимо по вертикалі, щоб дим не опинявся знизу.
-            const breathScale = MAGE_FIRE.flame.range / (VFX_LAYOUT.mage_breath?.w ?? 144), hand = vfxContactAnchor('mage', u.x, u.y, f.flameAngle);
-            if (f.firing && !stampVfxScaled(fxArt, 'mage_breath', hand.x, hand.y, f.flameAngle, breathScale, .95, vfxLoopPhase('mage_breath', clock + (u.id ?? 0) * 137), Math.cos(f.flameAngle) < 0)) {
+            // Струмінь вогнемета з руки мага на всю дальність струї (кліп намальований направо; ліворуч — дзеркально по вертикалі).
+            const hand = vfxContactAnchor('mage', u.x, u.y, f.flameAngle);
+            if (f.firing && !loop(fxArt, 'breath', hand.x, hand.y, mageArtScale('breath', MAGE_FIRE.flame.range), .95, (u.id ?? 0) * 137, f.flameAngle, Math.cos(f.flameAngle) < 0)) {
                 const c = MAGE_FIRE.flame, a = f.flameAngle;
                 for (let i = 3; i >= 1; i--) {
                     const r = c.range * i / 3 * flick(i), w = c.halfAngle * (.7 + .1 * i);
@@ -422,7 +443,7 @@ function drawMagePerks(g, m, clock, art, fxArt = art) {
                     g.fillTriangle(u.x, u.y - 4, u.x + Math.cos(a - w) * r, u.y - 4 + Math.sin(a - w) * r, u.x + Math.cos(a + w) * r, u.y - 4 + Math.sin(a + w) * r);
                 }
             }
-            // Шкала енергії: 6 позначок над магом (в ілюзій не малюємо).
+            // Шкала енергії: позначки над магом (в ілюзій не малюємо).
             const n = m.flameMax(u), w = 3.2;
             for (let i = 0; i < (u.artClone ? 0 : n); i++) {
                 const x = u.x - (n * w) / 2 + i * w, fill = clamp(f.energy - i, 0, 1);
@@ -431,39 +452,31 @@ function drawMagePerks(g, m, clock, art, fxArt = art) {
             }
         }
         if (s === 'orbs') for (let i = 0; i < f.orbs; i++) {
-            // Запасені сфери кружляють навколо мага — прості вогники; спрайт orb — лише в польоті.
-            const a = clock / 500 + i * TAU / Math.max(1, f.orbs), x = u.x + Math.cos(a) * 12, y = u.y - 8 + Math.sin(a) * 6;
+            // Запасені сфери кружляють навколо мага; дальні — за ним (тьмяніші).
+            const a = clock / 500 + i * TAU / Math.max(1, f.orbs), x = u.x + Math.cos(a) * 12 * hs, y = u.y - 8 * hs + Math.sin(a) * 6 * hs;
+            if (loop(fxArt, 'orb_idle', x, y, mageArtScale('orbIdle'), Math.sin(a) < 0 ? .7 : 1, i * 211 + (u.id ?? 0) * 31)) continue;
             g.fillStyle(0xff6a1a, .35).fillCircle(x, y, 4.2); g.fillStyle(0xffd27a, .95).fillCircle(x, y, 2.2);
         }
-        // Щит саламандри / дар фенікса: вогняна сфера, що поглинає вогонь (петля).
-        const shieldScale = .42 * vfxHeroScale();
-        if (f.sal && !stampVfxScaled(fxArt, 'fire_shield', u.x, u.y - 4, 0, shieldScale, .55 + .4 * f.sal.amount / Math.max(1, f.sal.max))) { const k = f.sal.amount / Math.max(1, f.sal.max); g.lineStyle(2, 0xff7a2a, .45 + .4 * k).strokeCircle(u.x, u.y - 4, 13); g.fillStyle(0xff7a2a, .08 + .1 * k).fillCircle(u.x, u.y - 4, 13); }
+        // Щит саламандри: прозорість — скільки щита лишилось.
+        if (f.sal) { const k = f.sal.amount / Math.max(1, f.sal.max); if (!loop(fxArt, 'shield', u.x, u.y - 4 * hs, mageArtScale('shield'), .45 + .45 * k, (u.id ?? 0) * 17)) g.lineStyle(2, 0xff7a2a, .45 + .4 * k).strokeCircle(u.x, u.y - 4, 13); }
+        // Дар фенікса: вогняні крила за магом і щит; дуга-таймер 5 с.
         if (f.phoenix) {
             const p = f.phoenix, k = p.max ? p.shield / p.max : 0;
-            g.fillStyle(0xffe08a, .14 * flick(1)).fillCircle(u.x, u.y - 4, MAGE_FIRE.phoenix.pulseRadius);
-            if (!stampVfxScaled(fxArt, 'fire_shield', u.x, u.y - 4, 0, shieldScale * 1.25, .6 + .4 * k))
+            if (!loop(art, 'phoenix', u.x, vfxGroundY(u.y), mageArtScale('phoenix'), .95, (u.id ?? 0) * 7))
+                g.fillStyle(0xffe08a, .14 * flick(1)).fillCircle(u.x, u.y - 4, MAGE_FIRE.phoenix.pulseRadius);
+            if (!loop(fxArt, 'shield', u.x, u.y - 4 * hs, mageArtScale('shield') * 1.15, .5 + .4 * k, (u.id ?? 0) * 17))
                 g.lineStyle(2.5, 0xffc04a, .5 + .45 * k).strokeCircle(u.x, u.y - 4, 15);
-            // Дуга-таймер 5 с.
-            g.lineStyle(2, 0xffffff, .8).beginPath();
-            g.arc(u.x, u.y - 4, 19, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(p.left / MAGE_FIRE.phoenix.time, 0, 1));
+            g.lineStyle(2, 0xffe08a, .8).beginPath();
+            g.arc(u.x, u.y - 4, 19 * hs, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(p.left / MAGE_FIRE.phoenix.time, 0, 1));
             g.strokePath();
         }
     }
-    for (const u of m.perks.units) if (u.fireCharm > 0) g.fillStyle(0xff8a2a, .9 * flick(u.x)).fillCircle(u.x + 6, u.y - 14, 2.2);
+    // Вогняне зачарування чекає на наступний удар кота.
+    for (const u of m.perks.units) if (u.fireCharm > 0 && !loop(fxArt, 'charm', u.x + 6 * hs, u.y - 16 * hs, mageArtScale('charm'), 1, (u.id ?? 0) * 59)) g.fillStyle(0xff8a2a, .9 * flick(u.x)).fillCircle(u.x + 6, u.y - 14, 2.2);
     // Самонавідні сфери в польоті.
     for (const s of m.shots) {
-        if (stampVfxScaled(fxArt, 'orb', s.x, s.y, Math.atan2(s.vy, s.vx), ORB_FLIGHT_LENGTH / (VFX_LAYOUT.orb?.w ?? 114), 1)) continue;
-        g.fillStyle(0xff6a1a, .35).fillCircle(s.x, s.y, 5.5); g.fillStyle(0xffd27a, 1).fillCircle(s.x, s.y, 2.8); }
-    // Пентаграма ритуалу.
-    for (const p of m.pentagrams) {
-        // Воскова пентаграма: малюється, спалахують вогники (кліп 1.5 с = життя ритуалу).
-        if (stampVfxScaled(art, 'wax_pentagram', p.x, p.y, 0, p.r * 2 / (VFX_LAYOUT.wax_pentagram?.w ?? 75), 1, Math.min(.999, 1 - p.life / p.max))) continue;
-        const k = Math.min(1, p.life / .3, (p.max - p.life) / .15 + .2), rot = clock / 1500;
-        g.lineStyle(2, 0xff4a1a, .75 * k).strokeCircle(p.x, p.y, p.r);
-        g.fillStyle(0xff3a0a, .12 * k).fillCircle(p.x, p.y, p.r);
-        g.lineStyle(1.6, 0xffa04a, .85 * k).beginPath();
-        for (let i = 0; i <= 5; i++) { const a = rot - Math.PI / 2 + i * 2 * TAU / 5, x = p.x + Math.cos(a) * p.r * .92, y = p.y + Math.sin(a) * p.r * .92; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
-        g.strokePath();
+        if (loop(fxArt, 'orb_fly', s.x, s.y, mageArtScale('orbFly', ORB_FLIGHT_LENGTH), 1, 0, Math.atan2(s.vy, s.vx), s.vx < 0)) continue;
+        g.fillStyle(0xff6a1a, .35).fillCircle(s.x, s.y, 5.5); g.fillStyle(0xffd27a, 1).fillCircle(s.x, s.y, 2.8);
     }
     // Вихор фенікса: анімований вогняний торнадо (арт mage_tornado), трохи хитається; без арту — вогники.
     m.vortices.forEach((x, i) => {
@@ -473,18 +486,19 @@ function drawMagePerks(g, m, clock, art, fxArt = art) {
         for (let i = 0; i < 3; i++) { const a = x.spin + i * TAU / 3; g.fillStyle(i ? 0xff6a1a : 0xffd27a, .55 * k).fillCircle(x.x + Math.cos(a) * r * .45, x.y - 6 + Math.sin(a) * r * .25, 4 - i * .6); }
         g.lineStyle(2, 0xff8a2a, .5 * k).strokeEllipse(x.x, x.y, r * 2, r * 1.1);
     });
-    // Метеор: тінь-телеграф і куля, що падає згори.
+    // Метеор: камінь падає згори на позначене місце, під ним — кільце-ціль і тінь.
     for (const t of m.meteors) {
         const k = 1 - t.left / t.max, r = MAGE_FIRE.meteor.radius;
-        g.lineStyle(1.5, 0xff5a1a, .2 + .4 * k).strokeCircle(t.x, t.y, r);
-        if (stampVfxScaled(fxArt, 'meteor_strike', t.x, t.y, 0, r * 2 / (VFX_LAYOUT.meteor_strike?.w ?? 104) * 1.1, 1, k * METEOR_STRIKE_IMPACT_PHASE * .999)) continue;
+        if (once(fxArt, 'meteor_fall', t.x, vfxGroundY(t.y), mageArtScale('meteorFall', r), k)) continue;
         g.lineStyle(2, 0xff5a1a, .3 + .6 * k).strokeCircle(t.x, t.y, r);
-        g.fillStyle(0x000000, .12 + .2 * k).fillEllipse(t.x, t.y, r * 1.2 * k + 1, r * .6 * k + 1);
         const y = t.y - 160 * (1 - k);
         g.fillStyle(0xff6a1a, .5).fillCircle(t.x + 50 * (1 - k), y, 9); g.fillStyle(0xffd27a, .95).fillCircle(t.x + 50 * (1 - k), y, 5);
     }
-    // Живий вогонь на цілі.
-    for (const s of m.sparks) { g.fillStyle(0xff6a1a, .45).fillCircle(s.x, s.y - 10, 5 * flick(s.x)); g.fillStyle(0xffe08a, .95).fillCircle(s.x, s.y - 11, 2.4); }
+    // Живий вогонь: дух полум'я на цілі.
+    for (const s of m.sparks) {
+        if (loop(fxArt, 'wisp', s.x, s.y - 12 * hs, mageArtScale('wisp'), 1, s.jumps * 97)) continue;
+        g.fillStyle(0xff6a1a, .45).fillCircle(s.x, s.y - 10, 5 * flick(s.x)); g.fillStyle(0xffe08a, .95).fillCircle(s.x, s.y - 11, 2.4);
+    }
 }
 // Самурай: удари стилів (samurai_arc, quickdraw, cleave), Йокогірі (warrior_spin), Блискавичний удар (spear),
 // медитація (xp_pickup), Кровотеча (wound); без текстури — проста графіка.

@@ -1,0 +1,831 @@
+{
+ "frames": [
+  {
+   "filename": "assault 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 1",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 2",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 3",
+   "frame": {
+    "x": 156,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 4",
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 5",
+   "frame": {
+    "x": 260,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 6",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 7",
+   "frame": {
+    "x": 52,
+    "y": 40,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 8",
+   "frame": {
+    "x": 104,
+    "y": 40,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 9",
+   "frame": {
+    "x": 156,
+    "y": 40,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 10",
+   "frame": {
+    "x": 208,
+    "y": 40,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 11",
+   "frame": {
+    "x": 260,
+    "y": 40,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 12",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 13",
+   "frame": {
+    "x": 52,
+    "y": 80,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 14",
+   "frame": {
+    "x": 104,
+    "y": 80,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 15",
+   "frame": {
+    "x": 156,
+    "y": 80,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 16",
+   "frame": {
+    "x": 208,
+    "y": 80,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 17",
+   "frame": {
+    "x": 260,
+    "y": 80,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 18",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 19",
+   "frame": {
+    "x": 52,
+    "y": 120,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 20",
+   "frame": {
+    "x": 104,
+    "y": 120,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 21",
+   "frame": {
+    "x": 156,
+    "y": 120,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 22",
+   "frame": {
+    "x": 208,
+    "y": 120,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 23",
+   "frame": {
+    "x": 260,
+    "y": 120,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 24",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 25",
+   "frame": {
+    "x": 52,
+    "y": 160,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 26",
+   "frame": {
+    "x": 104,
+    "y": 160,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 27",
+   "frame": {
+    "x": 156,
+    "y": 160,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 28",
+   "frame": {
+    "x": 208,
+    "y": 160,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 29",
+   "frame": {
+    "x": 260,
+    "y": 160,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 30",
+   "frame": {
+    "x": 0,
+    "y": 200,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 31",
+   "frame": {
+    "x": 52,
+    "y": 200,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 32",
+   "frame": {
+    "x": 104,
+    "y": 200,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 33",
+   "frame": {
+    "x": 156,
+    "y": 200,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 34",
+   "frame": {
+    "x": 208,
+    "y": 200,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "assault 35",
+   "frame": {
+    "x": 260,
+    "y": 200,
+    "w": 52,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 40
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "assault.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 312,
+   "h": 240
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "assault",
+    "from": 0,
+    "to": 35,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/assault",
+   "name": "Pyre fire assault aura",
+   "fps": 30,
+   "loop": true,
+   "frames": 36,
+   "frameSize": [
+    52,
+    40
+   ],
+   "pivot": [
+    26,
+    26
+   ],
+   "columns": 6
+  }
+ }
+}

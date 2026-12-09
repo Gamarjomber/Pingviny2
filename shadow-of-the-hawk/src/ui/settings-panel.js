@@ -11,6 +11,8 @@ var SettingsPanel = class {
     clickHandler;
     /** @type {null|(()=>void)} */
     holdSync = null;
+    /** @type {null|(()=>void)} */
+    huddleSync = null;
     constructor(e, t, n) {
         this.root = e;
         this.cfg = t;
@@ -43,6 +45,16 @@ var SettingsPanel = class {
             mode.addEventListener(`click`, ev => { ev.stopPropagation(); this.cfg.holdReturnWalk = (this.cfg.holdReturnWalk ?? 0) >= .5 ? 0 : 1; sync(); /** @type {HTMLElement} */ (mode).blur(); this.save(); });
             sync(); this.holdSync = sync;
             (e.querySelector(`.btns`) ?? e.querySelector(`.fields`))?.before(box);
+        })();
+        // Бойова купка (дев-панель → Рух): один тогл. Коли вороги поруч, змійка м'яко збирається в натовп за лідером.
+        (() => {
+            const box = document.createElement(`div`); box.className = `huddle-box`;
+            box.innerHTML = `<button type="button" data-huddle="toggle"></button>`;
+            const btn = box.querySelector(`[data-huddle="toggle"]`);
+            const sync = () => { const on = (this.cfg.huddleMode ?? 0) >= .5; btn.textContent = `Бойова купка: ` + (on ? `увімк.` : `вимк.`); btn.classList.toggle(`on`, on); };
+            btn.addEventListener(`click`, ev => { ev.stopPropagation(); this.cfg.huddleMode = (this.cfg.huddleMode ?? 0) >= .5 ? 0 : 1; sync(); /** @type {HTMLElement} */ (btn).blur(); this.save(); });
+            sync(); this.huddleSync = sync;
+            (e.querySelector(`.fields`) ?? e.querySelector(`.btns`))?.before(box);
         })();
         this.stats = e.querySelector(`.stats`);
         let r = e.querySelector(`.fields`);
@@ -165,6 +177,7 @@ var SettingsPanel = class {
         for (let [e, { range: t, val: n }] of this.inputs)
             t.value = String(this.cfg[e]), n.textContent = String(this.cfg[e]);
         this.holdSync?.();
+        this.huddleSync?.();
     }
     reset() {
         resetEnemySettings();

@@ -70,6 +70,20 @@ var Simulation = class {
                     this.alphaEvents.shift();
             });
     }
+    /** Відстань від лідера до найближчого живого ворога — лише коли увімкнено бойовий гурт (дев-панель → Рух). */
+    huddleThreatDistance(head) {
+        if ((this.squad.cfg.huddleMode ?? 0) < .5)
+            return Infinity;
+        let best = Infinity;
+        for (const e of this.enemies.list) {
+            if (e.dead || !(e.hp > 0))
+                continue;
+            const d = Math.hypot(e.x - head.x, e.y - head.y);
+            if (d < best)
+                best = d;
+        }
+        return best;
+    }
     update(dt, input) {
         if (this.gameOver || this.mastery.pending || this.loot?.blocking || !Number.isFinite(dt) || dt <= 0)
             return;
@@ -96,6 +110,7 @@ var Simulation = class {
         if(input.slowTime)input={...input,targetAngle:null,turnAxis:0,brake:false};
         const head=this.squad.leader, beforeX=head.x,beforeY=head.y;
         input=this.warrior.arts?.steer(input)??input;
+        this.squad.threatDistance=this.huddleThreatDistance(head);
         this.squad.update(dt, input);
         this.enemies.recordLeaderMotion(head.x-beforeX,head.y-beforeY,dt);
         if(this.director){const h=this.squad.leader,z=this.zoneForPoint(h.x,h.y);if(z)this.expeditionVisited.add(z.id);}

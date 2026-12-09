@@ -42,7 +42,7 @@ function devPanelTabOfGroup(name) {
 function devPanelTabOf(el) {
     const c = el.classList;
     if (c.contains('panel-head') || c.contains('dev-tabs') || c.contains('fields')) return null;
-    if (c.contains('presets') || c.contains('preset-note')) return 'move';
+    if (c.contains('presets') || c.contains('preset-note') || c.contains('huddle-box')) return 'move';
     if (c.contains('hold-box')) return 'squad';
     if (c.contains('perk-dev')) return 'perks';
     if (c.contains('sound-dev')) return 'sound';

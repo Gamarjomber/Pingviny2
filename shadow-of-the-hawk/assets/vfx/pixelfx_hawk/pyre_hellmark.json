@@ -1,0 +1,699 @@
+{
+ "frames": [
+  {
+   "filename": "hellmark 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 1",
+   "frame": {
+    "x": 32,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 2",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 3",
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 4",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 5",
+   "frame": {
+    "x": 0,
+    "y": 22,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 6",
+   "frame": {
+    "x": 32,
+    "y": 22,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 7",
+   "frame": {
+    "x": 64,
+    "y": 22,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 8",
+   "frame": {
+    "x": 96,
+    "y": 22,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 9",
+   "frame": {
+    "x": 128,
+    "y": 22,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 10",
+   "frame": {
+    "x": 0,
+    "y": 44,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 11",
+   "frame": {
+    "x": 32,
+    "y": 44,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 12",
+   "frame": {
+    "x": 64,
+    "y": 44,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 13",
+   "frame": {
+    "x": 96,
+    "y": 44,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 14",
+   "frame": {
+    "x": 128,
+    "y": 44,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 15",
+   "frame": {
+    "x": 0,
+    "y": 66,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 16",
+   "frame": {
+    "x": 32,
+    "y": 66,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 17",
+   "frame": {
+    "x": 64,
+    "y": 66,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 18",
+   "frame": {
+    "x": 96,
+    "y": 66,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 19",
+   "frame": {
+    "x": 128,
+    "y": 66,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 20",
+   "frame": {
+    "x": 0,
+    "y": 88,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 21",
+   "frame": {
+    "x": 32,
+    "y": 88,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 22",
+   "frame": {
+    "x": 64,
+    "y": 88,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 23",
+   "frame": {
+    "x": 96,
+    "y": 88,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 24",
+   "frame": {
+    "x": 128,
+    "y": 88,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 25",
+   "frame": {
+    "x": 0,
+    "y": 110,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 26",
+   "frame": {
+    "x": 32,
+    "y": 110,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 27",
+   "frame": {
+    "x": 64,
+    "y": 110,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 28",
+   "frame": {
+    "x": 96,
+    "y": 110,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  },
+  {
+   "filename": "hellmark 29",
+   "frame": {
+    "x": 128,
+    "y": 110,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "hellmark.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 160,
+   "h": 132
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "hellmark",
+    "from": 0,
+    "to": 29,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pyre/hellmark",
+   "name": "Pyre hellmark",
+   "fps": 30,
+   "loop": true,
+   "frames": 30,
+   "frameSize": [
+    32,
+    22
+   ],
+   "pivot": [
+    16,
+    12
+   ],
+   "columns": 5
+  }
+ }
+}
